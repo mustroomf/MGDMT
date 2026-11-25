@@ -21,3 +21,7 @@ desktop/dist/
 
 # the rust build tree: produced by `cargo build`
 src-tauri/target/
+
+# the exe you build: it sits next to index.html, it is not source
+/Goobable.exe
+/desktop/dist/Goobable.exe
