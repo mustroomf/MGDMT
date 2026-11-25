@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Seed a pre-b53 save — Goobable dev</title>
+<style>
+  html, body { margin: 0; background: #1b1b1b; color: #aaa;
+    font: 13px/1.5 ui-monospace, monospace; }
+  header { padding: 8px 14px; display: flex; gap: 18px; align-items: baseline; }
+  header b { color: #e6e6e6; font-weight: 600; }
+  header a { color: #9fc6ff; text-decoration: none; }
+  iframe { width: 1440px; height: 940px; border: 0; display: block; }
+  #note { color: #d9a640; }
+</style>
+</head>
+<body>
+
+<!--
+  Development harness, not part of the app.
+
+  Writes `dev/legacy-doc.json` (a character saved before the b53 pack rename)
+  into localStorage for THIS origin, then renders the real app in an iframe on
+  top of it. Used for two things:
+
+    * checking `engine/migrate.js` by eye — the leveling screen must show every
+      node of a character whose class id still says `srd-5.1:fighter`;
+    * reproducing a bug report that only happens on a document that predates a
+      schema change.
+
+  Regenerate the fixture with `node dev/seed.mjs`. The iframe is same-origin, so
+  the app reads the entries written below — the storage keys are the app's own.
+-->
+
+<header>
+  <b>seed: pre-b53 save</b>
+  <span id="note">loading…</span>
+  <a href="/" target="_top">app root</a>
+  <a href="/dev/specimen.html">specimen</a>
+  <a href="/dev/picker.html">picker</a>
+  <a href="/dev/browse.html">browse</a>
+</header>
+
+<iframe id="app" title="app"></iframe>
+
+<script type="module">
+const note = document.getElementById('note')
+const frame = document.getElementById('app')
+const BUILD = 'v59'
+
+try {
+  const doc = await (await fetch('/dev/legacy-doc.json', { cache: 'no-store' })).json()
+
+  localStorage.clear()
+  // The data-version gate drops anything older than the current version, so the
+  // meta entry has to say 4 or the seeded character is archived away on boot.
+  localStorage.setItem('goobable/v1/meta', JSON.stringify({ version: 4, at: new Date().toISOString() }))
+  localStorage.setItem(`goobable/v1/character/${doc.id}`, JSON.stringify(doc))
+
+  frame.src = `/${BUILD}/#/c/${doc.id}/leveling`
+  note.textContent = `${doc.name} · ${doc.classes[0].classId} · ruleset ${doc.ruleset}`
+} catch (error) {
+  note.textContent = `could not seed: ${error.message} — run \`node dev/seed.mjs\``
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+{
+  "id": "c-legacy",
+  "name": "Borin (saved in b52)",
+  "ruleset": "5.1",
+  "level": 4,
+  "classes": [
+    {
+      "classId": "srd-5.1:fighter",
+      "level": 4
+    }
+  ],
+  "species": "srd-5.1:human",
+  "background": "srd-5.1:soldier",
+  "abilities": {
+    "str": 16,
+    "dex": 13,
+    "con": 15,
+    "int": 10,
+    "wis": 12,
+    "cha": 8
+  },
+  "picks": {
+    "human.l1.skill": [
+      "acrobatics"
+    ],
+    "human.l1.feat": [
+      "alert"
+    ],
+    "soldier.l1.ability": [
+      "two_one"
+    ],
+    "fighter.l1.skills": [
+      "animal_handling",
+      "athletics"
+    ],
+    "fighter.l1.fighting_style": [
+      "defense"
+    ],
+    "fighter.l1.mastery": [
+      "club",
+      "dagger",
+      "greatclub"
+    ],
+    "fighter.l3.subclass": [
+      "champion"
+    ],
+    "fighter.l4.asi": [
+      "plus_two"
+    ],
+    "fighter.l4.mastery": [
+      "handaxe"
+    ]
+  },
+  "bio": "",
+  "items": [
+    {
+      "uid": "i_12y3b",
+      "itemId": "srd-5.1:chain_mail",
+      "qty": 1
+    },
+    {
+      "uid": "i_22y3b",
+      "itemId": "srd-5.1:shield",
+      "qty": 1
+    },
+    {
+      "uid": "i_32y3b",
+      "itemId": "srd-5.1:greatsword",
+      "qty": 1
+    },
+    {
+      "uid": "i_42y3b",
+      "itemId": "srd-5.1:handaxe",
+      "qty": 2
+    },
+    {
+      "uid": "i_52y3b",
+      "itemId": "srd-5.1:potion_of_healing",
+      "qty": 1
+    },
+    {
+      "uid": "i_62y3b",
+      "itemId": "srd-5.1:torch",
+      "qty": 5
+    },
+    {
+      "uid": "i_72y3b",
+      "itemId": "srd-5.1:backpack",
+      "qty": 1
+    }
+  ],
+  "equipped": {
+    "main_hand": "i_32y3b",
+    "off_hand": "i_22y3b",
+    "main_hand_ranged": null,
+    "off_hand_ranged": null,
+    "illumination": null,
+    "amulet": null,
+    "ring1": null,
+    "ring2": null,
+    "head": null,
+    "back": null,
+    "torso": "i_12y3b",
+    "legs": null,
+    "misc": []
+  },
+  "coins": {
+    "cp": 0,
+    "sp": 0,
+    "ep": 0,
+    "gp": 15,
+    "pp": 0
+  },
+  "log": [],
+  "conditions": [],
+  "config": {
+    "feats": true,
+    "multiclassing": false,
+    "hpMode": "average"
+  },
+  "hp": {
+    "current": 36
+  }
+}
