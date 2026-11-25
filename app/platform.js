@@ -153,13 +153,22 @@ export function createPlatform(storage = globalThis.localStorage) {
   }
 }
 
-/** Trigger a download of `text` as `filename`. Browser-only escape hatch. */
+/**
+ * Trigger a download of `text` as `filename`. Browser-only escape hatch.
+ *
+ * Two details are load-bearing in a WebView (and in Safari): the anchor has to
+ * be *in* the document when it is clicked — a detached element's click is
+ * dropped — and the blob URL has to live past the click. Revoking on the same
+ * tick cancels the transfer that was just started.
+ */
 export function downloadText(filename, text) {
   const blob = new Blob([text], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
   a.download = filename
+  document.body.append(a)
   a.click()
+  a.remove()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

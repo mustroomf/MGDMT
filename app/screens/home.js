@@ -3,6 +3,7 @@ import { panel, section, chip } from '../components.js'
 import { initials } from './leveling.js'
 import { BUILD } from '../build.js'
 import { exportCharacters, importCharacters, transferFilename } from '../transfer.js'
+import { downloadText } from '../platform.js'
 import { validateCharacter } from '../../engine/schema.js'
 
 export function renderHome(store) {
@@ -77,13 +78,10 @@ function characterCard(store, doc) {
  */
 async function downloadLibrary(store) {
   const payload = await exportCharacters(store.platform)
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
-  const url = URL.createObjectURL(blob)
-  const anchor = document.createElement('a')
-  anchor.href = url
-  anchor.download = transferFilename(Date.now())
-  anchor.click()
-  URL.revokeObjectURL(url)
+  // One download path for the whole app: it keeps the anchor in the document and
+  // the blob URL alive past the click, which is what makes the transfer survive
+  // in a WebView. A second copy of this code here is how the race came back.
+  downloadText(transferFilename(Date.now()), JSON.stringify(payload, null, 2))
   store.flash = { tone: 'good', text: `${payload.characters.length} character(s) exported` }
   store.emit()
 }

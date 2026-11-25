@@ -2,6 +2,12 @@ import { createStore } from './store.js'
 import { renderShell } from './shell.js'
 import { mount } from './dom.js'
 import { createOverlay, createTooltip } from './ui.js'
+import { installReloadKey } from './shell-keys.js'
+import { renderFailure } from './failure.js'
+
+// First, before anything can fail: the desktop window has no browser chrome, so
+// reloading after a pack edit or a git pull is the app's job.
+installReloadKey()
 
 const root = document.getElementById('app')
 
@@ -20,11 +26,8 @@ try {
   await store.refresh()
   store.syncFromHash()
 } catch (err) {
-  mount(root, (() => {
-    const box = document.createElement('pre')
-    box.className = 'devjson'
-    box.textContent = `Failed to start\n\n${err?.stack ?? err}`
-    return box
-  })())
-  throw err
+  // The message a pack parser produces already names the file and the line, so
+  // it is the whole report. The stack goes to the console for whoever wants it.
+  console.error(err)
+  renderFailure(root, err)
 }
