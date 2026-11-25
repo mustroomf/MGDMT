@@ -54,6 +54,8 @@ const { renderLeveling, setLevelOnClass } = await import(join(root, 'app/screens
 const { renderInventory } = await import(join(root, 'app/screens/inventory.js'))
 const { renderSpellbook } = await import(join(root, 'app/screens/spellbook.js'))
 const { alwaysPreparedSpells, isAlwaysPrepared } = await import(join(root, 'engine/magic.js'))
+const { exportCharacters, importCharacters } = await import(join(root, 'app/transfer.js'))
+const { validateCharacter } = await import(join(root, 'engine/schema.js'))
 const { renderCharacter } = await import(join(root, 'app/screens/character.js'))
 
 const content = loadContent(join(root, 'packs'))
@@ -577,6 +579,29 @@ check('a ranger gets Favored Enemy casts and a paladin gets its free smite', () 
   const ph = derive(paladin, content)
   ok(ph.resources.some((resource) => resource.id === 'divine_smite_free'), 'Divine Smite free cast')
   ok(isAlwaysPrepared(paladin, content, 'srd-5.1:find_steed'), 'Find Steed is always prepared at 5')
+})
+check('the library exports to one file and reads it back', async () => {
+  const store3 = store()
+  store3.platform = {
+    async list() { return [{ id: 'v', name: 'V', updatedAt: 0 }] },
+    async load() { return fighter(5) },
+    async save() {},
+  }
+  const payload = await exportCharacters(store3.platform)
+  eq(payload.characters.length, 1, 'one character exported:')
+  eq(payload.kind, 'goobable/characters', 'tagged as a character file:')
+
+  const target = {
+    saved: [],
+    async list() { return [] },
+    async load() { return null },
+    async save(kind, doc) { this.saved.push(doc) },
+  }
+  const back = await importCharacters(target, JSON.stringify(payload), {
+    validate: (doc) => validateCharacter(doc, content, { spare: true }),
+  })
+  eq(back.added.length, 1, 'and read back:')
+  eq(back.skipped.length, 0, 'with nothing skipped:')
 })
 
 console.log(`\n${n - FAIL.length}/${n} checks passed`)

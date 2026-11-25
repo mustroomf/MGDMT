@@ -37,6 +37,17 @@ tar xzf goobable.tar.gz -C goobable && cd goobable && node --test
 The server also has a read-only file browser at `/files` for looking at a single
 YAML file without downloading anything.
 
+## Where characters live
+
+In the browser: `localStorage`, key `goobable/v1/character/<id>` (+
+`goobable/v1/meta` for the data version). Nothing is on the server, and
+`localStorage` is per **origin** — `http://108.165.65.211:8931` and
+`http://127.0.0.1:8931` are two separate libraries.
+
+To move a library: **Characters → Export all** downloads one JSON file;
+**Import** on the other origin reads it back. Existing ids are imported beside the
+local copy under a fresh id, never on top of it.
+
 ## Run it
 
 ```

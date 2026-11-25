@@ -1,3 +1,3 @@
-goobable build: b49
+goobable build: b50
 date: 2026-11-26
-changes: `/download` on the dev server hands out the whole checkout as a tarball, built on the fly from the working tree so it can never be a stale copy — `.git` and `dev/shots` are left out by default and come back with `?git=1` / `?shots=1`
+changes: the library can be moved — "Export all" on the Characters screen writes every character into one JSON file, "Import" reads it back, validating each character against the schema and reporting what landed; an id that already exists here is imported under a fresh id, so importing can never overwrite the copy you were looking at, and one broken character does not cost you the others
