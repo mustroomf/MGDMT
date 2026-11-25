@@ -399,11 +399,16 @@ the combatant list, or the round structure until that arrives.
 6. **Deploy:** `node dev/serve.mjs` on `0.0.0.0:8931`, `no-store`, `/vN/` prefix
    stripped. Bump `N` per deploy. Kill the old process by pid from
    `ss -ltnp | grep 8931` — never `pkill -f serve.mjs`.
-7. **Screenshots:** chrome-headless-shell with `--virtual-time-budget=9000`;
+7. **Write tests on a prepared caster.** Every new fixture is a **Sorcerer or
+   Wizard**, not a Fighter — long option lists, a numbered prepared list, granted
+   spells beside picked ones and the folded ASI branch all appear on a caster, and
+   the prepared list is where the subtle wrongness hides. A Fighter fixture proves
+   that the mechanism runs; a caster fixture proves it reads right.
+8. **Screenshots:** chrome-headless-shell with `--virtual-time-budget=9000`;
    temp harness pages at repo root must be added to `ALLOW` in `dev/serve.mjs`,
    and must import `./app/content-loader.js` (not `dev/load.js`) because content
    loading is async over `fetch`.
-8. **Reply in the operator's language** (Chinese by default), keep identifiers and
+9. **Reply in the operator's language** (Chinese by default), keep identifiers and
    commands in English.
 
 ---
