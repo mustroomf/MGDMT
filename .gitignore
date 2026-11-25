@@ -25,3 +25,6 @@ src-tauri/target/
 # the exe you build: it sits next to index.html, it is not source
 /Goobable.exe
 /desktop/dist/Goobable.exe
+
+# release artefacts
+/Goobable-*.zip

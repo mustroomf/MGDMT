@@ -57,8 +57,11 @@ They get a folder and double-click `Goobable.exe`; the window is the app, and
 Nothing is embedded in the exe and no server is involved — the exe is a window
 plus a file server for the folder beside it.
 
-Building it is a Windows job and is written out in `docs/DESKTOP.md`. If you are
-the one *receiving* the folder, `README.txt` inside it is written for you:
+The exe is published on the repo's **Releases** (`desktop-0.1.0`): take the bare
+`Goobable.exe` if you clone, or the `-win64.zip` if you will not. Building it is
+a Windows job, written out in `docs/DESKTOP.md`; `.\desktop\release.ps1 -Publish`
+does the publishing. If you are the one *receiving* the folder, `README.txt`
+inside it is written for you:
 double-click, `git pull` then F5 to update, **Characters → Export all** for a
 backup, and if the window ever shows one line naming a file, that line is the
 file to fix.

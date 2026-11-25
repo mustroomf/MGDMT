@@ -104,17 +104,35 @@ serves the same crates, so the checksums match and nothing is silently swapped.
 Once `cargo fetch` has completed, `cargo build --release --offline` works, and a
 rebuild after a `git pull` needs no network at all.
 
-For an installer instead of a loose exe:
+## Publish
+
+One command, from the repo root, once `cargo build --release` has succeeded:
 
 ```powershell
-cd src-tauri
-cargo tauri build nsis                      # if cargo-tauri is installed
+.\desktop\release.ps1 -Publish
 ```
 
-…or just zip the folder:
+It stages the folder, **refuses an exe older than `src-tauri/src/*.rs`** (the
+"forgot to rebuild" case, which ships silently otherwise), builds
+`Goobable-0.1.0-win64.zip`, and hands two assets to `gh release`:
+
+| asset | for whom | how they update |
+|---|---|---|
+| `Goobable.exe` (bare) | someone who **clones** the repo — drop it beside `index.html` | `git pull`, then F5. Forever, without touching the exe again |
+| `Goobable-0.1.0-win64.zip` | someone who will not clone — unzip anywhere, double-click | re-download a newer zip |
+
+The bare exe is the shape to prefer: the exe is version-independent, so a clone
+plus one exe is a permanently updating install. Re-running the script replaces
+both assets on the same tag (`--clobber`), so rebuilding does not mint a new
+version.
+
+Without `-Publish` it only builds and prints the `gh` command it would run. The
+release notes live in `desktop/RELEASE-NOTES.md` — edit that, not the script.
+
+Dry run first if you want to see the zip without publishing:
 
 ```powershell
-Compress-Archive -Path desktop\dist\* -DestinationPath Goobable-0.1.0-win64.zip
+.\desktop\release.ps1                     # builds, publishes nothing
 ```
 
 ## What is verified here, and what is not
