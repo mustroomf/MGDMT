@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ASI fold — Goobable dev</title>
+<style>
+  html, body { margin: 0; background: #1b1b1b; color: #aaa; font: 13px/1.5 ui-monospace, monospace; }
+  header { padding: 8px 14px; display: flex; gap: 18px; align-items: baseline; }
+  header b { color: #e6e6e6; font-weight: 600; }
+  header a { color: #9fc6ff; text-decoration: none; }
+  iframe { width: 1440px; height: 940px; border: 0; display: block; }
+  #note { color: #d9a640; }
+</style>
+</head>
+<body>
+
+<!--
+  Development harness. Seeds the b52-shaped fixture (dev/legacy-doc.json) and
+  answers the level-4 Ability Score Improvement with the *feat* branch, which is
+  the state that produced two rows called "Feat". Used to look at the folded
+  branch and the tinted list without clicking through the app.
+-->
+
+<header>
+  <b>seed: ASI → feat</b>
+  <span id="note">loading…</span>
+  <a href="/dev/seed.html">plain legacy save</a>
+  <a href="/dev/specimen.html">specimen</a>
+  <a href="/" target="_top">app root</a>
+</header>
+
+<iframe id="app" title="app"></iframe>
+
+<script type="module">
+const note = document.getElementById('note')
+try {
+  const doc = await (await fetch('/dev/legacy-doc.json', { cache: 'no-store' })).json()
+  doc.picks['fighter.l4.asi'] = ['feat']
+
+  localStorage.clear()
+  localStorage.setItem('goobable/v1/meta', JSON.stringify({ version: 4, at: new Date().toISOString() }))
+  localStorage.setItem(`goobable/v1/character/${doc.id}`, JSON.stringify(doc))
+  document.getElementById('app').src = `/v59/#/c/${doc.id}/leveling`
+  note.textContent = 'fighter 4 · ASI answered as "feat" · feat itself unanswered'
+} catch (error) {
+  note.textContent = `could not seed: ${error.message}`
+}
+</script>
+</body>
+</html>

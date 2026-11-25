@@ -1107,6 +1107,22 @@ select.field { appearance: none; cursor: pointer; padding-right: 26px; backgroun
 }
 .node:hover { border-color: var(--line); background: var(--panel); }
 .node--open { border-color: var(--line); background: var(--panel); color: var(--ink); }
+/* A branch that asks the same question as its parent — the ASI's "Feat" opening
+   a list of feats — hangs its options under the row instead of repeating the
+   title, so the list reads as one thing. */
+.node-wrap--nested {
+  margin: 2px 0 4px 6px;
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+
+/* While a class still has an unanswered node, the whole list reads as open work:
+   the frame carries the unresolved colour, so "is there anything left here?" is
+   answerable without scrolling back to the row that is waiting. */
+.klass--incomplete { border-color: var(--accent-dim); }
+.klass--incomplete .klass__nodes { box-shadow: inset 2px 0 0 var(--accent); padding-left: 13px; }
+.klass--incomplete .klass__level-label { color: var(--accent); }
+
 .node--unresolved { color: var(--accent); }
 .node--unresolved .node__glyph { color: var(--accent); }
 .node--passive {

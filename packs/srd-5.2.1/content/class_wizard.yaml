@@ -122,7 +122,7 @@ levels:
         label: Cantrip
       - id: wizard.l4.asi
         kind: either
-        label: Feat
+        label: Ability Score Improvement
         options:
           # the printed feat: +2 to one score, +1 to two, or another feat
           - id: plus_two
@@ -182,7 +182,7 @@ levels:
     nodes:
       - id: wizard.l8.asi
         kind: either
-        label: Feat
+        label: Ability Score Improvement
         options:
           # the printed feat: +2 to one score, +1 to two, or another feat
           - id: plus_two
@@ -245,7 +245,7 @@ levels:
     nodes:
       - id: wizard.l12.asi
         kind: either
-        label: Feat
+        label: Ability Score Improvement
         options:
           # the printed feat: +2 to one score, +1 to two, or another feat
           - id: plus_two
@@ -302,7 +302,7 @@ levels:
     nodes:
       - id: wizard.l16.asi
         kind: either
-        label: Feat
+        label: Ability Score Improvement
         options:
           # the printed feat: +2 to one score, +1 to two, or another feat
           - id: plus_two

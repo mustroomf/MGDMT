@@ -71,8 +71,10 @@ test('draconic sorcery: four spells at 3, then two at 5, 7 and 9', () => {
 
 test('a spell both picked and granted is listed once, not twice', () => {
   // A Draconic sorcerer who picks Chromatic Orb is wasting the pick: the table
-  // grants it anyway. The sheet must say so by *not* counting it twice — one
-  // numbered preparation plus one granted spell, never the same name in both.
+  // grants it anyway. b53 made it appear once by dropping it from the *numbered*
+  // list — which left a hole in the row and read as "my spell is missing". It
+  // appears once now by keeping the pick where the player put it and dropping the
+  // repeat from the Always row.
   const doc = clad('srd-5.2.1:sorcerer', 5, {
     'sorcerer.l3.subclass': ['draconic'],
     'sorcerer.l1.prepared': ['chromatic_orb', 'burning_hands'],
@@ -82,7 +84,10 @@ test('a spell both picked and granted is listed once, not twice', () => {
   const numbered = sorcerer.spells.map((spell) => spell.name)
   const granted = levelled.beyond.map((spell) => spell.name)
 
-  assert.equal(numbered.includes('Chromatic Orb'), false, `numbered: ${numbered.join(', ')}`)
-  assert.ok(granted.includes('Chromatic Orb'), 'it is granted instead')
-  assert.ok(numbered.length < sorcerer.cap, 'and the count no longer claims a full list')
+  assert.equal(numbered.includes('Chromatic Orb'), true, `numbered: ${numbered.join(', ')}`)
+  assert.equal(granted.includes('Chromatic Orb'), false, 'and it is not repeated under Always')
+  assert.equal(
+    numbered.filter((n) => n === 'Chromatic Orb').length, 1,
+    'exactly once on the whole sheet',
+  )
 })

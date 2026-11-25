@@ -304,20 +304,20 @@ export function preparedLevelled(doc, content) {
   const arcana = arcanumIds(doc, content)
   const known = knownSpells(doc, content)
   const map = preparedByClass(doc, content)
-  // A spell the character is *given* is already prepared; counting it again
-  // would spend a slot on something that costs nothing. That is common in
-  // practice — a sorcerer can pick Chromatic Orb the same day the Draconic table
-  // grants it — and it used to show the spell twice and inflate the count.
-  const granted = new Set(alwaysPreparedSpells(doc, content).map((spell) => spell.$id))
   const byClass = castingClasses(doc, content).map((caster) => {
     const ids = map?.[caster.classId]
     const list = ids == null
       ? defaultPrepared(doc, content, caster, known, arcana).map((spell) => spell.$id)
       : ids
+    // A spell the player *chose* keeps its slot even when a subclass also
+    // grants it (a sorcerer can pick Chromatic Orb at 2 and be given it at 3).
+    // Hiding it here left a hole in the numbered row — "4 of 6" with two blanks —
+    // which reads as "my spells are missing". The duplicate is dealt with on the
+    // other side: `beyond` stops repeating anything already in this list.
     const spells = list
       .map((id) => spellById(content, id))
       .filter((spell) => spell && (spell.level ?? 0) > 0
-        && !arcana.has(spell.$id) && !arcana.has(spell.id) && !granted.has(spell.$id))
+        && !arcana.has(spell.$id) && !arcana.has(spell.id))
     return {
       classId: caster.classId,
       name: caster.name,
@@ -327,11 +327,14 @@ export function preparedLevelled(doc, content) {
       over: spells.slice(caster.cap),
     }
   })
+  // Granted spells that nobody chose get a line of their own; the ones already
+  // on a numbered list must not appear twice (b53's bug, from the other side).
+  const listed = new Set(byClass.flatMap((entry) => entry.spells.map((spell) => spell.$id)))
   return {
     all: preparedSpells(doc, content).filter((spell) => (spell.level ?? 0) > 0),
     againstCap: byClass.flatMap((entry) => entry.spells.slice(0, entry.cap)),
     over: byClass.flatMap((entry) => entry.over),
-    beyond: alwaysPreparedSpells(doc, content),
+    beyond: alwaysPreparedSpells(doc, content).filter((spell) => !listed.has(spell.$id)),
     byClass,
     cap: byClass.reduce((n, entry) => n + entry.cap, 0),
   }

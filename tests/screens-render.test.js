@@ -528,8 +528,10 @@ test('spell choices are grouped under their level, not listed as one alphabet', 
   store.ui.openNode = 'wizard.l4.spellbook'
   const root = rootOf(renderLeveling(store, doc, derive(doc, content), inspector))
 
-  // Read the first option list: other nodes may be open on the same screen.
-  const list = root.findAll((el) => el.has('node__options'))[0]
+  // Read the open node's own option list: a folded branch can also be listing
+  // options on the same screen, and it is not the one this test is about.
+  const open = root.findAll((el) => el.has('node-wrap--open'))[0]
+  const list = open.findAll((el) => el.has('node__options'))[0]
   const headings = list.findAll((el) => el.has('node__level')).map((el) => el.textContent)
   assert.deepEqual(headings, ['Level 1', 'Level 2'], 'one heading per level, ascending')
 

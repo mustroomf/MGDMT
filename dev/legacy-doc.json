@@ -54,44 +54,44 @@
   "bio": "",
   "items": [
     {
-      "uid": "i_12y3b",
+      "uid": "i_1i51d",
       "itemId": "srd-5.1:chain_mail",
       "qty": 1
     },
     {
-      "uid": "i_22y3b",
+      "uid": "i_2i51d",
       "itemId": "srd-5.1:shield",
       "qty": 1
     },
     {
-      "uid": "i_32y3b",
+      "uid": "i_3i51d",
       "itemId": "srd-5.1:greatsword",
       "qty": 1
     },
     {
-      "uid": "i_42y3b",
+      "uid": "i_4i51d",
       "itemId": "srd-5.1:handaxe",
       "qty": 2
     },
     {
-      "uid": "i_52y3b",
+      "uid": "i_5i51d",
       "itemId": "srd-5.1:potion_of_healing",
       "qty": 1
     },
     {
-      "uid": "i_62y3b",
+      "uid": "i_6i51d",
       "itemId": "srd-5.1:torch",
       "qty": 5
     },
     {
-      "uid": "i_72y3b",
+      "uid": "i_7i51d",
       "itemId": "srd-5.1:backpack",
       "qty": 1
     }
   ],
   "equipped": {
-    "main_hand": "i_32y3b",
-    "off_hand": "i_22y3b",
+    "main_hand": "i_3i51d",
+    "off_hand": "i_2i51d",
     "main_hand_ranged": null,
     "off_hand_ranged": null,
     "illumination": null,
@@ -100,7 +100,7 @@
     "ring2": null,
     "head": null,
     "back": null,
-    "torso": "i_12y3b",
+    "torso": "i_1i51d",
     "legs": null,
     "misc": []
   },

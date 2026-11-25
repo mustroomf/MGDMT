@@ -72,7 +72,7 @@ levels:
     nodes:
       - id: fighter.l4.asi
         kind: either
-        label: Feat
+        label: Ability Score Improvement
         options:
           # the printed feat: +2 to one score, +1 to two, or another feat
           - id: plus_two
@@ -118,7 +118,7 @@ levels:
     nodes:
       - id: fighter.l6.asi
         kind: either
-        label: Feat
+        label: Ability Score Improvement
         options:
           # the printed feat: +2 to one score, +1 to two, or another feat
           - id: plus_two
@@ -151,7 +151,7 @@ levels:
     nodes:
       - id: fighter.l8.asi
         kind: either
-        label: Feat
+        label: Ability Score Improvement
         options:
           # the printed feat: +2 to one score, +1 to two, or another feat
           - id: plus_two
@@ -204,7 +204,7 @@ levels:
     nodes:
       - id: fighter.l12.asi
         kind: either
-        label: Feat
+        label: Ability Score Improvement
         options:
           # the printed feat: +2 to one score, +1 to two, or another feat
           - id: plus_two
@@ -240,7 +240,7 @@ levels:
     nodes:
       - id: fighter.l14.asi
         kind: either
-        label: Feat
+        label: Ability Score Improvement
         options:
           # the printed feat: +2 to one score, +1 to two, or another feat
           - id: plus_two
@@ -273,7 +273,7 @@ levels:
     nodes:
       - id: fighter.l16.asi
         kind: either
-        label: Feat
+        label: Ability Score Improvement
         options:
           # the printed feat: +2 to one score, +1 to two, or another feat
           - id: plus_two
@@ -330,7 +330,7 @@ levels:
         label: Epic Boon
       - id: fighter.l19.asi
         kind: either
-        label: Feat
+        label: Ability Score Improvement
         options:
           # the printed feat: +2 to one score, +1 to two, or another feat
           - id: plus_two

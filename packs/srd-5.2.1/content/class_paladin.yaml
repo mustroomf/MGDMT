@@ -150,7 +150,7 @@ levels:
     nodes:
       - id: paladin.l4.asi
         kind: either
-        label: Feat
+        label: Ability Score Improvement
         options:
           # the printed feat: +2 to one score, +1 to two, or another feat
           - id: plus_two
@@ -212,7 +212,7 @@ levels:
     nodes:
       - id: paladin.l8.asi
         kind: either
-        label: Feat
+        label: Ability Score Improvement
         options:
           # the printed feat: +2 to one score, +1 to two, or another feat
           - id: plus_two
@@ -270,7 +270,7 @@ levels:
     nodes:
       - id: paladin.l12.asi
         kind: either
-        label: Feat
+        label: Ability Score Improvement
         options:
           # the printed feat: +2 to one score, +1 to two, or another feat
           - id: plus_two
@@ -320,7 +320,7 @@ levels:
     nodes:
       - id: paladin.l16.asi
         kind: either
-        label: Feat
+        label: Ability Score Improvement
         options:
           # the printed feat: +2 to one score, +1 to two, or another feat
           - id: plus_two

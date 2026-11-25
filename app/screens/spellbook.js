@@ -97,7 +97,9 @@ function bookFrame(store, doc, sheet, inspector) {
   const single = split.byClass.length === 1
   // `level` casters (Bard, Sorcerer, Warlock) "can replace one spell whenever you
   // gain a level" — between levels the list is fixed, so there is nothing to
-  // prepare here and pretending otherwise would offer an illegal edit.
+  // prepare here and pretending otherwise would offer an illegal edit. The row
+  // still says *prepared*: that is the state of those spells, whatever the class
+  // features that filled the list are called.
   const allLocked = split.byClass.every((entry) => entry.prepares === 'level')
   const open = store.ui.preparedOpen === true && !allLocked
   const over = split.over.length
@@ -108,13 +110,13 @@ function bookFrame(store, doc, sheet, inspector) {
       h('span', { class: 'section__rule' }),
       h('span', { class: 'section__count' },
         allLocked
-          ? `${split.againstCap.length + beyond.length} known`
+          ? `${split.againstCap.length + beyond.length} prepared`
           : `${split.againstCap.length}/${split.cap} prepared${over ? ` · ${over} over` : ''}`)),
     h('div', { class: 'spell__slots' }, numbersLine(casting, pools, pact)),
 
     ...split.byClass.map((entry) => preparedLine(store, doc, sheet, inspector, {
       classId: entry.classId,
-      label: single ? (entry.prepares === 'level' ? 'Known' : 'Prepared') : entry.name,
+      label: single ? 'Prepared' : entry.name,
       capacity: entry.cap,
       prepared: entry.spells,
       open,

@@ -143,6 +143,10 @@ function classFrame(store, doc, sheet, inspector, entry, index, pending, spare) 
   const content = store.content
   const def = content.get(entry.classId)
   const nodes = nodesForClass(doc, content, entry.classId)
+  const { folded, hidden } = foldBranches(nodes, content)
+  // Anything still unanswered tints the whole list, so "is there work left here?"
+  // is answerable without scrolling back to the unanswered row.
+  const incomplete = nodes.some((node) => pending.has(node.id))
   const byLevel = new Map()
   for (const node of nodes) {
     if (!byLevel.has(node.$level)) byLevel.set(node.$level, [])
@@ -195,9 +199,15 @@ function classFrame(store, doc, sheet, inspector, entry, index, pending, spare) 
       h('div', { class: 'klass__level-group' },
         h('span', { class: 'klass__level-label' }, `Level ${level}`),
         ...automaticGains(def, level).map((gain) => passiveRow(gain, inspector)),
-        ...(byLevel.get(level) ?? []).map((node) => nodeRow(store, doc, sheet, node, pending.has(node.id), inspector)))))
+        ...(byLevel.get(level) ?? [])
+          .filter((node) => !hidden.has(node.id))
+          .map((node) => {
+            const nested = folded.get(node.id) ?? []
+            const open = pending.has(node.id) || nested.some((child) => pending.has(child.id))
+            return nodeRow(store, doc, sheet, node, open, inspector, nested)
+          }))))
 
-  return h('section', { class: 'klass' }, header, body)
+  return h('section', { class: `klass${incomplete ? ' klass--incomplete' : ''}` }, header, body)
 }
 
 const ORDINAL = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th']
@@ -313,6 +323,31 @@ function passiveRow(gain, inspector) {
     h('span', { class: 'node__meta' }, gain.value))
 }
 
+/**
+ * A branch that asks a question with the same name as its parent — the ASI's
+ * "Feat" opening a list of feats — is one thing to the person reading it. Left
+ * alone it renders as two rows both called "Feat", which reads like a duplicate
+ * and hides the feats behind one more click. Folding keeps the parent row and
+ * hangs the child's options underneath it.
+ */
+function foldBranches(nodes, content) {
+  const byId = new Map(nodes.map((node) => [node.id, node]))
+  const folded = new Map()
+  const hidden = new Set()
+  for (const node of nodes) {
+    const slash = node.id.lastIndexOf('/')
+    if (slash < 0) continue
+    const parent = byId.get(node.id.slice(0, slash))
+    if (!parent || (parent.kind !== 'choice' && parent.kind !== 'either')) continue
+    const branch = node.id.slice(slash + 1)
+    if (!(parent.options ?? []).some((option) => option.id === branch)) continue
+    hidden.add(node.id)
+    if (!folded.has(parent.id)) folded.set(parent.id, [])
+    folded.get(parent.id).push(node)
+  }
+  return { folded, hidden }
+}
+
 function nodesForClass(doc, content, classId) {
   const bare = String(classId).split(':').pop()
   return allNodes(doc, content).filter((node) => {
@@ -321,7 +356,7 @@ function nodesForClass(doc, content, classId) {
   })
 }
 
-function nodeRow(store, doc, sheet, node, unresolved, inspector) {
+function nodeRow(store, doc, sheet, node, unresolved, inspector, nested = []) {
   const picks = picksOf(doc, node.id)
   const limit = node.kind === 'feature' ? 0 : (node.count ?? 1)
   const isOpen = store.ui.openNode === node.id
@@ -339,8 +374,13 @@ function nodeRow(store, doc, sheet, node, unresolved, inspector) {
     }, h('span', { class: 'node__glyph' }, '·'), h('span', { class: 'node__name' }, entity?.name ?? label))
   }
 
+  // With a fold, the useful summary is the child's answer ("Alert"), not the
+  // branch that got there ("Choose a feat").
+  const nestedPicks = nested.flatMap((child) => picksOf(doc, child.id))
   const summary = picks.length
-    ? picks.map((id) => optionLabel(store.content, id, node.$pack, node)).join(', ')
+    ? (nestedPicks.length
+        ? nestedPicks.map((id) => optionLabel(store.content, id, node.$pack)).join(', ')
+        : picks.map((id) => optionLabel(store.content, id, node.$pack, node)).join(', '))
     : `choose ${limit}`
 
   const head = h('button', {
@@ -366,7 +406,22 @@ function nodeRow(store, doc, sheet, node, unresolved, inspector) {
   )
 
   const options = isOpen ? optionsBody(store, doc, sheet, node, limit, picks, inspector) : null
-  return h('div', { class: `node-wrap${isOpen ? ' node-wrap--open' : ''}` }, head, options)
+
+  // The folded branch's options, in place: shown while it is unanswered (so it
+  // is visible without a click) and whenever the row itself is open.
+  const branch = nested
+    .filter((child) => picks.includes(child.id.slice(child.id.lastIndexOf('/') + 1)))
+    .filter((child) => isOpen || picksOf(doc, child.id).length === 0)
+    .map((child) => h('div', { class: 'node-wrap node-wrap--nested' },
+      // Same question by another name ("Feat" under the ASI): the caption is the
+      // only thing that would repeat, so it goes. A different question ("Cantrips",
+      // "Spell") keeps a small caption so the groups stay tellable apart.
+      nodeLabel(child) === nodeLabel(node)
+        ? null
+        : h('span', { class: 'node__subtitle' }, nodeLabel(child)),
+      optionsBody(store, doc, sheet, child, child.count ?? 1, picksOf(doc, child.id), inspector)))
+
+  return h('div', { class: `node-wrap${isOpen ? ' node-wrap--open' : ''}` }, head, options, ...branch)
 }
 
 function optionsBody(store, doc, sheet, node, limit, picks, inspector) {
