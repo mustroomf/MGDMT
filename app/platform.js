@@ -6,6 +6,8 @@
  * and delete documents, and §5 needs to re-link a character that was deleted.
  */
 
+import { migrateCharacter } from '../engine/migrate.js'
+
 const NS = 'goobable/v1'
 
 /**
@@ -63,6 +65,14 @@ export function enforceDataVersion(storage = globalThis.localStorage) {
 export function createPlatform(storage = globalThis.localStorage) {
   const keyFor = (kind, id) => `${NS}/${kind}/${id}`
 
+  /**
+   * Every document crossing this seam is canonical, on the way in and on the way
+   * out. Ids carry a pack name, the pack was renamed in b53, and code compares
+   * ids as strings — so the old spelling has to disappear before anything reads
+   * a document, not be forgiven at each comparison.
+   */
+  const settle = (kind, doc) => (kind === 'character' ? migrateCharacter(doc) : doc)
+
   function keys(kind) {
     const prefix = `${NS}/${kind}/`
     const out = []
@@ -93,12 +103,12 @@ export function createPlatform(storage = globalThis.localStorage) {
     async load(kind, id) {
       const raw = storage.getItem(keyFor(kind, id))
       if (raw == null) return null
-      return JSON.parse(raw)
+      return settle(kind, JSON.parse(raw))
     },
 
     async save(kind, doc) {
       if (!doc?.id) throw new Error('platform.save: document needs an id')
-      const stamped = { ...doc, updatedAt: Date.now() }
+      const stamped = { ...settle(kind, doc), updatedAt: Date.now() }
       storage.setItem(keyFor(kind, doc.id), JSON.stringify(stamped))
       return stamped
     },

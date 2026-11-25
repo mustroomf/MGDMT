@@ -503,8 +503,15 @@ is the book the numbers come from. Two consequences worth knowing:
   + `deprecated: true`, so they resolve for old saves and are never offered for a
   new choice. `SOURCE_ALLOWLIST` lists both sources.
 - **Old ids still resolve.** `content.get('srd-5.1:fighter')` falls through to
-  `srd-5.2.1:fighter`, so a character saved before the rename opens unchanged and
+  `srd-5.2.1:fighter`, so a save written before the rename still reads and
   `DATA_VERSION` did not need a bump.
+- **And old ids are rewritten** (b54). Resolution alone was not enough: the app
+  also compares ids to each other, and a stale id compares unequal to its own
+  entity. `engine/migrate.js` runs at the storage seam (`app/platform.js`, on
+  every `load` and `save` of a character) and moves `classes[].classId`,
+  `species`, `background` and `items[].itemId` to the current pack. Bare ids —
+  every pick value, every prepared spell — are not namespaced and pass through.
+  `ruleset` is left alone: renaming a pack is not a rules change.
 
 ## 4. Pack and content model
 

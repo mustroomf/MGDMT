@@ -438,6 +438,31 @@ check('a document round-trips through storage', async () => {
   const fresh = createPlatform({ ...storage, removeItem: () => {} })
   ok(JSON.parse(bundle).kinds.character.length === 1, 'bundle holds the character')
 })
+check('a character saved before b53 keeps its leveling nodes', async () => {
+  // The pack was renamed; a stored class id still says `srd-5.1:fighter`. The
+  // storage seam rewrites it, so the leveling screen sees its own nodes.
+  const mem = new Map()
+  const storage = {
+    get length() { return mem.size },
+    key: (i) => [...mem.keys()][i] ?? null,
+    getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => mem.set(k, String(v)),
+    removeItem: (k) => mem.delete(k),
+  }
+  const platform = createPlatform(storage)
+  const doc = fighter(4)
+  const stale = {
+    ...doc,
+    classes: doc.classes.map((c) => ({ ...c, classId: `srd-5.1:${c.classId.split(':').pop()}` })),
+  }
+  storage.setItem(`goobable/v1/character/${doc.id}`, JSON.stringify(stale))
+  const back = await platform.load('character', doc.id)
+  eq(back.classes[0].classId, 'srd-5.2.1:fighter', 'the stale id is rewritten:')
+  const view = renderLeveling(store(), back, derive(back, content), { element: new El(), show: () => {} })
+  const rows = (view.center ?? view).findAll((el) => el.has('node'))
+  ok(rows.length >= 8, `the nodes are back on screen (${rows.length})`)
+  return `${rows.length} nodes`
+})
 check('a data version bump archives instead of deleting', async () => {
   const mem = new Map()
   const storage = {

@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status: b48 · 2026-11-26** — 351 tests green, `dev/verify-features.mjs` 44/44.
+**Status: b54 · 2026-11-26** — 373 tests green, `dev/verify-features.mjs` 46/46.
 Design rationale for everything below lives in `docs/DESIGN.md`; shapes live in
 `docs/DATA-MODEL.md`. This file only decides **order** and **what "done" means**.
 
