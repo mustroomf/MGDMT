@@ -97,8 +97,22 @@ print('valid')
 EOF
 ```
 
+`Cargo.lock` is committed, so the tauri version the operator builds is the one
+this was written against (`2.12.x`) rather than whatever is newest that day.
+
 **Not verified without Windows:** `main.rs` (it needs the tauri crate and a
 WebView2 build) and everything in the checklist below. Do not claim otherwise.
+For the record, the attempt on this Linux box stops in a dependency, not in our
+code:
+
+```
+The system library `glib-2.0` required by crate `glib-sys` was not found
+```
+
+That is the whole reason `cargo test` on `serve.rs` is split out into a std-only
+crate with no tauri in it: the part that can be wrong about paths, MIME and 404s
+is checked here, and the part that can only be wrong about a window is checked on
+Windows.
 
 The staged folder itself is checked by serving it as a plain static directory —
 if `stage.mjs` missed a file the app fails to boot, so this is the cheapest proof
