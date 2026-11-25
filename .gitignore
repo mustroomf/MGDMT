@@ -18,3 +18,6 @@ dev/shots/*.png
 
 # the staged desktop folder: produced by `node desktop/stage.mjs`
 desktop/dist/
+
+# the rust build tree: produced by `cargo build`
+src-tauri/target/

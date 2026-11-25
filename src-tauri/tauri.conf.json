@@ -1,0 +1,35 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Goobable",
+  "version": "0.1.0",
+  "identifier": "com.mustroomf.goobable",
+  "build": {
+    "devUrl": "http://127.0.0.1:8931",
+    "frontendDist": "../desktop/dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Goobable Dungeon Tool",
+        "url": "goobable://localhost/index.html",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 1024,
+        "minHeight": 700,
+        "resizable": true,
+        "devtools": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/icon.ico", "icons/128x128.png"],
+    "shortDescription": "Goobable Dungeon Tool",
+    "longDescription": "A character builder and DM notebook for D&D 5.2.1. The app is the folder it ships in: packs are plain YAML, and F5 reloads them."
+  }
+}

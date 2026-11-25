@@ -1,0 +1,198 @@
+//! Answering HTTP out of a folder.
+//!
+//! The shell is a window plus a file server: every request the page makes —
+//! `index.html`, `app/boot.js?b=b2`, the 63 pack YAMLs — lands here, and the
+//! answer is a file read from the directory the exe sits in. That keeps one
+//! origin (`http://goobable.localhost`), so module scripts, `fetch` and
+//! `localStorage` behave exactly as they do when the same folder is served by
+//! `node dev/serve.mjs`.
+//!
+//! Nothing in this file knows about tauri, which is on purpose: it is the part
+//! that has to be right, and `cargo test` on it needs no webview, no window, no
+//! network.
+
+use std::path::{Component, Path, PathBuf};
+
+/// Resolve a request path to a file under `app_dir`.
+///
+/// `None` means "this request may not be answered" (a path trying to leave the
+/// folder, or one carrying an escape); the caller turns that into a 404.
+///
+/// Two things are deliberate:
+///   * the query and fragment are cut **before** decoding, so `app/boot.js?b=b2`
+///     is a file named `boot.js` and not `boot.js?b=b2`;
+///   * the path is percent-decoded **once**. Decoding twice is how `%252e%252e`
+///     becomes `..` after the check that was supposed to catch it.
+pub fn resolve(app_dir: &Path, uri_path: &str) -> Option<PathBuf> {
+    let without_query = uri_path.split(['?', '#']).next().unwrap_or("");
+    let decoded = percent_decode(without_query)?;
+
+    let mut out = app_dir.to_path_buf();
+    for segment in decoded.split('/') {
+        if segment.is_empty() || segment == "." {
+            continue;
+        }
+        // `..` in any spelling, and anything that could be read as a path rather
+        // than a name: a backslash (a separator on the target platform), a NUL,
+        // a drive letter's colon.
+        if segment == ".." || segment.contains('\\') || segment.contains('\0') || segment.contains(':') {
+            return None;
+        }
+        out.push(segment);
+    }
+
+    // Belt as well as braces: if the join ever produced a parent component, the
+    // request does not get answered.
+    if out.components().any(|part| matches!(part, Component::ParentDir)) {
+        return None;
+    }
+    Some(out)
+}
+
+/// One pass of `%XX` decoding. `None` on a malformed escape — a request we
+/// cannot read is a request we do not answer.
+fn percent_decode(text: &str) -> Option<String> {
+    let bytes = text.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut at = 0;
+    while at < bytes.len() {
+        if bytes[at] == b'%' {
+            let hex = bytes.get(at + 1..at + 3)?;
+            let value = u8::from_str_radix(std::str::from_utf8(hex).ok()?, 16).ok()?;
+            out.push(value);
+            at += 3;
+        } else {
+            out.push(bytes[at]);
+            at += 1;
+        }
+    }
+    String::from_utf8(out).ok()
+}
+
+/// The content type for a file name. Unknown extensions are octets, never a
+/// guess: a wrong `text/html` turns a data file into markup.
+pub fn mime_for(path: &Path) -> &'static str {
+    let extension = path
+        .extension()
+        .and_then(|ext| ext.to_str())
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    match extension.as_str() {
+        "html" | "htm" => "text/html; charset=utf-8",
+        "css" => "text/css; charset=utf-8",
+        "js" | "mjs" => "text/javascript; charset=utf-8",
+        "json" => "application/json; charset=utf-8",
+        "yaml" | "yml" => "text/yaml; charset=utf-8",
+        "txt" | "md" => "text/plain; charset=utf-8",
+        "png" => "image/png",
+        "svg" => "image/svg+xml",
+        "ico" => "image/x-icon",
+        "woff2" => "font/woff2",
+        _ => "application/octet-stream",
+    }
+}
+
+/// Read the file and answer. `(status, content-type, body)`.
+///
+/// A missing file is a 404 whose body is `not found: <path>`: an empty 200 shows
+/// a recipient a blank window with nothing to act on, which is the difference
+/// between "one file is broken" and "the tool is broken".
+pub fn respond(app_dir: &Path, uri_path: &str) -> (u16, &'static str, Vec<u8>) {
+    let not_found = || {
+        (
+            404,
+            "text/plain; charset=utf-8",
+            format!("not found: {uri_path}").into_bytes(),
+        )
+    };
+
+    let Some(file) = resolve(app_dir, uri_path) else {
+        return not_found();
+    };
+    match std::fs::read(&file) {
+        Ok(body) => (200, mime_for(&file), body),
+        Err(_) => not_found(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn strips_query_and_fragment() {
+        let dir = Path::new("/app");
+        assert_eq!(resolve(dir, "/app/boot.js?b=b2"), Some(dir.join("app/boot.js")));
+        assert_eq!(resolve(dir, "/index.html#/c/x"), Some(dir.join("index.html")));
+    }
+
+    #[test]
+    fn refuses_to_leave_the_app_directory() {
+        let dir = Path::new("/app");
+        for bad in ["/../etc/passwd", "/%2e%2e%2fetc/passwd", "/app/../../etc/passwd", "/a%2f..%2fb"] {
+            assert_eq!(resolve(dir, bad), None, "{bad} must not resolve");
+        }
+    }
+
+    #[test]
+    fn an_absolute_looking_path_is_still_inside_the_folder() {
+        // `/etc/passwd` cannot escape: the leading slash is the URL's, and the
+        // join happens under the app directory. It 404s because no such file is
+        // in the folder — which is the outcome the client sees either way.
+        let dir = Path::new("/app");
+        assert_eq!(resolve(dir, "/etc/passwd"), Some(dir.join("etc/passwd")));
+        assert_eq!(respond(dir, "/etc/passwd").0, 404);
+    }
+
+    #[test]
+    fn handles_spaces_and_non_ascii() {
+        let dir = Path::new("/app");
+        assert_eq!(resolve(dir, "/packs/%E6%B5%8B%E8%AF%95.yaml"), Some(dir.join("packs/测试.yaml")));
+        assert_eq!(resolve(dir, "/my%20folder/a.css"), Some(dir.join("my folder/a.css")));
+    }
+
+    #[test]
+    fn a_double_encoded_escape_stays_a_file_name() {
+        // Decoded once, `%252e%252e%252f` is the literal name `%2e%2e%2f`, not
+        // `../`. It resolves inside the folder and then 404s.
+        let dir = Path::new("/app");
+        assert_eq!(resolve(dir, "/%252e%252e%252fetc"), Some(dir.join("%2e%2e%2fetc")));
+    }
+
+    #[test]
+    fn mime_covers_what_the_app_ships() {
+        assert_eq!(mime_for(Path::new("a/b.js")), "text/javascript; charset=utf-8");
+        assert_eq!(mime_for(Path::new("a/b.mjs")), "text/javascript; charset=utf-8");
+        assert_eq!(mime_for(Path::new("a/b.yaml")), "text/yaml; charset=utf-8");
+        assert_eq!(mime_for(Path::new("a/b.css")), "text/css; charset=utf-8");
+        assert_eq!(mime_for(Path::new("a/b.png")), "image/png");
+        assert_eq!(mime_for(Path::new("a/b.woff2")), "font/woff2");
+        assert_eq!(mime_for(Path::new("a/b.bin")), "application/octet-stream");
+    }
+
+    #[test]
+    fn a_missing_file_is_a_named_404() {
+        let (status, ctype, body) = respond(Path::new("/nonexistent-app-dir"), "/packs/index.json");
+        assert_eq!(status, 404);
+        assert_eq!(ctype, "text/plain; charset=utf-8");
+        assert_eq!(String::from_utf8(body).unwrap(), "not found: /packs/index.json");
+    }
+
+    #[test]
+    fn an_existing_file_is_served_with_its_type() {
+        let dir = std::env::temp_dir().join("goobable-serve-test");
+        std::fs::create_dir_all(dir.join("packs")).unwrap();
+        std::fs::write(dir.join("packs/sample.yaml"), b"name: sample\n").unwrap();
+
+        let (status, ctype, body) = respond(&dir, "/packs/sample.yaml?cache=no");
+        assert_eq!(status, 200);
+        assert_eq!(ctype, "text/yaml; charset=utf-8");
+        assert_eq!(body, b"name: sample\n");
+    }
+
+    #[test]
+    fn a_malformed_escape_is_not_answered() {
+        assert_eq!(resolve(Path::new("/app"), "/packs/%zz.yaml"), None);
+        assert_eq!(resolve(Path::new("/app"), "/packs/%e6.yaml"), None);
+    }
+}

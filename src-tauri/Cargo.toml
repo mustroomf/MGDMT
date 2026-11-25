@@ -1,0 +1,21 @@
+[package]
+name = "goobable"
+version = "0.1.0"
+description = "The window around the folder: serves the app out of its own directory"
+edition = "2021"
+rust-version = "1.77"
+
+# Nothing here is embedded. The exe registers one URI scheme, answers it by
+# reading files next to itself, and that is the whole program.
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# `devtools` is on purpose: the window has no browser chrome, so Ctrl+Shift+I is
+# the only way to see why a page did nothing.
+tauri = { version = "2", features = ["devtools"] }
+
+[profile.release]
+lto = true
+strip = true
+opt-level = "s"
