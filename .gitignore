@@ -22,9 +22,11 @@ desktop/dist/
 # the rust build tree: produced by `cargo build`
 src-tauri/target/
 
-# the exe you build: it sits next to index.html, it is not source
-/Goobable.exe
+# The exe you build is committed on purpose: it sits next to index.html, so a
+# clone is runnable in one step and `git pull` replaces it. Commit a new one only
+# when src-tauri/ changed — the app itself rides on the folder, not the exe.
+# `desktop/release.ps1` says which of the two you are doing.
 /desktop/dist/Goobable.exe
 
-# release artefacts
+# the zip is a build artefact of the folder, never committed
 /Goobable-*.zip

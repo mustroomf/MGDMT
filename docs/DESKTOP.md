@@ -104,36 +104,51 @@ serves the same crates, so the checksums match and nothing is silently swapped.
 Once `cargo fetch` has completed, `cargo build --release --offline` works, and a
 rebuild after a `git pull` needs no network at all.
 
-## Publish
+## Shipping: the exe is *in* the repo
 
-One command, from the repo root, once `cargo build --release` has succeeded:
+`Goobable.exe` sits at the repo root, committed. That is the whole distribution
+story for the preferred recipient:
+
+```
+git clone https://github.com/mustroomf/MGDMT
+cd MGDMT
+.\Goobable.exe
+```
+
+One step each way. Updates are `git pull` and F5 — and because the exe contains no
+app code, a pull that changes `app/`, `engine/` or `packs/` needs **no new exe at
+all**. Close the window before pulling: a running exe is a locked file on Windows.
+
+**Commit a new exe only when `src-tauri/` changed.** Every rebuild adds another
+~7 MB to the history permanently, and the shell changes a handful of times in its
+life. To see which case you are in:
+
+```powershell
+git log -1 --format="%h %s" -- src-tauri/src   # when the shell last changed
+git log -1 --format="%h %s" -- Goobable.exe    # when the exe last changed
+```
+
+If the exe's commit is at or after the shell's, the exe in the repo is current —
+nothing to commit.
+
+For an installer or a copy without git, there are Releases:
 
 ```powershell
 .\desktop\release.ps1 -Publish
 ```
 
 It stages the folder, **refuses an exe older than `src-tauri/src/*.rs`** (the
-"forgot to rebuild" case, which ships silently otherwise), builds
-`Goobable-0.1.0-win64.zip`, and hands two assets to `gh release`:
+"forgot to rebuild" case, which otherwise ships silently), builds
+`Goobable-0.1.0-win64.zip`, and creates or replaces the release with two assets:
 
 | asset | for whom | how they update |
 |---|---|---|
-| `Goobable.exe` (bare) | someone who **clones** the repo — drop it beside `index.html` | `git pull`, then F5. Forever, without touching the exe again |
-| `Goobable-0.1.0-win64.zip` | someone who will not clone — unzip anywhere, double-click | re-download a newer zip |
+| `Goobable.exe` | the same build as the committed one, for release-only visitors | download again |
+| `Goobable-0.1.0-win64.zip` | someone who will not clone — unzip anywhere, double-click | download a newer zip |
 
-The bare exe is the shape to prefer: the exe is version-independent, so a clone
-plus one exe is a permanently updating install. Re-running the script replaces
-both assets on the same tag (`--clobber`), so rebuilding does not mint a new
-version.
-
-Without `-Publish` it only builds and prints the `gh` command it would run. The
-release notes live in `desktop/RELEASE-NOTES.md` — edit that, not the script.
-
-Dry run first if you want to see the zip without publishing:
-
-```powershell
-.\desktop\release.ps1                     # builds, publishes nothing
-```
+Without `-Publish` it only builds and prints the `gh` command it would run; the
+release notes live in `desktop/RELEASE-NOTES.md`, so the text is a text file and
+not a PowerShell string.
 
 ## What is verified here, and what is not
 
