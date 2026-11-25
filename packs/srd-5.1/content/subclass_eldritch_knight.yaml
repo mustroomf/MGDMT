@@ -1,0 +1,40 @@
+id: eldritch_knight
+kind: subclass
+of: fighter
+name: Eldritch Knight
+source: srd-5.1
+license: CC-BY-4.0
+# SRD 5.1 content: this SRD prints one subclass per class, and this is not
+# it. Kept so a saved pick still resolves, never offered for a new choice.
+edition: '5.1'
+deprecated: true
+
+# Spellcasting for this subclass lands with the three-mode spell component
+# (§8). The subclass is authored now so the choice list is complete; the
+# `casting` block appears when the spell picker ships.
+levels:
+  - level: 3
+    nodes:
+      - id: eldritch_knight.l3.weapon_bond
+        kind: feature
+        ref: weapon_bond
+  - level: 7
+    nodes:
+      - id: eldritch_knight.l7.war_magic
+        kind: feature
+        ref: war_magic
+  - level: 10
+    nodes:
+      - id: eldritch_knight.l10.eldritch_strike
+        kind: feature
+        ref: eldritch_strike
+  - level: 15
+    nodes:
+      - id: eldritch_knight.l15.arcane_charge
+        kind: feature
+        ref: arcane_charge
+  - level: 18
+    nodes:
+      - id: eldritch_knight.l18.improved_war_magic
+        kind: feature
+        ref: improved_war_magic

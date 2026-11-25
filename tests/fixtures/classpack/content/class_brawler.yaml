@@ -1,0 +1,31 @@
+# A Barbarian-shaped class: unarmored defense, a pool that scales with class
+# level, and one that comes straight off the table. Nothing here is stored on
+# the character — all of it is derived.
+id: brawler
+kind: class
+name: Brawler
+hitDie: 12
+saves: [str, con]
+source: fixture
+license: CC0-1.0
+unarmoredDefense: con
+resources:
+  - id: reservoir
+    name: Reservoir
+    max: { perLevel: 5 }
+    reset: long_rest
+  - id: fury
+    name: Fury
+    max: { 1: 2, 6: 4 }
+    reset: long_rest
+  - id: focus
+    name: Focus
+    max: { perLevel: 1, at: 2 }
+    reset: short_rest
+
+# Monk-shaped: speed grows at set levels instead of being a flat effect.
+speedBonus: { 2: 10, 6: 15, 18: 30 }
+
+levels:
+  - level: 1
+    nodes: []

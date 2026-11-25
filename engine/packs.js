@@ -1,0 +1,577 @@
+/**
+ * Pack loader.
+ *
+ * Takes an already-read set of files (so it runs unchanged in Node and in the
+ * browser) and returns an immutable Content registry.
+ *
+ * Responsibilities, in order:
+ *   1. group files by pack, read + validate manifests
+ *   2. order packs by `requires`, then `loadPriority`, then id
+ *   3. parse content YAML, namespace ids as `pack:entity`
+ *   4. reject non-allowlisted provenance (§9)
+ *   5. register entities, later pack wins for a matching namespaced id,
+ *      whole-entity replacement only (§6.1)
+ *   6. build the global flat choice-node index and reject duplicate node ids
+ *      (node ids are NOT namespaced — §6.2 says they are permanent API and
+ *      `picks` is keyed by them, so a pack rename must not orphan saves)
+ *   7. normalize `requires` sugar into explicit node references
+ */
+
+import { parse as parseYaml } from './yaml.js'
+import { BUILTIN_CATEGORIES, ContentError, NODE_KINDS, SOURCE_ALLOWLIST, RULESETS } from './schema.js'
+
+export function buildContent(files) {
+  const packFiles = groupByPack(files)
+  const manifests = new Map()
+
+  for (const [packId, entries] of packFiles) {
+    const manifestFile = entries.find((e) => e.path === 'manifest.json')
+    if (!manifestFile) throw new ContentError(`pack '${packId}' has no manifest.json`)
+    manifests.set(packId, readManifest(packId, manifestFile.text))
+  }
+
+  const order = sortPacks(manifests)
+  const registry = new Map()   // 'pack:entity' -> entity
+  const nodeIndex = new Map()  // 'node.id'      -> node (with $pack, $def)
+
+  for (const packId of order) {
+    const entries = packFiles.get(packId)
+    for (const entry of entries) {
+      if (!entry.path.endsWith('.yaml') && !entry.path.endsWith('.yml')) continue
+      const where = `${packId}/${entry.path}`
+      let doc
+      try {
+        doc = parseYaml(entry.text, { source: where })
+      } catch (err) {
+        throw new ContentError(err.message, where)
+      }
+      if (doc === null) continue
+      const entities = Array.isArray(doc) ? doc : [doc]
+      for (const raw of entities) {
+        const entity = validateEntity(raw, packId, where)
+        const key = `${packId}:${entity.id}`
+        registry.set(key, entity) // later pack wins, whole-entity replacement
+      }
+    }
+  }
+
+  const packs = order.map((id, index) => ({ ...manifests.get(id), $order: index }))
+  const byBareId = indexByBareId(registry, manifests, order)
+
+  // A magic sword is a mundane sword plus a difference, so an entity may be
+  // declared as `extends: longsword`. Merge once, here, so nothing downstream
+  // ever sees a half-entity — and so a template's `mastery` is inherited rather
+  // than restated on every variant.
+  resolveInheritance(registry, byBareId)
+
+  for (const entity of registry.values()) {
+    if (entity.kind !== 'class' && entity.kind !== 'subclass') continue
+    indexNodes(entity, nodeIndex, registry)
+  }
+
+  const resolveRef = (ref, fromPack) => {
+    if (typeof ref !== 'string' || !ref) return undefined
+    if (ref.includes(':')) return registry.get(ref)
+    if (fromPack) {
+      const local = registry.get(`${fromPack}:${ref}`)
+      if (local) return local
+    }
+    const candidates = byBareId.get(ref)
+    if (!candidates || candidates.length === 0) return undefined
+    return candidates[candidates.length - 1] // highest pack priority wins
+  }
+
+  for (const entity of registry.values()) {
+    if (entity.kind !== 'class' && entity.kind !== 'subclass') continue
+    normalizeRequires(entity, nodeIndex)
+  }
+
+  validateNodeReferences(nodeIndex, registry, resolveRef, byKindMap(registry))
+
+  return makeContent({ registry, nodeIndex, packs, byBareId, resolveRef })
+}
+
+// ------------------------------------------------------------------ manifests
+
+function groupByPack(files) {
+  const out = new Map()
+  for (const file of files) {
+    const parts = file.path.split('/')
+    if (parts.length < 2) throw new ContentError(`file '${file.path}' is not inside a pack directory`)
+    const packId = parts[0]
+    if (!out.has(packId)) out.set(packId, [])
+    out.get(packId).push({ path: parts.slice(1).join('/'), text: file.text })
+  }
+  return out
+}
+
+function readManifest(packId, text) {
+  let m
+  try {
+    m = JSON.parse(text)
+  } catch (err) {
+    throw new ContentError(`pack '${packId}' manifest.json is not valid JSON: ${err.message}`)
+  }
+  for (const key of ['id', 'name', 'version', 'ruleset', 'license', 'requires', 'loadPriority']) {
+    if (m[key] === undefined) throw new ContentError(`pack '${packId}' manifest is missing '${key}'`)
+  }
+  if (m.id !== packId) {
+    throw new ContentError(`pack '${packId}' manifest declares id '${m.id}'; the directory name is the id`)
+  }
+  if (!RULESETS.includes(m.ruleset)) {
+    throw new ContentError(`pack '${packId}' ruleset must be one of ${RULESETS.join(', ')}; got '${m.ruleset}'`)
+  }
+  if (!Array.isArray(m.requires)) throw new ContentError(`pack '${packId}' requires must be an array`)
+  return m
+}
+
+function sortPacks(manifests) {
+  const ids = [...manifests.keys()]
+  const resolved = []
+  const state = new Map() // id -> 'visiting' | 'done'
+
+  const visit = (id, trail) => {
+    if (state.get(id) === 'done') return
+    if (state.get(id) === 'visiting') {
+      throw new ContentError(`pack cycle: ${[...trail, id].join(' -> ')}`)
+    }
+    const m = manifests.get(id)
+    if (!m) throw new ContentError(`pack '${trail[trail.length - 1] ?? '?'}' requires missing pack '${id}'`)
+    state.set(id, 'visiting')
+    for (const dep of m.requires) visit(dep, [...trail, id])
+    state.set(id, 'done')
+    resolved.push(id)
+  }
+
+  // Deterministic: alphabetical entry, then dependency order, then priority.
+  for (const id of ids.slice().sort()) visit(id, [])
+
+  const rank = new Map(resolved.map((id, i) => [id, i]))
+  return ids.slice().sort((a, b) => {
+    const ma = manifests.get(a)
+    const mb = manifests.get(b)
+    if (ma.loadPriority !== mb.loadPriority) return ma.loadPriority - mb.loadPriority
+    return rank.get(a) - rank.get(b) || a.localeCompare(b)
+  })
+}
+
+// -------------------------------------------------------------------- entities
+
+function validateEntity(raw, packId, where) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    throw new ContentError('content file must contain a YAML mapping', where)
+  }
+  if (typeof raw.id !== 'string' || !raw.id) throw new ContentError('entity is missing a string id', where)
+  if (raw.id.includes(':')) {
+    throw new ContentError(`entity id '${raw.id}' must not be namespaced; the loader adds the pack prefix`, where)
+  }
+  if (typeof raw.kind !== 'string' || !raw.kind) throw new ContentError(`entity '${raw.id}' is missing kind`, where)
+
+  const allowedLicenses = SOURCE_ALLOWLIST[raw.source]
+  if (!allowedLicenses) {
+    throw new ContentError(
+      `provenance rejected: entity '${raw.id}' declares source '${raw.source}'; ` +
+        `allowlist is ${Object.keys(SOURCE_ALLOWLIST).join(', ')}`,
+      where,
+    )
+  }
+  if (!allowedLicenses.includes(raw.license)) {
+    throw new ContentError(
+      `provenance rejected: entity '${raw.id}' declares license '${raw.license}' ` +
+        `but source '${raw.source}' only allows ${allowedLicenses.join(', ')}`,
+      where,
+    )
+  }
+
+  // Unknown fields are preserved (§3.10): spread the raw object, add bookkeeping.
+  return { ...raw, $pack: packId, $id: `${packId}:${raw.id}`, $where: where }
+}
+
+/** Bare-id lookup, ordered by pack priority so the last pack wins (§6.1). */
+function indexByBareId(registry, manifests, order) {
+  const map = new Map()
+  for (const packId of order) {
+    for (const entity of registry.values()) {
+      if (entity.$pack !== packId) continue
+      if (!map.has(entity.id)) map.set(entity.id, [])
+      map.get(entity.id).push(entity)
+    }
+  }
+  return map
+}
+
+/**
+ * Resolve `extends:` templates.
+ *
+ * The base may live in the same pack or in any earlier one, and chains are
+ * allowed (a `+2 sword` on top of a `+1 sword`). Deep merge, one level at a
+ * time: mappings merge, lists and scalars are replaced by the child, because a
+ * weapon's `damage` or `properties` is a whole statement, not a patch.
+ */
+function resolveInheritance(registry, byBareId) {
+  const merged = new Map()
+  const isPlain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
+
+  const deepMerge = (base, over) => {
+    const out = { ...base }
+    for (const [key, value] of Object.entries(over)) {
+      out[key] = isPlain(value) && isPlain(base[key]) ? deepMerge(base[key], value) : value
+    }
+    return out
+  }
+
+  const parentOf = (entity) => {
+    const base = entity.extends
+    if (typeof base !== 'string' || !base) return undefined
+    if (base.includes(':')) return registry.get(base)
+    const local = registry.get(`${entity.$pack}:${base}`)
+    if (local) return local
+    const candidates = byBareId.get(base)
+    return candidates?.[candidates.length - 1]
+  }
+
+  const resolve = (entity, trail) => {
+    if (merged.has(entity.$id)) return merged.get(entity.$id)
+    const parent = parentOf(entity)
+    if (!parent) {
+      if (entity.extends) {
+        throw new ContentError(`entity '${entity.id}' extends unknown template '${entity.extends}'`, entity.$where)
+      }
+      merged.set(entity.$id, entity)
+      return entity
+    }
+    if (trail.includes(entity.$id)) {
+      throw new ContentError(`'extends' cycle: ${[...trail, entity.$id].join(' -> ')}`, entity.$where)
+    }
+    const base = resolve(parent, [...trail, entity.$id])
+    const out = {
+      ...deepMerge(base, entity),
+      $pack: entity.$pack,
+      $id: entity.$id,
+      $where: entity.$where,
+      $base: base.$id,
+    }
+    merged.set(entity.$id, out)
+    return out
+  }
+
+  for (const entity of [...registry.values()]) resolve(entity, [])
+  for (const [key, entity] of merged) registry.set(key, entity)
+}
+
+/**
+ * Index choice nodes into one global flat namespace.
+ *
+ * A node id is the save-file key, so it must be globally unique and must not
+ * carry a pack prefix. Two surviving definitions of the same node id mean two
+ * packs disagree about what `picks['x']` means — that is a load error.
+ */
+function indexNodes(entity, nodeIndex, registry) {
+  const levels = entity.levels ?? []
+  if (!Array.isArray(levels)) {
+    throw new ContentError(`entity '${entity.$id}' levels must be an array`, entity.$where)
+  }
+
+  const byLevel = new Map()
+  for (const entry of levels) {
+    if (!entry || typeof entry.level !== 'number') {
+      throw new ContentError(`entity '${entity.$id}' has a level entry without a numeric level`, entity.$where)
+    }
+    const nodes = entry.nodes ?? []
+    if (!Array.isArray(nodes)) {
+      throw new ContentError(`entity '${entity.$id}' level ${entry.level} nodes must be an array`, entity.$where)
+    }
+    byLevel.set(entry.level, nodes.map((n) => annotateNode(n, entity, entry.level, nodeIndex)))
+  }
+  entity.$levelMap = byLevel
+}
+
+function annotateNode(node, entity, level, nodeIndex) {
+  if (!node || typeof node.id !== 'string' || !node.id) {
+    throw new ContentError(`entity '${entity.$id}' level ${level} has a node without an id`, entity.$where)
+  }
+  if (!NODE_KINDS.includes(node.kind)) {
+    throw new ContentError(
+      `node '${node.id}' has unknown kind '${node.kind}'; expected ${NODE_KINDS.join(', ')}`,
+      entity.$where,
+    )
+  }
+
+  const annotated = { ...node, $pack: entity.$pack, $def: entity.$id, $level: level }
+
+  if (node.kind === 'either') {
+    if (!Array.isArray(node.options) || node.options.length < 2) {
+      throw new ContentError(`either node '${node.id}' needs at least two options`, entity.$where)
+    }
+    const seen = new Set()
+    annotated.options = node.options.map((opt) => {
+      if (!opt || typeof opt.id !== 'string' || !opt.id) {
+        throw new ContentError(`either node '${node.id}' has an option without an id`, entity.$where)
+      }
+      if (opt.id.includes('/')) {
+        throw new ContentError(`either option id '${opt.id}' must not contain '/'; it is a save-file key segment`)
+      }
+      if (seen.has(opt.id)) throw new ContentError(`either node '${node.id}' repeats option '${opt.id}'`)
+      seen.add(opt.id)
+      if (!opt.node || typeof opt.node.kind !== 'string') {
+        throw new ContentError(`either option '${node.id}/${opt.id}' must carry a nested node`, entity.$where)
+      }
+      if (!NODE_KINDS.includes(opt.node.kind)) {
+        throw new ContentError(`either option '${node.id}/${opt.id}' has unknown kind '${opt.node.kind}'`)
+      }
+      if (opt.node.kind === 'either') {
+        throw new ContentError(
+          `either option '${node.id}/${opt.id}' nests another 'either'; ` +
+            `use one level of either and put the branch inside a choice`,
+        )
+      }
+      if (opt.label != null && typeof opt.label !== 'string') {
+        throw new ContentError(`either option '${node.id}/${opt.id}' has a non-string label`, entity.$where)
+      }
+      return {
+        id: opt.id,
+        label: opt.label ?? null,
+        node: { ...opt.node, label: opt.node.label ?? opt.label ?? null, $pack: entity.$pack, $def: entity.$id, $level: level },
+      }
+    })
+  }
+
+  if (nodeIndex.has(node.id)) {
+    const other = nodeIndex.get(node.id)
+    throw new ContentError(
+      `duplicate choice node id '${node.id}' defined in '${other.$def}' and '${entity.$id}'; ` +
+        `node ids are the save-file keys and must be globally unique`,
+      entity.$where,
+    )
+  }
+  nodeIndex.set(node.id, annotated)
+  return annotated
+}
+
+/**
+ * `requires: { subclass: battlemaster }` is sugar. Resolve it to an explicit
+ * `{ node, has }` pair so runtime evaluation has exactly one code path.
+ */
+function normalizeRequires(entity, nodeIndex) {
+  for (const [level, nodes] of entity.$levelMap) {
+    for (const node of nodes) {
+      if (!node.requires) continue
+      if (typeof node.requires.node === 'string' && typeof node.requires.has === 'string') continue
+      if (typeof node.requires.level === 'number') continue
+      if (node.requires.anyAbility) continue
+
+      const keys = Object.keys(node.requires)
+      if (keys.length !== 1) {
+        throw new ContentError(
+          `node '${node.id}' has an unrecognized requires clause; use '{ node: <id>, has: <option> }' ` +
+            `or the shorthand '{ subclass: <option> }'`,
+          entity.$where,
+        )
+      }
+      const [key, value] = [keys[0], node.requires[keys[0]]]
+      const target = [...entity.$levelMap.values()].flat().find((n) => n.kind === key)
+      if (!target) {
+        throw new ContentError(
+          `node '${node.id}' requires a '${key}' but '${entity.$id}' declares no '${key}' node`,
+          entity.$where,
+        )
+      }
+      node.requires = { node: target.id, has: value }
+      void level
+    }
+  }
+  void nodeIndex
+}
+
+// --------------------------------------------------------------------- content
+
+function byKindMap(registry) {
+  const map = new Map()
+  for (const entity of registry.values()) {
+    if (!map.has(entity.kind)) map.set(entity.kind, [])
+    map.get(entity.kind).push(entity)
+  }
+  return map
+}
+
+/**
+ * Every authoring pointer must resolve at load time — there is no agent in the
+ * loop to debug content later (§10.6).
+ */
+function validateNodeReferences(nodeIndex, registry, resolveRef, kinds) {
+  for (const node of nodeIndex.values()) {
+    if (typeof node.ref === 'string') {
+      if (!resolveRef(node.ref, node.$pack)) {
+        throw new ContentError(
+          `node '${node.id}' references ref '${node.ref}' which no pack defines`,
+          node.$def,
+        )
+      }
+    }
+
+    if (node.from === undefined) continue
+    if (typeof node.from === 'string') {
+      const list = resolveRef(node.from, node.$pack)
+      if (!list) {
+        throw new ContentError(
+          `node '${node.id}' takes its options from list '${node.from}', which no pack defines`,
+          node.$def,
+        )
+      }
+      if (!Array.isArray(list.items)) {
+        throw new ContentError(`list '${list.$id}' has no items array`, list.$where)
+      }
+      // List items may be entity refs or plain literal option ids (a vocabulary
+      // the author invented). Only categories are required to be entity-backed.
+      continue
+    }
+
+    if (typeof node.from === 'object' && typeof node.from.category === 'string') {
+      const category = node.from.category
+      if (BUILTIN_CATEGORIES[category]) continue
+      const entities = kinds.get(category) ?? []
+      if (entities.length === 0) {
+        throw new ContentError(
+          `node '${node.id}' takes options from category '${category}', which has no entities`,
+          node.$def,
+        )
+      }
+      continue
+    }
+
+    throw new ContentError(`node '${node.id}' has a malformed 'from' clause`, node.$def)
+  }
+}
+
+/**
+ * Optional narrowing on a `from` clause, so a level-1 slot only offers level-1
+ * spells. `level` is the only filter today; `max`/`min`/`exact` cover every
+ * list the content needs.
+ */
+/**
+ * Whether an entity should be offered. `deprecated` marks content that is kept
+ * only so existing saves keep resolving — a 5.1 subclass that the printed rules
+ * no longer contain, or a species name the current book replaced.
+ */
+const isVisible = (entity) => entity.deprecated !== true
+
+function matchesFilter(entity, from) {
+  // `class: wizard` keeps a pool to one class's list. A spell belongs to several
+  // (Magic Missile is Sorcerer and Wizard), so the entity carries `classes` and
+  // the filter asks whether the one being built is among them.
+  if (from.class) {
+    const owners = entity.classes ?? []
+    if (!owners.includes(from.class)) return false
+  }
+
+  // A weapon table is filtered by what the weapon *is*, not by name: a
+  // Barbarian's Weapon Mastery is "Simple or Martial Melee weapons", so the
+  // pick has to ask the same question the book does.
+  if (from.type) {
+    const want = Array.isArray(from.type) ? from.type : [from.type]
+    if (!want.includes(entity.type)) return false
+  }
+  if (from.weaponClass) {
+    const want = Array.isArray(from.weaponClass) ? from.weaponClass : [from.weaponClass]
+    if (!want.includes(entity.weaponClass)) return false
+  }
+
+  // A feat pool is usually one printed category: the Ability Score Improvement
+  // branch must not hand out a Fighting Style feat (those need the Fighting
+  // Style feature) or an Epic Boon (those need level 19+).
+  if (from.featCategory) {
+    const want = Array.isArray(from.featCategory) ? from.featCategory : [from.featCategory]
+    if (!want.includes(entity.category)) return false
+  }
+
+  const filter = from.level
+  if (filter == null) return true
+  const level = entity.level
+  if (typeof level !== 'number') return false
+  if (typeof filter === 'number') return level === filter
+  if (typeof filter.exact === 'number' && level !== filter.exact) return false
+  if (typeof filter.max === 'number' && level > filter.max) return false
+  if (typeof filter.min === 'number' && level < filter.min) return false
+  return true
+}
+
+function makeContent({ registry, nodeIndex, packs, byBareId, resolveRef }) {
+  const byKind = byKindMap(registry)
+
+  const content = {
+    packs,
+    kinds: byKind,
+    nodes: nodeIndex,
+
+    get(ref, fromPack) {
+      return resolveRef(ref, fromPack)
+    },
+
+    /**
+     * Every entity of a kind, in pack order.
+     *
+     * `deprecated` entities are older content kept so a save can still resolve
+     * a pick that points at them; they are not offered for new choices. Ask for
+     * them explicitly when you are auditing, never when you are building a
+     * picker.
+     */
+    list(kind, { includeDeprecated = false } = {}) {
+      const all = byKind.get(kind) ?? []
+      return includeDeprecated ? [...all] : all.filter(isVisible)
+    },
+
+    /**
+     * Option ids for a node's `from` clause.
+     *
+     * Category options use the bare entity id so saves stay readable and pack
+     * overrides keep working; list options use the authored list item verbatim.
+     */
+    optionsFor(node) {
+      const from = node.from
+      if (!from) return []
+      if (typeof from === 'string') {
+        const listEntity = resolveRef(from, node.$pack)
+        if (!listEntity) {
+          throw new ContentError(`node '${node.id}' references unknown list '${from}'`, node.$def)
+        }
+        if (!Array.isArray(listEntity.items)) {
+          throw new ContentError(`list '${listEntity.$id}' has no items array`, listEntity.$where)
+        }
+        return listEntity.items.map(String)
+      }
+      if (typeof from === 'object' && typeof from.category === 'string') {
+        const builtin = BUILTIN_CATEGORIES[from.category]
+        if (builtin) {
+          // `of: [str, dex, con]` narrows a built-in list to the abilities a
+          // background names — the choice is real, but only among its three.
+          return from.of ? builtin.filter((id) => from.of.includes(id)) : [...builtin]
+        }
+        const entities = (byKind.get(from.category) ?? [])
+          .filter(isVisible)
+          .filter((entity) => matchesFilter(entity, from))
+        const seen = new Set()
+        const out = []
+        for (const entity of entities) {
+          if (seen.has(entity.id)) {
+            const at = out.indexOf(entity.id)
+            out[at] = entity.id // last pack wins, same slot
+            continue
+          }
+          seen.add(entity.id)
+          out.push(entity.id)
+        }
+        return out
+      }
+      throw new ContentError(`node '${node.id}' has a malformed 'from' clause`, node.$def)
+    },
+
+    /** Resolve an option id to its entity, when the authoring made it one. */
+    optionEntity(optionId, fromPack) {
+      return resolveRef(optionId, fromPack)
+    },
+  }
+
+  return content
+}
+
+export { ContentError }

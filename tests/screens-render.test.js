@@ -1,0 +1,516 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { join } from 'node:path'
+
+/**
+ * Every screen must survive being built. A screen that throws mid-tree leaves
+ * the previous page on screen with dead buttons — the click "does nothing" and
+ * there is no error to see. This file renders them all with a DOM stub so that
+ * failure mode shows up here instead of in the browser.
+ */
+
+class El {
+  constructor() {
+    this.childNodes = []
+    const styleProps = {}
+    this.style = {
+      setProperty: (name, value) => { styleProps[name] = String(value) },
+      getPropertyValue: (name) => styleProps[name] ?? '',
+    }
+    this.dataset = {}
+    this.attrs = {}
+    this.className = ''
+    this.listeners = {}
+  }
+  append(...kids) { this.childNodes.push(...kids) }
+  setAttribute(name, value) { this.attrs[name] = value; if (name === 'value') this.value = value }
+  addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn) }
+  get textContent() {
+    return this.childNodes.map((c) => (c.nodeType === 3 ? c.data : c.textContent)).join('')
+  }
+  has(className) { return String(this.className).split(/\s+/).includes(className) }
+  findAll(pred, out = []) {
+    if (pred(this)) out.push(this)
+    for (const child of this.childNodes) if (child.findAll) child.findAll(pred, out)
+    return out
+  }
+  click() { for (const fn of this.listeners.click ?? []) return fn() }
+}
+
+class TextNode { constructor(data) { this.data = data; this.nodeType = 3 } }
+
+/** DocumentFragment, for markup built outside a wrapper element (dice marks). */
+class Frag extends El {
+  append(...kids) { this.childNodes.push(...kids.map((k) => (typeof k === 'string' ? new TextNode(k) : k))) }
+  get textContent() { return this.childNodes.map((c) => c.textContent ?? c.data ?? '').join('') }
+}
+
+globalThis.Node = El
+globalThis.document = {
+  createElement: () => new El(),
+  createTextNode: (text) => new TextNode(String(text)),
+  createDocumentFragment: () => new Frag(),
+}
+globalThis.location = { hash: '#/home' }
+
+const { loadContent } = await import('../dev/load.js')
+const { blankCharacter, fillChoices } = await import('../app/create.js')
+const { derive } = await import('../engine/derive.js')
+const { knownSpells } = await import('../engine/magic.js')
+const { renderNew } = await import('../app/screens/new.js')
+const { renderLeveling } = await import('../app/screens/leveling.js')
+const { renderInventory } = await import('../app/screens/inventory.js')
+const { renderSpellbook } = await import('../app/screens/spellbook.js')
+const { renderCharacter } = await import('../app/screens/character.js')
+
+const content = loadContent(join(import.meta.dirname, '..', 'packs'))
+
+function makeStore(overrides = {}) {
+  const saved = []
+  return {
+    content,
+    ui: {},
+    flash: null,
+    draft: null,
+    saved,
+    emit: () => {},
+    saveCharacter: async (doc) => { saved.push(doc) },
+    go: (route) => { route_ = route },
+    working: null,
+    ...overrides,
+  }
+}
+let route_ = null
+
+function created(level = 5) {
+  return fillChoices(blankCharacter(content, {
+    name: 'Vess',
+    classes: [{ classId: 'srd-5.1:fighter', level }],
+    speciesId: content.list('species')[0]?.$id,
+    backgroundId: content.list('background')[0]?.$id,
+    abilities: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 },
+  }), content)
+}
+
+const inspector = { element: new El(), show: () => {} }
+
+/** Screens return either a node or `{center, right}`; the tests want the node. */
+const rootOf = (view) => (Array.isArray(view) ? view[0] : (view?.center ?? view))
+
+test('screens: the creator renders and its Create button makes a character', async () => {
+  const store = makeStore()
+  assert.match(rootOf(renderNew(store)).textContent, /Create/)
+
+  // Typing a name sets the draft and re-renders, exactly as the field does.
+  store.draft.name = 'Vess'
+  const root = rootOf(renderNew(store))
+  const create = root.findAll((el) => el.has('btn--primary'))[0]
+  assert.ok(create, 'the primary button is the Create button')
+  await create.click()
+  assert.equal(store.saved.length, 1, 'a document was saved')
+  assert.equal(route_.name, 'character')
+  assert.equal(store.saved[0].items.length >= 7, true)
+})
+
+test('screens: the creator answers origin choices before the character exists', async () => {
+  const store = makeStore()
+  // pick the species whose ancestry needs answering
+  store.draft = null
+  renderNew(store)
+  store.draft.name = 'Rhogar'
+  store.draft.speciesId = 'srd-5.1:dragonborn'
+  store.draft.backgroundId = 'srd-5.1:acolyte'
+
+  const root = rootOf(renderNew(store))
+  assert.match(root.textContent, /Draconic Ancestry/, 'the ancestry node is on the creation page')
+  assert.match(root.textContent, /Ability Scores/, 'so is the background question')
+
+  // open the ancestry node and pick red
+  const nodeHead = root.findAll((el) => el.has('node') && el.listeners.click).find((el) => el.textContent.includes('Draconic Ancestry'))
+  assert.ok(nodeHead, 'the node row is clickable')
+  nodeHead.click()
+  const open = rootOf(renderNew(store))
+  const red = open.findAll((el) => el.has('opt') && el.textContent.includes('Red'))[0]
+  assert.ok(red, 'red is offered')
+  red.click()
+
+  const create = rootOf(renderNew(store)).findAll((el) => el.has('btn--primary'))[0]
+  await create.click()
+  const doc = store.saved.at(-1)
+  assert.deepEqual(doc.picks['dragonborn.l1.ancestry'], ['red'], 'the pick travels into the saved document')
+  assert.ok(doc.picks['acolyte.l1.ability'], 'and the background answer too')
+})
+
+test('screens: the creator refuses a nameless character without throwing', async () => {
+  const store = makeStore()
+  const view = renderNew(store)
+  const root = rootOf(view)
+  const create = root.findAll((el) => el.has('btn--primary'))[0]
+  await create.click()
+  assert.equal(store.saved.length, 0)
+  assert.match(String(store.flash), /name/i)
+})
+
+test('screens: both leveling tabs render for a real character', () => {
+  const doc = created()
+  const sheet = derive(doc, content)
+  for (const tab of ['classes', 'origin']) {
+    const store = makeStore()
+    store.ui.levelingTab = tab
+    const view = renderLeveling(store, doc, sheet, inspector)
+    assert.ok(rootOf(view).textContent.length > 40, `${tab} tab rendered`)
+  }
+})
+
+test('screens: the origin tab lists the kit by name, from the pack', () => {
+  const doc = created()
+  const store = makeStore()
+  store.ui.levelingTab = 'origin'
+  const text = rootOf(renderLeveling(store, doc, derive(doc, content), inspector)).textContent
+  assert.match(text, /Chain Mail/, 'kit items are named from content, not from a JS table')
+})
+
+test('screens: inventory renders for a real character', () => {
+  const doc = { ...created(), hp: { current: 30 } }
+  const view = renderInventory(makeStore(), doc, derive(doc, content), inspector)
+  assert.match(rootOf(view).textContent, /Equipment/)
+})
+
+test('screens: the spellbook is numbered slots plus a read-only action list', () => {
+  const doc = fillChoices(blankCharacter(content, {
+    name: 'Mira',
+    classes: [{ classId: 'srd-5.1:wizard', level: 5 }],
+    abilities: { str: 8, dex: 14, con: 13, int: 16, wis: 12, cha: 10 },
+  }), content, { cantrips: 'fire_bolt', spellbook: 'magic_missile', spellbook2: 'misty_step', spellbook3: 'fireball' })
+  // prepare one spell only, so the list below has a prepared and an unprepared
+  const withHp = { ...doc, hp: { current: 20 }, prepared: ['srd-5.1:magic_missile'] }
+  const sheet = derive(withHp, content)
+  const store = makeStore()
+  const root = rootOf(renderSpellbook(store, withHp, sheet, inspector))
+  const text = root.textContent
+
+  // one prepared pool with numbered slots, plus a fixed cantrip line
+  assert.match(text, /Spellbook/)
+  assert.match(text, /Prepared/)
+  assert.match(text, /Cantrips/)
+  assert.match(text, /Spell \d/, 'an empty preparation slot invites a choice')
+  assert.match(text, /\d+\/9 prepared/, 'the cap is the SRD 5.2.1 table value')
+
+  // the action list is grouped and carries the generic options
+  assert.match(text, /Actions/)
+  assert.match(text, /Generic actions/)
+  assert.match(text, /Dash/)
+
+  // nothing here casts: the sheet is not the session tracker
+  assert.equal(root.findAll((el) => el.has('spellrow__cast')).length, 0, 'no cast button anywhere on the sheet')
+  assert.equal(store.saved.length, 0, 'rendering spends nothing')
+
+  // every action row is an index entry: an icon and a name, no other columns
+  const actionRows = root.findAll((el) => el.has('actionrow'))
+  assert.ok(actionRows.length >= 10)
+  assert.ok(actionRows.every((row) => (row.listeners.click ?? []).length === 0), 'rows are listings, not buttons')
+  assert.ok(actionRows.every((row) => {
+    const texts = row.childNodes.filter((c) => c.className || c.nodeType === 3)
+    return texts.length === 2 || texts.length === 1, 'one glyph plus one label'
+  }), 'nothing else on the row')
+  // a wizard carries no weapons, so its rows are the generic list and spells
+  const labels = actionRows.map((row) => row.textContent)
+  assert.ok(labels.includes('Dash'), 'generic actions are listed by bare name')
+
+  // every known spell is in the list, prepared or not; the frame above is the
+  // loadout. Read the names off the sheet rather than hard-coding them: the pool
+  // is the whole printed Wizard list now, so which six spells a fresh book holds
+  // is the filler's business, not this test's.
+  for (const known of knownSpells(sheet)) {
+    assert.ok(labels.includes(known.spell.name), `'${known.spell.name}' is listed as something the character can do`)
+  }
+  // …and only spells on the wizard's own list: a pool filtered by class is the
+  // difference between "can do" and "wishes it could"
+  assert.ok(!labels.includes('Cure Wounds'), 'Cure Wounds is not a wizard spell')
+  assert.ok(!labels.includes('Guiding Bolt'), 'Guiding Bolt is not a wizard spell')
+  const unprepared = root.findAll((el) => el.has('actionrow--unprepared'))
+  assert.ok(unprepared.length >= 1, 'the not-prepared ones are marked')
+})
+
+test('screens: cantrips cannot be removed, prepared non-cantrips can', () => {
+  const doc = fillChoices(blankCharacter(content, {
+    name: 'Mira',
+    classes: [{ classId: 'srd-5.1:wizard', level: 3 }],
+    abilities: { str: 8, dex: 14, con: 13, int: 16, wis: 12, cha: 10 },
+  }), content, { cantrips: 'fire_bolt', spellbook: 'magic_missile' })
+  // a spellbook caster prepares from the book each day; the sheet shows what is
+  // readied now, so the test readies one spell the way the screen would
+  const readied = { ...doc, prepared: ['srd-5.1:magic_missile'] }
+  const sheet = derive(readied, content)
+  const store = makeStore()
+  const root = rootOf(renderSpellbook(store, readied, sheet, inspector))
+
+  const fixed = root.findAll((el) => el.has('slot__chip--fixed'))
+  assert.ok(fixed.length >= 3, 'cantrips are rendered as fixed chips')
+  assert.ok(fixed.every((chip) => !chip.findAll((el) => el.has('slot__drop')).length),
+    'no remove control on a fixed chip')
+
+  const removable = root.findAll((el) => el.has('slot__chip') && !el.has('slot__chip--fixed'))
+  assert.ok(removable.length >= 1, 'a prepared spell is removable')
+  const drops = removable.flatMap((chip) => chip.findAll((el) => el.has('slot__drop')))
+  assert.ok(drops.length >= 1)
+  drops[0].click()
+  assert.equal(store.saved.length, 1, 'unpreparing writes the document')
+})
+
+test('screens: a fighter sees actions, not spells', () => {
+  const doc = created()
+  const sheet = derive(doc, content)
+  const root = rootOf(renderSpellbook(makeStore(), doc, sheet, inspector))
+  const text = root.textContent
+  assert.match(text, /Generic actions/, 'weapon attacks are listed')
+  const rows = root.findAll((el) => el.has('actionrow')).map((row) => row.textContent)
+  // whole labels, never a truncated line
+  for (const name of ['Main hand attack', 'Second Wind', 'Action Surge']) {
+    assert.ok(rows.includes(name), `'${name}' stands on its own`)
+  }
+  assert.ok(!/Spell slot/.test(text), 'no spellbook frame without casting')
+})
+
+test('screens: origin has a description box that saves prose', async () => {
+  const doc = created()
+  const sheet = derive(doc, content)
+  const store = makeStore()
+  store.ui.levelingTab = 'origin'
+
+  const root = rootOf(renderLeveling(store, doc, sheet, inspector))
+  const box = root.findAll((el) => el.has('bio'))[0]
+  assert.ok(box, 'a description box exists on the Origin tab')
+
+  // typing then blurring writes the document
+  box.value = 'Raised by a mimic that thought it was my mother.'
+  box.listeners.input?.[0]?.({ target: box })
+  box.listeners.change?.[0]?.({ target: box })
+  assert.equal(store.saved.at(-1).bio, 'Raised by a mimic that thought it was my mother.')
+})
+
+test('screens: the creator carries a description into the new character', async () => {
+  const store = makeStore()
+  renderNew(store)
+  store.draft.name = 'Bram'
+  const box = rootOf(renderNew(store)).findAll((el) => el.has('bio'))[0]
+  assert.ok(box, 'the creator has a description box')
+  box.value = 'Owes a wizard three favours and one chicken.'
+  box.listeners.input?.[0]?.({ target: box })
+
+  const create = rootOf(renderNew(store)).findAll((el) => el.has('btn--primary'))[0]
+  await create.click()
+  assert.equal(store.saved.at(-1).bio, 'Owes a wizard three favours and one chicken.')
+})
+
+test('screens: a level with nothing to choose still lists what it grants', () => {
+  const doc = fillChoices(blankCharacter(content, {
+    name: 'Mira', classes: [{ classId: 'srd-5.1:wizard', level: 11 }],
+    abilities: { str: 8, dex: 14, con: 13, int: 16, wis: 12, cha: 10 },
+  }), content)
+  const store = makeStore()
+  store.ui.levelingTab = 'classes'
+  const root = rootOf(renderLeveling(store, doc, derive(doc, content), inspector))
+  const text = root.textContent
+
+  // level 11 gives a sixth-level slot and a prepared spell, and nothing to pick
+  assert.match(text, /Level 11/)
+  assert.match(text, /Spell slots/)
+  assert.match(text, /6th 1/, 'the new sixth-level slot is shown')
+
+  // those rows are inert: no click handler, hover only
+  const auto = root.findAll((el) => el.has('node--auto'))
+  assert.ok(auto.length >= 3, 'several automatic rows across the class')
+  assert.ok(auto.every((row) => (row.listeners.click ?? []).length === 0), 'nothing to click')
+  assert.ok(auto.every((row) => (row.listeners.mouseenter ?? []).length === 1), 'every one explains itself on hover')
+})
+
+test('screens: the description box is the last block on the Origin tab', () => {
+  const doc = created()
+  const store = makeStore()
+  store.ui.levelingTab = 'origin'
+  const root = rootOf(renderLeveling(store, doc, derive(doc, content), inspector))
+  const text = root.textContent
+  const bioAt = text.indexOf('Anything you like')
+  const kitAt = text.indexOf('Starting kit')
+  assert.ok(kitAt > 0 && bioAt > kitAt, 'description comes after the kit')
+  assert.ok(text.lastIndexOf('Description') > text.lastIndexOf('Skill proficiencies'))
+})
+
+test('screens: hovering a spell in the book shows the printed stat block', () => {
+  const doc = fillChoices(blankCharacter(content, {
+    name: 'Mira',
+    classes: [{ classId: 'srd-5.1:wizard', level: 5 }],
+    abilities: { str: 8, dex: 14, con: 13, int: 16, wis: 12, cha: 10 },
+  }), content, { cantrips: 'fire_bolt', spellbook: 'burning_hands', spellbook2: 'hold_person' })
+  // prepare only one, so the second spell's row has to say it is not ready
+  const day = { ...doc, prepared: ['srd-5.1:burning_hands'] }
+  const sheet = derive(day, content)
+  const seen = []
+  const capture = { element: new El(), show: (entry) => seen.push(entry) }
+  const root = rootOf(renderSpellbook(makeStore(), day, sheet, capture))
+
+  // the same card serves the prepared chip and the action row below it
+  const chip = root.findAll((el) => el.has('slot__chip') && !el.has('slot__chip--fixed')
+    && /Burning Hands/.test(el.textContent))[0]
+  assert.ok(chip, 'the prepared pool is where a levelled spell sits')
+  chip.listeners.mouseenter[0]()
+  const row = root.findAll((el) => el.has('actionrow') && el.textContent === 'Hold Person')[0]
+  row.listeners.mouseenter[0]()
+
+  const [burning, hold] = seen
+  assert.equal(burning.kicker, 'Level 1 Evocation')
+  assert.deepEqual(burning.statline.map((line) => line.label),
+    ['Casting Time', 'Range', 'Components', 'Duration'])
+  assert.equal(burning.statline[2].node.textContent, 'V, S', 'components reach the pane')
+  assert.deepEqual(burning.body.flatMap((p) => p.findAll((n) => n.has('dice')).map((n) => n.textContent)),
+    ['3d6', '1d6'], 'dice are marked, and only dice')
+
+  assert.equal(hold.statline[2].node.textContent, 'V, S, M (a straight piece of iron)')
+  assert.ok(hold.chips.includes('not prepared'), 'the row says whether today it is castable')
+})
+
+/** The character screen reads its document off the store, the way the router sets it. */
+function sheetStore(doc) {
+  return makeStore({ characterDocs: [doc], route: { id: doc.id } })
+}
+
+/** It returns [docbar, body]; the sheet is the body, not the title bar. */
+function frameOf(view) {
+  const parts = Array.isArray(view) ? view : [view]
+  return parts[parts.length - 1]
+}
+
+test('screens: the sheet lists the weapons whose mastery the character unlocked', () => {
+  const doc = created(5)
+  const sheet = derive(doc, content)
+  assert.ok(sheet.masteries.length > 0, 'a level 5 fighter has unlocked some')
+  const root = frameOf(renderCharacter(sheetStore(doc)))
+  const text = root.textContent
+  assert.match(text, /Weapon Mastery/)
+  for (const entry of sheet.masteries) {
+    assert.ok(text.includes(entry.name), `${entry.name} is on the sheet`)
+    assert.ok(text.includes(entry.mastery), `${entry.name} shows its property`)
+  }
+})
+
+test('screens: a species’ traits reach the sheet as traits', () => {
+  const doc = created(5)
+  const sheet = derive(doc, content)
+  const root = frameOf(renderCharacter(sheetStore(doc)))
+  const text = root.textContent
+  for (const trait of sheet.features.filter((f) => f.from === 'species')) {
+    assert.ok(text.includes(trait.name), `${trait.name} is listed`)
+  }
+})
+
+test('screens: a level-20 warlock renders with arcanum and epic boon rows', () => {
+  const doc = fillChoices(blankCharacter(content, {
+    name: 'Nyx',
+    classes: [{ classId: 'srd-5.1:warlock', level: 20 }],
+    abilities: { str: 8, dex: 14, con: 14, int: 10, wis: 10, cha: 17 },
+  }), content)
+  const sheet = derive(doc, content)
+  const root = frameOf(renderCharacter(sheetStore(doc)))
+  const text = root.textContent
+  assert.match(text, /Mystic Arcanum/)
+  assert.match(text, /Epic Boon/)
+  assert.equal(sheet.spellcasting.preparedCount, 15, 'the pact list, not the arcana')
+})
+
+test('screens: a level-20 cleric renders with its prepared picks and channel divinity', () => {
+  const doc = fillChoices(blankCharacter(content, {
+    name: 'Sera',
+    classes: [{ classId: 'srd-5.1:cleric', level: 20 }],
+    abilities: { str: 10, dex: 12, con: 13, int: 10, wis: 18, cha: 12 },
+  }), content)
+  const sheet = derive(doc, content)
+  const root = frameOf(renderCharacter(sheetStore(doc)))
+  assert.match(root.textContent, /Channel Divinity/)
+  assert.ok(sheet.resources.some((r) => r.id === 'channel_divinity' && r.max === 4))
+})
+
+test('screens: a warlock spellbook shows Pact Magic as its own pool, on a short rest', () => {
+  const doc = fillChoices(blankCharacter(content, {
+    name: 'Nyx',
+    classes: [{ classId: 'srd-5.1:warlock', level: 5 }],
+    abilities: { str: 8, dex: 14, con: 14, int: 10, wis: 10, cha: 17 },
+  }), content)
+  const sheet = derive(doc, content)
+  const root = rootOf(renderSpellbook(makeStore(), doc, sheet, inspector))
+  const text = root.textContent
+  assert.match(text, /pact 3: 2\/2 · short rest/, 'the pact row says its level, count and rest')
+  assert.doesNotMatch(text, /slots 1:/, 'and there is no ordinary ladder beside it')
+})
+
+test('screens: a multiclass caster prints one DC per class, not one for the character', () => {
+  const doc = fillChoices(blankCharacter(content, {
+    name: 'Split',
+    classes: [{ classId: 'srd-5.1:cleric', level: 3 }, { classId: 'srd-5.1:wizard', level: 3 }],
+    abilities: { str: 8, dex: 12, con: 12, int: 12, wis: 16, cha: 10 },
+  }), content)
+  const sheet = derive(doc, content)
+  const root = rootOf(renderSpellbook(makeStore(), doc, sheet, inspector))
+  const text = root.textContent
+  assert.equal(sheet.spellcasting.casterLevel, 6)
+  assert.match(text, /WIS DC \d+/, 'the Cleric\'s DC is labelled with its ability')
+  assert.match(text, /INT DC \d+/, 'so is the Wizard\'s')
+  assert.doesNotMatch(text, /save DC/, 'no single DC pretends to cover both')
+})
+
+test('screens: a warlock 5 / sorcerer 2 spellbook shows both pools at once', () => {
+  const doc = fillChoices(blankCharacter(content, {
+    name: 'Both',
+    classes: [{ classId: 'srd-5.1:warlock', level: 5 }, { classId: 'srd-5.1:sorcerer', level: 2 }],
+    abilities: { str: 8, dex: 14, con: 14, int: 10, wis: 10, cha: 17 },
+  }), content)
+  const sheet = derive(doc, content)
+  const root = rootOf(renderSpellbook(makeStore(), doc, sheet, inspector))
+  const text = root.textContent
+  assert.match(text, /slots 1: \d+\/\d+/, 'Sorcerer 2 gives level-1 slots')
+  assert.match(text, /pact 3: \d+\/\d+ · short rest/, 'Warlock 5 keeps its own level-3 pool')
+})
+
+test('screens: prepared spells are one row per class, each with its own cap', () => {
+  const doc = fillChoices(blankCharacter(content, {
+    name: 'Split',
+    classes: [{ classId: 'srd-5.1:cleric', level: 5 }, { classId: 'srd-5.1:wizard', level: 5 }],
+    abilities: { str: 8, dex: 12, con: 12, int: 16, wis: 16, cha: 10 },
+  }), content)
+  const sheet = derive(doc, content)
+  const root = rootOf(renderSpellbook(makeStore(), doc, sheet, inspector))
+  const text = root.textContent
+  assert.match(text, /Cleric/, 'the Cleric list is labelled')
+  assert.match(text, /Wizard/, 'so is the Wizard list')
+  assert.match(text, /\/18 prepared/, 'the header totals both caps')
+})
+
+test('screens: a single-class caster keeps one row and does not name its class', () => {
+  const doc = fillChoices(blankCharacter(content, {
+    name: 'Mira',
+    classes: [{ classId: 'srd-5.1:wizard', level: 5 }],
+    abilities: { str: 8, dex: 14, con: 13, int: 16, wis: 12, cha: 10 },
+  }), content)
+  const sheet = derive(doc, content)
+  const text = rootOf(renderSpellbook(makeStore(), doc, sheet, inspector)).textContent
+  assert.match(text, /Prepared/)
+  assert.doesNotMatch(text, /Wizard \d|WizardCleric/, 'no redundant class label on a one-class build')
+})
+
+test('screens: a spell past its class cap is marked, and the header counts it', () => {
+  const doc = fillChoices(blankCharacter(content, {
+    name: 'Over',
+    classes: [{ classId: 'srd-5.1:cleric', level: 1 }],
+    abilities: { str: 10, dex: 12, con: 12, int: 10, wis: 16, cha: 10 },
+  }), content)
+  const spells = content.list('spell')
+    .filter((spell) => spell.level === 1 && spell.classes.includes('cleric'))
+    .slice(0, 5)
+    .map((spell) => spell.$id)
+  const over = { ...doc, prepared: { 'srd-5.1:cleric': spells } }
+  const sheet = derive(over, content)
+  const root = rootOf(renderSpellbook(makeStore(), over, sheet, inspector))
+  assert.match(root.textContent, /4\/4 prepared · 1 over/)
+  const chips = root.findAll((el) => el.has('slot__chip--over'))
+  assert.equal(chips.length, 1, 'exactly the fifth chip is flagged')
+})

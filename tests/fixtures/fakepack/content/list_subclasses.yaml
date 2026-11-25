@@ -1,0 +1,6 @@
+id: tester_subclasses
+kind: list
+name: Tester Subclasses
+source: fixture
+license: CC0-1.0
+items: [tsub]

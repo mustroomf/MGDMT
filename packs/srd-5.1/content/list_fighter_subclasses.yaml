@@ -1,0 +1,8 @@
+id: fighter_subclasses
+kind: list
+name: Fighter Subclasses
+source: srd-5.1
+license: CC-BY-4.0
+# The printed SRD gives every class exactly one subclass. Battle Master and
+# Eldritch Knight are 5.1 entities kept for save compatibility.
+items: [champion]

@@ -1,0 +1,8 @@
+- id: fighting_styles
+  kind: list
+  name: Fighting Styles
+  source: srd-5.1
+  license: CC-BY-4.0
+  # SRD 5.2.1 prints exactly four Fighting Style feats. Dueling and Protection are
+  # 5.1; the entities stay for old saves to resolve, but they are not offered.
+  items: [archery, defense, great_weapon_fighting, two_weapon_fighting]

@@ -1,0 +1,18 @@
+id: tsub
+kind: subclass
+of: tester
+name: Test Sub
+source: fixture
+license: CC0-1.0
+
+levels:
+  - level: 3
+    nodes:
+      - id: tsub.l3.extra
+        kind: choice
+        from: tester_tricks
+        count: 1
+        group: tricks
+      - id: tsub.l3.flourish
+        kind: feature
+        ref: flourish

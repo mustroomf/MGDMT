@@ -1,0 +1,27 @@
+id: open_hand
+kind: subclass
+of: monk
+name: Warrior of the Open Hand
+source: srd-5.1
+license: CC-BY-4.0
+levels:
+  - level: 3
+    nodes:
+      - id: open_hand.l3.technique
+        kind: feature
+        ref: open_hand_technique
+  - level: 6
+    nodes:
+      - id: open_hand.l6.wholeness
+        kind: feature
+        ref: wholeness_of_body
+  - level: 11
+    nodes:
+      - id: open_hand.l11.fleet_step
+        kind: feature
+        ref: fleet_step
+  - level: 17
+    nodes:
+      - id: open_hand.l17.quivering_palm
+        kind: feature
+        ref: quivering_palm

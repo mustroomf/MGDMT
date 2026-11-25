@@ -1,0 +1,341 @@
+/**
+ * Schema constants and character validation.
+ *
+ * The proposal's §4 declares the document shape. Four things had to be added
+ * because §4 as written cannot store what §7 and §8 require — each is flagged
+ * below and in docs/DATA-MODEL.md.
+ */
+
+export const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha']
+
+export const SKILLS = [
+  'acrobatics', 'animal_handling', 'arcana', 'athletics', 'deception', 'history',
+  'insight', 'intimidation', 'investigation', 'medicine', 'nature', 'perception',
+  'performance', 'persuasion', 'religion', 'sleight_of_hand', 'stealth', 'survival',
+]
+
+export const RULESETS = ['5.1', '5.5']
+
+export const NODE_KINDS = ['feature', 'subclass', 'either', 'choice', 'grant']
+
+/** Provenance allowlist (§9). Anything outside this set is rejected at load. */
+export const SOURCE_ALLOWLIST = {
+  'srd-5.1': ['CC-BY-4.0'],
+  'srd-5.2': ['CC-BY-4.0'],
+  'original': ['CC0-1.0', 'MIT', 'CC-BY-4.0'],
+  'fixture': ['CC0-1.0'],
+}
+
+/** Built-in option categories that are not pack entities. */
+export const BUILTIN_CATEGORIES = {
+  ability: ABILITIES,
+  skill: SKILLS,
+}
+
+export class ContentError extends Error {
+  constructor(message, where) {
+    super(where ? `${message} (at ${where})` : message)
+    this.name = 'ContentError'
+    this.where = where
+  }
+}
+
+export class CharacterError extends Error {
+  constructor(message) {
+    super(message)
+    this.name = 'CharacterError'
+  }
+}
+
+/**
+ * Validate a Character document.
+ *
+ * `level` is kept as a stored field for readability but is redundant with
+ * `classes`. Redundancy is a desync risk, so it is asserted here rather than
+ * trusted: §4 says "choices are stored, everything else is derived", and a
+ * stored total that disagrees with its parts is a corrupt save, not a choice.
+ */
+/** Every slot a character can wear something in, in display order. */
+export const SLOTS = [
+  'main_hand', 'off_hand', 'main_hand_ranged', 'off_hand_ranged',
+  'illumination', 'amulet', 'ring1', 'ring2', 'head', 'back', 'torso', 'legs',
+  'misc',
+]
+
+/** Slots that hold more than one item. */
+export const MULTI_SLOTS = new Set(['misc'])
+
+export const COIN_KINDS = ['cp', 'sp', 'ep', 'gp', 'pp']
+
+export function defaultEquipped() {
+  const out = {}
+  for (const slot of SLOTS) out[slot] = MULTI_SLOTS.has(slot) ? [] : null
+  return out
+}
+
+/** Fill in anything a save from an earlier shape left out. */
+export function normalizeEquipped(equipped = {}) {
+  const out = defaultEquipped()
+  for (const [slot, value] of Object.entries(equipped ?? {})) {
+    if (!SLOTS.includes(slot)) continue
+    out[slot] = MULTI_SLOTS.has(slot)
+      ? (Array.isArray(value) ? value.filter((v) => typeof v === 'string') : [])
+      : (typeof value === 'string' ? value : null)
+  }
+  return out
+}
+
+export function validateCharacter(c, content, opts = {}) {
+  if (!c || typeof c !== 'object') throw new CharacterError('character must be an object')
+  if (!c.id) throw new CharacterError('character.id is required')
+  if (!c.name) throw new CharacterError('character.name is required')
+  if (c.bio != null && typeof c.bio !== 'string') {
+    throw new CharacterError('character.bio must be a string when present')
+  }
+  if (typeof c.bio === 'string' && c.bio.length > 8000) {
+    throw new CharacterError('character.bio is capped at 8000 characters')
+  }
+  if (!RULESETS.includes(c.ruleset)) {
+    throw new CharacterError(`character.ruleset must be one of ${RULESETS.join(', ')}; got '${c.ruleset}'`)
+  }
+
+  if (!Array.isArray(c.classes) || c.classes.length === 0) {
+    throw new CharacterError('character.classes must be a non-empty array')
+  }
+
+  const seen = new Set()
+  for (const entry of c.classes) {
+    if (!entry || typeof entry.classId !== 'string') {
+      throw new CharacterError('every class entry needs a classId')
+    }
+    if (seen.has(entry.classId)) throw new CharacterError(`class '${entry.classId}' listed twice`)
+    seen.add(entry.classId)
+    if (!Number.isInteger(entry.level) || entry.level < 1 || entry.level > 20) {
+      throw new CharacterError(`class '${entry.classId}' level must be an integer 1..20`)
+    }
+    if (content && !content.get(entry.classId)) {
+      throw new CharacterError(`unknown class '${entry.classId}'`)
+    }
+  }
+
+  const total = c.classes.reduce((n, e) => n + e.level, 0)
+
+  // `level` is the budget, `total` is what has been placed in classes. With
+  // `spare: true` the budget may sit above the total — that is the editing
+  // state you get from lowering a class to move the level elsewhere. It must
+  // derive and render; it just is not a finished character.
+  if (opts.spare) {
+    if (!Number.isInteger(c.level) || c.level < total || c.level > 20) {
+      throw new CharacterError(
+        `character.level ${c.level} must be between placed levels ${total} and 20`)
+    }
+  } else if (c.level !== total) {
+    throw new CharacterError(`character.level ${c.level} does not match class levels total ${total}`)
+  }
+  if (total < 1 || total > 20) {
+    throw new CharacterError(`total level must be 1..20; got ${total}`)
+  }
+
+  // `config.multiclassing` is a *report*, not a permission: a character with two
+  // classes is multiclassing by definition. Keeping it as a gate meant every
+  // add-class mutation had to remember to flip it, and one forgot, so the second
+  // class always failed validation. Derived here, written by `saveCharacter`.
+
+  if (!c.abilities || typeof c.abilities !== 'object') {
+    throw new CharacterError('character.abilities is required (base scores, before modifiers)')
+  }
+  for (const key of Object.keys(c.abilities)) {
+    if (!ABILITIES.includes(key)) throw new CharacterError(`unknown ability '${key}'`)
+    const v = c.abilities[key]
+    if (!Number.isInteger(v) || v < 1 || v > 30) {
+      throw new CharacterError(`ability '${key}' must be an integer 1..30; got ${v}`)
+    }
+  }
+  for (const key of ABILITIES) {
+    if (typeof c.abilities[key] !== 'number') {
+      throw new CharacterError(`ability '${key}' is missing from character.abilities`)
+    }
+  }
+
+  if (c.picks !== undefined && (typeof c.picks !== 'object' || c.picks === null)) {
+    throw new CharacterError('character.picks must be an object')
+  }
+  for (const [nodeId, opts] of Object.entries(c.picks ?? {})) {
+    if (!Array.isArray(opts) || opts.some((o) => typeof o !== 'string')) {
+      throw new CharacterError(`picks['${nodeId}'] must be an array of strings`)
+    }
+  }
+
+  if (c.items !== undefined && !Array.isArray(c.items)) {
+    throw new CharacterError('character.items must be an array')
+  }
+  const uids = new Set()
+  for (const item of c.items ?? []) {
+    if (!item || typeof item !== 'object') throw new CharacterError('every item must be an object')
+    if (typeof item.uid !== 'string' || !item.uid) throw new CharacterError('every item needs a uid')
+    if (typeof item.itemId !== 'string' || !item.itemId) {
+      throw new CharacterError(`item '${item.uid}' needs an itemId`)
+    }
+    if (uids.has(item.uid)) throw new CharacterError(`duplicate item uid '${item.uid}'`)
+    uids.add(item.uid)
+    if (!Number.isInteger(item.qty) || item.qty < 1) {
+      throw new CharacterError(`item '${item.uid}' qty must be an integer >= 1`)
+    }
+    if (content && !content.get(item.itemId)) {
+      throw new CharacterError(`unknown item '${item.itemId}'`)
+    }
+  }
+
+  if (c.equipped !== undefined && (typeof c.equipped !== 'object' || c.equipped === null)) {
+    throw new CharacterError('character.equipped must be an object')
+  }
+  for (const [slot, value] of Object.entries(c.equipped ?? {})) {
+    if (!SLOTS.includes(slot)) throw new CharacterError(`unknown equipment slot '${slot}'`)
+    const values = MULTI_SLOTS.has(slot) ? value : [value]
+    if (MULTI_SLOTS.has(slot) && !Array.isArray(value)) {
+      throw new CharacterError(`equipped.${slot} must be an array`)
+    }
+    if (!MULTI_SLOTS.has(slot) && value !== null && typeof value !== 'string') {
+      throw new CharacterError(`equipped.${slot} must be an item uid or null`)
+    }
+    for (const uid of values) {
+      if (uid === null) continue
+      if (!uids.has(uid)) throw new CharacterError(`equipped.${slot} refers to '${uid}', which is not carried`)
+    }
+  }
+  if (new Set(c.equipped?.misc ?? []).size !== (c.equipped?.misc ?? []).length) {
+    throw new CharacterError('equipped.misc lists an item twice')
+  }
+
+  if (c.coins !== undefined) {
+    if (typeof c.coins !== 'object' || c.coins === null) throw new CharacterError('character.coins must be an object')
+    for (const [kind, amount] of Object.entries(c.coins)) {
+      if (!COIN_KINDS.includes(kind)) throw new CharacterError(`unknown coin '${kind}'`)
+      if (!Number.isInteger(amount) || amount < 0) {
+        throw new CharacterError(`coins.${kind} must be an integer >= 0`)
+      }
+    }
+  }
+
+  if (c.hp !== undefined) {
+    if (typeof c.hp !== 'object' || c.hp === null) throw new CharacterError('character.hp must be an object')
+    if (!Number.isInteger(c.hp.current) || c.hp.current < 0 || c.hp.current > 9999) {
+      throw new CharacterError('character.hp.current must be an integer 0..9999')
+    }
+    // The SRD lets a table take the fixed number or roll; this is the door for
+    // "I rolled it, here is the total". Optional, so the derived number is the
+    // default and nothing is stored twice by accident.
+    if (c.hp.max !== undefined) {
+      if (!Number.isInteger(c.hp.max) || c.hp.max < 1 || c.hp.max > 9999) {
+        throw new CharacterError('character.hp.max must be an integer 1..9999')
+      }
+    }
+  }
+  if (c.log !== undefined && !Array.isArray(c.log)) throw new CharacterError('character.log must be an array')
+
+  // Prepared spells are per class (SRD 5.2.1, Multiclassing → Spellcasting):
+  // `{ classId: [spellId] }`. A flat array is the pre-5.1 shape and still loads —
+  // `preparedByClass` attributes each spell to the class that prints it.
+  if (c.prepared !== undefined) {
+    if (Array.isArray(c.prepared)) {
+      for (const id of c.prepared) {
+        if (typeof id !== 'string') throw new CharacterError('every prepared spell needs an id')
+      }
+      if (new Set(c.prepared).size !== c.prepared.length) {
+        throw new CharacterError('character.prepared lists a spell twice')
+      }
+    } else if (c.prepared && typeof c.prepared === 'object') {
+      const classIds = new Set((c.classes ?? []).map((entry) => entry.classId))
+      for (const [classId, ids] of Object.entries(c.prepared)) {
+        if (!classIds.has(classId)) {
+          throw new CharacterError(`character.prepared names '${classId}', which is not one of its classes`)
+        }
+        if (!Array.isArray(ids)) {
+          throw new CharacterError(`character.prepared.${classId} must be an array`)
+        }
+        for (const id of ids) {
+          if (typeof id !== 'string') {
+            throw new CharacterError(`character.prepared.${classId} must hold spell ids`)
+          }
+        }
+        if (new Set(ids).size !== ids.length) {
+          throw new CharacterError(`character.prepared.${classId} lists a spell twice`)
+        }
+      }
+    } else {
+      throw new CharacterError('character.prepared must be an array or a class map')
+    }
+  }
+  if (c.slotsSpent !== undefined) {
+    if (typeof c.slotsSpent !== 'object' || c.slotsSpent === null) {
+      throw new CharacterError('character.slotsSpent must be an object')
+    }
+    for (const [level, count] of Object.entries(c.slotsSpent)) {
+      if (!/^[0-9]+$/.test(level)) throw new CharacterError(`slotsSpent key '${level}' is not a spell level`)
+      if (!Number.isInteger(count) || count < 0) {
+        throw new CharacterError(`slotsSpent.${level} must be an integer >= 0`)
+      }
+    }
+  }
+  // Custom pools: the action-economy extension point. A pool is one spendable
+  // counter with the same `max` expressions a class resource uses, so a table
+  // can add a house-rule track without the engine learning about it.
+  if (c.pools !== undefined) {
+    if (!Array.isArray(c.pools)) throw new CharacterError('character.pools must be an array')
+    const seen = new Set()
+    for (const entry of c.pools) {
+      if (!entry || typeof entry.id !== 'string' || !entry.id) {
+        throw new CharacterError('every pool needs an id')
+      }
+      if (seen.has(entry.id)) throw new CharacterError(`pool '${entry.id}' listed twice`)
+      seen.add(entry.id)
+      if (entry.name !== undefined && typeof entry.name !== 'string') {
+        throw new CharacterError(`pool '${entry.id}' name must be a string`)
+      }
+      const max = entry.max
+      const shapeOk = typeof max === 'number'
+        || (max && typeof max === 'object' && ['flat', 'mod', 'perLevel'].some((key) => key in max))
+      if (!shapeOk) throw new CharacterError(`pool '${entry.id}' max must be a number or an expression`)
+      if (entry.reset !== undefined && !['short_rest', 'long_rest'].includes(entry.reset)) {
+        throw new CharacterError(`pool '${entry.id}' reset must be short_rest or long_rest`)
+      }
+      const unit = entry.unit ?? 'use'
+      if (!['use', 'slot'].includes(unit)) {
+        throw new CharacterError(`pool '${entry.id}' unit must be use or slot`)
+      }
+      if (unit === 'slot' && !(Number.isInteger(entry.level) && entry.level >= 1 && entry.level <= 9)) {
+        throw new CharacterError(`pool '${entry.id}' is a slot pool, so it needs a level 1..9`)
+      }
+    }
+  }
+  // Pact Magic is spent from its own counter: a Warlock's two level-3 slots are
+  // not "level 3 slots" in the Spellcasting ladder, and adding them to
+  // `slotsSpent` would let a Sorcerer's pool pay for them and vice versa.
+  if (c.pactSpent !== undefined) {
+    if (!Number.isInteger(c.pactSpent) || c.pactSpent < 0) {
+      throw new CharacterError('character.pactSpent must be an integer >= 0')
+    }
+  }
+  if (c.conditions !== undefined) {
+    if (!Array.isArray(c.conditions)) throw new CharacterError('character.conditions must be an array')
+    for (const entry of c.conditions) {
+      if (!entry || typeof entry.id !== 'string') throw new CharacterError('every condition needs an id')
+    }
+  }
+
+  return c
+}
+
+/** Normalize a loaded save: JSON turns numeric overlay keys into strings. */
+export function normalizeOverlay(overlay = {}) {
+  const slotsSpent = {}
+  for (const [k, v] of Object.entries(overlay.slotsSpent ?? {})) {
+    slotsSpent[Number(k)] = Number(v)
+  }
+  return {
+    damageTaken: Number(overlay.damageTaken ?? 0),
+    slotsSpent,
+    resources: { ...(overlay.resources ?? {}) },
+    conditions: Array.isArray(overlay.conditions) ? overlay.conditions.map((x) => ({ ...x })) : [],
+  }
+}

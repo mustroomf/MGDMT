@@ -1,0 +1,7 @@
+id: probe
+kind: species
+name: Probe
+source: fixture
+license: CC0-1.0
+effects: { senses: { darkvision: 60 } }
+description: A test species with darkvision 60.

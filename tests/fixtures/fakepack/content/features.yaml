@@ -1,0 +1,18 @@
+- id: talent
+  kind: feature
+  name: Talent
+  source: fixture
+  license: CC0-1.0
+  description: Nothing to decide here.
+- id: flourish
+  kind: feature
+  name: Flourish
+  source: fixture
+  license: CC0-1.0
+  description: A subclass feature.
+- id: probesight
+  kind: feature
+  name: Probe Sight
+  source: fixture
+  license: CC0-1.0
+  description: Grants darkvision.

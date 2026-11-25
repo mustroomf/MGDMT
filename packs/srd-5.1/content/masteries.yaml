@@ -1,0 +1,99 @@
+# Weapon mastery properties, SRD 5.2.1.
+#
+# Every weapon prints exactly one of these eight. A character can use the
+# property only if a feature unlocks it for that kind of weapon, so the entity
+# is data about the weapon, and the character's pick decides whether it is live.
+# `summary` is what the sheet shows beside a wielded weapon; `description` is
+# the printed rule, kept whole because the table reads it mid-attack.
+
+- id: cleave
+  kind: mastery
+  name: Cleave
+  source: srd-5.1
+  license: CC-BY-4.0
+  summary: On a hit, swing once more at a second creature within 5 feet.
+  description: >
+    If you hit a creature with a melee attack roll using this weapon, you can
+    make a melee attack roll with the weapon against a second creature within 5
+    feet of the first that is also within your reach. On a hit, the second
+    creature takes the weapon's damage, but don't add your ability modifier to
+    that damage unless that modifier is negative. You can make this extra attack
+    only once per turn.
+
+- id: graze
+  kind: mastery
+  name: Graze
+  source: srd-5.1
+  license: CC-BY-4.0
+  summary: A miss still deals your ability modifier in the weapon's damage type.
+  description: >
+    If your attack roll with this weapon misses a creature, you can deal damage
+    to that creature equal to the ability modifier you used to make the attack
+    roll. This damage is the same type dealt by the weapon, and the damage can be
+    increased only by increasing the ability modifier.
+
+- id: nick
+  kind: mastery
+  name: Nick
+  source: srd-5.1
+  license: CC-BY-4.0
+  summary: The extra Light attack folds into the Attack action.
+  description: >
+    When you make the extra attack of the Light property, you can make it as part
+    of the Attack action instead of as a Bonus Action. You can make this extra
+    attack only once per turn.
+
+- id: push
+  kind: mastery
+  name: Push
+  source: srd-5.1
+  license: CC-BY-4.0
+  summary: Shove the target 10 feet straight away from you.
+  description: >
+    If you hit a creature with this weapon, you can push the creature up to 10
+    feet straight away from yourself if it is Large or smaller.
+
+- id: sap
+  kind: mastery
+  name: Sap
+  source: srd-5.1
+  license: CC-BY-4.0
+  summary: The target has Disadvantage on its next attack roll.
+  description: >
+    If you hit a creature with this weapon, that creature has Disadvantage on its
+    next attack roll before the start of your next turn.
+
+- id: slow
+  kind: mastery
+  name: Slow
+  source: srd-5.1
+  license: CC-BY-4.0
+  summary: Cut the target's Speed by 10 feet until your next turn starts.
+  description: >
+    If you hit a creature with this weapon and deal damage to it, you can reduce
+    its Speed by 10 feet until the start of your next turn. If the creature is
+    hit more than once by weapons that have this property, the Speed reduction
+    doesn't exceed 10 feet.
+
+- id: topple
+  kind: mastery
+  name: Topple
+  source: srd-5.1
+  license: CC-BY-4.0
+  summary: Constitution save or the target falls Prone.
+  description: >
+    If you hit a creature with this weapon, you can force the creature to make a
+    Constitution saving throw (DC 8 plus the ability modifier used to make the
+    attack roll and your Proficiency Bonus). On a failed save, the creature has
+    the Prone condition.
+
+- id: vex
+  kind: mastery
+  name: Vex
+  source: srd-5.1
+  license: CC-BY-4.0
+  summary: Advantage on your next attack roll against the target.
+  description: >
+    If you hit a creature with this weapon and deal damage to the creature, you
+    have Advantage on your next attack roll against that creature before the end
+    of your next turn.

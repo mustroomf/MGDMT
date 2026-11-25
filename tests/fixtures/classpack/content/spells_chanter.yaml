@@ -1,0 +1,82 @@
+- id: chime
+  kind: spell
+  name: Chime
+  school: evocation
+  level: 0
+  source: fixture
+  license: CC0-1.0
+  classes: [chanter]
+  castingTime: Action
+  range: 60 feet
+  components: { v: true, s: true }
+  concentration: false
+  duration: { unit: instant }
+  damage: { dice: 1d6, type: thunder }
+  entries:
+    - A ringing note deals 1d6 Thunder damage.
+
+- id: hum
+  kind: spell
+  name: Hum
+  school: enchantment
+  level: 0
+  source: fixture
+  license: CC0-1.0
+  classes: [chanter]
+  castingTime: Action
+  range: 30 feet
+  components: { v: true }
+  concentration: false
+  duration: { amount: 1, unit: minute }
+  entries:
+    - A steady hum distracts one creature.
+
+- id: call
+  kind: spell
+  name: Call
+  school: divination
+  level: 1
+  source: fixture
+  license: CC0-1.0
+  classes: [chanter]
+  castingTime: Action
+  range: 30 feet
+  components: { v: true, s: true }
+  concentration: false
+  duration: { unit: instant }
+  entries:
+    - You call a name and it answers.
+
+- id: verse
+  kind: spell
+  name: Verse
+  school: enchantment
+  level: 1
+  source: fixture
+  license: CC0-1.0
+  classes: [chanter]
+  castingTime: Action
+  range: 60 feet
+  components: { v: true }
+  concentration: true
+  duration: { amount: 1, unit: minute, upTo: true }
+  entries:
+    - Words hold a creature's attention.
+
+# Not on the chanter list: the pool must exclude it.
+- id: outsider_bolt
+  kind: spell
+  name: Outsider Bolt
+  school: evocation
+  level: 1
+  source: fixture
+  license: CC0-1.0
+  classes: [wizard]
+  castingTime: Action
+  range: 120 feet
+  components: { v: true, s: true }
+  concentration: false
+  duration: { unit: instant }
+  damage: { dice: 1d10, type: force }
+  entries:
+    - A bolt of force.

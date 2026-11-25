@@ -1,0 +1,22 @@
+- id: deep_sight
+  kind: feat
+  name: Deep Sight
+  source: fixture
+  license: CC0-1.0
+  effects: { senses: { darkvision: 120 } }
+  description: Your darkvision becomes 120 feet.
+- id: far_sight
+  kind: feat
+  name: Far Sight
+  source: fixture
+  license: CC0-1.0
+  effects: { senses: { darkvisionBonus: 30 } }
+  description: Your darkvision range increases by 30 feet.
+- id: adaptable
+  kind: feat
+  name: Adaptable
+  source: fixture
+  license: CC0-1.0
+  repeatable: true
+  effects: { senses: { darkvisionBonus: 10 } }
+  description: Repeatable — you may take this feat more than once.

@@ -1,0 +1,275 @@
+id: barbarian
+kind: class
+name: Barbarian
+source: srd-5.1
+license: CC-BY-4.0
+hitDie: 12
+saves: [str, con]
+primaryAbility: [str]
+# 10 + Dex + Con while not wearing armour. The trait replaces the base, so
+# derive() takes it before the sum instead of adding to it.
+unarmoredDefense: con
+
+attackCount: { 1: 1, 5: 2 }
+
+# Rage: the "Rages" column. One use comes back on a Short Rest, all of them on a
+# Long Rest — the pool here is the long-rest reading, which is what the sheet
+# counts.
+resources:
+  - id: rage
+    name: Rage
+    max: { 1: 2, 3: 3, 6: 4, 12: 5, 17: 6 }
+    reset: long_rest
+
+levels:
+  - level: 1
+    nodes:
+      - id: barbarian.l1.skills
+        kind: grant
+        from:
+          category: skill
+          of: [animal_handling, athletics, intimidation, nature, perception, survival]
+        count: 2
+        label: Skill proficiencies
+      - id: barbarian.l1.rage
+        kind: feature
+        ref: rage
+      - id: barbarian.l1.unarmored_defense
+        kind: feature
+        ref: unarmored_defense
+      - id: barbarian.l1.weapon_mastery
+        kind: feature
+        ref: weapon_mastery
+      # how many kinds of weapon the class unlocks; the weapon itself
+      # carries the property (see masteries.yaml).
+      - id: barbarian.l1.mastery
+        kind: grant
+        group: weapon_mastery
+        from: { category: item, type: weapon, weaponClass: [simple_melee, martial_melee] }
+        count: 2
+        label: Weapon Mastery
+
+  - level: 2
+    nodes:
+      - id: barbarian.l2.danger_sense
+        kind: feature
+        ref: danger_sense
+      - id: barbarian.l2.reckless_attack
+        kind: feature
+        ref: reckless_attack
+
+  - level: 3
+    nodes:
+      - id: barbarian.l3.subclass
+        kind: subclass
+        from: barbarian_subclasses
+        count: 1
+        label: Primal Path
+      - id: barbarian.l3.primal_knowledge
+        kind: feature
+        ref: primal_knowledge
+
+  - level: 4
+    nodes:
+      - id: barbarian.l4.asi
+        kind: either
+        label: Feat
+        options:
+          # the printed feat: +2 to one score, +1 to two, or another feat
+          - id: plus_two
+            label: +2 to one ability
+            node:
+              kind: choice
+              label: Ability +2
+              from: { category: ability }
+              count: 1
+              apply: { to: ability, amount: 2, max: 20 }
+          - id: two_ones
+            label: +1 to two abilities
+            node:
+              kind: choice
+              label: Ability +1 ×2
+              from: { category: ability }
+              count: 2
+              apply: { to: ability, amount: 1, max: 20 }
+          - id: feat
+            label: Choose a feat
+            node:
+              kind: grant
+              label: Feat
+              from: { category: feat, featCategory: [origin, general] }
+              count: 1
+      - id: barbarian.l4.mastery
+        kind: grant
+        group: weapon_mastery
+        from: { category: item, type: weapon, weaponClass: [simple_melee, martial_melee] }
+        count: 1
+        label: Weapon Mastery
+
+  - level: 5
+    nodes:
+      - id: barbarian.l5.extra_attack
+        kind: feature
+        ref: extra_attack
+      - id: barbarian.l5.fast_movement
+        kind: feature
+        ref: fast_movement
+
+  - level: 7
+    nodes:
+      - id: barbarian.l7.feral_instinct
+        kind: feature
+        ref: feral_instinct
+      - id: barbarian.l7.instinctive_pounce
+        kind: feature
+        ref: instinctive_pounce
+
+  - level: 8
+    nodes:
+      - id: barbarian.l8.asi
+        kind: either
+        label: Feat
+        options:
+          # the printed feat: +2 to one score, +1 to two, or another feat
+          - id: plus_two
+            label: +2 to one ability
+            node:
+              kind: choice
+              label: Ability +2
+              from: { category: ability }
+              count: 1
+              apply: { to: ability, amount: 2, max: 20 }
+          - id: two_ones
+            label: +1 to two abilities
+            node:
+              kind: choice
+              label: Ability +1 ×2
+              from: { category: ability }
+              count: 2
+              apply: { to: ability, amount: 1, max: 20 }
+          - id: feat
+            label: Choose a feat
+            node:
+              kind: grant
+              label: Feat
+              from: { category: feat, featCategory: [origin, general] }
+              count: 1
+  - level: 9
+    nodes:
+      - id: barbarian.l9.brutal_strike
+        kind: feature
+        ref: brutal_strike
+
+  - level: 10
+    nodes:
+      # how many kinds of weapon the class unlocks; the weapon itself
+      # carries the property (see masteries.yaml).
+      - id: barbarian.l10.mastery
+        kind: grant
+        group: weapon_mastery
+        from: { category: item, type: weapon, weaponClass: [simple_melee, martial_melee] }
+        count: 1
+        label: Weapon Mastery
+  - level: 11
+    nodes:
+      - id: barbarian.l11.relentless_rage
+        kind: feature
+        ref: relentless_rage
+
+  - level: 12
+    nodes:
+      - id: barbarian.l12.asi
+        kind: either
+        label: Feat
+        options:
+          # the printed feat: +2 to one score, +1 to two, or another feat
+          - id: plus_two
+            label: +2 to one ability
+            node:
+              kind: choice
+              label: Ability +2
+              from: { category: ability }
+              count: 1
+              apply: { to: ability, amount: 2, max: 20 }
+          - id: two_ones
+            label: +1 to two abilities
+            node:
+              kind: choice
+              label: Ability +1 ×2
+              from: { category: ability }
+              count: 2
+              apply: { to: ability, amount: 1, max: 20 }
+          - id: feat
+            label: Choose a feat
+            node:
+              kind: grant
+              label: Feat
+              from: { category: feat, featCategory: [origin, general] }
+              count: 1
+  - level: 13
+    nodes:
+      - id: barbarian.l13.improved_brutal_strike
+        kind: feature
+        ref: improved_brutal_strike
+
+  - level: 15
+    nodes:
+      - id: barbarian.l15.persistent_rage
+        kind: feature
+        ref: persistent_rage
+
+  - level: 16
+    nodes:
+      - id: barbarian.l16.asi
+        kind: either
+        label: Feat
+        options:
+          # the printed feat: +2 to one score, +1 to two, or another feat
+          - id: plus_two
+            label: +2 to one ability
+            node:
+              kind: choice
+              label: Ability +2
+              from: { category: ability }
+              count: 1
+              apply: { to: ability, amount: 2, max: 20 }
+          - id: two_ones
+            label: +1 to two abilities
+            node:
+              kind: choice
+              label: Ability +1 ×2
+              from: { category: ability }
+              count: 2
+              apply: { to: ability, amount: 1, max: 20 }
+          - id: feat
+            label: Choose a feat
+            node:
+              kind: grant
+              label: Feat
+              from: { category: feat, featCategory: [origin, general] }
+              count: 1
+  - level: 17
+    nodes:
+      - id: barbarian.l17.improved_brutal_strike
+        kind: feature
+        ref: improved_brutal_strike_2
+
+  - level: 18
+    nodes:
+      - id: barbarian.l18.indomitable_might
+        kind: feature
+        ref: indomitable_might
+
+  - level: 19
+    nodes:
+      - id: barbarian.l19.epic_boon
+        kind: choice
+        from: epic_boons
+        count: 1
+        label: Epic Boon
+
+  - level: 20
+    nodes:
+      - id: barbarian.l20.primal_champion
+        kind: feature
+        ref: primal_champion

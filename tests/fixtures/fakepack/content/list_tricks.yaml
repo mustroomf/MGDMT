@@ -1,0 +1,6 @@
+id: tester_tricks
+kind: list
+name: Tester Tricks
+source: fixture
+license: CC0-1.0
+items: [alpha, beta, gamma, delta]

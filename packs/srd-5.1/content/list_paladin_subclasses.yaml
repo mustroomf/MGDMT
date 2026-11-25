@@ -1,0 +1,6 @@
+- id: paladin_subclasses
+  kind: list
+  name: Paladin Subclasses
+  source: srd-5.1
+  license: CC-BY-4.0
+  items: [devotion]

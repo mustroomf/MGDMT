@@ -1,0 +1,48 @@
+id: battlemaster
+kind: subclass
+of: fighter
+name: Battle Master
+source: srd-5.1
+license: CC-BY-4.0
+# SRD 5.1 content: this SRD prints one subclass per class, and this is not
+# it. Kept so a saved pick still resolves, never offered for a new choice.
+edition: '5.1'
+deprecated: true
+
+levels:
+  - level: 3
+    nodes:
+      - id: battlemaster.l3.maneuvers
+        kind: choice
+        from: battlemaster_maneuvers
+        count: 3
+      - id: battlemaster.l3.student_of_war
+        kind: feature
+        ref: student_of_war
+  - level: 7
+    nodes:
+      - id: battlemaster.l7.maneuvers
+        kind: choice
+        from: battlemaster_maneuvers
+        count: 2
+      - id: battlemaster.l7.know_your_enemy
+        kind: feature
+        ref: know_your_enemy
+  - level: 10
+    nodes:
+      - id: battlemaster.l10.maneuvers
+        kind: choice
+        from: battlemaster_maneuvers
+        count: 2
+      - id: battlemaster.l10.improved_superiority
+        kind: feature
+        ref: improved_combat_superiority
+  - level: 15
+    nodes:
+      - id: battlemaster.l15.maneuvers
+        kind: choice
+        from: battlemaster_maneuvers
+        count: 2
+      - id: battlemaster.l15.relentless
+        kind: feature
+        ref: relentless

@@ -1,0 +1,364 @@
+id: sorcerer
+kind: class
+name: Sorcerer
+source: srd-5.1
+license: CC-BY-4.0
+hitDie: 6
+saves: [con, cha]
+primaryAbility: [cha]
+
+casting:
+  # # counts every level toward the Multiclass Spellcaster table
+  progression: full
+  ability: cha
+  # 5.2.1: every caster prepares; the Sorcerer chooses from the whole list
+  prepares: level
+  cantripsKnown: { 1: 4, 4: 5, 10: 6 }
+  prepared:
+    1: 2
+    2: 4
+    3: 6
+    4: 7
+    5: 9
+    6: 10
+    7: 11
+    8: 12
+    9: 14
+    10: 15
+    11: 16
+    12: 16
+    13: 17
+    14: 17
+    15: 18
+    16: 18
+    17: 19
+    18: 20
+    19: 21
+    20: 22
+  slots:
+    1: { 1: 2 }
+    2: { 1: 3 }
+    3: { 1: 4, 2: 2 }
+    4: { 1: 4, 2: 3 }
+    5: { 1: 4, 2: 3, 3: 2 }
+    6: { 1: 4, 2: 3, 3: 3 }
+    7: { 1: 4, 2: 3, 3: 3, 4: 1 }
+    8: { 1: 4, 2: 3, 3: 3, 4: 2 }
+    9: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 1 }
+    10: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 2 }
+    11: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 2, 6: 1 }
+    12: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 2, 6: 1 }
+    13: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 2, 6: 1, 7: 1 }
+    14: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 2, 6: 1, 7: 1 }
+    15: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 2, 6: 1, 7: 1, 8: 1 }
+    16: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 2, 6: 1, 7: 1, 8: 1 }
+    17: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 2, 6: 1, 7: 1, 8: 1, 9: 1 }
+    18: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 3, 6: 1, 7: 1, 8: 1, 9: 1 }
+    19: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 3, 6: 2, 7: 1, 8: 1, 9: 1 }
+    20: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 3, 6: 2, 7: 2, 8: 1, 9: 1 }
+
+resources:
+  - id: sorcery_points
+    name: Sorcery Points
+    max: { perLevel: 1, at: 2 }
+    reset: long_rest
+
+levels:
+  - level: 1
+    nodes:
+      - id: sorcerer.l1.cantrips
+        kind: grant
+        from: { category: spell, level: 0, class: sorcerer }
+        count: 4
+        label: Cantrips
+      - id: sorcerer.l1.prepared
+        kind: grant
+        from: { category: spell, level: { min: 1, max: 1 }, class: sorcerer }
+        count: 2
+        label: Prepared at level 1
+      - id: sorcerer.l1.innate_sorcery
+        kind: feature
+        ref: innate_sorcery
+
+  - level: 2
+    nodes:
+      - id: sorcerer.l2.prepared
+        kind: grant
+        from: { category: spell, level: { min: 1, max: 1 }, class: sorcerer }
+        count: 2
+        label: Prepared at level 2
+      - id: sorcerer.l2.font_of_magic
+        kind: feature
+        ref: font_of_magic
+      - id: sorcerer.l2.metamagic
+        kind: choice
+        from: metamagic
+        count: 2
+        label: Metamagic
+
+  - level: 3
+    nodes:
+      - id: sorcerer.l3.prepared
+        kind: grant
+        from: { category: spell, level: { min: 1, max: 2 }, class: sorcerer }
+        count: 2
+        label: Prepared at level 3
+      - id: sorcerer.l3.subclass
+        kind: subclass
+        from: sorcerer_subclasses
+        count: 1
+        label: Sorcerer Subclass
+
+  - level: 4
+    nodes:
+      - id: sorcerer.l4.cantrip
+        kind: grant
+        from: { category: spell, level: 0, class: sorcerer }
+        count: 1
+        label: Cantrip
+      - id: sorcerer.l4.prepared
+        kind: grant
+        from: { category: spell, level: { min: 1, max: 2 }, class: sorcerer }
+        count: 1
+        label: Prepared at level 4
+      - id: sorcerer.l4.asi
+        kind: either
+        label: Feat
+        options:
+          # the printed feat: +2 to one score, +1 to two, or another feat
+          - id: plus_two
+            label: +2 to one ability
+            node:
+              kind: choice
+              label: Ability +2
+              from: { category: ability }
+              count: 1
+              apply: { to: ability, amount: 2, max: 20 }
+          - id: two_ones
+            label: +1 to two abilities
+            node:
+              kind: choice
+              label: Ability +1 ×2
+              from: { category: ability }
+              count: 2
+              apply: { to: ability, amount: 1, max: 20 }
+          - id: feat
+            label: Choose a feat
+            node:
+              kind: grant
+              label: Feat
+              from: { category: feat, featCategory: [origin, general] }
+              count: 1
+  - level: 5
+    nodes:
+      - id: sorcerer.l5.prepared
+        kind: grant
+        from: { category: spell, level: { min: 1, max: 3 }, class: sorcerer }
+        count: 2
+        label: Prepared at level 5
+      - id: sorcerer.l5.sorcerous_restoration
+        kind: feature
+        ref: sorcerous_restoration
+
+  - level: 7
+    nodes:
+      - id: sorcerer.l7.prepared
+        kind: grant
+        from: { category: spell, level: { min: 1, max: 4 }, class: sorcerer }
+        count: 1
+        label: Prepared at level 7
+      - id: sorcerer.l7.sorcery_incarnate
+        kind: feature
+        ref: sorcery_incarnate
+
+  - level: 8
+    nodes:
+      - id: sorcerer.l8.prepared
+        kind: grant
+        from: { category: spell, level: { min: 1, max: 4 }, class: sorcerer }
+        count: 1
+        label: Prepared at level 8
+      - id: sorcerer.l8.asi
+        kind: either
+        label: Feat
+        options:
+          # the printed feat: +2 to one score, +1 to two, or another feat
+          - id: plus_two
+            label: +2 to one ability
+            node:
+              kind: choice
+              label: Ability +2
+              from: { category: ability }
+              count: 1
+              apply: { to: ability, amount: 2, max: 20 }
+          - id: two_ones
+            label: +1 to two abilities
+            node:
+              kind: choice
+              label: Ability +1 ×2
+              from: { category: ability }
+              count: 2
+              apply: { to: ability, amount: 1, max: 20 }
+          - id: feat
+            label: Choose a feat
+            node:
+              kind: grant
+              label: Feat
+              from: { category: feat, featCategory: [origin, general] }
+              count: 1
+  - level: 10
+    nodes:
+      - id: sorcerer.l10.prepared
+        kind: grant
+        from: { category: spell, level: { min: 1, max: 5 }, class: sorcerer }
+        count: 1
+        label: Prepared at level 10
+      - id: sorcerer.l10.cantrip
+        kind: grant
+        from: { category: spell, level: 0, class: sorcerer }
+        count: 1
+        label: Cantrip
+      - id: sorcerer.l10.metamagic
+        kind: choice
+        from: metamagic
+        count: 2
+        label: Metamagic
+
+  - level: 12
+    nodes:
+      - id: sorcerer.l12.asi
+        kind: either
+        label: Feat
+        options:
+          # the printed feat: +2 to one score, +1 to two, or another feat
+          - id: plus_two
+            label: +2 to one ability
+            node:
+              kind: choice
+              label: Ability +2
+              from: { category: ability }
+              count: 1
+              apply: { to: ability, amount: 2, max: 20 }
+          - id: two_ones
+            label: +1 to two abilities
+            node:
+              kind: choice
+              label: Ability +1 ×2
+              from: { category: ability }
+              count: 2
+              apply: { to: ability, amount: 1, max: 20 }
+          - id: feat
+            label: Choose a feat
+            node:
+              kind: grant
+              label: Feat
+              from: { category: feat, featCategory: [origin, general] }
+              count: 1
+  - level: 16
+    nodes:
+      - id: sorcerer.l16.asi
+        kind: either
+        label: Feat
+        options:
+          # the printed feat: +2 to one score, +1 to two, or another feat
+          - id: plus_two
+            label: +2 to one ability
+            node:
+              kind: choice
+              label: Ability +2
+              from: { category: ability }
+              count: 1
+              apply: { to: ability, amount: 2, max: 20 }
+          - id: two_ones
+            label: +1 to two abilities
+            node:
+              kind: choice
+              label: Ability +1 ×2
+              from: { category: ability }
+              count: 2
+              apply: { to: ability, amount: 1, max: 20 }
+          - id: feat
+            label: Choose a feat
+            node:
+              kind: grant
+              label: Feat
+              from: { category: feat, featCategory: [origin, general] }
+              count: 1
+  - level: 17
+    nodes:
+      - id: sorcerer.l17.prepared
+        kind: grant
+        from: { category: spell, level: { min: 1, max: 9 }, class: sorcerer }
+        count: 1
+        label: Prepared at level 17
+      - id: sorcerer.l17.metamagic
+        kind: choice
+        from: metamagic
+        count: 2
+        label: Metamagic
+
+  - level: 19
+    nodes:
+      - id: sorcerer.l19.prepared
+        kind: grant
+        from: { category: spell, level: { min: 1, max: 9 }, class: sorcerer }
+        count: 1
+        label: Prepared at level 19
+      - id: sorcerer.l19.epic_boon
+        kind: choice
+        from: epic_boons
+        count: 1
+        label: Epic Boon
+
+  - level: 20
+    nodes:
+      - id: sorcerer.l20.prepared
+        kind: grant
+        from: { category: spell, level: { min: 1, max: 9 }, class: sorcerer }
+        count: 1
+        label: Prepared at level 20
+      - id: sorcerer.l20.arcane_apotheosis
+        kind: feature
+        ref: arcane_apotheosis
+  - level: 6
+    nodes:
+      - id: sorcerer.l6.prepared
+        kind: grant
+        from: { category: spell, level: { min: 1, max: 3 }, class: sorcerer }
+        count: 1
+        label: Prepared at level 6
+  - level: 9
+    nodes:
+      - id: sorcerer.l9.prepared
+        kind: grant
+        from: { category: spell, level: { min: 1, max: 5 }, class: sorcerer }
+        count: 2
+        label: Prepared at level 9
+  - level: 11
+    nodes:
+      - id: sorcerer.l11.prepared
+        kind: grant
+        from: { category: spell, level: { min: 1, max: 6 }, class: sorcerer }
+        count: 1
+        label: Prepared at level 11
+  - level: 13
+    nodes:
+      - id: sorcerer.l13.prepared
+        kind: grant
+        from: { category: spell, level: { min: 1, max: 7 }, class: sorcerer }
+        count: 1
+        label: Prepared at level 13
+  - level: 15
+    nodes:
+      - id: sorcerer.l15.prepared
+        kind: grant
+        from: { category: spell, level: { min: 1, max: 8 }, class: sorcerer }
+        count: 1
+        label: Prepared at level 15
+  - level: 18
+    nodes:
+      - id: sorcerer.l18.prepared
+        kind: grant
+        from: { category: spell, level: { min: 1, max: 9 }, class: sorcerer }
+        count: 1
+        label: Prepared at level 18

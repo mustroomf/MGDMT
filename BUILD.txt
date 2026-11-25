@@ -1,0 +1,3 @@
+goobable build: b48
+date: 2026-11-26
+changes: scrollbars inside a tab are hidden but never disabled — the panels still scroll with the wheel, the trackpad and the keyboard (measured: overflow auto, scrollbar-width none, 1105px of content in a 318px panel, scrollTop 120 after one scroll, 0px of bar drawn), so the flat surfaces stay flat and no grey strip cuts through a column

@@ -1,0 +1,7 @@
+id: prodigy
+kind: feat
+name: Prodigy
+source: fixture
+license: CC0-1.0
+description: |
+  You gain one skill proficiency of your choice.

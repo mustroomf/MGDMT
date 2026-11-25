@@ -1,0 +1,6 @@
+- id: epic_boons
+  kind: list
+  name: Epic Boons
+  source: srd-5.1
+  license: CC-BY-4.0
+  items: [epic_boon_combat_prowess, epic_boon_dimensional_travel, epic_boon_fate, epic_boon_irresistible_offense, epic_boon_spell_recall, epic_boon_night_spirit, epic_boon_truesight]

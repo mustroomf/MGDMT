@@ -1,0 +1,30 @@
+id: evoker
+kind: subclass
+of: wizard
+name: Evoker
+source: srd-5.1
+license: CC-BY-4.0
+levels:
+  - level: 3
+    nodes:
+      - id: evoker.l3.evocation_savant
+        kind: feature
+        ref: evocation_savant
+      - id: evoker.l3.potent_cantrip
+        kind: feature
+        ref: potent_cantrip
+  - level: 6
+    nodes:
+      - id: evoker.l6.sculpt_spells
+        kind: feature
+        ref: sculpt_spells
+  - level: 10
+    nodes:
+      - id: evoker.l10.empowered_evocation
+        kind: feature
+        ref: empowered_evocation
+  - level: 14
+    nodes:
+      - id: evoker.l14.overchannel
+        kind: feature
+        ref: overchannel

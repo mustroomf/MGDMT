@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Session — specimen</title>
+<link rel="stylesheet" href="../app.css">
+</head>
+<body>
+
+<div class="frame">
+
+  <!-- ── nav: three destinations on the app axis ─────────────────────────── -->
+  <header class="nav">
+    <div class="nav__title">Goobable <b>Dungeon</b></div>
+    <nav class="tabs">
+      <button class="tab">Characters</button>
+      <button class="tab" aria-selected="true">Sessions</button>
+      <button class="tab">Library</button>
+    </nav>
+    <div class="nav__right"><span class="chip chip--key">srd-5.1</span></div>
+  </header>
+
+  <!-- ── turn bar: round, initiative, rests, and End Turn ───────────────── -->
+  <div class="turnbar">
+    <div class="turnbar__left">
+      <span class="round">Round <b>4</b></span>
+      <span class="hint">acting 3 of 5</span>
+    </div>
+
+    <button class="round-btn">End<small>turn</small></button>
+
+    <div class="turnbar__right">
+      <button class="btn">Long rest</button>
+      <button class="btn">Short rest</button>
+    </div>
+  </div>
+
+  <!-- ── three panels ───────────────────────────────────────────────────── -->
+  <div class="frame__body">
+
+    <aside class="panel">
+      <div class="stack stack--loose">
+
+        <div class="stack" style="gap: 5px">
+          <div class="portrait-wrap">
+            <div class="portrait portrait--panel">
+              <span class="portrait__mark">KG</span>
+              <span class="portrait__hp"><span class="hp-fill" style="width: 64%"></span><span class="hp-text">73<i>/114</i></span></span>
+            </div>
+            <span class="portrait__ac"><b>19</b><span>AC</span></span>
+          </div>
+          <div class="whoami">
+            <span class="whoami__name">Kael</span>
+            <span class="whoami__class">Battle Master · 11</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="section">
+            <span class="section__label">Active</span>
+            <span class="section__rule"></span>
+            <span class="section__count">2</span>
+          </div>
+          <div class="status">
+            <div class="status__grid">
+              <div class="status__row"><span class="status__icon status__icon--empty"></span><span class="status__name">Prone</span></div>
+              <div class="status__row"><span class="status__icon status__icon--empty"></span><span class="status__name">Bless</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section">
+            <span class="section__label">Abilities</span>
+            <span class="section__rule"></span>
+          </div>
+          <div class="chargen">
+            <div class="ability"><span class="ability__key">Strength</span><span class="ability__score">19</span><b class="ability__mod">+4</b></div>
+            <div class="ability"><span class="ability__key">Dexterity</span><span class="ability__score">12</span><b class="ability__mod">+1</b></div>
+            <div class="ability"><span class="ability__key">Constitution</span><span class="ability__score">16</span><b class="ability__mod">+3</b></div>
+            <div class="ability"><span class="ability__key">Intelligence</span><span class="ability__score">10</span><b class="ability__mod">+0</b></div>
+            <div class="ability"><span class="ability__key">Wisdom</span><span class="ability__score">13</span><b class="ability__mod">+1</b></div>
+            <div class="ability"><span class="ability__key">Charisma</span><span class="ability__score">8</span><b class="ability__mod">−1</b></div>
+          </div>
+        </div>
+
+    </aside>
+
+    <!-- centre: the session log, nothing else competing for the axis -->
+    <main class="panel--open">
+      <div class="panel" style="display: grid; grid-template-rows: auto minmax(0,1fr);">
+        <div class="section">
+          <span class="section__label">Log</span>
+          <span class="section__rule"></span>
+          <span class="section__count">undo buffer</span>
+        </div>
+        <div class="log" style="overflow: auto;">
+          <div class="log__row"><span class="log__n">0412</span><span><b>Kael</b> took <em>12</em> — 73 / 114</span></div>
+          <div class="log__row"><span class="log__n">0411</span><span><b>Kael</b> spent 1 superiority — 4 / 5</span></div>
+          <div class="log__row"><span class="log__n">0410</span><span><b>Wren</b> spent a 2nd-level slot — 2 / 3</span></div>
+          <div class="log__row"><span class="log__n">0409</span><span><b>Wren</b> cast Misty Step</span></div>
+          <div class="log__row"><span class="log__n">0408</span><span><b>Round 4</b> begins</span></div>
+          <div class="log__row"><span class="log__n">0407</span><span><b>Ogre</b> reached 0</span></div>
+          <div class="log__row"><span class="log__n">0406</span><span><b>Kael</b> hit for 21</span></div>
+          <div class="log__row"><span class="log__n">0405</span><span><b>Bram</b> took <em>9</em> — 28 / 40</span></div>
+          <div class="log__row"><span class="log__n">0404</span><span><b>Sable</b> used Insightful Fighting</span></div>
+          <div class="log__row"><span class="log__n">0403</span><span><b>Round 3</b> ends</span></div>
+        </div>
+      </div>
+    </main>
+
+    <aside class="panel">
+      <div class="detail">
+
+        <span class="detail__kicker">Maneuver · bonus action</span>
+        <div class="detail__head">
+          <span class="detail__icon">TRIP</span>
+          <h2 class="detail__title">Trip Attack</h2>
+        </div>
+
+        <div class="chiprow">
+          <span class="chip chip--accent">1 superiority</span>
+          <span class="chip">on hit</span>
+        </div>
+
+        <p class="detail__prose">
+          When you hit a creature with a weapon attack, you can expend one
+          superiority die to attempt to knock the target down. Add the die to
+          the damage roll, and if the target is Large or smaller it must make a
+          Strength saving throw or fall prone.
+        </p>
+
+        <dl class="detail__stats">
+          <div class="detail__stat"><dt>Die</dt><dd>1d8</dd></div>
+          <div class="detail__stat"><dt>Save</dt><dd>STR 15</dd></div>
+          <div class="detail__stat detail__stat--wide"><dt>Trigger</dt><dd>a weapon attack hits</dd></div>
+        </dl>
+
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- ── deck: economy · actions · tightly packed cards ──────────────────── -->
+  <div class="deck">
+
+    <div class="wing">
+      <button class="card">
+        <span class="card__frame"><span class="card__order">1</span><span class="card__mark">WR</span><span class="card__hp"><span class="hp-fill" style="width: 71%"></span><span class="hp-text">41<i>/58</i></span></span></span>
+        <span class="card__name">Wren</span>
+      </button>
+      <button class="card">
+        <span class="card__frame"><span class="card__order">2</span><span class="card__mark">SB</span><span class="card__hp"><span class="hp-fill" style="width: 100%"></span><span class="hp-text">52<i>/52</i></span></span></span>
+        <span class="card__name">Sable</span>
+      </button>
+    </div>
+
+    <div class="hero">
+
+      <div class="economy">
+        <div class="widget has-tip" data-spent="true">
+          <span class="widget__mark"><svg class="glyph glyph--action" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.4"/></svg></span>
+          <span class="cubes"><i class="cube"></i></span>
+          <span class="tip-surface"><b>Action</b> — used this turn.</span>
+        </div>
+        <div class="widget has-tip" data-spent="true">
+          <span class="widget__mark"><svg class="glyph glyph--bonus" viewBox="0 0 12 12" aria-hidden="true"><polygon points="6,1.4 11,10.4 1,10.4"/></svg></span>
+          <span class="cubes"><i class="cube"></i></span>
+          <span class="tip-surface"><b>Bonus action</b> — used.</span>
+        </div>
+        <div class="widget has-tip">
+          <span class="widget__mark"><svg class="glyph glyph--reaction" viewBox="0 0 12 12" aria-hidden="true"><polygon points="6,1 11,6 6,11 1,6"/></svg></span>
+          <span class="cubes"><i class="cube" data-on="true"></i></span>
+          <span class="tip-surface"><b>Reaction</b> — available, 1 per round.</span>
+        </div>
+
+        <div class="widget has-tip">
+          <span class="widget__mark">I</span>
+          <span class="cubes"><i class="cube" data-on="true"></i><i class="cube"></i><i class="cube"></i><i class="cube"></i></span>
+          <span class="tip-surface"><b>Level 1 slot</b> — <em>1 of 4</em> remaining.</span>
+        </div>
+        <div class="widget has-tip">
+          <span class="widget__mark">II</span>
+          <span class="cubes"><i class="cube" data-on="true"></i><i class="cube" data-on="true"></i><i class="cube"></i></span>
+          <span class="tip-surface"><b>Level 2 slot</b> — <em>2 of 3</em> remaining.</span>
+        </div>
+        <div class="widget has-tip">
+          <span class="widget__mark">III</span>
+          <span class="cubes"><i class="cube" data-on="true"></i><i class="cube" data-on="true"></i><i class="cube" data-on="true"></i><i class="cube"></i></span>
+          <span class="tip-surface"><b>Level 3 slot</b> — <em>3 of 4</em> remaining.</span>
+        </div>
+        <div class="widget has-tip">
+          <span class="widget__mark">IV</span>
+          <span class="cubes"><i class="cube" data-on="true"></i><i class="cube" data-on="true"></i></span>
+          <span class="tip-surface is-open"><b>Level 4 slot</b> — <em>2 of 2</em> remaining.</span>
+        </div>
+
+        <div class="widget has-tip">
+          <span class="numeral">S</span>
+          <span class="widget__count">4/5</span>
+          <span class="tip-surface"><b>Superiority dice</b> — <em>4 of 5</em>. d8.</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="tile has-tip" aria-selected="true">GS<span class="tile__cost">1</span>
+          <span class="tip-surface"><b>Greatsword</b> — action. <em>+8 to hit</em>, 2d6+4 slashing.</span>
+        </button>
+        <button class="tile has-tip">TRIP<span class="tile__cost">1</span>
+          <span class="tip-surface"><b>Trip Attack</b> — 1 superiority on a hit.</span>
+        </button>
+        <button class="tile has-tip">PREC<span class="tile__cost">1</span>
+          <span class="tip-surface"><b>Precision Attack</b> — add the die to your attack roll.</span>
+        </button>
+        <button class="tile has-tip">MEN<span class="tile__cost">1</span>
+          <span class="tip-surface"><b>Menacing Attack</b> — WIS save or frightened.</span>
+        </button>
+        <button class="tile has-tip">PRY<span class="tile__cost">R</span>
+          <span class="tip-surface"><b>Parry</b> — reaction. Reduce melee damage by 1d8+1.</span>
+        </button>
+        <button class="tile has-tip">IND<span class="tile__cost">F</span>
+          <span class="tip-surface"><b>Indomitable</b> — reroll a failed save. 1 of 1.</span>
+        </button>
+        <button class="tile has-tip">AS<span class="tile__cost">F</span>
+          <span class="tip-surface"><b>Action Surge</b> — one extra action. 0 of 1 left.</span>
+        </button>
+        <button class="tile tile--spent has-tip">2W<span class="tile__cost">B</span>
+          <span class="tip-surface"><b>Second Wind</b> — spent.</span>
+        </button>
+      </div>
+
+      <button class="card" aria-current="true">
+        <span class="card__frame"><span class="card__order">3</span><span class="card__mark">KG</span><span class="card__hp"><span class="hp-fill" style="width: 64%"></span><span class="hp-text">73<i>/114</i></span></span></span>
+        <span class="card__name">Kael</span>
+      </button>
+
+    </div>
+
+    <div class="wing">
+      <button class="card card--down">
+        <span class="card__frame"><span class="card__order">4</span><span class="card__mark">OG</span><span class="card__hp"><span class="hp-fill" style="width: 0%"></span><span class="hp-text">0<i>/59</i></span></span></span>
+        <span class="card__name">Ogre</span>
+      </button>
+      <button class="card">
+        <span class="card__frame"><span class="card__order">5</span><span class="card__mark">BR</span><span class="card__hp"><span class="hp-fill" style="width: 70%"></span><span class="hp-text">28<i>/40</i></span></span></span>
+        <span class="card__name">Bram</span>
+      </button>
+    </div>
+
+  </div>
+
+</div>
+
+</body>
+</html>

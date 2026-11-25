@@ -1,0 +1,149 @@
+/**
+ * Weapon mastery, and the weapon table it sits on.
+ *
+ * The SRD prints one mastery property per weapon and eight properties in total;
+ * a class feature only decides which weapons you have unlocked. So the weapon
+ * carries the property, the class carries the pick, and the sheet reads the two
+ * together — nothing is stored twice.
+ */
+
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { join } from 'node:path'
+import { loadContent } from '../dev/load.js'
+import { blankCharacter, fillChoices } from '../app/create.js'
+import { derive } from '../engine/derive.js'
+import { optionStates, picksOf } from '../engine/choices.js'
+
+const content = loadContent(join(import.meta.dirname, '..', 'packs'))
+const PACK = 'srd-5.1'
+
+function make(classId, level, over = {}) {
+  return fillChoices(blankCharacter(content, {
+    name: 'Test',
+    classes: [{ classId: `${PACK}:${classId}`, level }],
+    abilities: { str: 16, dex: 14, con: 14, int: 10, wis: 10, cha: 10 },
+    ...over,
+  }), content)
+}
+
+const weapons = () => content.list('item').filter((item) => item.type === 'weapon')
+
+// ------------------------------------------------------------------ the table
+
+test('mastery: the eight printed properties exist, and nothing else does', () => {
+  const names = content.list('mastery').map((m) => m.name).sort()
+  assert.deepEqual(names, ['Cleave', 'Graze', 'Nick', 'Push', 'Sap', 'Slow', 'Topple', 'Vex'])
+  for (const mastery of content.list('mastery')) {
+    assert.ok(mastery.summary, `${mastery.id} has a one-line summary for the sheet`)
+    assert.ok(mastery.description.length > 40, `${mastery.id} keeps the printed rule`)
+  }
+})
+
+test('mastery: every printed weapon is in the pack and prints a mastery property', () => {
+  const printed = {
+    simple_melee: { club: 'slow', dagger: 'nick', greatclub: 'push', handaxe: 'vex', javelin: 'slow', light_hammer: 'nick', mace: 'sap', quarterstaff: 'topple', sickle: 'nick', spear: 'sap' },
+    simple_ranged: { dart: 'vex', light_crossbow: 'slow', shortbow: 'vex', sling: 'slow' },
+    martial_melee: { battleaxe: 'topple', flail: 'sap', glaive: 'graze', greataxe: 'cleave', greatsword: 'graze', halberd: 'cleave', lance: 'topple', longsword: 'sap', maul: 'topple', morningstar: 'sap', pike: 'push', rapier: 'vex', scimitar: 'nick', shortsword: 'vex', trident: 'topple', warhammer: 'push', war_pick: 'sap', whip: 'slow' },
+    martial_ranged: { blowgun: 'vex', hand_crossbow: 'vex', heavy_crossbow: 'push', longbow: 'slow', musket: 'slow', pistol: 'vex' },
+  }
+
+  for (const [weaponClass, table] of Object.entries(printed)) {
+    for (const [id, mastery] of Object.entries(table)) {
+      const item = content.get(`${PACK}:${id}`)
+      assert.ok(item, `${id} is missing from items.yaml`)
+      assert.equal(item.weaponClass, weaponClass, `${id} is a ${weaponClass}`)
+      assert.equal(item.mastery, mastery, `${id} prints ${mastery}`)
+      assert.equal(content.get(`${PACK}:${mastery}`).kind, 'mastery', `${id}'s mastery resolves`)
+    }
+  }
+
+  for (const weapon of weapons()) {
+    assert.ok(weapon.mastery, `${weapon.id} prints a mastery property`)
+    assert.ok(weapon.weaponClass, `${weapon.id} belongs to one of the four buckets`)
+  }
+})
+
+test('mastery: a templated weapon inherits the mundane one it is built on', () => {
+  const sword = content.get(`${PACK}:longsword`)
+  const flame = content.get(`${PACK}:flametongue`)
+  assert.equal(flame.$base, sword.$id, 'the loader recorded what it extended')
+  assert.deepEqual(flame.properties, sword.properties, 'properties are inherited')
+  assert.equal(flame.mastery, sword.mastery, 'a +0 template still prints Sap')
+  assert.equal(flame.versatile.dice, sword.versatile.dice, 'the versatile die comes with it')
+  assert.deepEqual(flame.damage, [
+    { dice: '1d8', type: 'slashing' },
+    { dice: '2d6', type: 'fire' },
+  ], 'the child replaces damage wholesale rather than merging a list')
+  assert.equal(flame.name, 'Flametongue', 'and keeps its own name')
+})
+
+// ------------------------------------------------------------------ the pick
+
+test('mastery: a fighter unlocks 3 weapons, then 4, 5 and 6 as the table says', () => {
+  const cases = [[1, 3], [4, 4], [10, 5], [16, 6]]
+  for (const [level, count] of cases) {
+    const sheet = derive(make('fighter', level), content)
+    assert.equal(sheet.masteries.length, count, `a level ${level} fighter has ${count} mastered weapons`)
+    assert.equal(new Set(sheet.masteries.map((m) => m.weaponId)).size, count, 'no duplicates')
+  }
+})
+
+test('mastery: a barbarian unlocks 2, then 3 and 4, and only melee weapons', () => {
+  assert.equal(derive(make('barbarian', 1), content).masteries.length, 2)
+  assert.equal(derive(make('barbarian', 4), content).masteries.length, 3)
+  assert.equal(derive(make('barbarian', 10), content).masteries.length, 4)
+
+  const masteries = derive(make('barbarian', 10), content).masteries
+  for (const entry of masteries) {
+    assert.match(entry.weaponClass, /_melee$/, `a barbarian cannot master ${entry.name}`)
+  }
+})
+
+test('mastery: a class without the feature masters nothing', () => {
+  assert.deepEqual(derive(make('wizard', 5), content).masteries, [])
+})
+
+test('mastery: each pick is a real weapon and carries its property text', () => {
+  const sheet = derive(make('fighter', 1), content)
+  assert.equal(sheet.masteries.length, 3)
+  for (const entry of sheet.masteries) {
+    const weapon = content.get(`${PACK}:${entry.weaponId}`)
+    assert.ok(weapon, `${entry.weaponId} resolves to an item`)
+    assert.equal(entry.mastery, weapon.mastery)
+    assert.ok(entry.property.length > 20, 'the rule travels with the pick')
+  }
+})
+
+test('mastery: a wielded weapon the character has mastered names its property', () => {
+  const doc = make('fighter', 4)
+  const node = doc.picks && Object.keys(doc.picks).find((key) => key.startsWith('fighter.l'))
+  assert.ok(node, 'the fighter has mastery picks stored')
+
+  const sheet = derive(doc, content)
+  const chosen = sheet.masteries[0].weaponId
+  const withSword = {
+    ...doc,
+    items: [...doc.items, { uid: 'i_master', itemId: `${PACK}:${chosen}`, qty: 1 }],
+    equipped: { ...doc.equipped, main_hand: 'i_master', off_hand: null },
+  }
+  const armed = derive(withSword, content)
+  assert.equal(armed.attacks[0].mastery?.id, content.get(`${PACK}:${chosen}`).mastery)
+})
+
+test('mastery: the pick excludes what is already mastered at an earlier level', () => {
+  const doc = make('fighter', 4)
+  const first = content.nodes.get('fighter.l1.mastery')
+  const later = content.nodes.get('fighter.l4.mastery')
+  assert.ok(first && later, 'both mastery nodes are indexed')
+
+  const before = picksOf(doc, first.id) ?? []
+  assert.equal(before.length, 3, 'level 1 made its three picks')
+
+  const states = optionStates(doc, later, content)
+  const available = states.filter((s) => s.available).map((s) => s.id)
+  for (const taken of before) {
+    assert.equal(available.includes(taken), false, `${taken} cannot be mastered twice`)
+  }
+  assert.ok(available.length > 0, 'and there is still something left to choose')
+})

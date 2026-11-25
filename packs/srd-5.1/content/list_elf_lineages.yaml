@@ -1,0 +1,6 @@
+- id: elf_lineages
+  kind: list
+  name: Elven Lineages
+  source: srd-5.1
+  license: CC-BY-4.0
+  items: [drow, high_elf, wood_elf]

@@ -1,0 +1,10 @@
+- id: leather
+  kind: item
+  source: fixture
+  license: CC0-1.0
+  name: Leather
+  type: armour
+  slot: torso
+  armorBase: 11
+  dexCap: 99
+  weight: 10

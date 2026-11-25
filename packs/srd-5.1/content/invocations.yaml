@@ -1,0 +1,289 @@
+# Eldritch Invocations — all 28 the SRD prints, in its alphabetical order.
+#
+# `requires: { level: N }` is the printed prerequisite ("Level 5+ Warlock"). The
+# other half of several prerequisites is another invocation ("Pact of the Blade
+# Invocation"); that one stays in the text, because the picks live on different
+# level nodes and a cross-node check would silently fail for a Warlock who took
+# the first half at level 5 rather than level 1.
+- id: agonizing_blast
+  kind: invocation
+  name: Agonizing Blast
+  source: srd-5.1
+  license: CC-BY-4.0
+  requires: { level: 2 }
+  repeatable: true
+  description: |
+    Choose one of your known Warlock cantrips that deals damage. You can add your
+    Charisma modifier to that spell's damage rolls. Repeatable: each time, choose
+    a different eligible cantrip.
+
+- id: armor_of_shadows
+  kind: invocation
+  name: Armor of Shadows
+  source: srd-5.1
+  license: CC-BY-4.0
+  description: You can cast Mage Armor on yourself without expending a spell slot.
+
+- id: ascendant_step
+  kind: invocation
+  name: Ascendant Step
+  source: srd-5.1
+  license: CC-BY-4.0
+  requires: { level: 5 }
+  description: You can cast Levitate on yourself without expending a spell slot.
+
+- id: devil_sight
+  kind: invocation
+  name: Devil's Sight
+  source: srd-5.1
+  license: CC-BY-4.0
+  requires: { level: 2 }
+  description: |
+    You can see normally in Dim Light and Darkness — both magical and nonmagical —
+    within 120 feet of yourself.
+
+- id: devouring_blade
+  kind: invocation
+  name: Devouring Blade
+  source: srd-5.1
+  license: CC-BY-4.0
+  requires: { level: 12 }
+  description: |
+    The Extra Attack of your Thirsting Blade invocation confers two extra attacks
+    rather than one. Requires the Thirsting Blade invocation.
+
+- id: eldritch_mind
+  kind: invocation
+  name: Eldritch Mind
+  source: srd-5.1
+  license: CC-BY-4.0
+  description: You have Advantage on Constitution saving throws you make to maintain Concentration.
+
+- id: eldritch_smite
+  kind: invocation
+  name: Eldritch Smite
+  source: srd-5.1
+  license: CC-BY-4.0
+  requires: { level: 5 }
+  description: |
+    Once per turn when you hit a creature with your pact weapon, you can expend a
+    Pact Magic spell slot to deal an extra 1d8 Force damage, plus another 1d8 per
+    level of the slot, and give the target the Prone condition if it is Huge or
+    smaller. Requires the Pact of the Blade invocation.
+
+- id: eldritch_spear
+  kind: invocation
+  name: Eldritch Spear
+  source: srd-5.1
+  license: CC-BY-4.0
+  requires: { level: 2 }
+  repeatable: true
+  description: |
+    Choose one of your known Warlock cantrips that deals damage and has a range of
+    10+ feet. Its range increases by 30 times your Warlock level. Repeatable: each
+    time, choose a different eligible cantrip.
+
+- id: fiendish_vigor
+  kind: invocation
+  name: Fiendish Vigor
+  source: srd-5.1
+  license: CC-BY-4.0
+  requires: { level: 2 }
+  description: |
+    You can cast False Life on yourself without expending a spell slot. When you do,
+    you don't roll for the Temporary Hit Points — you take the highest number on the
+    die.
+
+- id: gaze_of_two_minds
+  kind: invocation
+  name: Gaze of Two Minds
+  source: srd-5.1
+  license: CC-BY-4.0
+  requires: { level: 5 }
+  description: |
+    As a Bonus Action, touch a willing creature and perceive through its senses
+    until the end of your next turn, extending that by a Bonus Action each turn for
+    as long as it is on the same plane. You benefit from its special senses, and you
+    can cast spells from its space if the two of you are within 60 feet.
+
+- id: gift_of_the_depths
+  kind: invocation
+  name: Gift of the Depths
+  source: srd-5.1
+  license: CC-BY-4.0
+  requires: { level: 5 }
+  description: |
+    You can breathe underwater and gain a Swim Speed equal to your Speed. You can
+    also cast Water Breathing once without a spell slot, regaining that use on a
+    Long Rest.
+
+- id: gift_of_the_protectors
+  kind: invocation
+  name: Gift of the Protectors
+  source: srd-5.1
+  license: CC-BY-4.0
+  requires: { level: 9 }
+  description: |
+    A page appears in your Book of Shadows that can hold names up to your Charisma
+    modifier (minimum one). A named creature reduced to 0 hit points but not killed
+    outright drops to 1 Hit Point instead; once that happens, none can benefit until
+    you finish a Long Rest. Requires the Pact of the Tome invocation.
+
+- id: investment_of_the_chain_master
+  kind: invocation
+  name: Investment of the Chain Master
+  source: srd-5.1
+  license: CC-BY-4.0
+  requires: { level: 5 }
+  description: |
+    Your Find Familiar familiar gains a 40-foot Fly or Swim Speed (your choice), can
+    attack on your Bonus Action, can deal Necrotic or Radiant damage instead of
+    Bludgeoning, Piercing or Slashing, uses your spell save DC, and can be given
+    Resistance to a damage it takes as your Reaction. Requires the Pact of the Chain
+    invocation.
+
+- id: lessons_of_the_first_ones
+  kind: invocation
+  name: Lessons of the First Ones
+  source: srd-5.1
+  license: CC-BY-4.0
+  requires: { level: 2 }
+  repeatable: true
+  description: |
+    You gain one Origin feat of your choice. Repeatable: each time, choose a
+    different Origin feat.
+
+- id: lifedrinker
+  kind: invocation
+  name: Lifedrinker
+  source: srd-5.1
+  license: CC-BY-4.0
+  requires: { level: 9 }
+  description: |
+    Once per turn when you hit with your pact weapon, you can deal an extra 1d6
+    Necrotic, Psychic or Radiant damage (your choice), and expend one Hit Point Die
+    to regain hit points equal to the roll plus your Constitution modifier (minimum
+    1). Requires the Pact of the Blade invocation.
+
+- id: mask_of_many_faces
+  kind: invocation
+  name: Mask of Many Faces
+  source: srd-5.1
+  license: CC-BY-4.0
+  requires: { level: 2 }
+  description: You can cast Disguise Self without expending a spell slot.
+
+- id: master_of_myriad_forms
+  kind: invocation
+  name: Master of Myriad Forms
+  source: srd-5.1
+  license: CC-BY-4.0
+  requires: { level: 5 }
+  description: You can cast Alter Self without expending a spell slot.
+
+- id: misty_visions
+  kind: invocation
+  name: Misty Visions
+  source: srd-5.1
+  license: CC-BY-4.0
+  requires: { level: 2 }
+  description: You can cast Silent Image without expending a spell slot.
+
+- id: one_with_shadows
+  kind: invocation
+  name: One with Shadows
+  source: srd-5.1
+  license: CC-BY-4.0
+  requires: { level: 5 }
+  description: |
+    While in an area of Dim Light or Darkness, you can cast Invisibility on yourself
+    without expending a spell slot.
+
+- id: otherworldly_leap
+  kind: invocation
+  name: Otherworldly Leap
+  source: srd-5.1
+  license: CC-BY-4.0
+  requires: { level: 2 }
+  description: You can cast Jump on yourself without expending a spell slot.
+
+- id: pact_of_the_blade
+  kind: invocation
+  name: Pact of the Blade
+  source: srd-5.1
+  license: CC-BY-4.0
+  description: |
+    As a Bonus Action, conjure a pact weapon — a Simple or Martial Melee weapon you
+    are bonded with — or bond with a magic weapon you touch. You are proficient with
+    it, you can use it as a Spellcasting Focus, and you can use Charisma instead of
+    Strength or Dexterity for its attack and damage rolls, dealing Necrotic, Psychic
+    or Radiant damage instead of its normal type if you choose.
+
+- id: pact_of_the_chain
+  kind: invocation
+  name: Pact of the Chain
+  source: srd-5.1
+  license: CC-BY-4.0
+  description: |
+    You learn Find Familiar and can cast it as a Magic action without a spell slot,
+    choosing a normal form or one of the special forms (Imp, Pseudodragon, Quasit,
+    Skeleton, Sphinx of Wonder, Sprite, Venomous Snake). When you take the Attack
+    action you can forgo one attack to let the familiar attack with its Reaction.
+
+- id: pact_of_the_tome
+  kind: invocation
+  name: Pact of the Tome
+  source: srd-5.1
+  license: CC-BY-4.0
+  description: |
+    A Book of Shadows appears at the end of a Short or Long Rest holding three
+    cantrips and two level-1 Ritual spells from any class list, which count as
+    Warlock spells and are prepared while the book is on your person. You can use
+    the book as a Spellcasting Focus.
+
+- id: repelling_blast
+  kind: invocation
+  name: Repelling Blast
+  source: srd-5.1
+  license: CC-BY-4.0
+  requires: { level: 2 }
+  repeatable: true
+  description: |
+    Choose one of your known Warlock cantrips that requires an attack roll. When you
+    hit a Large or smaller creature with it, you can push it up to 10 feet straight
+    away from you. Repeatable: each time, choose a different eligible cantrip.
+
+- id: thirsting_blade
+  kind: invocation
+  name: Thirsting Blade
+  source: srd-5.1
+  license: CC-BY-4.0
+  requires: { level: 5 }
+  description: |
+    You gain the Extra Attack feature for your pact weapon only: you can attack
+    twice with it when you take the Attack action. Requires the Pact of the Blade
+    invocation.
+
+- id: visions_of_distant_realms
+  kind: invocation
+  name: Visions of Distant Realms
+  source: srd-5.1
+  license: CC-BY-4.0
+  requires: { level: 9 }
+  description: You can cast Arcane Eye without expending a spell slot.
+
+- id: whispers_of_the_grave
+  kind: invocation
+  name: Whispers of the Grave
+  source: srd-5.1
+  license: CC-BY-4.0
+  requires: { level: 7 }
+  description: You can cast Speak with Dead without expending a spell slot.
+
+- id: witch_sight
+  kind: invocation
+  name: Witch Sight
+  source: srd-5.1
+  license: CC-BY-4.0
+  requires: { level: 15 }
+  description: You have Truesight with a range of 30 feet.

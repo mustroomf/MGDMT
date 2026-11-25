@@ -1,0 +1,335 @@
+/**
+ * Building and levelling a character — the real creator, Step 1b.
+ *
+ * Everything here goes through the engine: the graph supplies the nodes, the
+ * character supplies the answers. Nothing is written that the runner did not
+ * hand out, so a character made here is the same shape as one imported.
+ */
+
+import { availableOptions, applyPick, pendingNodes, prunePicks } from '../engine/choices.js'
+import { ABILITIES, MULTI_SLOTS, defaultEquipped } from '../engine/schema.js'
+import { derive } from '../engine/derive.js'
+
+/** Deterministic answers used to fill choices the player has not touched yet. */
+export const DEFAULTS = {
+  subclass: 'battlemaster',
+  fighting_style: 'defense',
+  asi: 'plus_two',
+  plus_two: 'str',
+  plus_one: 'str',
+  feat: 'great_weapon_master',
+  maneuvers: 'trip_attack',
+  skills: 'acrobatics',
+}
+
+const pickKey = (node) => node.id.split(/[./]/).filter(Boolean).pop()
+
+/**
+ * Starting kit: item references plus what is already worn. Every name, weight,
+ * damage die and armour value lives in the pack, never here — this table only
+ * says which items and which slots.
+ */
+const KITS = {
+  fighter: {
+    carry: [
+      { itemId: 'srd-5.1:chain_mail', qty: 1 },
+      { itemId: 'srd-5.1:shield', qty: 1 },
+      { itemId: 'srd-5.1:greatsword', qty: 1 },
+      { itemId: 'srd-5.1:handaxe', qty: 2 },
+      { itemId: 'srd-5.1:potion_of_healing', qty: 1 },
+      { itemId: 'srd-5.1:torch', qty: 5 },
+      { itemId: 'srd-5.1:backpack', qty: 1 },
+    ],
+    worn: { torso: 'srd-5.1:chain_mail', off_hand: 'srd-5.1:shield', main_hand: 'srd-5.1:greatsword' },
+    coins: { gp: 15 },
+  },
+  rogue: {
+    carry: [
+      { itemId: 'srd-5.1:leather_armor', qty: 1 },
+      { itemId: 'srd-5.1:dagger', qty: 2 },
+      { itemId: 'srd-5.1:shortsword', qty: 1 },
+      { itemId: 'srd-5.1:shortbow', qty: 1 },
+      { itemId: 'srd-5.1:arrows', qty: 20 },
+      { itemId: 'srd-5.1:potion_of_healing', qty: 1 },
+      { itemId: 'srd-5.1:torch', qty: 5 },
+      { itemId: 'srd-5.1:backpack', qty: 1 },
+    ],
+    worn: { torso: 'srd-5.1:leather_armor', main_hand: 'srd-5.1:shortsword', off_hand: 'srd-5.1:dagger' },
+    coins: { gp: 8 },
+  },
+  cleric: {
+    carry: [
+      { itemId: 'srd-5.1:chain_shirt', qty: 1 },
+      { itemId: 'srd-5.1:shield', qty: 1 },
+      { itemId: 'srd-5.1:mace', qty: 1 },
+      { itemId: 'srd-5.1:potion_of_healing', qty: 2 },
+      { itemId: 'srd-5.1:torch', qty: 5 },
+      { itemId: 'srd-5.1:backpack', qty: 1 },
+    ],
+    worn: { torso: 'srd-5.1:chain_shirt', off_hand: 'srd-5.1:shield', main_hand: 'srd-5.1:mace' },
+    coins: { gp: 7 },
+  },
+  wizard: {
+    carry: [
+      { itemId: 'srd-5.1:dagger', qty: 2 },
+      { itemId: 'srd-5.1:potion_of_healing', qty: 1 },
+      { itemId: 'srd-5.1:torch', qty: 5 },
+      { itemId: 'srd-5.1:backpack', qty: 1 },
+    ],
+    worn: { main_hand: 'srd-5.1:dagger' },
+    coins: { gp: 5 },
+  },
+  barbarian: {
+    carry: [
+      { itemId: 'srd-5.1:greataxe', qty: 1 },
+      { itemId: 'srd-5.1:handaxe', qty: 4 },
+      { itemId: 'srd-5.1:potion_of_healing', qty: 1 },
+      { itemId: 'srd-5.1:torch', qty: 5 },
+      { itemId: 'srd-5.1:backpack', qty: 1 },
+    ],
+    worn: { main_hand: 'srd-5.1:greataxe' },
+    coins: { gp: 15 },
+  },
+  bard: {
+    carry: [
+      { itemId: 'srd-5.1:leather_armor', qty: 1 },
+      { itemId: 'srd-5.1:dagger', qty: 2 },
+      { itemId: 'srd-5.1:lute', qty: 1 },
+      { itemId: 'srd-5.1:potion_of_healing', qty: 1 },
+      { itemId: 'srd-5.1:torch', qty: 5 },
+      { itemId: 'srd-5.1:backpack', qty: 1 },
+    ],
+    worn: { torso: 'srd-5.1:leather_armor', main_hand: 'srd-5.1:dagger' },
+    coins: { gp: 19 },
+  },
+  druid: {
+    carry: [
+      { itemId: 'srd-5.1:leather_armor', qty: 1 },
+      { itemId: 'srd-5.1:shield', qty: 1 },
+      { itemId: 'srd-5.1:sickle', qty: 1 },
+      { itemId: 'srd-5.1:quarterstaff', qty: 1 },
+      { itemId: 'srd-5.1:potion_of_healing', qty: 1 },
+      { itemId: 'srd-5.1:backpack', qty: 1 },
+    ],
+    worn: { torso: 'srd-5.1:leather_armor', off_hand: 'srd-5.1:shield', main_hand: 'srd-5.1:sickle' },
+    coins: { gp: 9 },
+  },
+  monk: {
+    carry: [
+      { itemId: 'srd-5.1:spear', qty: 1 },
+      { itemId: 'srd-5.1:dagger', qty: 5 },
+      { itemId: 'srd-5.1:backpack', qty: 1 },
+      { itemId: 'srd-5.1:torch', qty: 5 },
+    ],
+    worn: { main_hand: 'srd-5.1:spear' },
+    coins: { gp: 11 },
+  },
+  paladin: {
+    carry: [
+      { itemId: 'srd-5.1:chain_mail', qty: 1 },
+      { itemId: 'srd-5.1:shield', qty: 1 },
+      { itemId: 'srd-5.1:longsword', qty: 1 },
+      { itemId: 'srd-5.1:holy_water', qty: 1 },
+      { itemId: 'srd-5.1:potion_of_healing', qty: 1 },
+      { itemId: 'srd-5.1:backpack', qty: 1 },
+    ],
+    worn: { torso: 'srd-5.1:chain_mail', off_hand: 'srd-5.1:shield', main_hand: 'srd-5.1:longsword' },
+    coins: { gp: 9 },
+  },
+  ranger: {
+    carry: [
+      { itemId: 'srd-5.1:studded_leather', qty: 1 },
+      { itemId: 'srd-5.1:shortsword', qty: 1 },
+      { itemId: 'srd-5.1:shortbow', qty: 1 },
+      { itemId: 'srd-5.1:arrows', qty: 20 },
+      { itemId: 'srd-5.1:potion_of_healing', qty: 1 },
+      { itemId: 'srd-5.1:backpack', qty: 1 },
+    ],
+    worn: { torso: 'srd-5.1:studded_leather', main_hand: 'srd-5.1:shortsword', main_hand_ranged: 'srd-5.1:shortbow' },
+    coins: { gp: 7 },
+  },
+  sorcerer: {
+    carry: [
+      { itemId: 'srd-5.1:spear', qty: 1 },
+      { itemId: 'srd-5.1:dagger', qty: 2 },
+      { itemId: 'srd-5.1:potion_of_healing', qty: 1 },
+      { itemId: 'srd-5.1:torch', qty: 5 },
+      { itemId: 'srd-5.1:backpack', qty: 1 },
+    ],
+    worn: { main_hand: 'srd-5.1:spear' },
+    coins: { gp: 28 },
+  },
+  warlock: {
+    carry: [
+      { itemId: 'srd-5.1:leather_armor', qty: 1 },
+      { itemId: 'srd-5.1:sickle', qty: 1 },
+      { itemId: 'srd-5.1:dagger', qty: 2 },
+      { itemId: 'srd-5.1:potion_of_healing', qty: 1 },
+      { itemId: 'srd-5.1:torch', qty: 5 },
+      { itemId: 'srd-5.1:backpack', qty: 1 },
+    ],
+    worn: { torso: 'srd-5.1:leather_armor', main_hand: 'srd-5.1:sickle' },
+    coins: { gp: 15 },
+  },
+  _default: { carry: [], worn: {}, coins: {} },
+}
+
+export function kitFor(content, classId) {
+  const bare = String(classId).split(':').pop()
+  return KITS[bare] ?? KITS._default
+}
+
+/** Mint the per-character instance ids a kit needs. */
+function mintKit(kit) {
+  const uids = new Map()
+  const items = kit.carry.map((entry) => {
+    const uid = `i_${(++counter).toString(36)}${Date.now().toString(36).slice(-4)}`
+    uids.set(entry.itemId, uid)
+    return { uid, itemId: entry.itemId, qty: entry.qty }
+  })
+  const equipped = defaultEquipped()
+  for (const [slot, itemId] of Object.entries(kit.worn ?? {})) {
+    const uid = uids.get(itemId)
+    if (!uid) continue
+    if (MULTI_SLOTS.has(slot)) equipped[slot] = [uid]
+    else equipped[slot] = uid
+  }
+  return { items, equipped, coins: { cp: 0, sp: 0, ep: 0, gp: 0, pp: 0, ...kit.coins } }
+}
+
+export function blankCharacter(content, spec) {
+  const [first] = spec.classes
+  const kit = kitFor(content, first.classId)
+  const { items, equipped, coins } = mintKit(kit)
+  const totalLevel = spec.classes.reduce((n, entry) => n + entry.level, 0)
+
+  const doc = {
+    id: newId(spec.name),
+    name: spec.name,
+    ruleset: content.packs[0]?.ruleset ?? '5.1',
+    level: totalLevel,
+    classes: spec.classes.map((entry) => ({ classId: entry.classId, level: entry.level })),
+    species: spec.speciesId ?? null,
+    background: spec.backgroundId ?? null,
+    abilities: { ...spec.abilities },
+    // a creator draft may arrive with origin choices already made
+    picks: { ...(spec.picks ?? {}) },
+    // freeform lore: whatever the player types, no structure, no validation
+    bio: spec.bio ?? '',
+    items,
+    equipped,
+    coins,
+    log: [],
+    conditions: [],
+    config: { feats: true, multiclassing: spec.classes.length > 1, hpMode: 'average' },
+  }
+
+  // Current HP starts full. It is state, not a derived value: `derive` only
+  // reports hpMax, and the session tracker will own this field later.
+  doc.hp = { current: derive(doc, content).hpMax }
+  return doc
+}
+
+/**
+ * Answer every node the graph is currently asking about, newest level last.
+ * Returns a new document; the input is untouched.
+ */
+export function fillChoices(character, content, defaults = DEFAULTS) {
+  const total = character.classes.reduce((n, entry) => n + entry.level, 0)
+  let doc = structuredClone(character)
+
+  // Walk the build one level at a time. With one class that is levels 1..total
+  // on it. With several, every class starts at level 1 and then rises in turn —
+  // raising the *budget* alone would silently rewrite the first class's level,
+  // which is how a Sorcerer 3 / Wizard 1 used to come back as a Sorcerer 4.
+  const plan = []
+  if (doc.classes.length === 1) {
+    for (let level = 1; level <= total; level++) plan.push([0, level])
+  } else {
+    for (let index = 0; index < doc.classes.length; index++) {
+      for (let level = 2; level <= doc.classes[index].level; level++) plan.push([index, level])
+    }
+    doc = {
+      ...doc,
+      classes: doc.classes.map((entry) => ({ ...entry, level: 1 })),
+      level: doc.classes.length,
+    }
+  }
+
+  for (const [index, level] of plan) {
+    doc = withLevels(doc, level, index)
+
+    // A node the pack cannot satisfy — asking for four spells when only three
+    // exist — must not stop the nodes after it from being answered. It is set
+    // aside and the loop moves on.
+    const stuck = new Set()
+    for (let guard = 0; guard < 400; guard++) {
+      const pending = pendingNodes(doc, content).filter((node) => !stuck.has(node.id))
+      if (pending.length === 0) break
+      const node = pending[0]
+
+      // An ability score increase moves the numbers the player is looking at.
+      // Filling it in silently would change their scores after they set them, so
+      // it is left outstanding — yellow in Build — and the player answers it.
+      if (node.apply?.to === 'ability') { stuck.add(node.id); continue }
+
+      const options = availableOptions(doc, node, content)
+      if (options.length === 0) { stuck.add(node.id); continue }
+
+      const want = defaults[node.id] ?? defaults[pickKey(node)]
+      const ordered = options.includes(want) ? [want, ...options.filter((o) => o !== want)] : options
+      const before = (doc.picks[node.id] ?? []).length
+      doc = applyPick(doc, node.id, ordered.slice(0, node.count ?? 1), content)
+      if ((doc.picks[node.id] ?? []).length === before) stuck.add(node.id)
+    }
+  }
+
+  return { ...doc, level: total }
+}
+
+/** Set one class to `level`, keeping the budget equal to what has been placed. */
+function withLevels(doc, level, index = 0) {
+  const classes = doc.classes.map((entry, i) => (i === index ? { ...entry, level } : entry))
+  return { ...doc, classes, level: classes.reduce((n, e) => n + e.level, 0) }
+}
+
+/**
+ * Level up or down. Raising leaves the new nodes unanswered on purpose — they
+ * show up in Build as outstanding, which is what "you have choices to make"
+ * looks like. Lowering drops the answers that can no longer exist.
+ */
+export function setLevel(character, content, level) {
+  const target = Math.max(1, Math.min(20, Math.round(level)))
+  const doc = withLevels(structuredClone(character), target)
+  const { picks } = prunePicks(doc, content)
+  return { ...doc, picks }
+}
+
+/** Fill only what is newly outstanding, so a level-up is one click. */
+export function fillPending(character, content) {
+  let doc = structuredClone(character)
+  for (let guard = 0; guard < 200; guard++) {
+    const pending = pendingNodes(doc, content)
+    if (pending.length === 0) break
+    const node = pending[0]
+    const options = availableOptions(doc, node, content)
+    if (options.length === 0) break
+    const want = DEFAULTS[node.id] ?? DEFAULTS[pickKey(node)]
+    const ordered = options.includes(want) ? [want, ...options.filter((o) => o !== want)] : options
+    doc = applyPick(doc, node.id, ordered.slice(0, node.count ?? 1), content)
+  }
+  return doc
+}
+
+export const STANDARD_ARRAY = { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 }
+
+export function evenSpread() {
+  return Object.fromEntries(ABILITIES.map((key) => [key, 10]))
+}
+
+let counter = 0
+function newId(name) {
+  const slug = String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'character'
+  counter += 1
+  return `${slug}-${Date.now().toString(36)}${counter}`
+}

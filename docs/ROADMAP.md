@@ -1,0 +1,165 @@
+# Roadmap
+
+**Status: b48 · 2026-11-26** — 351 tests green, `dev/verify-features.mjs` 44/44.
+Design rationale for everything below lives in `docs/DESIGN.md`; shapes live in
+`docs/DATA-MODEL.md`. This file only decides **order** and **what "done" means**.
+
+---
+
+## Shipped
+
+| # | Step | What landed | Verified by |
+|---|---|---|---|
+| 0 | **Engine** | `derive(character, content) -> Sheet` as a pure additive pipeline; the five-node choice graph (`feature/subclass/either/choice/grant`) with `requires`, uniqueness per vocabulary, subclass pruning; pack loader with `extends`, provenance allowlist, edition filter; character-document validator; spells, prepared pools, items and equipment slots | `tests/derive|choices|packs|schema|golden.test.js`, Fighter 1/11/20 golden numbers |
+| 1a | **Shell** | Top bar + screens, save/load/archive with `DATA_VERSION 4` (installs before v4 archive instead of deleting), home grid, character sheet, right-hand hover inspector, in-page overlay, cursor tooltips | `screens-render`, `model`, verify 33/35/36 |
+| 1b | **Creator & level-up** | 12 classes × 20 levels, 52 ASI nodes in three shapes (＋2/＋1＋1/feat), feat prerequisites, epic boons gated at 19, subclass choice, background/species/lineage, spare levels that render but buy nothing, origin-change pruning, per-class skill lists | `leveling`, `class-content`, `origin`, `multiplicity`, verify 37 |
+| 1c | **Spells** | 339 spells; `full/half/pact` progression; Multiclass Spellcaster table read from `rules.yaml`; pact as a second pool (`pactSpent`); prepared spells per class (`doc.prepared` map, legacy array migrated on read); `prepares: rest|level|book`; Mystic Arcanum beside the pact list; `character.pools` for homebrew action economy | `multiclass`, `pools`, `prepared-per-class`, `magic`, verify 25–29 |
+| 1d | **Items** | 39 printed weapons + armour/gear; `kind: prose` templates with `extends` so one edit fixes a family; property rule text **generated** from data (`weaponProperties`); mastery line that admits when it is not unlocked; `describeItem` prose → properties → mastery → numbers → weight | `items-prose`, `inventory-screen`, `mastery`, verify 38 |
+
+**Content at b43:** 339 spell · 53 item · 19 feat · 10 species · 4 background ·
+12 class · 14 subclass · 8 mastery · 11 prose template · 9 action · 1 rules
+table — 761 entities, 448 choice nodes.
+
+---
+
+## Now — finish the unfinished features
+
+Order is not arbitrary: **N1 is the surface N2 writes into and N3/NB read from.**
+Nothing in this list touches the tracker.
+
+### N1 · The roll registry (`sheet.modifiers`) — **shipped in b44**
+
+The one derived list of everything that changes a roll. Design and shape:
+`docs/DESIGN.md` §5.
+
+**Files:** `engine/derive.js` (emit, `absorb()` warnings), `engine/magic.js` (DC
+entries), `engine/equipment.js` (mastery advantage markers), `docs/DATA-MODEL.md`.
+
+**Acceptance**
+- Every flat `attack` / `damage` / `save:<ability>` / `check:<skill>` / `initiative`
+  / `ac` / `dc` entry sums to exactly the number already on the sheet. *The
+  registry may not invent a new total.*
+- Every entry has a `source`. A test enumerates the sheet and fails on a bare
+  string.
+- `kind: 'advantage'` and `kind: 'dice'` never change a flat total.
+- `condition` is text and is never evaluated.
+- An unknown key inside `effects` produces a **warning**, not a silent drop.
+
+**Tests:** registry sums equal `toHit`/`saves`/`skills`/`initiative`/`ac`;
+a dice entry adds no flat value; an advantage entry adds no flat value; a typo in
+`effects` warns.
+
+### N2 · Feats actually do something — **shipped in b45** (Magic Initiate deferred to N4)
+
+Today most feats are prose. Everything that grants a number, a proficiency, a
+spell, or a permanent marker must land in `effects` / the registry.
+
+**Acceptance**
+- Every entity in `feats.yaml` either carries machine-readable `effects` or is
+  explicitly `proseOnly: true` with a reason. A test enumerates the file and fails
+  otherwise — this is what stops the next feat from silently doing nothing.
+- Named gaps closed: **Skilled** (3 skill choices), **Expertise** (proficiency
+  doubles), **Grappler** (static parts + `condition` entries), **Epic Boons** (their
+  static grants; conditional parts carry `condition`), **Tough** (already
+  `hpPerLevel: 2` — keep). **Magic Initiate moved to N4**: its spells need the
+  always-prepared pool, so it is `proseOnly` until then.
+- A feat that needs an in-game choice the sheet cannot know (Grappler's grapple
+  option) still shows *something* on the sheet: the conditional entry, not a
+  pretence of a flat bonus.
+
+**Tests:** Skilled grants 3 skills at prof; Expertise doubles exactly one; a
+Magic Initiate character can cast its granted spell; every feat is
+machine-readable or declared prose-only.
+
+### N3 · Every number can explain itself — **shipped in b47**
+
+`toHit` is the only remaining bare number. The cards need the arithmetic in
+printed order, and so does the player.
+
+**Acceptance**
+- `attacks[].toHit` becomes `{ total, parts }` (the operator-facing shape stays a
+  number through a `fmt()` helper).
+- Damage carries `parts` too, one clause per source, so a magic weapon reads
+  "+1d6 fire *(flametongue)*".
+- Saves, skills, initiative and AC expose `parts` (the registry supplies them).
+- The tooltip row list and the item card both consume `parts` — no second
+  arithmetic path.
+
+**Tests:** a Fighter 5 with a +1 weapon shows `proficiency`, `ability`, `weapon`
+parts summing to the total; breaking one part changes the total by that amount.
+
+### N4 · Always-prepared spells and granted casts — **shipped in b47**
+
+**Acceptance** *(all met in b47)*
+- A subclass may declare `alwaysPrepared: { 3: [spellId…], 5: […] }` — they appear
+  in the class's prepared bucket, **do not count against the cap**, and cannot be
+  unprepared. Warlock *Fiend Spells* is the first user; Ranger (*Hunter's Mark*),
+  Paladin (*Divine Smite*, *Find Steed*) and Magic Initiate use the same field.
+- Ranger's free *Hunter's Mark* casts become a resource counter (they are not
+  slots), reset on long rest.
+- A test proves the cap ignores them and the `×` control is absent for them.
+
+### N4b · The rest of the printed subclass tables
+
+Same mechanism as N4, pure content. `alwaysPrepared` with a level table, one
+subclass file at a time, numbers read from `refs/srd.txt`:
+
+| subclass | printed table | SRD |
+|---|---|---|
+| `life` (Cleric) | Domain Spells from Cleric level 3 | `refs/srd.txt:2427` |
+| `land` (Druid) | Circle Spells, by land choice (four lists) | `refs/srd.txt:2788` |
+| `devotion` (Paladin) | Oath Spells from Paladin level 3 | `refs/srd.txt:3366` |
+| `draconic` (Sorcerer) | Draconic Spells from Sorcerer level 3 | `refs/srd.txt:4176` |
+
+`fiend` is done (b47) and is the template. The Druid's is the only one with a
+branch (the land chosen at level 3 decides the list), so it uses the same
+`either`-under-a-pick shape Magic Initiate uses.
+
+### N5 · Loose ends (small, each independent)
+
+| item | acceptance |
+|---|---|
+| Multiclass armour/weapon/tool proficiencies | 5.1 reduced list applied for classes after the first; saves stay starting-class-only |
+| ~~`hpMode: 'rolled'` entry UI~~ **done in b46** | fixed points stay the default; the sheet's maximum is editable, so a table that rolled types its own total (`doc.hp.max`, derived value still shown, one click to clear) |
+| Eldritch Knight `casting` block | EK is a third-caster; its slots and prepared pool come from the multiclass table like any other |
+| Per-mode speeds | `speed` becomes `{ walk, fly, swim, climb }` with a single-number fallback |
+| Armour and gear prose | same `kind: prose` treatment weapons got — one family template, per-item overrides |
+
+**Definition of done for any row above:** `node --test` green (count only goes
+up) · `dev/verify-features.mjs` green with a check added for the new behaviour ·
+`BUILD.txt` + `app/build.js` bumped with a `FEATURES` key · screenshot in
+`dev/shots/` · `docs/DATA-MODEL.md` updated if a shape changed · deployed to
+`/vN/` with `N` bumped.
+
+---
+
+## Then — the notebook (blocked)
+
+Not started, deliberately. Blocked on (a) the operator's rescope of the session
+container, and (b) N1 + N3, which are what the cards read.
+
+| # | Piece | Depends on |
+|---|---|---|
+| NB1 | Card templates + the dimming left→right overlay, `Confirm` at the end | N1, N3 |
+| NB2 | Accounting on the click (action / bonus / reaction), and undo | NB1 |
+| NB3 | Session container: combatants, overlay normalisation (numeric keys!), round advance | the rescope |
+| NB4 | Conditions and their effect on rolls (as registry entries with `condition`) | N1, NB3 |
+
+Fixed behaviour for all four is written down in `docs/DESIGN.md` §6. Do not
+re-derive it: cards are procedural, the card sequence is standalone and modal, the
+right tab stays mounted behind the scrim, spending happens at the click, advantage
+is **marked** not computed, and every hit card states what to check on the target.
+
+---
+
+## Parked, with reasons
+
+| Parked | Reason |
+|---|---|
+| Items beyond the printed weapon/armour/gear list (magic item catalogue) | Step 2; nothing in the tracker needs it yet |
+| Battle Master manoeuvres as a live resource | 5.2.1 SRD prints Champion only; the pack keeps the manoeuvre list behind `deprecated` |
+| An edition *switch* in the UI | the filter exists in the loader (`deprecated`); a toggle is UI sugar with no user yet |
+| Undo / action log | arrives with NB2 |
+| Separate editable spell-slot engine | the operator rejected it after proposing it: `character.pools` covers homebrew economy |
+| Multi-character party view | the tracker is one DM's notebook; a party is the rescope's problem |
+| Any grid, token, fog or range measurement | it is not a VTT (`docs/DESIGN.md` §0) |

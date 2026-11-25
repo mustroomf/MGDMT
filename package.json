@@ -1,0 +1,11 @@
+{
+  "name": "goobable-dungeon-tool",
+  "private": true,
+  "type": "module",
+  "description": "Local offline character builder + table-side tracker. No dependencies, no build step.",
+  "scripts": {
+    "test": "node --test",
+    "start": "python3 -m http.server 8931",
+    "dump": "node dev/dump.js"
+  }
+}

@@ -1,0 +1,17 @@
+# Nothing here needs ignoring to build — there are no dependencies and no build
+# step — but a checkout collects a few things that must not travel.
+
+# editors and OS noise
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# local analysis scratch
+*.log
+*.tmp
+node_modules/
+
+# screenshots are evidence for a build, not source: keep the newest set out of
+# version control and let the docs name them
+dev/shots/*.png

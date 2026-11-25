@@ -1,0 +1,21 @@
+id: other
+kind: class
+name: Other
+hitDie: 6
+saves: [int]
+source: fixture
+license: CC0-1.0
+
+levels:
+  - level: 1
+    nodes:
+      - id: other.l1.mark
+        kind: choice
+        from: tester_tricks
+        count: 1
+  - level: 2
+    nodes:
+      - id: other.l2.gift
+        kind: grant
+        from: { category: feat }
+        count: 1

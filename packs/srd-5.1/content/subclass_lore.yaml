@@ -1,0 +1,27 @@
+id: lore
+kind: subclass
+of: bard
+name: College of Lore
+source: srd-5.1
+license: CC-BY-4.0
+levels:
+  - level: 3
+    nodes:
+      - id: lore.l3.bonus_proficiencies
+        kind: grant
+        from: { category: skill }
+        count: 3
+        label: Bonus Proficiencies
+      - id: lore.l3.cutting_words
+        kind: feature
+        ref: cutting_words
+  - level: 6
+    nodes:
+      - id: lore.l6.magical_discoveries
+        kind: feature
+        ref: magical_discoveries
+  - level: 14
+    nodes:
+      - id: lore.l14.peerless_skill
+        kind: feature
+        ref: peerless_skill

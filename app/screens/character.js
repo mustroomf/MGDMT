@@ -1,0 +1,258 @@
+import { h } from '../dom.js'
+import { panel, section, chip, fmt } from '../components.js'
+import { allNodes, picksOf } from '../../engine/choices.js'
+import { titleCase } from '../labels.js'
+import { derive } from '../../engine/derive.js'
+import { rowsFor } from '../../engine/modifiers.js'
+import { createInspector } from '../ui.js'
+import { renderLeveling, LEVELING_TABS, initials } from './leveling.js'
+import { renderInventory } from './inventory.js'
+import { renderSpellbook } from './spellbook.js'
+
+const TABS = [
+  { id: 'leveling', label: 'Leveling' },
+  { id: 'inventory', label: 'Inventory' },
+  { id: 'spellbook', label: 'Spellbook' },
+]
+
+export function renderCharacter(store) {
+  const saved = store.characterDocs.find((c) => c.id === store.route.id)
+  const doc = store.working?.id === store.route.id ? store.working : saved
+
+  if (!doc) {
+    return [h('div', { class: 'frame__body', style: { gridTemplateColumns: 'minmax(0,1fr)' } },
+      panel(h('p', { class: 'detail__prose' }, 'That character is not in this library.'),
+        h('button', { class: 'btn', type: 'button', onClick: () => store.go({ name: 'home' }) }, 'Back')))]
+  }
+
+  const content = store.content
+  const sheet = derive(doc, content)
+  const tab = store.route.tab ?? 'leveling'
+  const inspector = createInspector(h('div', { class: 'panel' }))
+
+  const body = tab === 'inventory'
+    ? renderInventory(store, doc, sheet, inspector)
+    : tab === 'spellbook'
+      ? renderSpellbook(store, doc, sheet, inspector)
+      : renderLeveling(store, doc, sheet, inspector)
+
+  return [
+    h('div', { class: 'docbar' },
+      h('div', { class: 'docbar__id' },
+        h('input', {
+          class: 'docbar__name docbar__name--input',
+          value: doc.name,
+          'aria-label': 'Character name',
+          onChange: (event) => {
+            const name = event.target.value.trim()
+            if (name && name !== doc.name) store.saveCharacter({ ...doc, name })
+          },
+        }),
+        h('span', { class: 'docbar__meta' }, subtitle(store, doc))),
+      h('nav', { class: 'tabs' },
+        ...TABS.map((t) =>
+          h('button', {
+            class: 'tab',
+            type: 'button',
+            'aria-selected': t.id === tab ? 'true' : null,
+            onClick: () => store.go({ name: 'character', id: doc.id, tab: t.id }),
+          }, t.label))),
+      h('div', { style: { justifySelf: 'end', display: 'flex', alignItems: 'center', gap: '12px' } },
+        h('span', { class: 'docbar__meta' }, `HP ${sheet.hpMax} · AC ${sheet.ac}`),
+        h('button', {
+          class: 'btn btn--quiet btn--tiny',
+          type: 'button',
+          onClick: async () => {
+            await store.platform.remove('character', doc.id)
+            store.working = null
+            await store.refresh()
+            store.go({ name: 'home' })
+          },
+        }, 'Delete'))),
+    h('div', { class: 'frame__body' }, leftPanel(store, doc, sheet), body.center, body.right),
+  ]
+}
+
+/**
+ * The maximum is editable because the SRD lets a table take the fixed number or
+ * roll its own: a table that rolled needs the total it rolled. Clearing the field
+ * hands the number back to the derivation, and the derived value stays visible so
+ * the override never becomes a mystery.
+ */
+function hpBlock(store, doc, sheet) {
+  const write = (next) => store.saveCharacter({ ...doc, hp: next })
+  const clear = () => {
+    const hp = { ...(doc.hp ?? { current: sheet.hpMax }) }
+    delete hp.max
+    write(hp)
+  }
+  return h('div', { class: 'hpblock' },
+    h('span', { class: 'hpblock__label' }, 'HP max'),
+    h('input', {
+      class: 'hpblock__input',
+      type: 'number',
+      min: '1',
+      max: '9999',
+      value: String(sheet.hpMax),
+      onChange: (event) => {
+        const raw = Number(event.target.value)
+        const hp = { ...(doc.hp ?? { current: sheet.hpMax }) }
+        if (Number.isInteger(raw) && raw > 0) hp.max = raw
+        else delete hp.max
+        write(hp)
+      },
+    }),
+    sheet.hpMaxOverridden
+      ? h('button', {
+          class: 'hpblock__reset',
+          type: 'button',
+          title: `Back to the derived ${sheet.hpMaxDerived}`,
+          onClick: clear,
+        }, '↺')
+      : null,
+    h('span', { class: 'hpblock__derived' },
+      sheet.hpMaxOverridden ? `derived ${sheet.hpMaxDerived}` : 'derived'),
+  )
+}
+
+function leftPanel(store, doc, sheet) {
+  return panel(
+    h('div', { class: 'stack', style: { gap: '5px' } },
+      h('div', { class: 'portrait-wrap' },
+        doc.portrait
+          ? h('div', { class: 'portrait portrait--panel' },
+              h('img', { class: 'portrait__img', src: doc.portrait, alt: '' }),
+              h('span', { class: 'portrait__hp' },
+                h('span', { class: 'hp-fill', style: { width: '100%' } }),
+                h('span', { class: 'hp-text' }, String(sheet.hpMax), h('i', {}, `/${sheet.hpMax}`))))
+          : h('div', { class: 'portrait portrait--panel' },
+              h('span', { class: 'portrait__mark' }, initials(doc.name)),
+              h('span', { class: 'portrait__hp' },
+                h('span', { class: 'hp-fill', style: { width: '100%' } }),
+                h('span', { class: 'hp-text' }, String(sheet.hpMax), h('i', {}, `/${sheet.hpMax}`)))),
+        h('span', {
+          class: 'portrait__ac',
+          onMouseEnter: (event) =>
+            store.tooltip.show(event.currentTarget, `Armour class ${sheet.ac}`, rowsFor(sheet, 'ac', { fmt, total: sheet.ac })),
+          onMouseLeave: () => store.tooltip.hide(),
+        }, h('b', {}, String(sheet.ac)), h('span', {}, 'AC'))),
+      h('div', { class: 'whoami' },
+        h('span', { class: 'whoami__name' }, doc.name),
+        h('span', { class: 'whoami__class' }, subtitle(store, doc))),
+      hpBlock(store, doc, sheet)),
+
+    h('div', { style: { marginTop: '13px' } },
+      section('Traits', sheet.features.length),
+      traitList(store, sheet)),
+
+    masteriesBlock(store, sheet),
+
+    h('div', { style: { marginTop: '13px' } }, section('Abilities'), abilityList(store, sheet)),
+
+    h('div', { style: { marginTop: '13px' } },
+      section('Skills', null),
+      skillList(store, sheet)),
+  )
+}
+
+/**
+ * The weapons this character has unlocked a mastery property for. Nothing here
+ * is computed from a stored flag: it is the pick (a weapon id) read against the
+ * weapon's own printed property, so a +1 longsword still says Sap.
+ */
+function masteriesBlock(store, sheet) {
+  if (!sheet.masteries.length) return null
+  return h('div', { style: { marginTop: '13px' } },
+    section('Weapon Mastery', sheet.masteries.length),
+    h('div', { class: 'status' },
+      h('div', { class: 'status__grid' },
+        ...sheet.masteries.map((entry) =>
+          h('div', {
+            class: 'status__row status__row--hover',
+            onMouseEnter: (event) => store.tooltip.show(event.currentTarget, `${entry.name} — ${entry.mastery}`, entry.property),
+            onMouseLeave: () => store.tooltip.hide(),
+          },
+            h('span', { class: 'status__icon status__icon--empty' }, ''),
+            h('span', { class: 'status__name', title: entry.summary }, entry.name),
+            h('span', { class: 'status__meta' }, entry.mastery))))))
+}
+
+function traitList(store, sheet) {
+  if (!sheet.features.length) return h('p', { class: 'detail__prose' }, 'No traits yet.')
+  return h('div', { class: 'status' },
+    h('div', { class: 'status__grid' },
+      ...sheet.features.map((f) =>
+        h('div', {
+          class: 'status__row status__row--hover',
+          onMouseEnter: (event) => store.tooltip.show(event.currentTarget, f.name, f.description || 'No description in the pack.'),
+          onMouseLeave: () => store.tooltip.hide(),
+        },
+          h('span', { class: 'status__icon status__icon--empty' }, ''),
+          h('span', { class: 'status__name', title: f.name }, f.name)))))
+}
+
+const ABILITY_NAME = {
+  str: 'Strength', dex: 'Dexterity', con: 'Constitution',
+  int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma',
+}
+
+/** A score is base plus every bonus, and the tooltip is where that is written. */
+function abilityRows(v) {
+  const rows = [{ label: 'Base', value: String(v.base) }]
+  for (const part of v.parts ?? []) rows.push({ label: part.label, value: fmt(part.value) })
+  rows.push({
+    label: v.capped ? 'Capped' : 'Score',
+    value: String(v.score),
+    emphasis: true,
+  })
+  return rows
+}
+
+function abilityList(store, sheet) {
+  return h('div', { class: 'chargen' },
+    ...Object.entries(sheet.abilities).map(([key, v]) =>
+      h('div', {
+        class: 'ability',
+        onMouseEnter: (event) =>
+          store.tooltip.show(event.currentTarget, `${ABILITY_NAME[key] ?? key} ${v.score}`, abilityRows(v)),
+        onMouseLeave: () => store.tooltip.hide(),
+      },
+        h('span', { class: 'ability__key' }, key.toUpperCase()),
+        h('span', { class: 'ability__score' }, String(v.score)),
+        h('b', { class: 'ability__mod' }, fmt(v.mod)))))
+}
+
+function skillList(store, sheet) {
+  return h('div', { class: 'skilllist skilllist--compact' },
+    ...Object.entries(sheet.skills).map(([key, skill]) =>
+      h('div', {
+        class: `skillline${skill.proficient ? ' skillline--on' : ''}`,
+        onMouseEnter: (event) => store.tooltip.show(
+          event.currentTarget,
+          `${titleCase(key)} ${fmt(skill.mod)}`,
+          rowsFor(sheet, `check:${key}`, { fmt, total: skill.mod }),
+        ),
+        onMouseLeave: () => store.tooltip.hide(),
+      },
+        h('span', { class: 'skillline__glyph' }, skill.proficient ? '●' : '·'),
+        h('span', { class: 'skillline__name' }, titleCase(key)),
+        h('span', { class: 'skillline__mod' }, fmt(skill.mod)))))
+}
+
+function subtitle(store, doc) {
+  const parts = doc.classes.map((entry) => {
+    const def = store.content.get(entry.classId)
+    return `${def?.name ?? entry.classId} ${entry.level}`
+  })
+  const subclass = subclassName(store, doc)
+  return [parts.join(' / '), subclass].filter(Boolean).join(' · ')
+}
+
+function subclassName(store, doc) {
+  for (const node of allNodes(doc, store.content)) {
+    if (node.kind !== 'subclass') continue
+    const pick = picksOf(doc, node.id)[0]
+    if (pick) return store.content.get(pick, node.$pack)?.name ?? pick
+  }
+  return null
+}

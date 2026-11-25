@@ -1,0 +1,168 @@
+/**
+ * Static server for the app, with an allowlist instead of the whole checkout.
+ *
+ * `python3 -m http.server` serves everything under the working directory —
+ * docs, tests and the specimen pages included. Once the port is reachable from
+ * outside, that is more than the app needs to hand out. Same zero-dependency
+ * rule: node's own http module, no build step.
+ *
+ * The one deliberate exception is `/files`, a read-only browser for the checkout
+ * itself: packing spells into YAML is only useful if the author can read the
+ * result without shelling into the box. It is rooted here, lists no symlinks,
+ * and hands out text only.
+ */
+
+import { createServer } from 'node:http'
+import { createReadStream } from 'node:fs'
+import { readdir, readFile, stat } from 'node:fs/promises'
+import { extname, join, normalize, resolve, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url))
+const PORT = Number(process.env.PORT ?? 8931)
+const HOST = process.env.HOST ?? '0.0.0.0'
+
+/** Top-level entries the browser build actually needs. */
+const ALLOW = new Set(['index.html', 'index-b2.html', 'BUILD.txt', 'app.css', 'app', 'engine', 'packs', 'assets'])
+
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.woff2': 'font/woff2',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+}
+
+/* ── the file browser ─────────────────────────────────────────────────────────
+   Read-only, rooted at the checkout. `/api/tree` lists one directory,
+   `/api/raw` returns one text file. Nothing outside ROOT resolves. */
+
+const TEXT_EXT = new Set(['.yaml', '.yml', '.json', '.js', '.mjs', '.css', '.md', '.txt', '.html', '.sh', '.py', '.svg'])
+const SKIP = new Set(['node_modules', '.git'])
+const RAW_LIMIT = 1_000_000
+
+function insideRoot(rel) {
+  if (rel.includes('\0') || rel.startsWith('/')) return null
+  const full = resolve(ROOT, normalize(rel))
+  if (full !== ROOT.replace(/\/$/, '') && !full.startsWith(ROOT.endsWith(sep) ? ROOT : ROOT + sep)) return null
+  return full
+}
+
+function json(res, body, status = 200) {
+  const text = JSON.stringify(body)
+  res.writeHead(status, {
+    'content-type': 'application/json; charset=utf-8',
+    'content-length': Buffer.byteLength(text),
+    'cache-control': 'no-store',
+  })
+  res.end(text)
+}
+
+async function apiTree(res, url) {
+  const rel = url.searchParams.get('path') ?? ''
+  const full = insideRoot(rel)
+  if (!full) return json(res, { error: 'outside the checkout' }, 400)
+
+  let entries
+  try {
+    entries = await readdir(full, { withFileTypes: true })
+  } catch {
+    return json(res, { error: 'no such directory' }, 404)
+  }
+
+  const rows = []
+  for (const entry of entries) {
+    if (SKIP.has(entry.name)) continue
+    if (entry.isSymbolicLink()) continue
+    const path = rel ? `${rel}/${entry.name}` : entry.name
+    if (entry.isDirectory()) {
+      rows.push({ name: entry.name, path, dir: true })
+    } else if (entry.isFile()) {
+      const info = await stat(join(full, entry.name))
+      rows.push({ name: entry.name, path, dir: false, size: info.size })
+    }
+  }
+  rows.sort((a, b) => (a.dir === b.dir ? a.name.localeCompare(b.name) : a.dir ? -1 : 1))
+
+  const parent = rel.includes('/') ? rel.slice(0, rel.lastIndexOf('/')) : ''
+  return json(res, { path: rel, parent, entries: rows })
+}
+
+async function apiRaw(res, url) {
+  const rel = url.searchParams.get('path') ?? ''
+  const full = insideRoot(rel)
+  if (!full) return json(res, { error: 'outside the checkout' }, 400)
+
+  let info
+  try {
+    info = await stat(full)
+  } catch {
+    return json(res, { error: 'no such file' }, 404)
+  }
+  if (!info.isFile()) return json(res, { error: 'not a file' }, 400)
+
+  const ext = extname(full).toLowerCase()
+  if (!TEXT_EXT.has(ext)) {
+    return json(res, { path: rel, size: info.size, binary: true, text: '' })
+  }
+  if (info.size > RAW_LIMIT) {
+    return json(res, { path: rel, size: info.size, truncated: true, text: '' })
+  }
+
+  const buffer = await readFile(full)
+  if (buffer.includes(0)) return json(res, { path: rel, size: info.size, binary: true, text: '' })
+  return json(res, { path: rel, size: info.size, text: buffer.toString('utf8') })
+}
+
+function notFound(res) {
+  res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' })
+  res.end('not found')
+}
+
+createServer(async (req, res) => {
+  let rel = decodeURIComponent((req.url || '/').split('?')[0]).replace(/^\/+/, '')
+  const url = new URL(req.url || '/', 'http://localhost')
+
+  // `/vN/...` serves the same bytes under URLs no browser has ever cached.
+  // A query string is not enough — proxies and heuristic freshness both key on
+  // the path. Bumping N is the deploy button: /v3/ after a change, /v4/ next.
+  const versioned = rel.match(/^v\d+(?:\/(.*))?$/)
+  if (versioned) rel = versioned[1] ?? ''
+
+  if (rel === 'files' || rel === 'files/') {
+    const page = await readFile(join(ROOT, 'dev', 'browse.html'))
+    res.writeHead(200, {
+      'content-type': 'text/html; charset=utf-8',
+      'content-length': page.length,
+      'cache-control': 'no-store',
+      'x-content-type-options': 'nosniff',
+    })
+    return res.end(page)
+  }
+  if (rel === 'files/api/tree') return apiTree(res, url)
+  if (rel === 'files/api/raw') return apiRaw(res, url)
+
+  if (rel === '' || rel.endsWith('/')) rel += 'index.html'
+
+  if (rel.includes('..') || rel.includes('\0')) return notFound(res)
+  if (!ALLOW.has(rel.split('/')[0])) return notFound(res)
+
+  const file = join(ROOT, normalize(rel))
+  try {
+    const info = await stat(file)
+    if (!info.isFile()) return notFound(res)
+    res.writeHead(200, {
+      'content-type': TYPES[extname(file)] ?? 'application/octet-stream',
+      'content-length': info.size,
+      'cache-control': 'no-store',
+      'x-content-type-options': 'nosniff',
+    })
+    createReadStream(file).pipe(res)
+  } catch {
+    notFound(res)
+  }
+}).listen(PORT, HOST, () => {
+  console.log(`serving ${ROOT} on ${HOST}:${PORT} (allowlist: ${[...ALLOW].join(', ')}, plus /files)`)
+})

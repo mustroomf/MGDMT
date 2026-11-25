@@ -1,0 +1,46 @@
+# A Bard-shaped class: prepares from the whole class list rather than from a
+# spellbook, and its inspiration pool is the ability modifier, not a table.
+id: chanter
+kind: class
+name: Chanter
+hitDie: 8
+saves: [cha]
+source: fixture
+license: CC0-1.0
+
+casting:
+  ability: cha
+  prepares: rest
+  cantripsKnown: { 1: 2 }
+  prepared: { 1: 2 }
+  slots:
+    1: { 1: 2 }
+
+resources:
+  - id: inspiration
+    name: Inspiration
+    max: { mod: cha, min: 1 }
+    reset: long_rest
+
+levels:
+  - level: 1
+    nodes:
+      - id: chanter.l1.cantrips
+        kind: grant
+        from: { category: spell, level: 0, class: chanter }
+        count: 2
+        label: Cantrips
+      - id: chanter.l1.prepared
+        kind: grant
+        from: { category: spell, level: { exact: 1 }, class: chanter }
+        count: 2
+        label: Prepared at level 1
+
+  # nothing in this pack is on the bard list, so this question has no answers
+  - level: 2
+    nodes:
+      - id: chanter.l2.extra
+        kind: grant
+        from: { category: spell, level: 0, class: bard }
+        count: 1
+        label: Cantrips

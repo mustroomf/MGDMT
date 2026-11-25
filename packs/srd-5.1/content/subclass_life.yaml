@@ -1,0 +1,15 @@
+id: life_domain
+kind: subclass
+of: cleric
+name: Life Domain
+source: srd-5.1
+license: CC-BY-4.0
+levels:
+  - level: 3
+    nodes:
+      - id: life.l3.disciple_of_life
+        kind: feature
+        ref: disciple_of_life
+      - id: life.l3.preserve_life
+        kind: feature
+        ref: preserve_life

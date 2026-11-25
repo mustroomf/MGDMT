@@ -1,0 +1,78 @@
+# The actions every creature has, in the order a player looks for them.
+#
+# These are content, not code: a 2014 pack can list its own, and this file is the
+# one place to add a generic action. `cost` is the action economy; `icon` names a
+# glyph when the family default would lie (Dash is movement, not an interaction).
+- id: dash
+  kind: action
+  name: Dash
+  source: srd-5.1
+  license: CC-BY-4.0
+  cost: action
+  icon: movement
+  detail: Double your speed for this turn.
+
+- id: disengage
+  kind: action
+  name: Disengage
+  source: srd-5.1
+  license: CC-BY-4.0
+  cost: action
+  icon: movement
+  detail: Your movement does not provoke opportunity attacks.
+
+- id: dodge
+  kind: action
+  name: Dodge
+  source: srd-5.1
+  license: CC-BY-4.0
+  cost: action
+  detail: Attacks against you have disadvantage until your next turn.
+
+- id: help
+  kind: action
+  name: Help
+  source: srd-5.1
+  license: CC-BY-4.0
+  cost: action
+  detail: Give an ally advantage on an ability check or attack.
+
+- id: hide
+  kind: action
+  name: Hide
+  source: srd-5.1
+  license: CC-BY-4.0
+  cost: action
+  detail: A Dexterity (Stealth) check to become unseen.
+
+- id: ready
+  kind: action
+  name: Ready
+  source: srd-5.1
+  license: CC-BY-4.0
+  cost: action
+  detail: Hold an action until a trigger you name.
+
+- id: search
+  kind: action
+  name: Search
+  source: srd-5.1
+  license: CC-BY-4.0
+  cost: action
+  detail: A Wisdom (Perception) or Intelligence (Investigation) check.
+
+- id: use_object
+  kind: action
+  name: Use an Object
+  source: srd-5.1
+  license: CC-BY-4.0
+  cost: action
+  detail: Interact with a second object this turn.
+
+- id: throw
+  kind: action
+  name: Throw
+  source: srd-5.1
+  license: CC-BY-4.0
+  cost: action
+  detail: Hurl a light weapon or an improvised object.

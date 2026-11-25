@@ -1,0 +1,967 @@
+/**
+ * Pure derivation. `derive(character, content) -> Sheet`.
+ *
+ * Nothing here is persisted (§3.4). The mutation pipeline is flat and ordered:
+ *   base -> species -> background -> class -> feat -> equipment   (§10.7)
+ *
+ * Relative state is why this works: the Character holds no volatile values, so
+ * leveling mid-session cannot desync a sheet (§4).
+ */
+
+import {
+  ABILITIES, BUILTIN_CATEGORIES, SKILLS, SLOTS, MULTI_SLOTS,
+  CharacterError, normalizeEquipped, validateCharacter,
+} from './schema.js'
+import { allNodes, picksOf, selectedSubclass } from './choices.js'
+
+const SKILL_ABILITY = {
+  acrobatics: 'dex', animal_handling: 'wis', arcana: 'int', athletics: 'str',
+  deception: 'cha', history: 'int', insight: 'wis', intimidation: 'cha',
+  investigation: 'int', medicine: 'wis', nature: 'int', perception: 'wis',
+  performance: 'cha', persuasion: 'cha', religion: 'int', sleight_of_hand: 'dex',
+  stealth: 'dex', survival: 'wis',
+}
+
+export const mod = (score) => Math.floor((score - 10) / 2)
+export const profBonus = (level) => 2 + Math.floor((level - 1) / 4)
+
+/**
+ * The roll registry's vocabulary. A scope is a *kind of roll*, not a place on the
+ * screen: `attack` is the d20, `damage` is the dice, `save:str` is one specific
+ * save. Adding a scope is an engine decision — the alternative is three spellings
+ * of `attack` in content written months apart.
+ */
+export const MODIFIER_SCOPES = [
+  'attack', 'damage', 'initiative', 'ac', 'dc', 'heal',
+  ...ABILITIES.map((a) => `save:${a}`),
+  ...SKILLS.map((s) => `check:${s}`),
+]
+
+const MODIFIER_KINDS = ['flat', 'dice', 'advantage']
+
+const ABILITY_LABELS = {
+  str: 'Strength', dex: 'Dexterity', con: 'Constitution',
+  int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma',
+}
+
+/** The keys an entity's `effects` block may use. Anything else is a typo. */
+const EFFECT_KEYS = new Set([
+  'abilityBonus', 'abilityCap', 'ac', 'speed', 'hpPerLevel', 'skills', 'senses', 'modifiers',
+])
+
+/** Everything the pipeline accumulates, in one shape so stages stay uniform. */
+function emptyEffects() {
+  return {
+    abilityBonus: {},
+    abilityCap: {},
+    // where each bonus came from, so a number can be explained later. Additive:
+    // the parts always sum to abilityBonus, and nothing is written back to the doc.
+    abilityParts: {},
+    ac: 0,
+    speed: 0,
+    hpPerLevel: 0,
+    darkvision: 0,        // a grant: highest wins
+    darkvisionBonus: 0,   // an increase: adds up
+    truesight: 0,         // a grant: highest wins, like darkvision
+    skills: new Set(),
+    // Expertise is a *doubling of a proficiency that already exists*, never a
+    // proficiency on its own, so it lives apart from `skills`.
+    expertise: new Set(),
+    // A save proficiency granted by a feat (Resilient), which the starting class
+    // is not the only source of after all.
+    saveProfs: new Set(),
+    // AC is summed as a number *and* kept as parts, because "19" without
+    // "chain mail 16 / shield 2 / Defense 1" is a number nobody can check.
+    acParts: [],
+    // Anything content declares outright, already in registry shape.
+    modifiers: [],
+  }
+}
+
+/** `<kind>:<id>` where an id exists, so a number can be traced back to an entity. */
+const sourceOf = (def, fallback) => {
+  if (!def || typeof def !== 'object') return fallback
+  const id = def.$id ?? def.id
+  const kind = def.kind ?? 'rule'
+  return id ? `${kind}:${id}` : fallback
+}
+
+function absorb(into, source, warnings, where, meta) {
+  if (!source || typeof source !== 'object') return
+  // `meta` is `{ label, sourceId }` or, for older call sites, just the label.
+  const label = typeof meta === 'string' ? meta : meta?.label ?? where
+  const sourceId = typeof meta === 'object' && meta?.sourceId ? meta.sourceId : `rule:${where}`
+
+  for (const key of Object.keys(source)) {
+    if (!EFFECT_KEYS.has(key)) {
+      warnings.push(`${where} declares an effect key '${key}' this version does not understand`)
+    }
+  }
+
+  for (const [ability, amount] of Object.entries(source.abilityBonus ?? {})) {
+    if (!ABILITIES.includes(ability)) {
+      warnings.push(`${where} grants a bonus to unknown ability '${ability}'`)
+      continue
+    }
+    into.abilityBonus[ability] = (into.abilityBonus[ability] ?? 0) + Number(amount)
+    into.abilityParts[ability] ??= []
+    into.abilityParts[ability].push({ label, value: Number(amount), source: sourceId })
+  }
+  if (typeof source.ac === 'number') {
+    into.ac += source.ac
+    into.acParts.push({ label, value: source.ac, source: sourceId })
+  }
+  if (typeof source.speed === 'number') into.speed += source.speed
+  if (typeof source.hpPerLevel === 'number') into.hpPerLevel += source.hpPerLevel
+  for (const skill of source.skills ?? []) into.skills.add(skill)
+
+  // The channel feats will use: a bonus that is not an ability score, a die that
+  // is rolled rather than added, or a marker saying "advantage applies here".
+  for (const entry of source.modifiers ?? []) {
+    if (!entry || typeof entry !== 'object') {
+      warnings.push(`${where} has a modifier that is not an object`)
+      continue
+    }
+    if (!MODIFIER_SCOPES.includes(entry.scope)) {
+      warnings.push(`${where} declares modifier scope '${entry.scope}' outside the vocabulary`)
+      continue
+    }
+    if (!MODIFIER_KINDS.includes(entry.kind)) {
+      warnings.push(`${where} declares modifier kind '${entry.kind}' outside flat/dice/advantage`)
+      continue
+    }
+    const out = {
+      scope: entry.scope,
+      kind: entry.kind,
+      label: entry.label ?? label,
+      source: sourceId,
+    }
+    if (entry.for) out.for = entry.for
+    if (entry.condition) out.condition = entry.condition
+    if (entry.kind === 'flat') {
+      if (typeof entry.value !== 'number') {
+        warnings.push(`${where} has a flat '${entry.scope}' modifier with no numeric value`)
+        continue
+      }
+      out.value = entry.value
+    } else if (entry.kind === 'dice') {
+      if (typeof entry.dice !== 'string') {
+        warnings.push(`${where} has a dice '${entry.scope}' modifier with no dice`)
+        continue
+      }
+      out.dice = entry.dice
+    }
+    into.modifiers.push(out)
+  }
+
+  // Two grants of the same sense do not accumulate — 120 feet replaces 60, it
+  // does not become 180. What stacks is an effect that says "increases by X
+  // feet" (e.g. Superior Darkvision), because that is an addition, not a grant.
+  const senses = source.senses
+  if (senses && typeof senses === 'object') {
+    if (typeof senses.darkvision === 'number') {
+      into.darkvision = Math.max(into.darkvision, senses.darkvision)
+    }
+    if (typeof senses.darkvisionBonus === 'number') {
+      into.darkvisionBonus += senses.darkvisionBonus
+    }
+    if (typeof senses.truesight === 'number') {
+      into.truesight = Math.max(into.truesight, senses.truesight)
+    }
+  }
+}
+
+export function derive(character, content) {
+  // Spare levels render; they just do not count until they are placed.
+  validateCharacter(character, content, { spare: true })
+
+  // Everything below counts *placed* levels, not the budget: an unplaced level
+  // buys nothing until it lands in a class. `character.level` stays the budget
+  // so the UI can show the difference.
+  const placed = Math.min(20, Math.max(1, character.classes.reduce((n, k) => n + k.level, 0)))
+
+  const warnings = []
+  const base = {}
+  for (const a of ABILITIES) base[a] = character.abilities[a]
+
+  const effects = emptyEffects()
+
+  // --- stage 1: species ----------------------------------------------------
+  const species = character.species ? content.get(character.species) : null
+  if (character.species && !species) warnings.push(`species '${character.species}' is not installed`)
+  absorb(effects, species?.effects, warnings, `species '${character.species}'`,
+    { label: species?.name ?? character.species, sourceId: sourceOf(species, `species:${character.species}`) })
+
+  // --- stage 2: background -------------------------------------------------
+  const background = character.background ? content.get(character.background) : null
+  if (character.background && !background) {
+    warnings.push(`background '${character.background}' is not installed`)
+  }
+  absorb(effects, background?.effects, warnings, `background '${character.background}'`,
+    { label: background?.name ?? character.background, sourceId: sourceOf(background, `background:${character.background}`) })
+
+  // --- stage 3/4: class nodes, their picks, and what the picks point at -----
+  const nodes = allNodes(character, content)
+  // Entities reached through a pick, so a feat's `uses` can become a real pool
+  // later (`Lucky` is three points, and a point you cannot spend is a lie).
+  const taken = []
+  for (const node of nodes) {
+    const picks = picksOf(character, node.id)
+    absorb(effects, node.effects, warnings, `node '${node.id}'`,
+      { label: node.label ?? node.id, sourceId: `feature:${node.id}` })
+
+    if (node.apply && picks.length) {
+      if (node.apply.to === 'ability') {
+        // `amounts: [2, 1]` is the background spread — the first pick gets the
+        // first number. A plain `amount` applies to every pick.
+        const amounts = Array.isArray(node.apply.amounts) ? node.apply.amounts : null
+        picks.forEach((pick, index) => {
+          const amount = amounts ? Number(amounts[index] ?? 0) : (node.apply.amount ?? 1)
+          if (!ABILITIES.includes(pick)) {
+            warnings.push(`node '${node.id}' applied a bonus to unknown ability '${pick}'`)
+            return
+          }
+          if (!amount) return
+          effects.abilityBonus[pick] = (effects.abilityBonus[pick] ?? 0) + amount
+          // Name the source the way the player sees it: "Soldier · +2 / +1",
+          // "Ability Score Improvement". A number with no owner explains nothing.
+          const owner = node.$from ? content.get(node.$from)?.name : null
+          const label = owner ? `${owner} · ${node.label ?? 'increase'}` : (node.label ?? 'Ability increase')
+          effects.abilityParts[pick] ??= []
+          effects.abilityParts[pick].push({
+            label,
+            value: amount,
+            source: node.$from ? sourceOf(content.get(node.$from), `feature:${node.id}`) : `feature:${node.id}`,
+          })
+          // §10.3 display, don't enforce — but a cap is a hard bound on the
+          // derived number, not an adjudication the DM applies.
+          if (typeof node.apply.max === 'number') {
+            effects.abilityCap[pick] = Math.min(effects.abilityCap[pick] ?? Infinity, node.apply.max)
+          }
+        })
+      } else if (node.apply.to === 'expertise') {
+        // Expertise doubles a proficiency that is already there. If the skill is
+        // not proficient, nothing happens — a double of nothing is nothing.
+        for (const pick of picks) effects.expertise.add(pick)
+      } else if (node.apply.to === 'save') {
+        for (const pick of picks) {
+          if (!ABILITIES.includes(pick)) {
+            warnings.push(`node '${node.id}' granted a save proficiency for unknown ability '${pick}'`)
+            continue
+          }
+          effects.saveProfs.add(pick)
+        }
+      } else {
+        warnings.push(`node '${node.id}' has an apply target '${node.apply.to}' this version does not understand`)
+      }
+      continue
+    }
+
+    // An `either` parent's picks are option ids, not entity ids.
+    if (node.kind === 'either') continue
+
+    // Built-in categories (ability, skill) are literal ids, never entities.
+    const from = node.from
+    if (from && typeof from === 'object' && BUILTIN_CATEGORIES[from.category]) {
+      if (from.category === 'skill') for (const pick of picks) effects.skills.add(pick)
+      continue
+    }
+
+    const entityBacked = from && typeof from === 'object' && typeof from.category === 'string'
+    for (const pick of picks) {
+      const entity = content.optionEntity(pick, node.$pack)
+      if (!entity) {
+        if (entityBacked) {
+          warnings.push(`pick '${pick}' on node '${node.id}' does not resolve to any content entity`)
+        }
+        continue
+      }
+      taken.push(entity)
+      absorb(effects, entity.effects, warnings, `'${pick}'`,
+        { label: entity.name ?? pick, sourceId: sourceOf(entity, `pick:${pick}`) })
+      for (const skill of entity.skills ?? []) effects.skills.add(skill)
+    }
+  }
+
+  // --- stage 5: equipment --------------------------------------------------
+  // Items are read here, after features, so a ring's +1 AC lands in the same
+  // bucket as a fighting style's. Everything stacks; the DM adjudicates (§5).
+  const carried = new Map((character.items ?? []).map((inst) => [inst.uid, inst]))
+  const worn = []
+  for (const [slot, value] of Object.entries(normalizeEquipped(character.equipped))) {
+    for (const uid of MULTI_SLOTS.has(slot) ? value : [value]) {
+      if (!uid) continue
+      const inst = carried.get(uid)
+      if (!inst) {
+        warnings.push(`equipped ${slot} refers to '${uid}', which is not carried`)
+        continue
+      }
+      const def = content.get(inst.itemId)
+      if (!def) {
+        warnings.push(`carried item '${inst.itemId}' is not installed`)
+        continue
+      }
+      worn.push({ slot, uid, inst, def })
+      absorb(effects, def.effects, warnings, `'${def.name ?? def.$id}'`,
+        { label: def.name ?? def.$id, sourceId: sourceOf(def, `item:${inst.itemId}`) })
+      // a condition attached to a worn item is part of what it does
+      for (const effect of def.effect ?? []) {
+        if (effect.kind === 'ac' && typeof effect.value === 'number') effects.ac += effect.value
+      }
+    }
+  }
+
+  const scores = {}
+  const mods = {}
+  const abilityParts = {}
+  for (const a of ABILITIES) {
+    const raw = base[a] + (effects.abilityBonus[a] ?? 0)
+    scores[a] = Math.min(raw, effects.abilityCap[a] ?? Infinity)
+    mods[a] = mod(scores[a])
+    abilityParts[a] = {
+      base: base[a],
+      parts: effects.abilityParts[a] ?? [],
+      raw,
+      score: scores[a],
+      capped: raw > scores[a],
+    }
+  }
+
+  const prof = profBonus(placed)
+
+  // --- saves ---------------------------------------------------------------
+  // 5.1: multiciassing grants a reduced proficiency list and never grants
+  // saving throw proficiencies. `classes[0]` is the class the character started
+  // in, so it is the only source of save proficiencies.
+  const saveProfs = new Set()
+  const startingClass = character.classes[0]
+  for (const entry of character.classes) {
+    const def = content.get(entry.classId)
+    if (!def) throw new CharacterError(`unknown class '${entry.classId}'`)
+    if (entry !== startingClass) continue
+    for (const s of def.saves ?? []) saveProfs.add(s)
+  }
+  for (const a of effects.saveProfs) saveProfs.add(a)
+  const saves = {}
+  for (const a of ABILITIES) {
+    saves[a] = { mod: mods[a] + (saveProfs.has(a) ? prof : 0), proficient: saveProfs.has(a) }
+  }
+
+  // --- skills --------------------------------------------------------------
+  const skills = {}
+  for (const s of SKILLS) {
+    const ability = SKILL_ABILITY[s]
+    const proficient = effects.skills.has(s)
+    // Expertise is the same proficiency counted twice, so it needs the prof to
+    // exist first. `expertise` on the sheet is what the UI shows and what the
+    // registry explains.
+    const expertise = proficient && effects.expertise.has(s)
+    skills[s] = {
+      mod: mods[ability] + (proficient ? prof : 0) + (expertise ? prof : 0),
+      proficient,
+      expertise,
+      ability,
+    }
+  }
+  for (const s of effects.skills) {
+    if (!SKILLS.includes(s)) warnings.push(`unknown skill '${s}' listed as a proficiency`)
+  }
+
+  // --- stage 5: equipment -> AC --------------------------------------------
+  // Unarmored Defense replaces the base AC instead of adding to it, so the
+  // classes that grant it have to be known before the sum is taken.
+  const unarmored = []
+  const addTrait = (trait) => {
+    if (!trait) return
+    const ability = typeof trait === 'string' ? trait : trait.ability
+    if (!ABILITIES.includes(ability)) return
+    unarmored.push({ ability, shield: trait.shield !== false })
+  }
+  for (const entry of character.classes) {
+    const def = content.get(entry.classId)
+    addTrait(def?.unarmoredDefense)
+    // A subclass can carry it too — Draconic Resilience is the Sorcerer's, not
+    // the class's, and it must not apply before the subclass is chosen.
+    addTrait(selectedSubclass(character, def, content)?.unarmoredDefense)
+  }
+  const { value: ac, parts: acParts } = computeAc(worn, mods, effects.acParts, unarmored)
+
+  // --- hit points ----------------------------------------------------------
+  let hpMax = 0
+  let firstLevel = true
+  const hitDice = {}
+  for (const entry of character.classes) {
+    const def = content.get(entry.classId)
+    hitDice[def.id] = (hitDice[def.id] ?? 0) + entry.level
+    if (typeof def.hitDie !== 'number') {
+      throw new CharacterError(`class '${def.id}' has no numeric hitDie`)
+    }
+    for (let level = 1; level <= entry.level; level++) {
+      const rolled = character.hpRolls?.[def.id]?.[level - 1]
+      if (typeof rolled === 'number') hpMax += rolled
+      else if (firstLevel) hpMax += def.hitDie
+      else hpMax += Math.floor(def.hitDie / 2) + 1
+      firstLevel = false
+    }
+  }
+  hpMax += mods.con * placed
+  hpMax += effects.hpPerLevel * placed
+  if (hpMax < 1) hpMax = 1
+
+  // A typed-in maximum wins over the derived one — that is what rolling your own
+  // hit points means. `hpMaxDerived` stays on the sheet so the number can still
+  // be explained, and so clearing the override is not a leap of faith.
+  const hpMaxDerived = hpMax
+  const overridden = Number.isInteger(character.hp?.max)
+  if (overridden) hpMax = character.hp.max
+
+  // --- attacks and resources ----------------------------------------------
+  let attackCount = 1
+  const resources = []
+  const seenResources = new Set()
+
+  // Species resources sit alongside class resources; the action list labels them
+  // separately but they behave the same.
+  const speciesDef = character.species ? content.get(character.species) : null
+  for (const res of speciesDef?.resources ?? []) {
+    const max = resourceMax(res.max, placed, mods)
+    if (max <= 0 || seenResources.has(res.id)) continue
+    seenResources.add(res.id)
+    resources.push({
+      id: res.id,
+      name: res.name ?? res.id,
+      max,
+      reset: res.reset ?? 'long_rest',
+      source: speciesDef.id,
+      from: 'species',
+    })
+  }
+
+  // A feat's own pool. `uses` is the same shape a class resource uses, so the
+  // three existing pool shapes all work without a feat-specific branch.
+  for (const entity of taken) {
+    if (!entity.uses) continue
+    const max = resourceMax(entity.uses.max, placed, mods)
+    if (max <= 0 || seenResources.has(entity.id)) continue
+    seenResources.add(entity.id)
+    resources.push({
+      id: entity.id,
+      name: entity.uses.name ?? entity.name ?? entity.id,
+      max,
+      reset: entity.uses.reset ?? 'long_rest',
+      source: entity.id,
+      from: 'feat',
+    })
+  }
+
+  for (const entry of character.classes) {
+    const def = content.get(entry.classId)
+    for (const [threshold, count] of Object.entries(def.attackCount ?? {})) {
+      if (entry.level >= Number(threshold)) attackCount = Math.max(attackCount, count)
+    }
+    for (const res of def.resources ?? []) {
+      if (seenResources.has(res.id)) continue
+      const max = resourceMax(res.max, entry.level, mods)
+      if (max <= 0) continue
+      seenResources.add(res.id)
+      resources.push({
+        id: res.id,
+        name: res.name ?? res.id,
+        max,
+        reset: res.reset ?? 'long_rest',
+        source: def.id,
+        from: 'class',
+      })
+    }
+  }
+
+  // --- custom pools: the action-economy extension point -------------------
+  // Classes and species declare their pools in their own pack files. This is the
+  // third source: the save itself, so a table can add "Adrenaline, 3 uses, short
+  // rest" — or one more spell slot — without an engine change. One shape for all
+  // of them; `unit: 'slot'` is the only one the engine treats specially.
+  for (const pool of character.pools ?? []) {
+    if (seenResources.has(pool.id)) continue
+    const max = resourceMax(pool.max, character.level ?? placed, mods)
+    if (max <= 0) continue
+    seenResources.add(pool.id)
+    resources.push({
+      id: pool.id,
+      name: pool.name ?? pool.id,
+      max,
+      reset: pool.reset ?? 'long_rest',
+      unit: pool.unit ?? 'use',
+      level: pool.unit === 'slot' ? Number(pool.level) || null : null,
+      source: 'custom',
+      from: 'custom',
+    })
+  }
+
+  const spellcasting = deriveCasting(character, content, mods, prof)
+  if (spellcasting) foldSlotPools(spellcasting, resources)
+
+  const features = []
+  for (const node of nodes) {
+    if (node.kind !== 'feature' || !node.ref) continue
+    const entity = content.get(node.ref, node.$pack)
+    if (!entity) continue
+    features.push({
+      id: entity.id,
+      name: entity.name ?? entity.id,
+      level: node.$level,
+      nodeId: node.id,
+      description: (entity.description ?? '').trim(),
+      source: entity.$id,
+    })
+  }
+
+  // Origin traits are rules the table reads, not numbers: a dwarf's Stonecunning
+  // or a tiefling's Otherworldly Presence changes nothing the sheet computes, but
+  // it has to be findable without opening the book. They live on the species and
+  // background entities as `traits` and land in the same list as class features.
+  for (const [ref, from] of [[character.species, 'species'], [character.background, 'background']]) {
+    const def = ref ? content.get(ref) : null
+    if (!def) continue
+    for (const trait of def.traits ?? []) {
+      if (!trait?.name) continue
+      features.push({
+        id: `${def.id}.${trait.name.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`,
+        name: trait.name,
+        level: 0,
+        nodeId: null,
+        description: (trait.text ?? '').trim(),
+        source: def.$id,
+        from,
+      })
+    }
+  }
+
+  // Weapon mastery: a class feature says how many kinds of weapon you unlock,
+  // and each weapon prints the one property it carries. So the pick is a weapon
+  // id, and the rule text comes from the weapon's own mastery entity — a +1
+  // longsword still says Sap because it inherits from the longsword.
+  const masteries = []
+  const mastered = new Map()
+  for (const node of nodes) {
+    if (node.kind !== 'grant') continue
+    const from = node.from
+    if (!from || typeof from !== 'object' || from.category !== 'item') continue
+    for (const pick of picksOf(character, node.id)) {
+      if (mastered.has(pick)) continue
+      const def = content.get(pick, node.$pack)
+      if (!def || def.type !== 'weapon' || !def.mastery) continue
+      const property = content.get(def.mastery, def.$pack)
+      const entry = {
+        weaponId: def.id,
+        name: def.name ?? def.id,
+        weaponClass: def.weaponClass ?? null,
+        mastery: def.mastery,
+        summary: property?.summary ?? '',
+        property: (property?.description ?? '').trim(),
+        nodeId: node.id,
+      }
+      mastered.set(pick, entry)
+      masteries.push(entry)
+    }
+  }
+
+  // Some classes move faster at set levels (Monk). It is a class table like
+  // attackCount, so it is read per class and never stored.
+  let classSpeed = 0
+  for (const entry of character.classes) {
+    const def = content.get(entry.classId)
+    if (!def?.speedBonus) continue
+    classSpeed += maxAtLevel(def.speedBonus, entry.level)
+  }
+
+  const darkvision = effects.darkvision + effects.darkvisionBonus
+  const attacks = deriveAttacks(worn, mods, prof, mastered)
+  const weight = (character.items ?? []).reduce((total, inst) => {
+    const def = content.get(inst.itemId)
+    return total + (typeof def?.weight === 'number' ? def.weight * inst.qty : 0)
+  }, 0)
+
+  // The roll registry: one list of everything that changes a roll, assembled
+  // from the numbers that were just computed so it cannot disagree with them.
+  const modifiers = collectModifiers({
+    mods, prof, saveProfs, skills, acParts, extra: effects.modifiers, attacks,
+  })
+
+  return {
+    level: placed,
+    levelBudget: character.level,
+    profBonus: prof,
+    abilities: Object.fromEntries(ABILITIES.map((a) => [a, {
+      score: scores[a],
+      mod: mods[a],
+      ...abilityParts[a],
+    }])),
+    saves,
+    skills,
+    ac,
+    hpMax,
+    hpMaxDerived,
+    hpMaxOverridden: overridden,
+    hitDice,
+    initiative: mods.dex + flatExtra(effects, 'initiative'),
+    passivePerception: 10 + skills.perception.mod,
+    attackCount,
+    attacks,
+    equipment: worn.map((w) => ({ slot: w.slot, uid: w.uid, itemId: w.inst.itemId, name: w.def.name ?? w.inst.itemId })),
+    weight,
+    capacity: scores.str * 15,
+    speed: 30 + effects.speed + classSpeed,
+    senses: {
+      darkvision: darkvision > 0 ? darkvision : null,
+      truesight: effects.truesight > 0 ? effects.truesight : null,
+    },
+    features,
+    masteries,
+    resources,
+    spellcasting,
+    modifiers,
+    warnings,
+  }
+}
+
+/**
+ * What content adds to one scope, as a plain number. A flat modifier has to land
+ * in the sheet's total as well as in the registry — otherwise the number and its
+ * explanation disagree, which is the one thing this design cannot survive.
+ */
+function flatExtra(effects, scope) {
+  return effects.modifiers
+    .filter((m) => m.scope === scope && m.kind === 'flat')
+    .reduce((total, m) => total + m.value, 0)
+}
+
+/**
+ * The registry, assembled from parts that already exist. Two rules it must never
+ * break: a flat sum per scope equals the number the sheet shows, and `dice` /
+ * `advantage` entries change no number at all.
+ */
+function collectModifiers({ mods, prof, saveProfs, skills, acParts, extra, attacks }) {
+  const entries = []
+
+  for (const ability of ABILITIES) {
+    entries.push({
+      scope: `save:${ability}`, kind: 'flat', label: ABILITY_LABELS[ability],
+      value: mods[ability], source: `ability:${ability}`,
+    })
+    if (saveProfs.has(ability)) {
+      entries.push({
+        scope: `save:${ability}`, kind: 'flat', label: 'Proficiency',
+        value: prof, source: 'proficiency:save',
+      })
+    }
+  }
+
+  for (const skill of SKILLS) {
+    const ability = SKILL_ABILITY[skill]
+    entries.push({
+      scope: `check:${skill}`, kind: 'flat', label: ABILITY_LABELS[ability],
+      value: mods[ability], source: `ability:${ability}`,
+    })
+    if (skills[skill]?.proficient) {
+      entries.push({
+        scope: `check:${skill}`, kind: 'flat', label: 'Proficiency',
+        value: prof, source: 'proficiency:skill',
+      })
+    }
+    if (skills[skill]?.expertise) {
+      entries.push({
+        scope: `check:${skill}`, kind: 'flat', label: 'Expertise',
+        value: prof, source: 'expertise:skill',
+      })
+    }
+  }
+
+  entries.push({
+    scope: 'initiative', kind: 'flat', label: 'Dexterity',
+    value: mods.dex, source: 'ability:dex',
+  })
+
+  for (const part of acParts) entries.push({ scope: 'ac', kind: 'flat', ...part })
+  for (const attack of attacks) entries.push(...attack.modifiers)
+  entries.push(...extra)
+  return entries
+}
+
+/**
+ * A `unit: 'slot'` pool is homebrewed slot economy, so long-rest ones join the
+ * ladder itself — "deep well: two more level-1 slots" should raise the *max* of
+ * the pool the magic layer already spends from, not sit beside it as a second
+ * counter nobody pays with. Short-rest ones do not join a long-rest ladder; they
+ * stay their own counter, because only the rest that refills them may reset them.
+ */
+function foldSlotPools(spellcasting, resources) {
+  for (const res of resources) {
+    if (res.from !== 'custom' || res.unit !== 'slot' || !res.level) continue
+    if (res.reset !== 'long_rest') continue
+    spellcasting.slots[res.level] = (spellcasting.slots[res.level] ?? 0) + res.max
+    // ...and it is no longer a separate counter, so the action list must not
+    // offer it as one. The ladder is the counter.
+    res.merged = true
+  }
+}
+
+/**
+ * One entry per filled weapon slot. Nothing is "active"; all four coexist.
+ *
+ * The attack roll is `{ total, parts }` rather than a bare number: the parts are
+ * the registry entries for that slot, so a card and the sheet cannot disagree
+ * about what a +8 is made of.
+ */
+function deriveAttacks(worn, mods, prof, mastered = new Map()) {
+  const out = []
+  for (const { slot, def } of worn) {
+    if (!Array.isArray(def.damage) || def.damage.length === 0) continue
+    const properties = def.properties ?? []
+    const ranged = properties.includes('ranged') || slot.endsWith('_ranged')
+    const mod = ranged || properties.includes('finesse')
+      ? Math.max(mods.str, mods.dex)
+      : mods.str
+    const offHand = slot === 'off_hand' || slot === 'off_hand_ranged'
+    const versatileDice = def.versatile
+      && !worn.some((w) => w.slot === 'off_hand' || w.slot === 'off_hand_ranged')
+      ? def.versatile.dice
+      : null
+    const ability = ranged || properties.includes('finesse')
+      ? (mods.dex >= mods.str ? 'dex' : 'str')
+      : 'str'
+    const parts = [
+      { scope: 'attack', for: slot, kind: 'flat', label: ABILITY_LABELS[ability], value: mod, source: `ability:${ability}` },
+      { scope: 'attack', for: slot, kind: 'flat', label: 'Proficiency', value: prof, source: 'proficiency:attack' },
+    ]
+    // 5.2.1, Light: "you don't add your ability modifier to the damage of that
+    // extra attack unless that modifier is negative". The attack roll keeps the
+    // modifier either way; only the damage drops it.
+    const damageMod = offHand ? Math.min(0, mod) : mod
+    const damageParts = [
+      { scope: 'damage', for: slot, kind: 'flat', label: ABILITY_LABELS[ability], value: damageMod, source: `ability:${ability}` },
+    ]
+    out.push({
+      slot,
+      name: def.name ?? def.$id,
+      toHit: { total: parts.reduce((n, p) => n + p.value, 0), parts },
+      damage: def.damage.map((entry) => ({ dice: entry.dice, type: entry.type })),
+      modifiers: [...parts, ...damageParts],
+      versatileDice,
+      properties,
+      // Only a weapon whose property the character has unlocked names it.
+      mastery: mastered.has(def.id)
+        ? { id: mastered.get(def.id).mastery, summary: mastered.get(def.id).summary }
+        : null,
+      ranged,
+      offHand,
+    })
+  }
+  return out
+}
+
+/**
+ * AC is a number *and* the parts that made it. The parts are not decoration: a
+ * DM asking "why 19?" gets chain mail 16 / shield 2 / Defense 1, each naming the
+ * entity it came from.
+ */
+function computeAc(worn, mods, acParts, unarmored = []) {
+  const armour = worn.find((w) => w.slot === 'torso' && typeof w.def.armorBase === 'number')
+  const shield = worn.some((w) => typeof w.def.shieldBonus === 'number')
+  let parts
+  if (armour) {
+    const cap = armour.def.dexCap ?? 99
+    const dex = Math.min(mods.dex, cap)
+    parts = [{ label: armour.def.name ?? armour.def.$id, value: armour.def.armorBase, source: sourceOf(armour.def, 'item') }]
+    if (dex !== 0) {
+      parts.push({ label: dex < mods.dex ? 'Dexterity (capped)' : 'Dexterity', value: dex, source: 'ability:dex' })
+    }
+  } else {
+    parts = [{ label: 'Base', value: 10, source: 'rule:unarmored' }]
+    if (mods.dex !== 0) parts.push({ label: 'Dexterity', value: mods.dex, source: 'ability:dex' })
+    // Barbarian adds Constitution and keeps its shield; Monk adds Wisdom and
+    // loses the trait while holding one. Both are "pick the better base", so the
+    // winning trait replaces the parts rather than adding to them.
+    for (const trait of unarmored) {
+      if (!trait.shield && shield) continue
+      const bonus = mods[trait.ability] ?? 0
+      const total = 10 + mods.dex + bonus
+      if (total <= parts.reduce((n, p) => n + p.value, 0)) continue
+      parts = [
+        { label: 'Base', value: 10, source: 'rule:unarmored' },
+        ...(mods.dex !== 0 ? [{ label: 'Dexterity', value: mods.dex, source: 'ability:dex' }] : []),
+        { label: `Unarmored Defense (${ABILITY_LABELS[trait.ability]})`, value: bonus, source: `ability:${trait.ability}` },
+      ]
+    }
+  }
+
+  // A shield is whatever is worn in a hand slot and says it is one. Shields and
+  // off-hand weapons already cannot coexist (the equip rule enforces that), so
+  // summing is safe.
+  for (const { def } of worn) {
+    if (typeof def.shieldBonus === 'number') {
+      parts.push({ label: def.name ?? def.$id, value: def.shieldBonus, source: sourceOf(def, 'item') })
+    }
+  }
+  parts.push(...acParts)
+  return { value: parts.reduce((n, p) => n + p.value, 0), parts }
+}
+
+/**
+ * A pool's size. Three shapes, one call site:
+ *   `3`                          a flat number
+ *   `{ 1: 2, 6: 4 }`             a table keyed by class level
+ *   `{ perLevel: 5 }`            five per level (Lay On Hands)
+ *   `{ mod: 'cha', min: 1 }`     the ability modifier, floored (Bardic Inspiration)
+ * Expressions are detected by key: a table is all-numeric, an expression is not.
+ */
+export function resourceMax(spec, level, mods = {}) {
+  if (spec && typeof spec === 'object' && Object.keys(spec).some((k) => !Number.isFinite(Number(k)))) {
+    // `at: 2` means the pool does not exist yet — Focus Points are a level-2
+    // feature but grow one per level thereafter.
+    if (typeof spec.at === 'number' && level < spec.at) return 0
+    let value = Number(spec.flat ?? 0)
+    if (typeof spec.perLevel === 'number') value += spec.perLevel * level
+    if (typeof spec.mod === 'string') value += mods[spec.mod] ?? 0
+    if (typeof spec.min === 'number') value = Math.max(spec.min, value)
+    return Math.max(0, value)
+  }
+  return maxAtLevel(spec, level)
+}
+
+/** `max: 3` or `max: { 9: 1, 13: 2 }` — highest threshold at or below level. */
+export function maxAtLevel(spec, level) {
+  if (typeof spec === 'number') return spec
+  if (!spec || typeof spec !== 'object') return 0
+  let best = 0
+  let bestThreshold = -Infinity
+  for (const [threshold, value] of Object.entries(spec)) {
+    const t = Number(threshold)
+    if (level >= t && t >= bestThreshold) {
+      bestThreshold = t
+      best = value
+    }
+  }
+  return best
+}
+
+/**
+ * Spellcasting, single-classed and multiclassed.
+ *
+ * SRD 5.2.1, "Multiclassing → Spellcasting", in three parts:
+ *
+ *   1. Slots. Add all your Bard/Cleric/Druid/Sorcerer/Wizard levels, half your
+ *      Paladin/Ranger levels rounded up, and look the total up in the
+ *      Multiclass Spellcaster table — but only once you have the Spellcasting
+ *      feature from more than one class. With one such class you read that
+ *      class's own printed table, which is the same shape and its own numbers.
+ *   2. Pact Magic. "If you have the Pact Magic feature … and the Spellcasting
+ *      feature" the two pools pay for each other's spells, but they stay two
+ *      pools: same-size slots at one level, back on a Short Rest, and Warlock
+ *      levels are absent from the sum above. So `slots` and `pact` never merge.
+ *   3. Prepared spells. "for each class individually, as if you were a
+ *      single-classed member of that class" — hence one entry per class in
+ *      `casters`, each with its own ability, DC and cap.
+ *
+ * `ability`/`saveDC`/`attackBonus`/`prepares` on the sheet follow the caster
+ * with the most levels, which is the one a player reads first; the per-class
+ * numbers are in `casters` and are what a spell of that class actually uses.
+ */
+function deriveCasting(character, content, mods, prof) {
+  const casters = []
+  for (const entry of character.classes) {
+    const def = content.get(entry.classId)
+    if (!def?.casting) continue
+    const ability = def.casting.ability
+    if (!ABILITIES.includes(ability)) continue
+    casters.push({
+      classId: def.$id ?? def.id,
+      name: def.name,
+      level: entry.level,
+      progression: def.casting.progression ?? 'full',
+      def,
+    })
+  }
+  if (!casters.length) return null
+
+  const spellcasters = casters.filter((c) => c.progression !== 'pact')
+  const pactCaster = casters.find((c) => c.progression === 'pact') ?? null
+
+  // Half casters round up (Ranger 1 counts as 1). Pact Magic is not in the sum.
+  const casterLevel = spellcasters.reduce(
+    (n, c) => n + (c.progression === 'half' ? Math.ceil(c.level / 2) : c.level), 0)
+
+  const toNumbers = (table) =>
+    Object.fromEntries(Object.entries(table ?? {}).map(([level, count]) => [Number(level), count]))
+
+  // One table lookup for the combined pool, one per-class table otherwise.
+  let pools = {}
+  if (spellcasters.length >= 2) {
+    const table = multiclassSlots(content)
+    pools = toNumbers(maxAtLevel(table ?? {}, casterLevel))
+  } else if (spellcasters.length === 1) {
+    pools = toNumbers(maxAtLevel(spellcasters[0].def.casting.slots ?? {}, spellcasters[0].level))
+  }
+  const slots = pools
+
+  // The pact pool: the Warlock table gives one level and one count per level.
+  let pact = null
+  if (pactCaster) {
+    const own = maxAtLevel(pactCaster.def.casting.slots ?? {}, pactCaster.level) ?? {}
+    const [level, count] = Object.entries(own)
+      .map(([l, c]) => [Number(l), c])
+      .sort((a, b) => b[0] - a[0])[0] ?? []
+    if (count > 0) {
+      pact = { level, count, reset: pactCaster.def.casting.slotReset ?? 'short_rest' }
+    }
+  }
+
+  const header = [...casters].sort((a, b) => b.level - a.level || a.classId.localeCompare(b.classId))[0]
+  const ability = header.def.casting.ability
+
+  const perClass = casters.map((c) => ({
+    classId: c.classId,
+    name: c.name,
+    level: c.level,
+    progression: c.progression,
+    ability: c.def.casting.ability,
+    mod: mods[c.def.casting.ability],
+    saveDC: 8 + prof + mods[c.def.casting.ability],
+    attackBonus: prof + mods[c.def.casting.ability],
+    // `rest` — re-choose after a Long Rest; `level` — only when a level is
+    // gained; absent — spellbook, also re-chosen after a rest.
+    prepares: c.def.casting.prepares ?? 'book',
+    cantripsKnown: maxAtLevel(c.def.casting.cantripsKnown ?? 0, c.level),
+    // one total, straight from the table — no ability modifier (SRD 5.2.1)
+    preparedCount: Math.max(1, maxAtLevel(c.def.casting.prepared ?? 0, c.level)),
+  }))
+
+  return {
+    ability,
+    mod: mods[ability],
+    saveDC: 8 + prof + mods[ability],
+    attackBonus: prof + mods[ability],
+    source: header.classId,
+    // one entry per casting class: prepared caps and DCs are per class, not per
+    // character (SRD 5.2.1, Multiclassing → Spellcasting)
+
+    // Pact Magic comes back on a Short Rest; Spellcasting slots wait for a Long
+    // Rest. The session layer reads these instead of guessing from the class.
+    slotReset: slots && Object.keys(slots).length ? 'long_rest' : pact?.reset ?? 'long_rest',
+    pactReset: pact?.reset ?? null,
+    prepares: header.def.casting.prepares ?? 'book',
+    casterLevel,
+    multiclass: spellcasters.length >= 2,
+    slots,
+    pact,
+    casters: perClass,
+    cantripsKnown: perClass.reduce((n, c) => n + c.cantripsKnown, 0),
+    // Prepared spells are per class and therefore summed, not read off one table.
+    preparedCount: perClass.reduce((n, c) => n + c.preparedCount, 0),
+  }
+}
+
+/** The printed Multiclass Spellcaster table, if the pack ships one. */
+function multiclassSlots(content) {
+  const rules = content.list?.('rules') ?? []
+  return rules.find((entity) => entity.table === 'multiclass_slots')?.slots ?? null
+}

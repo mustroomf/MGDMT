@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Goobable · files</title>
+<link rel="stylesheet" href="/app.css">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: var(--page); color: var(--ink); height: 100vh; overflow: hidden; }
+  .shell { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100vh; }
+
+  .bar {
+    display: flex; align-items: center; gap: 14px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .bar__title { font-size: 13px; letter-spacing: -0.01em; }
+  .bar__title b { font-weight: 600; }
+  .crumbs { display: flex; align-items: baseline; gap: 2px; font-family: var(--mono); font-size: 11px; flex-wrap: wrap; }
+  .crumbs button {
+    background: none; border: 0; padding: 2px 4px; cursor: pointer;
+    color: var(--ink-faint); font: inherit;
+  }
+  .crumbs button:hover { color: var(--ink); }
+  .crumbs .sep { color: var(--ink-faint); opacity: .5; }
+  .bar__spacer { flex: 1; }
+  .bar input {
+    font: inherit; font-size: 12px; padding: 4px 8px;
+    color: var(--ink); background: var(--sunk);
+    border: 1px solid var(--line);
+  }
+
+  .body { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 0; }
+
+  .list { overflow: auto; border-right: 1px solid var(--line); padding: 6px 0 40px; }
+  .entry {
+    display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 8px;
+    align-items: baseline;
+    width: 100%; padding: 4px 12px;
+    background: none; border: 0; cursor: pointer;
+    font: inherit; font-size: 12.5px; color: var(--ink-dim); text-align: left;
+  }
+  .entry:hover { background: var(--panel-2); color: var(--ink); }
+  .entry[aria-current="true"] { background: var(--panel-3); color: var(--ink); box-shadow: inset 2px 0 0 var(--hi); }
+  .entry__glyph { font-family: var(--mono); font-size: 10px; color: var(--ink-faint); text-align: center; }
+  .entry__size { font-family: var(--mono); font-size: 9.5px; color: var(--ink-faint); }
+  .entry--up { color: var(--ink-faint); }
+  .empty { padding: 10px 14px; font-size: 12px; color: var(--ink-faint); }
+
+  .view { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+  .view__head {
+    display: flex; align-items: baseline; gap: 12px;
+    padding: 8px 16px; border-bottom: 1px solid var(--line);
+    font-family: var(--mono); font-size: 11px; color: var(--ink-faint);
+  }
+  .view__path { color: var(--ink); }
+  .code { overflow: auto; padding: 6px 0 60px; }
+  .line { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; }
+  .line:hover { background: rgba(255,255,255,.035); }
+  .line__n {
+    font-family: var(--mono); font-size: 10px; line-height: 17px;
+    color: var(--ink-faint); opacity: .55; text-align: right;
+    user-select: none;
+  }
+  .line__t {
+    font-family: var(--mono); font-size: 12px; line-height: 17px;
+    white-space: pre; tab-size: 2;
+    color: var(--ink-dim);
+  }
+
+  .k { color: #d9c48f; }        /* key, keyword */
+  .s { color: #9fc9a8; }        /* string */
+  .c { color: #7d7f86; font-style: italic; }  /* comment */
+  .n { color: #a8bfe0; }        /* number */
+  .p { color: var(--ink-faint); }  /* punctuation-ish */
+  .h { color: #e8c46a; font-weight: 600; }     /* heading */
+
+  .note { padding: 16px; font-size: 12.5px; color: var(--ink-dim); max-width: 60ch; }
+  .note code { font-family: var(--mono); font-size: 11.5px; color: var(--ink); }
+  .flash { color: #e5a860; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="bar">
+    <span class="bar__title"><b>Goobable</b> · files</span>
+    <nav class="crumbs" id="crumbs"></nav>
+    <span class="bar__spacer"></span>
+    <input id="filter" type="search" placeholder="filter this folder" autocomplete="off">
+  </header>
+  <div class="body">
+    <div class="list" id="list"></div>
+    <div class="view">
+      <div class="view__head">
+        <span id="path">pick a file</span>
+        <span class="bar__spacer"></span>
+        <span id="meta"></span>
+      </div>
+      <div class="code" id="code">
+        <div class="note">
+          Read-only view of the checkout. <code>packs/</code> is the content —
+          <code>packs/srd-5.1/content/</code> holds every YAML file; <code>engine/</code> is
+          the rules; <code>app/</code> is the screens. Nothing here is written.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+const listEl = document.getElementById('list')
+const codeEl = document.getElementById('code')
+const crumbsEl = document.getElementById('crumbs')
+const pathEl = document.getElementById('path')
+const metaEl = document.getElementById('meta')
+const filterEl = document.getElementById('filter')
+
+let cwd = ''
+let entries = []
+let openPath = null
+
+const fmtSize = (n) => (n == null ? '' : n < 1024 ? `${n} B` : `${(n / 1024).toFixed(1)} kB`)
+
+async function getJSON(url) {
+  const res = await fetch(url, { cache: 'no-store' })
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
+  return res.json()
+}
+
+/* ── tokenising ────────────────────────────────────────────────────────────
+   Just enough colour to make a YAML file skimmable. Everything is created as
+   text nodes, so a file can never inject markup into this page. */
+
+const KW = new Set(('const let var function return if else for of in new class export import from ' +
+  'await async typeof instanceof throw try catch switch case break continue default delete do while ' +
+  'null true false this undefined').split(' '))
+
+function lineTokens(line, ext) {
+  const out = []
+  const push = (text, cls) => { if (text) out.push([text, cls ?? '']) }
+
+  if (ext === '.md') {
+    if (/^#{1,6}\s/.test(line)) return [[line, 'h']]
+    let at = 0
+    for (const m of line.matchAll(/\*\*[^*]+\*\*|`[^`]+`/g)) {
+      push(line.slice(at, m.index))
+      push(m[0], m[0][0] === '`' ? 's' : 'k')
+      at = m.index + m[0].length
+    }
+    push(line.slice(at))
+    return out
+  }
+
+  const yaml = ext === '.yaml' || ext === '.yml'
+  const json = ext === '.json'
+  const js = ext === '.js' || ext === '.mjs'
+
+  // comments first, quote-aware: a '#' inside "a # b" is not a comment
+  let body = line
+  let comment = ''
+  if (yaml || json || js) {
+    let quote = null
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i]
+      if (quote) { if (ch === quote && line[i - 1] !== '\\') quote = null; continue }
+      if (ch === '"' || ch === "'" || (js && ch === '`')) { quote = ch; continue }
+      if (yaml && ch === '#' && (i === 0 || /\s/.test(line[i - 1]))) { body = line.slice(0, i); comment = line.slice(i); break }
+      if (js && ch === '/' && line[i + 1] === '/') { body = line.slice(0, i); comment = line.slice(i); break }
+    }
+  }
+
+  let at = 0
+  const scan = (re, cls) => {
+    for (const m of body.slice(at).matchAll(re)) {
+      const start = at + m.index
+      push(body.slice(at, start))
+      push(m[0], cls)
+      at = start + m[0].length
+    }
+  }
+
+  if (yaml) {
+    const key = /^(\s*)(-\s+)?([A-Za-z_][\w.$-]*)(?=:)/.exec(body)
+    if (key) {
+      push(key[1] + (key[2] ?? ''))
+      push(key[3], 'k')
+      at = key[0].length
+      push(':')
+      at += 1
+    }
+    scan(/"[^"]*"|'[^']*'/g, 's')
+    scan(/\b(?:true|false|null|yes|no)\b/g, 'k')
+    scan(/\b\d+(?:\.\d+)?\b/g, 'n')
+  } else if (json) {
+    const key = /^(\s*)"([^"]*)"(?=\s*:)/.exec(body)
+    if (key) {
+      push(key[1]); push(`"${key[2]}"`, 'k'); at = key[0].length; push(':'); at += 1
+    }
+    scan(/"[^"]*"/g, 's')
+    scan(/\b(?:true|false|null)\b/g, 'k')
+    scan(/-?\b\d+(?:\.\d+)?\b/g, 'n')
+  } else if (js) {
+    let q = null
+    for (let i = 0; i < body.length; i++) {
+      const ch = body[i]
+      if (q) { if (ch === q && body[i - 1] !== '\\') q = null; continue }
+      if (ch === '"' || ch === "'" || ch === '`') { q = ch; continue }
+      const tail = body.slice(i)
+      let hit = null
+      if (/^[A-Za-z_$][\w$]*/.test(tail)) hit = /^[A-Za-z_$][\w$]*/.exec(tail)[0]
+      else if (/^\d/.test(tail)) hit = /^\d+(?:\.\d+)?/.exec(tail)[0]
+      if (!hit) continue
+      if (KW.has(hit)) { push(body.slice(at, i)); push(hit, 'k'); at = i + hit.length }
+      else if (/^\d/.test(hit)) { push(body.slice(at, i)); push(hit, 'n'); at = i + hit.length }
+      i += hit.length - 1
+    }
+    scan(/'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`/g, 's')
+  }
+
+  push(body.slice(at))
+  if (comment) push(comment, 'c')
+  return out
+}
+
+function renderCode(text, ext) {
+  const frag = document.createDocumentFragment()
+  const lines = text.split('\n')
+  if (lines.length > 4000) lines.length = 4000
+  lines.forEach((line, index) => {
+    const row = document.createElement('div')
+    row.className = 'line'
+    const num = document.createElement('span')
+    num.className = 'line__n'
+    num.textContent = String(index + 1)
+    const code = document.createElement('span')
+    code.className = 'line__t'
+    for (const [text, cls] of lineTokens(line, ext)) {
+      if (!cls) code.append(text)
+      else {
+        const span = document.createElement('span')
+        span.className = cls
+        span.textContent = text
+        code.append(span)
+      }
+    }
+    row.append(num, code)
+    frag.append(row)
+  })
+  return frag
+}
+
+/* ── navigation ──────────────────────────────────────────────────────────── */
+
+function drawCrumbs() {
+  crumbsEl.replaceChildren()
+  const root = document.createElement('button')
+  root.type = 'button'
+  root.textContent = 'checkout'
+  root.onclick = () => go('')
+  crumbsEl.append(root)
+  if (!cwd) return
+  let acc = ''
+  for (const part of cwd.split('/')) {
+    acc = acc ? `${acc}/${part}` : part
+    const sep = document.createElement('span')
+    sep.className = 'sep'
+    sep.textContent = '/'
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.textContent = part
+    const target = acc
+    button.onclick = () => go(target)
+    crumbsEl.append(sep, button)
+  }
+}
+
+function drawList() {
+  const needle = filterEl.value.trim().toLowerCase()
+  listEl.replaceChildren()
+
+  if (cwd) {
+    const up = document.createElement('button')
+    up.className = 'entry entry--up'
+    up.type = 'button'
+    up.innerHTML = ''
+    up.append(Object.assign(document.createElement('span'), { className: 'entry__glyph', textContent: '↑' }))
+    up.append(Object.assign(document.createElement('span'), { textContent: '..' }))
+    up.onclick = () => go(cwd.includes('/') ? cwd.slice(0, cwd.lastIndexOf('/')) : '')
+    listEl.append(up)
+  }
+
+  const rows = entries.filter((e) => !needle || e.name.toLowerCase().includes(needle))
+  if (!rows.length) {
+    const empty = document.createElement('div')
+    empty.className = 'empty'
+    empty.textContent = needle ? 'nothing here matches' : 'empty'
+    listEl.append(empty)
+  }
+
+  for (const row of rows) {
+    const button = document.createElement('button')
+    button.className = 'entry'
+    button.type = 'button'
+    if (row.path === openPath) button.setAttribute('aria-current', 'true')
+
+    const glyph = document.createElement('span')
+    glyph.className = 'entry__glyph'
+    glyph.textContent = row.dir ? '▸' : '·'
+    const name = document.createElement('span')
+    name.textContent = row.name
+    const size = document.createElement('span')
+    size.className = 'entry__size'
+    size.textContent = row.dir ? '' : fmtSize(row.size)
+
+    button.append(glyph, name, size)
+    button.onclick = () => (row.dir ? go(row.path) : open(row.path))
+    listEl.append(button)
+  }
+}
+
+async function go(path) {
+  cwd = path
+  openPath = null
+  drawCrumbs()
+  const data = await getJSON(`/files/api/tree?path=${encodeURIComponent(path)}`)
+  entries = data.entries ?? []
+  drawList()
+  history.replaceState(null, '', `?path=${encodeURIComponent(path)}`)
+}
+
+async function open(path) {
+  openPath = path
+  drawList()
+  pathEl.textContent = path
+  metaEl.textContent = ''
+  codeEl.replaceChildren()
+
+  const data = await getJSON(`/files/api/raw?path=${encodeURIComponent(path)}`)
+  metaEl.textContent = data.binary ? `${fmtSize(data.size)} · binary`
+    : data.truncated ? `${fmtSize(data.size)} · too big to show`
+      : `${fmtSize(data.size)} · ${data.text.split('\n').length} lines`
+
+  if (data.binary || data.truncated) {
+    const note = document.createElement('div')
+    note.className = 'note'
+    note.textContent = data.binary
+      ? 'Binary file — nothing to show, but it is here.'
+      : 'Bigger than the preview limit.'
+    codeEl.append(note)
+    return
+  }
+  codeEl.append(renderCode(data.text, path.slice(path.lastIndexOf('.')).toLowerCase()))
+  history.replaceState(null, '', `?path=${encodeURIComponent(path)}`)
+}
+
+filterEl.addEventListener('input', drawList)
+
+const start = new URLSearchParams(location.search).get('path') ?? ''
+if (start.includes('.')) {
+  const dir = start.includes('/') ? start.slice(0, start.lastIndexOf('/')) : ''
+  await go(dir)
+  await open(start)
+} else {
+  await go(start)
+}
+</script>
+</body>
+</html>

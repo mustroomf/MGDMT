@@ -1,0 +1,58 @@
+# Goobable Dungeon Tool
+
+A D&D 5.2.1 character builder and sheet — and, later, a DM's notebook for running
+a table. No framework, no build step, no dependencies: a static folder of ES
+modules and one stylesheet.
+
+**Live:** `http://108.165.65.211:8931/v54/` (the `/vN/` prefix is a cache-buster;
+`dev/serve.mjs` strips it).
+
+## What is here
+
+| path | what it is |
+|---|---|
+| `engine/` | pure derivation. `derive(character, content) -> Sheet`; nothing derived is stored |
+| `app/` | the browser: shell, screens, storage, the right-hand inspector |
+| `packs/srd-5.1/` | all content as YAML — 12 classes, 14 subclasses, 339 spells, 53 items, 19 feats … |
+| `tests/` | 351 tests, `node --test`, no test framework |
+| `docs/` | `DESIGN.md` (the whole design), `ROADMAP.md` (what is done, what is next), `DATA-MODEL.md`, `COLOURS.md` |
+| `refs/` | the SRD itself: the CC-BY-4.0 PDF and text extractions. The authority for every number |
+
+## Run it
+
+```
+node dev/serve.mjs          # http://127.0.0.1:8931/
+```
+
+That is the whole setup. `node dev/serve.mjs` serves only the files the browser
+build needs (`ALLOW` in that file) plus a read-only text browser at `/files`.
+
+## Test it
+
+```
+node --test                    # expect 351 pass / 0 fail
+node dev/verify-features.mjs   # expect 44/44 — walks every feature the app claims
+```
+
+## Where to change things
+
+- **A number is wrong** → `packs/srd-5.1/content/*.yaml`, and check it against
+  `refs/srd.txt`. The printed tables transcribed in `tests/class-tables.test.js`
+  are the contract.
+- **A rule is missing** → read `docs/DESIGN.md` §2 ("where does a change go?")
+  before touching `engine/derive.js`. Most content work never needs code.
+- **Something looks wrong** → `app.css` and `docs/COLOURS.md`; `DESIGN.md` §4 is
+  the interface grammar (flat mid-grey, black edges, shapes outside boxes, the
+  right bar is hover-only and read-only).
+
+## Build stamp
+
+`app/build.js` carries `BUILD` and a list of `FEATURES`; `BUILD.txt` carries the
+changelog for the current build. Bump both on a deploy-shaped change.
+
+## Licence
+
+Code: the operator's. Content: SRD 5.2.1, CC-BY-4.0 — see
+`refs/SRD_CC_v5.2.1.pdf` and the `source:` / `license:` fields on every entity in
+`packs/`. Inter is vendored under the SIL Open Font License
+(`assets/fonts/OFL.txt`).

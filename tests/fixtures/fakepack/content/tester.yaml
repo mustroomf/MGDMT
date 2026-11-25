@@ -1,0 +1,51 @@
+id: tester
+kind: class
+name: Tester
+hitDie: 8
+saves: [dex, wis]
+source: fixture
+license: CC0-1.0
+attackCount: { 1: 1, 5: 2 }
+
+levels:
+  - level: 1
+    nodes:
+      - id: tester.l1.skills
+        kind: grant
+        from: { category: skill }
+        count: 2
+      - id: tester.l1.talent
+        kind: feature
+        ref: talent
+
+  - level: 2
+    nodes:
+      - id: tester.l2.track
+        kind: either
+        options:
+          - id: plus
+            node:
+              kind: choice
+              from: { category: ability }
+              count: 1
+              apply: { to: ability, amount: 2 }
+          - id: feat
+            node:
+              kind: grant
+              from: { category: feat }
+              count: 1
+
+  - level: 3
+    nodes:
+      - id: tester.l3.subclass
+        kind: subclass
+        from: tester_subclasses
+
+  - level: 4
+    nodes:
+      - id: tester.l4.tricks
+        kind: choice
+        from: tester_tricks
+        count: 2
+        group: tricks
+        requires: { subclass: tsub }

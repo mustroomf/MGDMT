@@ -1,0 +1,1848 @@
+/* ============================================================================
+   Type: Inter, SIL Open Font License 1.1, vendored (assets/fonts/OFL.txt).
+   Self-hosted so the app stays offline and ships as a plain folder.
+   ========================================================================== */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("assets/fonts/InterVariable-latin.woff2") format("woff2");
+}
+
+/* ============================================================================
+   Goobable Dungeon Tool — design system, revision 3
+
+   BG3 grammar, flat mid-grey surface, black edges, white outline for selection.
+   Revision 3 changes the massing: the app is a centred near-square block, not a
+   full-bleed widescreen strip. Everything pulls toward the middle.
+
+   Shape language (BG3-native):
+     circle  = action     triangle = bonus action    diamond = reaction
+     I II III IV = spell slot level
+   ========================================================================== */
+
+:root {
+  --page:     #35363a;
+  --panel:    #56575c;
+  --panel-2:  #62636a;
+  --panel-3:  #6e7076;
+  --sunk:     #3c3d41;
+
+  --line:     #141518;   /* 1px structural outline */
+  --edge:     #0d0e10;   /* 2px hard edge for chrome */
+  --line-2:   #2a2b2f;
+  --hi:       #f6f4ef;
+
+  --ink:      #f5f3ee;
+  --ink-dim:  #d0cdc6;
+  --ink-faint:#a8a59e;
+
+  --accent:     #d9a752;
+  --accent-dim: #8a6c34;
+
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI",
+          Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+  --gap: 14px;
+  --r-lg: 14px;
+  --r-md: 9px;
+  --r-sm: 6px;
+  --r-pill: 999px;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  padding: 18px;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 14.5px;
+  line-height: 1.5;
+  letter-spacing: -0.006em;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── the whole app is one centred block, roughly square ──────────────────── */
+.frame {
+  width: min(100%, 960px);
+  height: 100%;
+  margin: 0 auto;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--gap);
+  min-height: 0;
+}
+
+/* one row per screen; a screen that also owns a bar declares it inline */
+.screen {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--gap);
+  min-height: 0;
+}
+
+/* ── 1. nav bar ────────────────────────────────────────────────────────────
+   Title left, three destinations centred, version right. The centre slot is a
+   real column so the tabs sit on the app's axis, not on the leftover space. */
+.nav {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+
+.nav__title {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+.nav__title b { color: var(--ink); font-weight: 500; }
+.nav__right { justify-self: end; }
+
+/* ── 2. tab bar ────────────────────────────────────────────────────────────
+   Capsules with a hard 2px edge. Selection is a white outline, never a fill. */
+.tabs {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.tab {
+  /* frameless: selection reads as brightness, nothing else */
+  padding: 4px 12px 5px;
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  background: none;
+  border: none;
+  border-radius: 0;
+  cursor: pointer;
+}
+.tab:hover { color: var(--ink-dim); }
+.tab[aria-selected="true"] { color: var(--ink); outline: none; }
+
+/* ── 3. turn bar ───────────────────────────────────────────────────────────
+   Turn-scoped controls only: the round, the initiative order, the rests, and
+   one large circular End Turn that protrudes below the bar. */
+.turnbar {
+  position: relative;
+  z-index: 6;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  margin-bottom: 10px;
+}
+
+.turnbar__left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.turnbar__right { display: flex; align-items: center; gap: 6px; justify-self: end; }
+
+.round {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+.round b { display: block; font-size: 15px; letter-spacing: 0.02em; color: var(--ink); font-weight: 400; }
+
+/* the big round action that ends the turn */
+.round-btn {
+  width: 64px;
+  height: 64px;
+  margin-bottom: -24px;
+  border-radius: var(--r-pill);
+  border: 2px solid var(--edge);
+  background: var(--panel-3);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.15;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+}
+.round-btn:hover { background: var(--panel-2); outline: 2px solid var(--hi); outline-offset: -4px; }
+.round-btn small { display: block; font-size: 8px; letter-spacing: 0.2em; color: var(--ink-faint); }
+
+/* ── 4. panels ─────────────────────────────────────────────────────────────
+   Three floating blocks, inset from the app edge, sharing one bottom line. */
+.frame__body {
+  display: grid;
+  grid-template-columns: 242px minmax(0, 1fr) 262px;
+  gap: var(--gap);
+  min-height: 0;
+}
+
+/* Scrollbars are hidden, never disabled: a tab panel still scrolls with the
+   wheel, the trackpad and the keyboard, but the bar itself is not part of the
+   picture — the surfaces are flat, and a grey strip down a panel breaks that.
+   Everything that can scroll far enough to need one is listed here once. */
+.panel,
+.status,
+.devjson {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.panel::-webkit-scrollbar,
+.status::-webkit-scrollbar,
+.devjson::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.panel {
+  min-height: 0;
+  overflow: auto;
+  padding: 11px 18px 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+
+.panel--open {
+  background: none;
+  border: 0;
+  padding: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--gap);
+  overflow: visible;
+}
+
+/* ── 5. section header ─────────────────────────────────────────────────────*/
+.section {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  margin: 0 0 8px;
+}
+.section__label {
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  white-space: nowrap;
+  flex: 0 0 auto;
+  min-width: max-content;
+}
+.section__rule { flex: 1; height: 1px; background: var(--line-2); transform: translateY(-3px); }
+.section__count { font-size: 10px; letter-spacing: 0.08em; color: var(--ink-faint); }
+
+/* ── 6. list row ───────────────────────────────────────────────────────────*/
+.row {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  cursor: pointer;
+}
+.row:hover { background: var(--panel-2); border-color: var(--line-2); }
+.row[aria-selected="true"] {
+  outline: 2px solid var(--hi);
+  outline-offset: -2px;
+  background: var(--panel-2);
+}
+.row__glyph { font-family: var(--mono); font-size: 10px; color: var(--ink-faint); text-align: center; }
+.row__name { font-size: 13.5px; letter-spacing: -0.004em; }
+.row__meta { font-size: 11px; color: var(--ink-dim); white-space: nowrap; }
+.row--dim .row__name { color: var(--ink-dim); }
+.row--off { opacity: 0.45; cursor: not-allowed; }
+.row--off:hover { background: none; border-color: transparent; }
+
+/* ── 7. chip ───────────────────────────────────────────────────────────────*/
+.chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 1px 6px 2px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+  background: none;
+  border: none;
+  white-space: nowrap;
+}
+.chip--accent { color: var(--accent); border-color: var(--accent-dim); }
+.chip--off { color: var(--ink-faint); border-style: dashed; }
+.chip--key { font-family: var(--mono); font-size: 9px; color: var(--ink-faint); }
+.chiprow { display: flex; flex-wrap: wrap; gap: 5px; }
+
+/* ── 8. detail pane ────────────────────────────────────────────────────────*/
+.detail { display: grid; gap: 11px; min-width: 0; }
+.detail__head { display: flex; align-items: center; gap: 9px; }
+.detail__icon {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  font-family: var(--mono);
+  font-size: 7.5px;
+  letter-spacing: 0;
+  color: var(--ink-dim);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+}
+.detail__title { font-size: 17px; font-weight: 600; letter-spacing: -0.015em; margin: 0; }
+.detail__kicker {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.detail__prose { font-size: 12.5px; color: var(--ink-dim); line-height: 1.55; margin: 0; }
+.detail__stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+.detail__stat {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 8px;
+  background: var(--panel-2);
+  font-size: 11.5px;
+}
+.detail__stat dt { color: var(--ink-faint); letter-spacing: 0.05em; }
+.detail__stat dd {
+  margin: 0;
+  color: var(--ink);
+  min-width: 0;
+  text-align: right;
+  overflow-wrap: break-word;
+}
+.detail__stat--wide { grid-column: 1 / -1; }
+
+/* ── 8b. printed spell block ─────────────────────────────────────────────────
+   The book's own layout, without the book's boxes: labels in faint mono, values
+   in ink, two hairlines doing the framing. Dice carry a recessed plate because
+   they are the only words on the page somebody rolls; nothing else is marked. */
+.sblock {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 8px 0 9px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.sblock__row {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  gap: 9px;
+  align-items: baseline;
+}
+.sblock dt {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink-faint);
+}
+.sblock dd { margin: 0; font-size: 12px; color: var(--ink); overflow-wrap: break-word; }
+
+.comps { display: inline-flex; align-items: baseline; flex-wrap: wrap; }
+.comps__k { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--ink); }
+.comps__sep { color: var(--ink-faint); }
+.comps__mat { color: var(--ink-dim); }
+
+.detail__prose--lead { margin-top: -3px; }
+.spell__lead { font-weight: 600; color: var(--ink); }
+
+mark.dice {
+  padding: 0 2px 1px;
+  color: var(--ink);
+  background: var(--sunk);
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* ── 9. tooltip surface ────────────────────────────────────────────────────*/
+.has-tip { position: relative; }
+
+.tip-surface {
+  position: absolute;
+  z-index: 40;
+  bottom: calc(100% + 9px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 236px;
+  padding: 7px 10px;
+  background: #2a2b2e;
+  border: 1px solid var(--line);
+  outline: 2px solid var(--hi);
+  outline-offset: -3px;
+  border-radius: var(--r-md);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-dim);
+  text-align: left;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 90ms linear;
+}
+.tip-surface b { color: var(--ink); font-weight: 500; }
+.tip-surface em { color: var(--accent); font-style: normal; letter-spacing: 0.06em; }
+.has-tip:hover > .tip-surface,
+.tip-surface.is-open { opacity: 1; }
+
+/* ── 10. portrait ──────────────────────────────────────────────────────────*/
+.portrait {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  background:
+    repeating-linear-gradient(135deg, transparent 0 7px, rgba(0, 0, 0, 0.07) 7px 8px),
+    var(--sunk);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.portrait::before,
+.portrait::after {
+  content: "";
+  position: absolute;
+  width: 9px; height: 9px;
+  border: 1px solid var(--ink-faint);
+}
+.portrait::before { top: 5px; left: 5px; border-right: 0; border-bottom: 0; border-radius: 4px 0 0 0; }
+.portrait::after { bottom: 5px; right: 5px; border-left: 0; border-top: 0; border-radius: 0 0 4px 0; }
+.portrait__mark { font-family: var(--mono); font-size: 30px; letter-spacing: 2px; color: var(--ink-faint); }
+.portrait-wrap { position: relative; width: 112px; margin: 0 auto; }
+.portrait--panel { width: 112px; height: 149px; }
+.portrait__ac {
+  position: absolute;
+  top: 5px;
+  right: -14px;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0;
+  line-height: 1;
+  border-radius: 999px;
+  background: var(--sunk);
+  border: 2px solid var(--edge);
+  z-index: 2;
+}
+.portrait__ac b { font-size: 15px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.portrait__ac span { font-size: 7px; letter-spacing: 0.2em; color: var(--ink-faint); margin-top: 1px; }
+.portrait--wide { aspect-ratio: 16 / 9; }
+.portrait--wide .portrait__mark { font-size: 20px; }
+
+/* ── 11. widget / cube ─────────────────────────────────────────────────────*/
+.cubes {
+  display: flex;
+  flex-wrap: wrap;
+  width: 16px;
+  gap: 2px;
+  justify-content: center;
+  align-content: center;
+}
+.cube {
+  width: 7px; height: 7px;
+  border: 1px solid var(--line);
+  background: #4d4e53;
+}
+.cube[data-on="true"] { background: var(--accent); border-color: var(--accent-dim); }
+
+/* ============================================================================
+   Bottom deck: economy · actions · portraits
+   ========================================================================== */
+
+.deck {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 7px;
+}
+
+.wing { display: flex; align-items: flex-end; gap: 7px; }
+
+.hero {
+  display: grid;
+  grid-template-columns: 100%;
+  justify-items: center;
+  gap: 12px;
+  width: 92px;          /* one card wide, so the wings sit right beside it */
+}
+
+/* the economy bar: circles, triangles, diamonds and level numerals, one bar */
+.economy {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 16px 5px 5px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 0;      /* square: actions and economy are tool surfaces */
+}
+
+.widget {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  cursor: default;
+}
+
+/* the shape or the level numeral sits outside the box, straddling its top edge */
+.widget__mark {
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  font-size: 7.5px;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: var(--ink);
+}
+.widget__mark .glyph { width: 9px; height: 9px; }
+
+/* more than four units stop being countable: show the number instead */
+.widget__count {
+  font-family: var(--sans);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+.widget:hover { background: var(--panel-3); }
+.widget[data-spent="true"] { opacity: 0.55; }
+.widget[data-selected="true"] { outline: 2px solid var(--hi); outline-offset: -2px; }
+
+.glyph { width: 12px; height: 12px; fill: none; stroke-width: 1.6; }
+.glyph--action { stroke: #8fd694; filter: drop-shadow(0 0 4px rgba(143, 214, 148, 0.55)); }
+.glyph--bonus { stroke: #e5a860; filter: drop-shadow(0 0 4px rgba(229, 168, 96, 0.55)); }
+.glyph--reaction { stroke: #b18ce8; filter: drop-shadow(0 0 4px rgba(177, 140, 232, 0.55)); }
+.numeral { font-family: var(--sans); font-size: 11px; letter-spacing: 0.06em; line-height: 12px; color: var(--ink); }
+
+/* the actions bar: one frame that houses every option */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 6px;
+  background: var(--panel);
+  border: 2px solid var(--edge);
+  border-radius: 0;
+}
+.tile {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink-dim);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  cursor: pointer;
+}
+.tile:hover { background: var(--panel-3); color: var(--ink); }
+.tile[aria-selected="true"] { outline: 2px solid var(--hi); outline-offset: -2px; color: var(--ink); }
+.tile--spent { opacity: 0.4; }
+.tile__cost { position: absolute; top: 1px; right: 3px; font-size: 8px; color: var(--ink-faint); }
+
+/* portrait cards: tightly packed, the active one stands out of the row */
+.card {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 92px;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.card__frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  background:
+    repeating-linear-gradient(135deg, transparent 0 6px, rgba(0, 0, 0, 0.08) 6px 7px),
+    var(--sunk);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  transition: transform 90ms ease-out;
+}
+.card__order {
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--ink-faint);
+}
+.card__mark {
+  font-family: var(--mono);
+  font-size: 20px;
+  letter-spacing: 2px;
+  color: var(--ink-faint);
+  transform: translateY(-9px);
+}
+.card__hp, .portrait__hp {
+  position: absolute;
+  left: 4px; right: 4px; bottom: 4px;
+  height: 17px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #2a1f1f;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.portrait__hp { left: 6px; right: 6px; bottom: 6px; height: 19px; font-size: 12px; }
+.hp-fill {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  background: #8e3b3b;
+  border-right: 1px solid #b35353;
+}
+.hp-text { position: relative; z-index: 1; letter-spacing: 0.01em; }
+.hp-text i { font-style: normal; color: #d9b6b6; }
+.card__name {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--ink-dim);
+  text-align: center;
+}
+.card:hover .card__frame { border-color: var(--ink-faint); }
+
+.card[aria-current="true"] .card__frame {
+  transform: translateY(-10px) scale(1.06);
+  outline: 3px solid var(--hi);
+  outline-offset: 2px;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.45);
+}
+.card[aria-current="true"] .card__name { color: var(--ink); }
+.card--down .card__frame {
+  background:
+    repeating-linear-gradient(135deg, transparent 0 6px, rgba(0, 0, 0, 0.1) 6px 7px),
+    #3b2323;
+  border-color: #5c2f2f;
+}
+.card--down .card__mark { color: #7b4a4a; }
+.card--down .card__name { color: #8a5454; }
+.card--down .card__hp { border-color: #5c2f2f; background: #241818; }
+.card--down .hp-fill { background: #4a2626; border-right: 0; }
+
+/* ============================================================================
+   Character panel (left): portrait, abilities as a list, conditions
+   ========================================================================== */
+
+.ability {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: baseline;
+  gap: 10px;
+  padding: 0 2px 1px;
+  border-bottom: 1px solid var(--line-2);
+  font-size: 12.5px;
+}
+.ability:last-child { border-bottom: 0; }
+.ability__key { color: var(--ink-dim); }
+.ability__score {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+.ability__mod {
+  min-width: 30px;
+  text-align: right;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.statline {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 2px 3px;
+  border-bottom: 1px solid var(--line-2);
+  font-size: 13px;
+}
+.statline:last-child { border-bottom: 0; }
+.statline span { color: var(--ink-dim); }
+.statline b { font-weight: 400; font-variant-numeric: tabular-nums; }
+
+.chargen { display: grid; gap: 2px; }
+
+.status {
+  display: grid;
+  gap: 4px;
+  padding: 5px;
+  background: var(--sunk);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  max-height: 122px;
+  overflow: auto;
+}
+.status__conc {
+  display: grid;
+  gap: 1px;
+  padding: 4px 7px 5px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+}
+.status__conc-label {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.status__conc-name {
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--ink-dim);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: baseline;
+}
+.status__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 5px;
+}
+.status__row {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+  padding: 1px 2px 2px;
+}
+.status__note { font-size: 9.5px; color: var(--ink-faint); letter-spacing: 0.02em; }
+.status__icon {
+  width: 12px;
+  height: 12px;
+  display: grid;
+  place-items: center;
+  font-family: var(--mono);
+  font-size: 5.5px;
+  letter-spacing: 0;
+  color: var(--ink-faint);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+}
+.status__icon--empty { background: none; border-style: dashed; }
+.status__name {
+  font-size: 10px;
+  color: var(--ink-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.status__row:last-child { border-bottom: 0; }
+
+/* conflict only: never shown when there is nothing to warn about */
+.warn {
+  display: grid;
+  gap: 4px;
+  padding: 9px 10px 10px;
+  background: rgba(180, 100, 44, 0.14);
+  border: 2px solid #b4642c;
+  border-radius: var(--r-md);
+}
+.warn__label {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #e79a5c;
+}
+.warn p { margin: 0; font-size: 12px; line-height: 1.5; color: var(--ink); }
+
+.triple {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+.triple > div { background: var(--panel-2); padding: 3px 7px 4px; }
+.triple span {
+  display: block;
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.triple b { font-weight: 400; font-size: 14px; font-variant-numeric: tabular-nums; }
+
+.whoami { display: flex; align-items: baseline; gap: 8px; }
+.whoami__name { font-size: 15px; }
+.whoami__class { font-size: 11px; letter-spacing: 0.08em; color: var(--ink-faint); }
+
+/* ============================================================================
+   Composed blocks
+   ========================================================================== */
+
+.log { display: grid; gap: 1px; align-content: start; }
+.log__row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 8px;
+  padding: 3px 6px;
+  font-size: 12.5px;
+  color: var(--ink-dim);
+  border-radius: var(--r-sm);
+}
+.log__row:hover { background: var(--panel-2); }
+.log__n { font-family: var(--mono); font-size: 9.5px; color: var(--ink-faint); padding-top: 3px; }
+.log__row b { color: var(--ink); font-weight: 400; }
+.log__row em { color: var(--accent); font-style: normal; }
+
+.btn {
+  padding: 4px 13px 5px;
+  font-family: var(--sans);
+  font-size: 10.5px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  background: var(--panel-2);
+  border: 2px solid var(--edge);
+  border-radius: var(--r-pill);
+  cursor: pointer;
+}
+.btn:hover { color: var(--ink); background: var(--panel-3); }
+.btn--primary { color: var(--ink); outline: 2px solid var(--hi); outline-offset: -5px; }
+.btn--quiet { color: var(--ink-faint); }
+
+.resume {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 2px solid var(--edge);
+  background: var(--panel-2);
+  border-radius: var(--r-lg);
+}
+.resume__label {
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.resume__what { font-size: 15px; }
+.resume__meta { color: var(--ink-faint); font-size: 10.5px; margin-left: auto; }
+
+/* utilities */
+.stack { display: grid; gap: 9px; }
+.stack--tight { gap: 3px; }
+.stack--loose { gap: 13px; }
+.muted { color: var(--ink-faint); }
+.dim { color: var(--ink-dim); }
+.mono { font-family: var(--mono); }
+.hint { font-size: 10.5px; letter-spacing: 0.04em; color: var(--ink-faint); }
+.hr { height: 1px; background: var(--line-2); margin: 3px 0; }
+
+
+/* ============================================================================
+   App chrome added by Step 1a: the document bar, and the dev JSON block
+   ========================================================================== */
+
+.docbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+.docbar__id { display: flex; align-items: baseline; gap: 9px; min-width: 0; }
+.docbar__name { font-size: 13px; letter-spacing: -0.004em; }
+.docbar__id { min-width: 0; overflow: hidden; display: flex; align-items: center; gap: 10px; }
+.docbar__id .docbar__meta { overflow: hidden; text-overflow: ellipsis; }
+.docbar__meta { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); }
+
+.devjson {
+  margin: 0;
+  padding: 9px 11px;
+  background: var(--sunk);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--ink-dim);
+  overflow: auto;
+  white-space: pre-wrap;
+}
+
+button.row { text-align: left; background: none; font-family: inherit; color: inherit; }
+button.tab, button.btn { font-family: inherit; }
+a.chip { text-decoration: none; }
+
+#app { height: 100%; }
+.btnrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* ============================================================================
+   Step 1b: form controls. Same grammar as everything else — sunk grey, black
+   edge, no radius, white outline for focus instead of a colour change.
+   ========================================================================== */
+
+.field {
+  width: 100%;
+  padding: 6px 9px 7px;
+  background: var(--sunk);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13.5px;
+  letter-spacing: -0.004em;
+}
+.field:focus-visible { outline: 2px solid var(--hi); outline-offset: -1px; }
+.field--num { width: 68px; text-align: center; font-variant-numeric: tabular-nums; }
+select.field { appearance: none; cursor: pointer; padding-right: 26px; background-image: none; }
+
+.field-block { display: grid; gap: 5px; margin-bottom: 12px; }
+.field-block__label {
+  font-size: 9.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.fieldrow { display: flex; gap: 12px; }
+.fieldrow > .field-block { flex: 1 1 0; min-width: 0; }
+
+.ability-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 10px; }
+.ability-cell { display: grid; gap: 3px; cursor: help; min-width: 0; }
+.ability-grid > * { min-width: 0; }
+/* base / bonus / final: the number you type, what the sheet adds, what it is */
+.ability-cell__row {
+  display: grid;
+  /* a narrow box, then the two numbers that explain it — all three read as one
+     cluster instead of drifting into the next column */
+  grid-template-columns: 52px 20px 24px;
+  align-items: baseline;
+  justify-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+.ability-cell__bonus {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink-faint);
+  text-align: right;
+}
+.ability-cell__bonus--none { visibility: hidden; }
+.ability-cell__final {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  min-width: 22px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ability-cell__final--same { color: var(--ink-faint); font-weight: 400; }
+.ability-cell__label {
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.ability-cell .field { width: 52px; min-width: 0; text-align: center; }
+
+.docbar__name--input {
+  width: 190px;
+  padding: 2px 6px 3px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 0;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+}
+.docbar__name--input:hover { border-color: var(--line); background: var(--sunk); }
+.docbar__name--input:focus-visible { outline: 2px solid var(--hi); outline-offset: -1px; background: var(--sunk); }
+
+.levelstep { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; }
+.levelstep__btn {
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--ink-dim);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+.levelstep__btn:hover:not(:disabled) { color: var(--ink); border-color: var(--hi); }
+.levelstep__btn:disabled { opacity: 0.35; cursor: default; }
+
+.btn--tiny { padding: 2px 8px 3px; font-size: 10px; letter-spacing: 0.1em; }
+
+/* ============================================================================
+   Step 1b, second pass: leveling accordion, inspector, overlay, tooltip
+   ========================================================================== */
+
+.tabs--sub { justify-content: flex-start; }
+.classstack { display: grid; gap: 12px; }
+.addclass { display: grid; place-items: center; padding: 2px 0 4px; }
+.classstack__note {
+  margin: 0;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.klass {
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  min-height: 0;
+}
+.klass__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel-3);
+}
+.klass__name { font-size: 13px; letter-spacing: -0.004em; }
+.klass__level { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-faint); }
+.klass__head .levelstep { margin-left: auto; }
+.klass__remove {
+  width: 18px; height: 18px;
+  display: grid; place-items: center;
+  background: none; border: 1px solid transparent;
+  color: var(--ink-faint); font-family: inherit; font-size: 13px; line-height: 1;
+  cursor: pointer;
+}
+.klass__remove:hover { color: var(--ink); border-color: var(--line); }
+.klass__nodes { padding: 8px 10px 10px; display: grid; gap: 3px; }
+.klass__level-group { display: grid; gap: 2px; margin-bottom: 6px; }
+.klass__level-label {
+  font-size: 8.5px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  padding: 4px 0 2px;
+}
+
+.node-wrap { display: grid; }
+.node {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto 12px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 6px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 0;
+  color: var(--ink-dim);
+  font-family: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.node:hover { border-color: var(--line); background: var(--panel); }
+.node--open { border-color: var(--line); background: var(--panel); color: var(--ink); }
+.node--unresolved { color: var(--accent); }
+.node--unresolved .node__glyph { color: var(--accent); }
+.node--passive {
+  display: grid;
+  /* a value column, so "1st 4 · 2nd 3" sits on the same line as its label */
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 3px 6px;
+  font-size: 12px;
+  color: var(--ink-faint);
+  cursor: default;
+}
+.node__glyph { font-size: 9px; text-align: center; }
+.node__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.node__meta {
+  font-size: 10px;
+  color: var(--ink-faint);
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.node__chevron { font-size: 9px; color: var(--ink-faint); }
+
+.node__options {
+  display: grid;
+  gap: 2px;
+  padding: 4px 0 6px 22px;
+  border-left: 1px solid var(--line);
+  margin-left: 7px;
+}
+.opt {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 6px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 0;
+  color: var(--ink-dim);
+  font-family: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.opt:hover:not(:disabled) { border-color: var(--line); background: var(--panel); color: var(--ink); }
+.opt--chosen { color: var(--ink); border-color: var(--line); background: var(--sunk); }
+.opt--blocked { opacity: 0.42; cursor: default; }
+.opt__glyph { font-size: 9px; text-align: center; }
+.opt__meta { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
+
+/* origin */
+.origin { display: grid; gap: 4px; }
+.origin__top { display: flex; gap: 16px; align-items: flex-start; }
+.origin__portrait {
+  position: relative;
+  width: 132px;
+  height: 176px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  background:
+    repeating-linear-gradient(135deg, transparent 0 7px, rgba(0, 0, 0, 0.09) 7px 8px),
+    var(--sunk);
+  border: 2px solid var(--edge);
+  overflow: hidden;
+}
+.origin__img, .portrait__img { width: 100%; height: 100%; object-fit: cover; }
+.origin__initials { font-size: 30px; letter-spacing: 0.06em; color: var(--ink-dim); }
+.origin__upload {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: 4px;
+  text-align: center;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  background: rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+.origin__upload:hover { color: var(--ink); }
+.origin__id { flex: 1 1 auto; min-width: 0; }
+.levelstep__value { font-variant-numeric: tabular-nums; font-size: 13px; }
+.field-block__hint { font-size: 10px; color: var(--ink-faint); }
+
+.skilllist { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 12px; }
+.skillrow {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  padding: 2px 4px;
+  background: none;
+  border: 1px solid transparent;
+  color: var(--ink-dim);
+  font-family: inherit;
+  font-size: 11.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.skillrow:hover { border-color: var(--line); background: var(--panel); }
+.skillrow--on { color: var(--ink); }
+.skillrow__glyph { font-size: 8px; text-align: center; }
+.skillrow__mod { font-variant-numeric: tabular-nums; color: var(--ink-faint); }
+
+.skilllist--compact { grid-template-columns: 1fr; gap: 0; }
+.skillline {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto;
+  gap: 6px;
+  padding: 1px 2px;
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+.skillline--on { color: var(--ink-dim); }
+.skillline__mod { font-variant-numeric: tabular-nums; }
+.skillline__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.status__row--hover { cursor: help; }
+.status__row--hover:hover .status__name { color: var(--ink); }
+
+/* overlay + tooltip */
+.overlay { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; }
+.overlay[hidden] { display: none; }
+.overlay__scrim { position: absolute; inset: 0; background: rgba(10, 10, 12, 0.62); }
+.overlay__card {
+  position: relative;
+  width: min(420px, calc(100vw - 48px));
+  padding: 18px 20px 16px;
+  background: var(--panel);
+  border: 2px solid var(--edge);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+.overlay__kicker {
+  display: block;
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.overlay__body { margin: 0 0 14px; font-size: 13.5px; line-height: 1.5; color: var(--ink); }
+.overlay .btnrow { flex-wrap: wrap; }
+
+.tipcard {
+  position: fixed;
+  z-index: 50;
+  width: 268px;
+  padding: 9px 11px;
+  background: var(--panel-3);
+  border: 2px solid var(--edge);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+.tipcard[hidden] { display: none; }
+.tipcard b { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+.tipcard p { margin: 0; font-size: 11.5px; line-height: 1.45; color: var(--ink-dim); }
+.tipcard__rows { margin: 0; display: grid; gap: 2px; }
+.tipcard__rows > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  font-size: 11.5px;
+}
+.tipcard__rows dt { color: var(--ink-dim); }
+.tipcard__rows dd {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.tipcard__row--total dt { color: var(--ink-faint); }
+.tipcard__row--total dd { font-weight: 600; }
+
+/* the document bar is three fixed-ish zones; the middle must not squeeze the left */
+.docbar { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.docbar__id .docbar__meta { white-space: nowrap; }
+
+/* ── character level dial: one big number, two small circles either side ── */
+.dial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 6px 0 2px;
+}
+.dial__btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.dial__btn:hover:not(:disabled) { border-color: var(--line-3); background: var(--panel-3); }
+.dial__btn:disabled { opacity: 0.35; cursor: default; }
+.dial__value {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1px;
+}
+.dial__num { font-size: 26px; line-height: 1; letter-spacing: -0.02em; }
+.dial__cap {
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* ── characters as a portrait grid ── */
+.chargrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+  gap: 14px;
+}
+.charcard {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 0;   /* square tile: the portrait is a rectangle, so is its frame */
+  background: var(--panel-2);
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  align-content: start;
+  justify-items: center;
+}
+.charcard:hover { border-color: var(--line-3); background: var(--panel-3); }
+.charcard__frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 4;   /* portrait, not square */
+  border-radius: 0;      /* square corners */
+  border: 1px solid var(--line-2);
+  background:
+    linear-gradient(135deg, transparent 49.4%, var(--line-2) 49.4%, var(--line-2) 50.6%, transparent 50.6%),
+    linear-gradient(45deg, transparent 49.4%, var(--line-2) 49.4%, var(--line-2) 50.6%, transparent 50.6%),
+    var(--bg-2);
+  overflow: hidden;
+}
+.charcard__img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.charcard__mark {
+  font-size: 30px;
+  letter-spacing: 0.04em;
+  color: var(--ink-dim);
+}
+.charcard__frame { width: 100%; }
+.charcard__name {
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.charcard__meta {
+  font-size: 11px;
+  color: var(--ink-faint);
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.charcard--new {
+  border: none;
+  background: transparent;
+  color: var(--ink-faint);
+  /* no name or meta under it, so it must not stretch to the row height */
+  align-self: start;
+}
+.charcard__frame--empty {
+  font-size: 34px;
+  line-height: 1;
+  color: var(--ink-faint);
+  background: transparent;
+  border-style: dashed;
+}
+.charcard--new:hover .charcard__frame--empty { color: var(--ink); border-color: var(--line-3); }
+
+/* ── inventory: equipment and coins share the top row, the bag sits below ── */
+.inv { display: grid; gap: 16px; align-content: start; }
+.inv__equipment {
+  min-width: 0;
+  border: 1px solid var(--line);
+  padding: 8px 12px 10px;
+  background: var(--panel-2);
+}
+.slot {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr) 22px;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--line);
+}
+.slot:last-child { border-bottom: none; }
+.slot__name {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+.slot__value { min-width: 0; display: flex; flex-wrap: wrap; gap: 5px; }
+.slot__value--btn {
+  padding: 1px 0;
+  border: none;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+}
+.slot__value--btn:hover { color: var(--ink-bright, var(--ink)); text-decoration: underline dotted; }
+.slot__empty { color: var(--ink-faint); font-size: 13px; }
+.slot__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 4px 1px 7px;
+  border: 1px solid var(--line-2);
+  font-size: 12px;
+}
+.slot__drop {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--ink-faint);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+.slot__drop:hover { color: var(--ink); border-color: var(--line-2); }
+.slot__drop--none { visibility: hidden; }
+.slot--open { background: var(--panel-2); }
+.slot__picker {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 2px;
+  padding: 4px 0 6px 112px;
+}
+.slot__option {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 6px;
+  border: none;
+  background: none;
+  color: var(--ink-dim);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.slot__option:hover { background: var(--panel-3); color: var(--ink); }
+.slot__option--none { color: var(--ink-faint); cursor: default; }
+.slot__optionmeta { color: var(--ink-faint); }
+
+/* coins: one horizontal strip under the equipment, total first */
+.inv__coins {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 6px 0 7px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.coin__total {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding-right: 18px;
+  border-right: 1px solid var(--line);
+  min-width: 76px;
+}
+.coin__totalcap { font-size: 9px; letter-spacing: 0.16em; color: var(--ink-faint); }
+.coin__totalnum { font-size: 17px; letter-spacing: -0.01em; }
+.coin__pools { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.coin { display: flex; align-items: baseline; gap: 4px; }
+.coin__name { font-family: var(--mono); font-size: 9px; color: var(--ink-faint); }
+.coin__input {
+  width: 62px;
+  min-width: 0;
+  padding: 1px 4px;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-family: var(--mono);
+  font-size: 12px;
+  text-align: right;
+}
+.coin__input:hover { border-color: var(--line-2); }
+.coin__input:focus { outline: none; border-color: var(--line-3); background: var(--panel-2); }
+
+.inv__list { display: grid; gap: 1px; }
+.itemrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40px 56px 84px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--line);
+}
+.itemrow:hover { background: var(--panel-2); }
+.itemrow__name { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.itemrow__meta { font-size: 11px; color: var(--ink-faint); text-align: right; }
+.itemrow__use {
+  padding: 1px 6px;
+  border: 1px solid var(--line-2);
+  background: none;
+  color: var(--ink-dim);
+  font: inherit;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.itemrow__use:hover { color: var(--ink); border-color: var(--line-3); }
+.itemrow__use--none { border-color: transparent; }
+
+/* ── spellbook: the inventory pattern, repurposed for spells ─────────────── */
+.spell { display: grid; gap: 14px; align-content: start; }
+.spell__meta { display: flex; flex-wrap: wrap; gap: 8px; }
+.spell__frame {
+  border: 1px solid var(--line);
+  padding: 8px 12px 10px;
+  background: var(--panel-2);
+}
+.spell__slots {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-dim);
+  padding: 2px 0 8px;
+  letter-spacing: 0.04em;
+}
+.spell__group { display: grid; gap: 1px; padding-bottom: 6px; }
+.spell__groupname {
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  padding: 6px 0 3px;
+}
+.spellrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 62px 72px minmax(0, 96px) 76px;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 4px;
+  border-bottom: 1px solid var(--line);
+}
+.spellrow:hover { background: var(--panel-3); }
+.spellrow__name {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.spellrow__name:hover { text-decoration: underline dotted; }
+.spellrow--ready .spellrow__name { color: var(--ink-bright, var(--ink)); }
+.spellrow__meta {
+  font-size: 11px;
+  color: var(--ink-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.spellrow__cast {
+  padding: 1px 6px;
+  border: 1px solid var(--line-2);
+  background: none;
+  color: var(--ink-dim);
+  font: inherit;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.spellrow__cast:hover { color: var(--ink); border-color: var(--line-3); }
+.spellrow__cast--spent { color: var(--ink-faint); border-color: transparent; cursor: default; }
+
+/* ── iconography: the PNG is a mask, the colour is ours ───────────────────
+   Placeholder set: one glyph per family, told apart by tone. When individual
+   icons arrive only `app/icons.js` and these tones change. */
+.icon {
+  /* a plate a shade darker than the page, with the glyph masked on top of it */
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  /* the plate is the icon's own hue, darkened; the flat colour first is the
+     fallback for a browser without color-mix */
+  background-color: #2c2d31;
+  background-color: color-mix(in srgb, currentcolor 22%, #26272a);
+  box-shadow: inset 0 0 0 1px #232427;
+  opacity: 0.95;
+  color: var(--ink-dim);
+}
+.icon::after {
+  content: '';
+  width: 11px;
+  height: 11px;
+  background-color: currentcolor;
+  -webkit-mask-image: var(--icon-url);
+          mask-image: var(--icon-url);
+  -webkit-mask-size: contain;
+          mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+          mask-position: center;
+}
+.icon--neutral { color: var(--ink-dim); }
+.icon--interact { color: #a9bcc7; }        /* the hand: a plain interaction */
+.icon--item { color: #b8b4ab; }            /* the flask: gear that does nothing itself */
+.icon--weapon { color: var(--ink); }
+.icon--consumable { color: #b7c98a; }
+.icon--cantrip { color: #b7c98a; }        /* green: costs nothing */
+.icon--buff { color: #8fd694; }           /* the action green */
+.icon--debuff { color: #b18ce8; }         /* the reaction purple */
+.icon--evocation { color: #e8836b; }      /* flame */
+.icon--abjuration { color: #7fb6d9; }     /* ward */
+.icon--conjuration { color: #c9a3e0; }    /* summons */
+.icon--enchantment { color: #e0a3c9; }    /* the mind */
+.icon--illusion { color: #9f9fd9; }       /* the untrue */
+.icon--transmutation { color: #d9c07f; }  /* the changed */
+.icon--necromancy { color: #9ba58f; }
+.icon--divination { color: #d9d2a3; }
+
+/* damage types (docs/COLOURS.md §4) */
+.icon--fire { color: #e8836b; }
+.icon--lightning { color: #7fb6d9; }
+.icon--cold { color: #b9dcf2; }
+.icon--radiant { color: #f2e08a; }
+.icon--necrotic { color: #4f6b55; }
+.icon--poison { color: #5fae7a; }
+.icon--acid { color: #b8d94a; }
+.icon--thunder { color: #8f7fd6; }
+.icon--psychic { color: #d98fc4; }
+.icon--force { color: #c9c3f0; }
+
+/* an icon sits before the name, so both rows grow one column */
+.spellrow { grid-template-columns: 18px minmax(0, 1fr) 62px 72px minmax(0, 96px) 76px; }
+.itemrow { grid-template-columns: 18px minmax(0, 1fr) 40px 56px 84px; }
+
+/* spellbook chips and pickers reuse the equipment slot rhythm */
+.slot__chipname {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.slot__chipname[aria-disabled="true"] { cursor: default; color: var(--ink-dim); }
+.slot__always {
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  padding-right: 2px;
+}
+.slot__note {
+  margin: 4px 0 0 112px;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--ink-faint);
+}
+.slot__picker .icon { width: 12px; height: 12px; }
+
+/* numbered preparation slots: a span, not a button, so a filled slot is inert */
+.slot__index {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--ink-faint);
+  padding-right: 1px;
+}
+.slot__chip--fixed { border-color: transparent; background: none; padding-left: 2px; }
+.slot__chip--fixed .slot__chipname { color: var(--ink-dim); }
+.slot__empty-slot {
+  padding: 1px 7px;
+  border: 1px dashed var(--line-2);
+  background: none;
+  color: var(--ink-faint);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.slot__empty-slot:hover, .slot__empty-slot--open { color: var(--ink); border-color: var(--line-3); }
+.slot--fixed .slot__value { opacity: 0.85; }
+.spell__actions { display: block; }
+/* the action index: icon and name, nothing that can truncate */
+.actionrow {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--line);
+  cursor: default;
+}
+.actionrow:hover { background: var(--panel-3); }
+.actionrow--unprepared .actionrow__name { color: var(--ink-faint); }
+.actionrow--unprepared .icon { opacity: 0.55; }
+.actionrow__name {
+  font-size: 13px;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* origin choices reuse the leveling node language: a .node row that opens into
+   .node__options. Nothing new is defined here on purpose. */
+.origin__nodes { display: grid; gap: 2px; margin-top: 10px; }
+
+/* the description box: prose, not data */
+.bio {
+  min-height: 92px;
+  resize: vertical;
+  line-height: 1.5;
+  font-family: inherit;
+  font-size: 12.5px;
+}
+
+/* automatic per-level gains: listed, never clickable */
+.node--auto { cursor: default; }
+.node--auto .node__meta {
+  color: var(--ink-dim);
+  font-variant-numeric: tabular-nums;
+  max-width: none;
+  white-space: nowrap;
+}
+.node--auto .node__name { color: var(--ink-faint); }
+.node--auto .node__glyph { color: var(--ink-faint); }
+
+/* A prepared spell past its class's cap: the rule does not allow it, so it reads
+   as a fault rather than a full slot — yellow, like any other unresolved thing. */
+.slot__chip--over { border-color: var(--accent); }
+.slot__chip--over .slot__index,
+.slot__chip--over .slot__chipname { color: var(--accent); }
+
+/* ── hit point maximum ────────────────────────────────────────────────────────
+   A printed number that happens to be editable. No box around the box: the
+   field is bare ink until it has focus, and the derived value sits beside it in
+   faint type whenever an override is in force. */
+.hpblock {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 11px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+}
+.hpblock__label {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-size: 10px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.hpblock__input {
+  margin-left: auto;
+  width: 46px;
+  padding: 2px 4px;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.hpblock__input { border-bottom-color: var(--line); }
+.hpblock__input:hover { border-bottom-color: var(--ink-faint); }
+.hpblock__input:focus {
+  outline: none;
+  border-bottom-color: var(--hi);
+  background: var(--sunk);
+}
+.hpblock__reset {
+  padding: 0 3px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-faint);
+  font-family: var(--sans);
+  font-size: 13px;
+  cursor: pointer;
+}
+.hpblock__reset:hover { color: var(--ink); }
+.hpblock__derived {
+  min-width: 62px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  text-align: right;
+}
