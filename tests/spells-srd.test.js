@@ -12,7 +12,7 @@ import { loadContent } from '../dev/load.js'
 import { durationText } from '../app/spells.js'
 
 const content = loadContent(join(import.meta.dirname, '..', 'packs'))
-const PACK = 'srd-5.1'
+const PACK = 'srd-5.2.1'
 const spells = content.list('spell')
 const by = (id) => content.get(`${PACK}:${id}`)
 

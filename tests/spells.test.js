@@ -52,7 +52,7 @@ const { loadContent } = await import('../dev/load.js')
 const { spellCard, spellHeader, componentsNode, withDice } = await import('../app/spells.js')
 
 const content = loadContent(join(import.meta.dirname, '..', 'packs'))
-const spell = (id) => content.get(`srd-5.1:${id}`)
+const spell = (id) => content.get(`srd-5.2.1:${id}`)
 const sheet = { spellcasting: { saveDC: 15, attackBonus: 7, mod: 4 } }
 
 const text = (node) => (typeof node === 'string' ? node : node.textContent)

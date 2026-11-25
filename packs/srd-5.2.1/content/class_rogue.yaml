@@ -1,0 +1,261 @@
+id: rogue
+kind: class
+name: Rogue
+source: srd-5.2.1
+license: CC-BY-4.0
+hitDie: 8
+saves: [dex, int]
+primaryAbility: [dex]
+
+levels:
+  - level: 1
+    nodes:
+      - id: rogue.l1.skills
+        kind: grant
+        from: { category: skill }
+        count: 4
+        label: Skill proficiencies
+      - id: rogue.l1.expertise
+        kind: choice
+        ref: expertise
+        from: { category: skill }
+        count: 2
+        apply: { to: expertise }
+        label: Expertise
+      - id: rogue.l1.sneak_attack
+        kind: feature
+        ref: sneak_attack
+      - id: rogue.l1.thieves_cant
+        kind: feature
+        ref: thieves_cant
+      # how many kinds of weapon the class unlocks; the weapon itself
+      # carries the property (see masteries.yaml).
+      - id: rogue.l1.mastery
+        kind: grant
+        group: weapon_mastery
+        from: { category: item, type: weapon }
+        count: 2
+        label: Weapon Mastery
+
+  - level: 2
+    nodes:
+      - id: rogue.l2.cunning_action
+        kind: feature
+        ref: cunning_action
+
+  - level: 3
+    nodes:
+      - id: rogue.l3.subclass
+        kind: subclass
+        from: rogue_subclasses
+        count: 1
+        label: Roguish Archetype
+
+  - level: 4
+    nodes:
+      - id: rogue.l4.asi
+        kind: either
+        label: Feat
+        options:
+          # the printed feat: +2 to one score, +1 to two, or another feat
+          - id: plus_two
+            label: +2 to one ability
+            node:
+              kind: choice
+              label: Ability +2
+              from: { category: ability }
+              count: 1
+              apply: { to: ability, amount: 2, max: 20 }
+          - id: two_ones
+            label: +1 to two abilities
+            node:
+              kind: choice
+              label: Ability +1 ×2
+              from: { category: ability }
+              count: 2
+              apply: { to: ability, amount: 1, max: 20 }
+          - id: feat
+            label: Choose a feat
+            node:
+              kind: grant
+              label: Feat
+              from: { category: feat, featCategory: [origin, general] }
+              count: 1
+  - level: 5
+    nodes:
+      - id: rogue.l5.cunning_strike
+        kind: feature
+        ref: cunning_strike
+      - id: rogue.l5.uncanny_dodge
+        kind: feature
+        ref: uncanny_dodge
+
+  - level: 6
+    nodes:
+      - id: rogue.l6.expertise
+        kind: choice
+        ref: expertise_2
+        from: { category: skill }
+        count: 2
+        apply: { to: expertise }
+        label: Expertise
+  - level: 7
+    nodes:
+      - id: rogue.l7.evasion
+        kind: feature
+        ref: evasion
+      - id: rogue.l7.reliable_talent
+        kind: feature
+        ref: reliable_talent
+  - level: 8
+    nodes:
+      - id: rogue.l8.asi
+        kind: either
+        label: Feat
+        options:
+          # the printed feat: +2 to one score, +1 to two, or another feat
+          - id: plus_two
+            label: +2 to one ability
+            node:
+              kind: choice
+              label: Ability +2
+              from: { category: ability }
+              count: 1
+              apply: { to: ability, amount: 2, max: 20 }
+          - id: two_ones
+            label: +1 to two abilities
+            node:
+              kind: choice
+              label: Ability +1 ×2
+              from: { category: ability }
+              count: 2
+              apply: { to: ability, amount: 1, max: 20 }
+          - id: feat
+            label: Choose a feat
+            node:
+              kind: grant
+              label: Feat
+              from: { category: feat, featCategory: [origin, general] }
+              count: 1
+  - level: 10
+    nodes:
+      - id: rogue.l10.asi
+        kind: either
+        label: Feat
+        options:
+          # the printed feat: +2 to one score, +1 to two, or another feat
+          - id: plus_two
+            label: +2 to one ability
+            node:
+              kind: choice
+              label: Ability +2
+              from: { category: ability }
+              count: 1
+              apply: { to: ability, amount: 2, max: 20 }
+          - id: two_ones
+            label: +1 to two abilities
+            node:
+              kind: choice
+              label: Ability +1 ×2
+              from: { category: ability }
+              count: 2
+              apply: { to: ability, amount: 1, max: 20 }
+          - id: feat
+            label: Choose a feat
+            node:
+              kind: grant
+              label: Feat
+              from: { category: feat, featCategory: [origin, general] }
+              count: 1
+  - level: 11
+    nodes:
+      - id: rogue.l11.improved_cunning_strike
+        kind: feature
+        ref: improved_cunning_strike
+  - level: 12
+    nodes:
+      - id: rogue.l12.asi
+        kind: either
+        label: Feat
+        options:
+          # the printed feat: +2 to one score, +1 to two, or another feat
+          - id: plus_two
+            label: +2 to one ability
+            node:
+              kind: choice
+              label: Ability +2
+              from: { category: ability }
+              count: 1
+              apply: { to: ability, amount: 2, max: 20 }
+          - id: two_ones
+            label: +1 to two abilities
+            node:
+              kind: choice
+              label: Ability +1 ×2
+              from: { category: ability }
+              count: 2
+              apply: { to: ability, amount: 1, max: 20 }
+          - id: feat
+            label: Choose a feat
+            node:
+              kind: grant
+              label: Feat
+              from: { category: feat, featCategory: [origin, general] }
+              count: 1
+  - level: 14
+    nodes:
+      - id: rogue.l14.devious_strikes
+        kind: feature
+        ref: devious_strikes
+  - level: 15
+    nodes:
+      - id: rogue.l15.slippery_mind
+        kind: feature
+        ref: slippery_mind
+  - level: 16
+    nodes:
+      - id: rogue.l16.asi
+        kind: either
+        label: Feat
+        options:
+          # the printed feat: +2 to one score, +1 to two, or another feat
+          - id: plus_two
+            label: +2 to one ability
+            node:
+              kind: choice
+              label: Ability +2
+              from: { category: ability }
+              count: 1
+              apply: { to: ability, amount: 2, max: 20 }
+          - id: two_ones
+            label: +1 to two abilities
+            node:
+              kind: choice
+              label: Ability +1 ×2
+              from: { category: ability }
+              count: 2
+              apply: { to: ability, amount: 1, max: 20 }
+          - id: feat
+            label: Choose a feat
+            node:
+              kind: grant
+              label: Feat
+              from: { category: feat, featCategory: [origin, general] }
+              count: 1
+  - level: 18
+    nodes:
+      - id: rogue.l18.elusive
+        kind: feature
+        ref: elusive
+  - level: 19
+    nodes:
+      - id: rogue.l19.epic_boon
+        kind: choice
+        from: epic_boons
+        count: 1
+        label: Epic Boon
+  - level: 20
+    nodes:
+      - id: rogue.l20.stroke_of_luck
+        kind: feature
+        ref: stroke_of_luck

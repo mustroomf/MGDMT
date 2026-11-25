@@ -1,0 +1,30 @@
+id: land
+kind: subclass
+of: druid
+name: Circle of the Land
+source: srd-5.2.1
+license: CC-BY-4.0
+levels:
+  - level: 3
+    nodes:
+      - id: land.l3.circle_spells
+        kind: feature
+        ref: circle_spells
+      - id: land.l3.lands_aid
+        kind: feature
+        ref: lands_aid
+  - level: 6
+    nodes:
+      - id: land.l6.natural_recovery
+        kind: feature
+        ref: natural_recovery
+  - level: 10
+    nodes:
+      - id: land.l10.natures_ward
+        kind: feature
+        ref: natures_ward
+  - level: 14
+    nodes:
+      - id: land.l14.natures_sanctuary
+        kind: feature
+        ref: natures_sanctuary

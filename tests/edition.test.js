@@ -16,7 +16,7 @@ import { derive } from '../engine/derive.js'
 import { pendingNodes } from '../engine/choices.js'
 
 const content = loadContent(join(import.meta.dirname, '..', 'packs'))
-const PACK = 'srd-5.1'
+const PACK = 'srd-5.2.1'
 
 const deprecatedOf = (kind) => content.list(kind, { includeDeprecated: true })
   .filter((e) => e.deprecated === true)

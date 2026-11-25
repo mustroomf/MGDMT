@@ -1857,3 +1857,7 @@ select.field { appearance: none; cursor: pointer; padding-right: 26px; backgroun
   color: var(--ink-faint);
   text-align: right;
 }
+
+/* The build stamp, bottom of the library screen: the one line that tells you
+   whether the page you are looking at is the one that was deployed. */
+.hint--stamp { color: var(--ink-faint); font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.08em; }

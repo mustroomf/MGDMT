@@ -22,8 +22,8 @@ type Character = {
   classes: { classId: string; level: number }[]
 
   // --- added (1) ---
-  species: string | null           // content ref, e.g. 'srd-5.1:hill_dwarf'
-  background: string | null        // content ref, e.g. 'srd-5.1:soldier'
+  species: string | null           // content ref, e.g. 'srd-5.2.1:hill_dwarf'
+  background: string | null        // content ref, e.g. 'srd-5.2.1:soldier'
   // --- added (2) ---
   abilities: Record<Ability, number>   // BASE scores, before any modifier
   // --- added (3) ---
@@ -286,7 +286,7 @@ what spells you can prepare for each class individually … Each spell you prepa
 one of your classes."
 
 ```js
-doc.prepared = { 'srd-5.1:cleric': ['srd-5.1:cure_wounds'], 'srd-5.1:wizard': [] }
+doc.prepared = { 'srd-5.2.1:cleric': ['srd-5.2.1:cure_wounds'], 'srd-5.2.1:wizard': [] }
 ```
 
 - One class never spends another's cap; `preparedLevelled()` reports `byClass` with each class's
@@ -346,7 +346,7 @@ sheet.modifiers = [
   { scope: 'save:str',                   kind: 'flat', label: 'Proficiency',
     value: 4, source: 'proficiency:save' },
   { scope: 'ac',                         kind: 'flat', label: 'Shield',
-    value: 2, source: 'item:srd-5.1:shield' },
+    value: 2, source: 'item:srd-5.2.1:shield' },
   { scope: 'attack',   for: 'main_hand', kind: 'advantage', label: 'Vex',
     source: 'mastery:vex', condition: 'against the target you hit last turn' },
   { scope: 'attack',                     kind: 'dice',      label: 'Bless',
@@ -491,6 +491,20 @@ Screens never re-derive a rule; they ask the registry.
 An entry with no `for` applies to every weapon.
 
 ---
+
+## The pack is `srd-5.2.1` (b53)
+
+The pack, its manifest `ruleset`, and every entity id say **5.2.1**, because that
+is the book the numbers come from. Two consequences worth knowing:
+
+- **Legacy provenance is preserved.** Entities imported from the 5.1 SRD (Great
+  Weapon Master, Lucky, Resilient, Sentinel, Tough, the 5.1 Magic Initiate split,
+  the Battle Master manoeuvres) keep `source: srd-5.1` **and** `edition: '5.1'`
+  + `deprecated: true`, so they resolve for old saves and are never offered for a
+  new choice. `SOURCE_ALLOWLIST` lists both sources.
+- **Old ids still resolve.** `content.get('srd-5.1:fighter')` falls through to
+  `srd-5.2.1:fighter`, so a character saved before the rename opens unchanged and
+  `DATA_VERSION` did not need a bump.
 
 ## 4. Pack and content model
 

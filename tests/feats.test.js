@@ -22,8 +22,8 @@ import { allNodes, applyPick, pendingNodes, picksOf } from '../engine/choices.js
 
 const PACKS = join(import.meta.dirname, '..', 'packs')
 const content = loadContent(PACKS)
-const FIGHTER = 'srd-5.1:fighter'
-const ROGUE = 'srd-5.1:rogue'
+const FIGHTER = 'srd-5.2.1:fighter'
+const ROGUE = 'srd-5.2.1:rogue'
 
 const flat = (sheet, scope) =>
   sheet.modifiers
@@ -38,8 +38,8 @@ function fighter(level, picks = {}) {
     ruleset: '5.1',
     level,
     classes: [{ classId: FIGHTER, level }],
-    species: 'srd-5.1:human',
-    background: 'srd-5.1:soldier',
+    species: 'srd-5.2.1:human',
+    background: 'srd-5.2.1:soldier',
     abilities: { str: 16, dex: 12, con: 14, int: 10, wis: 13, cha: 8 },
     picks: {
       'fighter.l1.skills': ['perception', 'survival'],
@@ -49,7 +49,7 @@ function fighter(level, picks = {}) {
       'soldier.l1.ability/two_one/plus1': ['con'],
       ...picks,
     },
-    items: [{ uid: 'i', itemId: 'srd-5.1:longsword', qty: 1 }],
+    items: [{ uid: 'i', itemId: 'srd-5.2.1:longsword', qty: 1 }],
     equipped: { main_hand: 'i' },
     coins: { cp: 0, sp: 0, ep: 0, gp: 0, pp: 0 },
     config: { feats: true, multiclassing: false, hpMode: 'average' },
@@ -66,8 +66,10 @@ function childOf(doc, parentId) {
 test('every feat is machine-readable, or says out loud that it is prose', () => {
   const feats = content.list('feat')
   // A vacuous pass is worse than a failure: this test once "passed" against an
-  // empty list because it asked for the wrong kind name.
-  assert.ok(feats.length >= 17, `expected the printed feat list, got ${feats.length}`)
+  // empty list because it asked for the wrong kind name. The printed 5.2.1
+  // chapter is 4 origin feats, Grappler, and the 7 Epic Boons; the 5.1 leftovers
+  // are deprecated and therefore not listed.
+  assert.equal(feats.length, 12, `expected the printed feat list, got ${feats.length}`)
   const offenders = []
   for (const feat of feats) {
     const hasNumbers = feat.effects && Object.keys(feat.effects).length > 0
@@ -118,8 +120,8 @@ test('Expertise doubles proficiency instead of granting it', () => {
     ruleset: '5.1',
     level: 1,
     classes: [{ classId: ROGUE, level: 1 }],
-    species: 'srd-5.1:human',
-    background: 'srd-5.1:criminal',
+    species: 'srd-5.2.1:human',
+    background: 'srd-5.2.1:criminal',
     abilities: { str: 10, dex: 16, con: 12, int: 12, wis: 12, cha: 10 },
     picks: {
       'rogue.l1.skills': ['stealth', 'sleight_of_hand', 'perception', 'acrobatics'],
@@ -148,7 +150,7 @@ test('Expertise picks do not quietly hand out proficiency', () => {
     ruleset: '5.1',
     level: 1,
     classes: [{ classId: ROGUE, level: 1 }],
-    species: 'srd-5.1:human',
+    species: 'srd-5.2.1:human',
     background: null,
     abilities: { str: 10, dex: 16, con: 12, int: 12, wis: 12, cha: 10 },
     picks: {

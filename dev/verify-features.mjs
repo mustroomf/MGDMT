@@ -109,13 +109,13 @@ const withSpread = (doc, pair = ['con', 'str']) => {
 }
 
 const fighter = (level = 5) => withSpread(fillChoices(blankCharacter(content, {
-  name: 'Vess', classes: [{ classId: 'srd-5.1:fighter', level }],
-  speciesId: 'srd-5.1:hill_dwarf', backgroundId: 'srd-5.1:soldier',
+  name: 'Vess', classes: [{ classId: 'srd-5.2.1:fighter', level }],
+  speciesId: 'srd-5.2.1:hill_dwarf', backgroundId: 'srd-5.2.1:soldier',
   abilities: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 },
 }), content))
 const wizard = (level = 5) => withSpread(fillChoices(blankCharacter(content, {
-  name: 'Mira', classes: [{ classId: 'srd-5.1:wizard', level }],
-  speciesId: 'srd-5.1:hill_dwarf', backgroundId: 'srd-5.1:acolyte',
+  name: 'Mira', classes: [{ classId: 'srd-5.2.1:wizard', level }],
+  speciesId: 'srd-5.2.1:hill_dwarf', backgroundId: 'srd-5.2.1:acolyte',
   abilities: { str: 8, dex: 14, con: 13, int: 16, wis: 12, cha: 10 },
 }), content, { cantrips: 'fire_bolt', spellbook: 'magic_missile', spellbook2: 'misty_step', spellbook3: 'fireball' }), ['int', 'wis'])
 
@@ -137,8 +137,8 @@ check('wizard is a caster with slots and a spellbook', () => {
 })
 check('dragonborn brings a species choice, a resource and a proficiency', () => {
   const doc = fillChoices(blankCharacter(content, {
-    name: 'Rhogar', classes: [{ classId: 'srd-5.1:fighter', level: 3 }],
-    speciesId: 'srd-5.1:dragonborn', backgroundId: 'srd-5.1:acolyte',
+    name: 'Rhogar', classes: [{ classId: 'srd-5.2.1:fighter', level: 3 }],
+    speciesId: 'srd-5.2.1:dragonborn', backgroundId: 'srd-5.2.1:acolyte',
     abilities: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 },
   }), content)
   const sheet = derive(doc, content)
@@ -186,7 +186,7 @@ check('the character level dial works both ways and keeps picks', () => {
 })
 check('a second class can be added and drives caster level', () => {
   const doc = fighter(5)
-  const multi = { ...doc, classes: [...doc.classes, { classId: 'srd-5.1:wizard', level: 1 }], level: 6 }
+  const multi = { ...doc, classes: [...doc.classes, { classId: 'srd-5.2.1:wizard', level: 1 }], level: 6 }
   const sheet = derive(multi, content)
   eq(sheet.level, 6); eq(sheet.spellcasting.casterLevel, 1)
   return 'fighter 5 / wizard 1'
@@ -195,13 +195,13 @@ check('a second class can be added and drives caster level', () => {
 check('the new classes and species exist and derive', () => {
   const made = {
     rogue: withSpread(fillChoices(blankCharacter(content, {
-      name: 'Sable', classes: [{ classId: 'srd-5.1:rogue', level: 5 }],
-      speciesId: 'srd-5.1:elf', backgroundId: 'srd-5.1:soldier',
+      name: 'Sable', classes: [{ classId: 'srd-5.2.1:rogue', level: 5 }],
+      speciesId: 'srd-5.2.1:elf', backgroundId: 'srd-5.2.1:soldier',
       abilities: { str: 12, dex: 16, con: 13, int: 12, wis: 10, cha: 8 },
     }), content), ['dex', 'con']),
     cleric: withSpread(fillChoices(blankCharacter(content, {
-      name: 'Odile', classes: [{ classId: 'srd-5.1:cleric', level: 5 }],
-      speciesId: 'srd-5.1:human', backgroundId: 'srd-5.1:acolyte',
+      name: 'Odile', classes: [{ classId: 'srd-5.2.1:cleric', level: 5 }],
+      speciesId: 'srd-5.2.1:human', backgroundId: 'srd-5.2.1:acolyte',
       abilities: { str: 12, dex: 12, con: 13, int: 10, wis: 16, cha: 8 },
     }), content), ['wis', 'int']),
   }
@@ -223,19 +223,19 @@ check('the new classes and species exist and derive', () => {
 check('three more species answer their own questions', () => {
   const out = []
   for (const [speciesId, nodeId] of [
-    ['srd-5.1:elf', 'elf.l1.lineage'],
-    ['srd-5.1:human', 'human.l1.skill'],
+    ['srd-5.2.1:elf', 'elf.l1.lineage'],
+    ['srd-5.2.1:human', 'human.l1.skill'],
   ]) {
     const doc = fillChoices(blankCharacter(content, {
-      name: 'T', classes: [{ classId: 'srd-5.1:rogue', level: 3 }],
+      name: 'T', classes: [{ classId: 'srd-5.2.1:rogue', level: 3 }],
       speciesId, abilities: { str: 12, dex: 16, con: 13, int: 12, wis: 10, cha: 8 },
     }), content)
     ok(doc.picks[nodeId]?.length, `${speciesId} answered its node`)
     out.push(`${speciesId.split(':')[1]}:${doc.picks[nodeId][0]}`)
   }
   const orc = fillChoices(blankCharacter(content, {
-    name: 'O', classes: [{ classId: 'srd-5.1:rogue', level: 3 }],
-    speciesId: 'srd-5.1:orc', abilities: { str: 14, dex: 14, con: 13, int: 10, wis: 10, cha: 8 },
+    name: 'O', classes: [{ classId: 'srd-5.2.1:rogue', level: 3 }],
+    speciesId: 'srd-5.2.1:orc', abilities: { str: 14, dex: 14, con: 13, int: 10, wis: 10, cha: 8 },
   }), content)
   const sheet = derive(orc, content)
   ok(sheet.resources.filter((r) => r.from === 'species').length === 2, 'orc has two species resources')
@@ -359,10 +359,10 @@ check('preparing is one pool, capped by the table', () => {
 check('casting spends a slot of the spell level, cantrips cost nothing', () => {
   const doc = wizard(5)
   const sheet = derive(doc, content)
-  const mm = content.get('srd-5.1:magic_missile')
+  const mm = content.get('srd-5.2.1:magic_missile')
   const { doc: cast } = castSpell(doc, mm.$id, content, sheet, { roll: () => 3 })
   eq(cast.slotsSpent['1'], 1, 'level 1 slot spent:')
-  const bolt = content.get('srd-5.1:fire_bolt')
+  const bolt = content.get('srd-5.2.1:fire_bolt')
   const { doc: cantrip } = castSpell(doc, bolt.$id, content, sheet, { roll: () => 5 })
   eq(Object.keys(cantrip.slotsSpent ?? {}).length, 0, 'cantrip spends nothing:')
 })
@@ -372,16 +372,16 @@ check('an empty pool stops the cast', () => {
   const base = wizard(5)
   const doc = {
     ...base,
-    prepared: { 'srd-5.1:wizard': ['srd-5.1:fireball'] },
+    prepared: { 'srd-5.2.1:wizard': ['srd-5.2.1:fireball'] },
     slotsSpent: { 3: 2 },
   }
   const sheet = derive(doc, content)
-  ok(castSpell(doc, 'srd-5.1:fireball', content, sheet).error?.includes('no level 3'), 'refused:')
+  ok(castSpell(doc, 'srd-5.2.1:fireball', content, sheet).error?.includes('no level 3'), 'refused:')
 })
 check('an unprepared spell cannot be cast', () => {
   const doc = { ...wizard(5), prepared: [] }
   const sheet = derive(doc, content)
-  ok(castSpell(doc, 'srd-5.1:magic_missile', content, sheet).error?.includes('not prepared'))
+  ok(castSpell(doc, 'srd-5.2.1:magic_missile', content, sheet).error?.includes('not prepared'))
 })
 check('slot pools are per level and readable', () => {
   const pools = slotsRemaining(derive(wizard(5), content), wizard(5))
@@ -401,8 +401,8 @@ check('a fighter lists generic, species and class actions', () => {
 })
 check('a dragonborn gets a breath action with its element', () => {
   const doc = fillChoices(blankCharacter(content, {
-    name: 'R', classes: [{ classId: 'srd-5.1:fighter', level: 3 }],
-    speciesId: 'srd-5.1:dragonborn', abilities: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 },
+    name: 'R', classes: [{ classId: 'srd-5.2.1:fighter', level: 3 }],
+    speciesId: 'srd-5.2.1:dragonborn', abilities: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 },
   }), content)
   const breath = actionGroups(doc, derive(doc, content), content)
     .find((g) => g.key === 'species').entries.find((e) => e.name === 'Breath Weapon')
@@ -410,7 +410,7 @@ check('a dragonborn gets a breath action with its element', () => {
   return `${breath.damageType} · ${breath.detail}`
 })
 check('a wizard lists every known spell, prepared or not', () => {
-  const doc = { ...wizard(5), prepared: ['srd-5.1:magic_missile'] }
+  const doc = { ...wizard(5), prepared: ['srd-5.2.1:magic_missile'] }
   const rows = actionGroups(doc, derive(doc, content), content)
     .flatMap((g) => g.entries).filter((e) => e.kind === 'spell')
   eq(rows.length, knownSpells(doc, content).length, 'rows = known spells:')
@@ -473,8 +473,8 @@ check('creator renders and creating saves', async () => {
 })
 check('leveling renders both tabs, origin picker included', () => {
   const doc = fillChoices(blankCharacter(content, {
-    name: 'R', classes: [{ classId: 'srd-5.1:fighter', level: 3 }],
-    speciesId: 'srd-5.1:dragonborn', backgroundId: 'srd-5.1:acolyte',
+    name: 'R', classes: [{ classId: 'srd-5.2.1:fighter', level: 3 }],
+    speciesId: 'srd-5.2.1:dragonborn', backgroundId: 'srd-5.2.1:acolyte',
     abilities: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 },
   }), content)
   const sheet = derive(doc, content)
@@ -542,8 +542,8 @@ check('the hit point maximum can be typed in and handed back', () => {
 })
 check('granted spells show as always prepared, with nothing to unprepare', () => {
   const warlock = withSpread(fillChoices(blankCharacter(content, {
-    name: 'Nyx', classes: [{ classId: 'srd-5.1:warlock', level: 5 }],
-    speciesId: 'srd-5.1:human', backgroundId: 'srd-5.1:acolyte',
+    name: 'Nyx', classes: [{ classId: 'srd-5.2.1:warlock', level: 5 }],
+    speciesId: 'srd-5.2.1:human', backgroundId: 'srd-5.2.1:acolyte',
     abilities: { str: 8, dex: 14, con: 14, int: 10, wis: 12, cha: 16 },
   }), content), ['cha', 'wis'])
   const sheet = derive(warlock, content)
@@ -562,8 +562,8 @@ check('granted spells show as always prepared, with nothing to unprepare', () =>
 
 check('a ranger gets Favored Enemy casts and a paladin gets its free smite', () => {
   const ranger = withSpread(fillChoices(blankCharacter(content, {
-    name: 'Rook', classes: [{ classId: 'srd-5.1:ranger', level: 5 }],
-    speciesId: 'srd-5.1:human', backgroundId: 'srd-5.1:outlander',
+    name: 'Rook', classes: [{ classId: 'srd-5.2.1:ranger', level: 5 }],
+    speciesId: 'srd-5.2.1:human', backgroundId: 'srd-5.2.1:outlander',
     abilities: { str: 12, dex: 16, con: 14, int: 10, wis: 14, cha: 8 },
   }), content))
   const rh = derive(ranger, content)
@@ -572,13 +572,13 @@ check('a ranger gets Favored Enemy casts and a paladin gets its free smite', () 
   eq(favored.max, 3, 'level 5 prints three free casts:')
 
   const paladin = withSpread(fillChoices(blankCharacter(content, {
-    name: 'Ilsa', classes: [{ classId: 'srd-5.1:paladin', level: 5 }],
-    speciesId: 'srd-5.1:human', backgroundId: 'srd-5.1:soldier',
+    name: 'Ilsa', classes: [{ classId: 'srd-5.2.1:paladin', level: 5 }],
+    speciesId: 'srd-5.2.1:human', backgroundId: 'srd-5.2.1:soldier',
     abilities: { str: 16, dex: 10, con: 14, int: 8, wis: 12, cha: 14 },
   }), content))
   const ph = derive(paladin, content)
   ok(ph.resources.some((resource) => resource.id === 'divine_smite_free'), 'Divine Smite free cast')
-  ok(isAlwaysPrepared(paladin, content, 'srd-5.1:find_steed'), 'Find Steed is always prepared at 5')
+  ok(isAlwaysPrepared(paladin, content, 'srd-5.2.1:find_steed'), 'Find Steed is always prepared at 5')
 })
 check('the library exports to one file and reads it back', async () => {
   const store3 = store()

@@ -20,21 +20,21 @@ const content = loadContent(join(import.meta.dirname, '..', 'packs'))
 function make(classId, level, abilities = {}) {
   return fillChoices(blankCharacter(content, {
     name: 'Test',
-    classes: [{ classId: `srd-5.1:${classId}`, level }],
+    classes: [{ classId: `srd-5.2.1:${classId}`, level }],
     abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10, ...abilities },
   }), content)
 }
 
-const rageMax = (level) => maxAtLevel(content.get('srd-5.1:barbarian').resources[0].max, level)
-const bardCantrips = (level) => maxAtLevel(content.get('srd-5.1:bard').casting.cantripsKnown, level)
-const bardPrepared = (level) => maxAtLevel(content.get('srd-5.1:bard').casting.prepared, level)
-const bardSlots = (level) => maxAtLevel(content.get('srd-5.1:bard').casting.slots, level)
+const rageMax = (level) => maxAtLevel(content.get('srd-5.2.1:barbarian').resources[0].max, level)
+const bardCantrips = (level) => maxAtLevel(content.get('srd-5.2.1:bard').casting.cantripsKnown, level)
+const bardPrepared = (level) => maxAtLevel(content.get('srd-5.2.1:bard').casting.prepared, level)
+const bardSlots = (level) => maxAtLevel(content.get('srd-5.2.1:bard').casting.slots, level)
 
 // ---------------------------------------------------------------- barbarian
 
 test('barbarian: d12, Strength and Constitution, 10 + Dex + Con unarmored', () => {
   const sheet = derive(make('barbarian', 1, { dex: 14, con: 16 }), content)
-  assert.equal(content.get('srd-5.1:barbarian').hitDie, 12)
+  assert.equal(content.get('srd-5.2.1:barbarian').hitDie, 12)
   assert.equal(sheet.saves.str.proficient, true)
   assert.equal(sheet.saves.con.proficient, true)
   assert.equal(sheet.ac, 15, '10 + 2 + 3')
@@ -56,7 +56,7 @@ test('barbarian: Extra Attack at 5, subclass at 3', () => {
 // --------------------------------------------------------------------- bard
 
 test('bard: d8, Dexterity and Charisma, cantrips 2/3/4', () => {
-  assert.equal(content.get('srd-5.1:bard').hitDie, 8)
+  assert.equal(content.get('srd-5.2.1:bard').hitDie, 8)
   const sheet = derive(make('bard', 1), content)
   assert.equal(sheet.saves.dex.proficient, true)
   assert.equal(sheet.saves.cha.proficient, true)
@@ -93,7 +93,7 @@ test('wizard: a spellbook caster prepares only what it picked', () => {
   const pool = spellPool(doc, content).map((s) => s.$id)
   assert.ok(pool.length > 0)
   for (const id of pool) assert.ok(picks.has(id), `${id} came from the book, not from the list`)
-  assert.ok(!pool.includes('srd-5.1:guiding_bolt'), 'a Cleric spell is never in a Wizard book')
+  assert.ok(!pool.includes('srd-5.2.1:guiding_bolt'), 'a Cleric spell is never in a Wizard book')
 })
 
 test('cleric: the same class prepares from its list', () => {
@@ -106,7 +106,7 @@ test('cleric: the same class prepares from its list', () => {
 // -------------------------------------------------------------------- druid
 
 test('druid: d8, Intelligence and Wisdom, prepared from the list', () => {
-  assert.equal(content.get('srd-5.1:druid').hitDie, 8)
+  assert.equal(content.get('srd-5.2.1:druid').hitDie, 8)
   const sheet = derive(make('druid', 5), content)
   assert.equal(sheet.saves.int.proficient, true)
   assert.equal(sheet.saves.wis.proficient, true)
@@ -127,7 +127,7 @@ test('monk: Unarmored Defense is 10 + Dex + Wis, and a Shield cancels it', () =>
   assert.equal(bare.ac, 16)
   const shielded = derive({
     ...make('monk', 1, { dex: 16, wis: 16 }),
-    items: [{ uid: 'u0', itemId: 'srd-5.1:shield', qty: 1 }],
+    items: [{ uid: 'u0', itemId: 'srd-5.2.1:shield', qty: 1 }],
     equipped: { ...defaultEquipped(), off_hand: 'u0' },
   }, content)
   assert.equal(shielded.ac, 15, 'the shield bonus applies, the Wisdom does not')
@@ -153,7 +153,7 @@ test('monk: Extra Attack at 5 and the Open Hand subclass at 3', () => {
 test('multiclass: two Spellcasting classes read the combined table', () => {
   const doc = blankCharacter(content, {
     name: 'Split',
-    classes: [{ classId: 'srd-5.1:wizard', level: 5 }, { classId: 'srd-5.1:cleric', level: 5 }],
+    classes: [{ classId: 'srd-5.2.1:wizard', level: 5 }, { classId: 'srd-5.2.1:cleric', level: 5 }],
     abilities: { str: 8, dex: 12, con: 12, int: 16, wis: 16, cha: 10 },
   })
   const sheet = derive(doc, content)
@@ -166,7 +166,7 @@ test('multiclass: two Spellcasting classes read the combined table', () => {
 // ------------------------------------------------------------------ paladin
 
 test('paladin: d10, Wisdom and Charisma, half-caster slots', () => {
-  assert.equal(content.get('srd-5.1:paladin').hitDie, 10)
+  assert.equal(content.get('srd-5.2.1:paladin').hitDie, 10)
   const sheet = derive(make('paladin', 5), content)
   assert.equal(sheet.saves.wis.proficient, true)
   assert.equal(sheet.saves.cha.proficient, true)
@@ -186,7 +186,7 @@ test('paladin: Lay On Hands is five per level, Channel Divinity steps at 11', ()
 // ------------------------------------------------------------------- ranger
 
 test('ranger: d10, Strength and Dexterity, Extra Attack at 5', () => {
-  assert.equal(content.get('srd-5.1:ranger').hitDie, 10)
+  assert.equal(content.get('srd-5.2.1:ranger').hitDie, 10)
   const sheet = derive(make('ranger', 5), content)
   assert.equal(sheet.saves.str.proficient, true)
   assert.equal(sheet.saves.dex.proficient, true)
@@ -204,7 +204,7 @@ test('ranger: the pool is the Ranger list', () => {
 // ------------------------------------------------------------------ sorcerer
 
 test('sorcerer: d6, Constitution and Charisma, 4 cantrips and 2 prepared', () => {
-  assert.equal(content.get('srd-5.1:sorcerer').hitDie, 6)
+  assert.equal(content.get('srd-5.2.1:sorcerer').hitDie, 6)
   const sheet = derive(make('sorcerer', 1), content)
   assert.equal(sheet.saves.con.proficient, true)
   assert.equal(sheet.saves.cha.proficient, true)
@@ -228,7 +228,7 @@ test('sorcerer: Draconic Resilience gives 10 + Dex + Cha unarmored', () => {
 // ------------------------------------------------------------------- warlock
 
 test('warlock: d8, Wisdom and Charisma, pact slots all of one level', () => {
-  assert.equal(content.get('srd-5.1:warlock').hitDie, 8)
+  assert.equal(content.get('srd-5.2.1:warlock').hitDie, 8)
   const sheet = derive(make('warlock', 5), content)
   assert.equal(sheet.saves.wis.proficient, true)
   assert.equal(sheet.saves.cha.proficient, true)
@@ -256,17 +256,17 @@ test('warlock: invocation counts follow the table', () => {
 
 test('preparing: a low-level spell can use a higher slot, so it stays preparable', () => {
   const warlock5 = derive(make('warlock', 5), content)
-  const hex = content.get('srd-5.1:hex')
-  const charm = content.get('srd-5.1:charm_person')
+  const hex = content.get('srd-5.2.1:hex')
+  const charm = content.get('srd-5.2.1:charm_person')
   // Pact Magic gives only level-3 slots at level 5; a level-1 spell is still
   // castable with one, so it must not vanish from the picker.
   assert.equal(canPrepare(hex, warlock5), true)
   assert.equal(canPrepare(charm, warlock5), true)
 
   const wizard3 = derive(make('wizard', 3), content)
-  assert.equal(canPrepare(content.get('srd-5.1:fireball'), wizard3), false, 'no 3rd-level slot yet')
-  assert.equal(canPrepare(content.get('srd-5.1:magic_missile'), wizard3), true)
-  assert.equal(canPrepare(content.get('srd-5.1:mage_hand'), wizard3), false, 'cantrips are never prepared')
+  assert.equal(canPrepare(content.get('srd-5.2.1:fireball'), wizard3), false, 'no 3rd-level slot yet')
+  assert.equal(canPrepare(content.get('srd-5.2.1:magic_missile'), wizard3), true)
+  assert.equal(canPrepare(content.get('srd-5.2.1:mage_hand'), wizard3), false, 'cantrips are never prepared')
 })
 
 test('bard: the list is fixed between levels, so the pool is what was picked', () => {
@@ -306,17 +306,17 @@ test('a level-locked caster can only use what it picked', () => {
 // The Sorcerer page prints ten Metamagic options, alphabetically. A missing one
 // is invisible in every other test — the picker just offers nine.
 test('sorcerer: every printed Metamagic option is in the pack, with its cost', () => {
-  const list = content.get('srd-5.1:metamagic')
+  const list = content.get('srd-5.2.1:metamagic')
   const printed = [
     'Careful Spell', 'Distant Spell', 'Empowered Spell', 'Extended Spell', 'Heightened Spell',
     'Quickened Spell', 'Seeking Spell', 'Subtle Spell', 'Transmuted Spell', 'Twinned Spell',
   ]
-  const names = list.items.map((id) => content.get(`srd-5.1:${id}`)?.name)
+  const names = list.items.map((id) => content.get(`srd-5.2.1:${id}`)?.name)
   assert.deepEqual(names, printed, 'the list is alphabetical and complete')
 
-  const cost = (id) => content.get(`srd-5.1:${id}`).cost
+  const cost = (id) => content.get(`srd-5.2.1:${id}`).cost
   assert.deepEqual(
-    list.items.map((id) => [content.get(`srd-5.1:${id}`).name, cost(id)]),
+    list.items.map((id) => [content.get(`srd-5.2.1:${id}`).name, cost(id)]),
     [['Careful Spell', 1], ['Distant Spell', 1], ['Empowered Spell', 1], ['Extended Spell', 1],
      ['Heightened Spell', 2], ['Quickened Spell', 2], ['Seeking Spell', 1], ['Subtle Spell', 1],
      ['Transmuted Spell', 1], ['Twinned Spell', 1]],
@@ -324,7 +324,7 @@ test('sorcerer: every printed Metamagic option is in the pack, with its cost', (
 })
 
 test('sorcerer: Twinned Spell raises the effective level by one, as printed', () => {
-  const twinned = content.get('srd-5.1:twinned_spell')
+  const twinned = content.get('srd-5.2.1:twinned_spell')
   assert.equal(twinned.kind, 'metamagic')
   assert.match(twinned.description, /increase the spell's effective level by 1/i)
   assert.match(twinned.description, /additional creature/i)
@@ -342,8 +342,8 @@ test('warlock: every printed Eldritch Invocation is in the pack', () => {
     'Pact of the Tome', 'Repelling Blast', 'Thirsting Blade', 'Visions of Distant Realms',
     'Whispers of the Grave', 'Witch Sight',
   ]
-  const list = content.get('srd-5.1:eldritch_invocations')
-  const names = list.items.map((id) => content.get(`srd-5.1:${id}`)?.name)
+  const list = content.get('srd-5.2.1:eldritch_invocations')
+  const names = list.items.map((id) => content.get(`srd-5.2.1:${id}`)?.name)
   assert.deepEqual(names, printed)
 })
 
@@ -351,7 +351,7 @@ test('warlock: an invocation with a level prerequisite waits for that level', ()
   // "may this character take it right now", already-taken counting as no
   const at = (level, id) => {
     const doc = make('warlock', level)
-    const node = { id: 'probe', kind: 'choice', from: 'eldritch_invocations', count: 1, $pack: 'srd-5.1' }
+    const node = { id: 'probe', kind: 'choice', from: 'eldritch_invocations', count: 1, $pack: 'srd-5.2.1' }
     const state = optionStates(doc, node, content).find((s) => s.id === id)
     return { ok: state.available, blockedByLevel: state.reason === 'level' }
   }
@@ -362,7 +362,7 @@ test('warlock: an invocation with a level prerequisite waits for that level', ()
 })
 
 test('sorcerer: the metamagic text keeps the printed clauses', () => {
-  const d = (id) => content.get(`srd-5.1:${id}`).description
+  const d = (id) => content.get(`srd-5.2.1:${id}`).description
   assert.match(d('transmuted_spell'), /Thunder/, 'Thunder is on the printed list of types')
   assert.match(d('subtle_spell'), /Material/, 'the Material exception is part of the option')
   assert.match(d('quickened_spell'), /already cast a level 1\+/, 'the once-per-turn restriction')
@@ -389,15 +389,15 @@ test('every printed feat is in the pack, and the fighting styles are the printed
   }
 
   // 5.2.1 makes the fighting styles feats, and prints exactly four.
-  const list = content.get('srd-5.1:fighting_styles').items.map((id) => content.get(`srd-5.1:${id}`).name)
+  const list = content.get('srd-5.2.1:fighting_styles').items.map((id) => content.get(`srd-5.2.1:${id}`).name)
   assert.deepEqual(list, ['Archery', 'Defense', 'Great Weapon Fighting', 'Two-Weapon Fighting'])
 })
 
 test('the epic boons are a list a level-19 character can choose from', () => {
-  const boons = content.get('srd-5.1:epic_boons')
+  const boons = content.get('srd-5.2.1:epic_boons')
   assert.equal(boons.items.length, 7)
   for (const id of boons.items) {
-    const feat = content.get(`srd-5.1:${id}`)
+    const feat = content.get(`srd-5.2.1:${id}`)
     assert.equal(feat.category, 'epic_boon')
     assert.match(feat.description, /Level 19\+/)
   }

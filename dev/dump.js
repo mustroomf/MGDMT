@@ -65,7 +65,7 @@ function readCharacter(path) {
 }
 
 function walkTo(classId, level) {
-  const ref = classId.includes(':') ? classId : `srd-5.1:${classId}`
+  const ref = classId.includes(':') ? classId : `srd-5.2.1:${classId}`
   const def = content.get(ref)
   if (!def) fail(`unknown class '${classId}'. known classes: ${content.list('class').map((c) => c.id).join(', ')}`)
 

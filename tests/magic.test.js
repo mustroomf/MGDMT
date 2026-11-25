@@ -9,7 +9,7 @@ import {
 } from '../engine/magic.js'
 
 const content = loadContent(join(import.meta.dirname, '..', 'packs'))
-const WIZARD = 'srd-5.1:wizard'
+const WIZARD = 'srd-5.2.1:wizard'
 
 function wizard(level = 5, picks = {}) {
   const base = blankCharacter(content, {
@@ -49,7 +49,7 @@ test('magic: the wizard is a caster and the slot pools are per spell level', () 
 test('magic: caster level is the sum of caster classes, not the first one', () => {
   const doc = {
     ...wizard(3),
-    classes: [{ classId: WIZARD, level: 3 }, { classId: 'srd-5.1:fighter', level: 4 }],
+    classes: [{ classId: WIZARD, level: 3 }, { classId: 'srd-5.2.1:fighter', level: 4 }],
     level: 7,
     config: { feats: true, multiclassing: true, hpMode: 'average' },
   }
@@ -60,7 +60,7 @@ test('magic: caster level is the sum of caster classes, not the first one', () =
 
 test('magic: a fighter has no casting at all', () => {
   const doc = fillChoices(blankCharacter(content, {
-    name: 'Vess', classes: [{ classId: 'srd-5.1:fighter', level: 5 }],
+    name: 'Vess', classes: [{ classId: 'srd-5.2.1:fighter', level: 5 }],
     abilities: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 },
   }), content)
   assert.equal(derive(doc, content).spellcasting, null)
@@ -105,8 +105,8 @@ test('magic: the book is what you know, the loadout is what you prepared', () =>
 test('magic: a slot is spent per level and cantrips cost nothing', () => {
   const doc = readied(5)
   const sheet = derive(doc, content)
-  const fireball = content.get('srd-5.1:fireball')
-  const bolt = content.get('srd-5.1:fire_bolt')
+  const fireball = content.get('srd-5.2.1:fireball')
+  const bolt = content.get('srd-5.2.1:fire_bolt')
   assert.equal(slotCost(fireball), 3)
   assert.equal(slotCost(bolt), 0)
 
@@ -123,7 +123,7 @@ test('magic: casting stops when the pool is empty', () => {
   const doc = readied(5)
   const sheet = derive(doc, content)
   const drained = { ...doc, slotsSpent: { 3: 2 } }
-  const blocked = castSpell(drained, 'srd-5.1:fireball', content, sheet)
+  const blocked = castSpell(drained, 'srd-5.2.1:fireball', content, sheet)
   assert.match(blocked.error, /no level 3 slots left/)
 })
 
@@ -144,12 +144,12 @@ test('magic: healing spells top the caster up and clamp at the maximum', () => {
   // Cure Wounds is a Cleric spell, so it is prepared by a Cleric and uses WIS
   const cleric = fillChoices(blankCharacter(content, {
     name: 'Sera',
-    classes: [{ classId: 'srd-5.1:cleric', level: 5 }],
+    classes: [{ classId: 'srd-5.2.1:cleric', level: 5 }],
     abilities: { str: 10, dex: 12, con: 13, int: 10, wis: 18, cha: 10 },
   }), content)
-  const doc = { ...cleric, hp: { current: 10 }, prepared: { 'srd-5.1:cleric': ['srd-5.1:cure_wounds'] } }
+  const doc = { ...cleric, hp: { current: 10 }, prepared: { 'srd-5.2.1:cleric': ['srd-5.2.1:cure_wounds'] } }
   const sheet = derive(doc, content)
-  const cure = content.get('srd-5.1:cure_wounds')
+  const cure = content.get('srd-5.2.1:cure_wounds')
   const { doc: after } = castSpell(doc, cure.$id, content, sheet, { roll: () => 8 })
   assert.equal(after.hp.current, 10 + 8 + 4, '2d8 + WIS 4, with the roll stubbed to 8')
   const full = castSpell({ ...doc, hp: { current: sheet.hpMax } }, cure.$id, content, sheet, { roll: () => 50 })

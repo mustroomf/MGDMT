@@ -85,7 +85,7 @@ let route_ = null
 function created(level = 5) {
   return fillChoices(blankCharacter(content, {
     name: 'Vess',
-    classes: [{ classId: 'srd-5.1:fighter', level }],
+    classes: [{ classId: 'srd-5.2.1:fighter', level }],
     speciesId: content.list('species')[0]?.$id,
     backgroundId: content.list('background')[0]?.$id,
     abilities: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 },
@@ -118,8 +118,8 @@ test('screens: the creator answers origin choices before the character exists', 
   store.draft = null
   renderNew(store)
   store.draft.name = 'Rhogar'
-  store.draft.speciesId = 'srd-5.1:dragonborn'
-  store.draft.backgroundId = 'srd-5.1:acolyte'
+  store.draft.speciesId = 'srd-5.2.1:dragonborn'
+  store.draft.backgroundId = 'srd-5.2.1:acolyte'
 
   const root = rootOf(renderNew(store))
   assert.match(root.textContent, /Draconic Ancestry/, 'the ancestry node is on the creation page')
@@ -179,11 +179,11 @@ test('screens: inventory renders for a real character', () => {
 test('screens: the spellbook is numbered slots plus a read-only action list', () => {
   const doc = fillChoices(blankCharacter(content, {
     name: 'Mira',
-    classes: [{ classId: 'srd-5.1:wizard', level: 5 }],
+    classes: [{ classId: 'srd-5.2.1:wizard', level: 5 }],
     abilities: { str: 8, dex: 14, con: 13, int: 16, wis: 12, cha: 10 },
   }), content, { cantrips: 'fire_bolt', spellbook: 'magic_missile', spellbook2: 'misty_step', spellbook3: 'fireball' })
   // prepare one spell only, so the list below has a prepared and an unprepared
-  const withHp = { ...doc, hp: { current: 20 }, prepared: ['srd-5.1:magic_missile'] }
+  const withHp = { ...doc, hp: { current: 20 }, prepared: ['srd-5.2.1:magic_missile'] }
   const sheet = derive(withHp, content)
   const store = makeStore()
   const root = rootOf(renderSpellbook(store, withHp, sheet, inspector))
@@ -235,12 +235,12 @@ test('screens: the spellbook is numbered slots plus a read-only action list', ()
 test('screens: cantrips cannot be removed, prepared non-cantrips can', () => {
   const doc = fillChoices(blankCharacter(content, {
     name: 'Mira',
-    classes: [{ classId: 'srd-5.1:wizard', level: 3 }],
+    classes: [{ classId: 'srd-5.2.1:wizard', level: 3 }],
     abilities: { str: 8, dex: 14, con: 13, int: 16, wis: 12, cha: 10 },
   }), content, { cantrips: 'fire_bolt', spellbook: 'magic_missile' })
   // a spellbook caster prepares from the book each day; the sheet shows what is
   // readied now, so the test readies one spell the way the screen would
-  const readied = { ...doc, prepared: ['srd-5.1:magic_missile'] }
+  const readied = { ...doc, prepared: ['srd-5.2.1:magic_missile'] }
   const sheet = derive(readied, content)
   const store = makeStore()
   const root = rootOf(renderSpellbook(store, readied, sheet, inspector))
@@ -305,7 +305,7 @@ test('screens: the creator carries a description into the new character', async 
 
 test('screens: a level with nothing to choose still lists what it grants', () => {
   const doc = fillChoices(blankCharacter(content, {
-    name: 'Mira', classes: [{ classId: 'srd-5.1:wizard', level: 11 }],
+    name: 'Mira', classes: [{ classId: 'srd-5.2.1:wizard', level: 11 }],
     abilities: { str: 8, dex: 14, con: 13, int: 16, wis: 12, cha: 10 },
   }), content)
   const store = makeStore()
@@ -340,11 +340,11 @@ test('screens: the description box is the last block on the Origin tab', () => {
 test('screens: hovering a spell in the book shows the printed stat block', () => {
   const doc = fillChoices(blankCharacter(content, {
     name: 'Mira',
-    classes: [{ classId: 'srd-5.1:wizard', level: 5 }],
+    classes: [{ classId: 'srd-5.2.1:wizard', level: 5 }],
     abilities: { str: 8, dex: 14, con: 13, int: 16, wis: 12, cha: 10 },
   }), content, { cantrips: 'fire_bolt', spellbook: 'burning_hands', spellbook2: 'hold_person' })
   // prepare only one, so the second spell's row has to say it is not ready
-  const day = { ...doc, prepared: ['srd-5.1:burning_hands'] }
+  const day = { ...doc, prepared: ['srd-5.2.1:burning_hands'] }
   const sheet = derive(day, content)
   const seen = []
   const capture = { element: new El(), show: (entry) => seen.push(entry) }
@@ -407,7 +407,7 @@ test('screens: a species’ traits reach the sheet as traits', () => {
 test('screens: a level-20 warlock renders with arcanum and epic boon rows', () => {
   const doc = fillChoices(blankCharacter(content, {
     name: 'Nyx',
-    classes: [{ classId: 'srd-5.1:warlock', level: 20 }],
+    classes: [{ classId: 'srd-5.2.1:warlock', level: 20 }],
     abilities: { str: 8, dex: 14, con: 14, int: 10, wis: 10, cha: 17 },
   }), content)
   const sheet = derive(doc, content)
@@ -421,7 +421,7 @@ test('screens: a level-20 warlock renders with arcanum and epic boon rows', () =
 test('screens: a level-20 cleric renders with its prepared picks and channel divinity', () => {
   const doc = fillChoices(blankCharacter(content, {
     name: 'Sera',
-    classes: [{ classId: 'srd-5.1:cleric', level: 20 }],
+    classes: [{ classId: 'srd-5.2.1:cleric', level: 20 }],
     abilities: { str: 10, dex: 12, con: 13, int: 10, wis: 18, cha: 12 },
   }), content)
   const sheet = derive(doc, content)
@@ -433,7 +433,7 @@ test('screens: a level-20 cleric renders with its prepared picks and channel div
 test('screens: a warlock spellbook shows Pact Magic as its own pool, on a short rest', () => {
   const doc = fillChoices(blankCharacter(content, {
     name: 'Nyx',
-    classes: [{ classId: 'srd-5.1:warlock', level: 5 }],
+    classes: [{ classId: 'srd-5.2.1:warlock', level: 5 }],
     abilities: { str: 8, dex: 14, con: 14, int: 10, wis: 10, cha: 17 },
   }), content)
   const sheet = derive(doc, content)
@@ -446,7 +446,7 @@ test('screens: a warlock spellbook shows Pact Magic as its own pool, on a short 
 test('screens: a multiclass caster prints one DC per class, not one for the character', () => {
   const doc = fillChoices(blankCharacter(content, {
     name: 'Split',
-    classes: [{ classId: 'srd-5.1:cleric', level: 3 }, { classId: 'srd-5.1:wizard', level: 3 }],
+    classes: [{ classId: 'srd-5.2.1:cleric', level: 3 }, { classId: 'srd-5.2.1:wizard', level: 3 }],
     abilities: { str: 8, dex: 12, con: 12, int: 12, wis: 16, cha: 10 },
   }), content)
   const sheet = derive(doc, content)
@@ -461,7 +461,7 @@ test('screens: a multiclass caster prints one DC per class, not one for the char
 test('screens: a warlock 5 / sorcerer 2 spellbook shows both pools at once', () => {
   const doc = fillChoices(blankCharacter(content, {
     name: 'Both',
-    classes: [{ classId: 'srd-5.1:warlock', level: 5 }, { classId: 'srd-5.1:sorcerer', level: 2 }],
+    classes: [{ classId: 'srd-5.2.1:warlock', level: 5 }, { classId: 'srd-5.2.1:sorcerer', level: 2 }],
     abilities: { str: 8, dex: 14, con: 14, int: 10, wis: 10, cha: 17 },
   }), content)
   const sheet = derive(doc, content)
@@ -474,7 +474,7 @@ test('screens: a warlock 5 / sorcerer 2 spellbook shows both pools at once', () 
 test('screens: prepared spells are one row per class, each with its own cap', () => {
   const doc = fillChoices(blankCharacter(content, {
     name: 'Split',
-    classes: [{ classId: 'srd-5.1:cleric', level: 5 }, { classId: 'srd-5.1:wizard', level: 5 }],
+    classes: [{ classId: 'srd-5.2.1:cleric', level: 5 }, { classId: 'srd-5.2.1:wizard', level: 5 }],
     abilities: { str: 8, dex: 12, con: 12, int: 16, wis: 16, cha: 10 },
   }), content)
   const sheet = derive(doc, content)
@@ -488,7 +488,7 @@ test('screens: prepared spells are one row per class, each with its own cap', ()
 test('screens: a single-class caster keeps one row and does not name its class', () => {
   const doc = fillChoices(blankCharacter(content, {
     name: 'Mira',
-    classes: [{ classId: 'srd-5.1:wizard', level: 5 }],
+    classes: [{ classId: 'srd-5.2.1:wizard', level: 5 }],
     abilities: { str: 8, dex: 14, con: 13, int: 16, wis: 12, cha: 10 },
   }), content)
   const sheet = derive(doc, content)
@@ -500,14 +500,14 @@ test('screens: a single-class caster keeps one row and does not name its class',
 test('screens: a spell past its class cap is marked, and the header counts it', () => {
   const doc = fillChoices(blankCharacter(content, {
     name: 'Over',
-    classes: [{ classId: 'srd-5.1:cleric', level: 1 }],
+    classes: [{ classId: 'srd-5.2.1:cleric', level: 1 }],
     abilities: { str: 10, dex: 12, con: 12, int: 10, wis: 16, cha: 10 },
   }), content)
   const spells = content.list('spell')
     .filter((spell) => spell.level === 1 && spell.classes.includes('cleric'))
     .slice(0, 5)
     .map((spell) => spell.$id)
-  const over = { ...doc, prepared: { 'srd-5.1:cleric': spells } }
+  const over = { ...doc, prepared: { 'srd-5.2.1:cleric': spells } }
   const sheet = derive(over, content)
   const root = rootOf(renderSpellbook(makeStore(), over, sheet, inspector))
   assert.match(root.textContent, /4\/4 prepared · 1 over/)
@@ -520,8 +520,8 @@ test('spell choices are grouped under their level, not listed as one alphabet', 
   // where a flat list is hardest to read. The headings are labels; the rows and
   // their rules are untouched.
   const doc = fillChoices(blankCharacter(content, {
-    name: 'Wiz', classes: [{ classId: 'srd-5.1:wizard', level: 5 }],
-    speciesId: 'srd-5.1:human', backgroundId: 'srd-5.1:acolyte',
+    name: 'Wiz', classes: [{ classId: 'srd-5.2.1:wizard', level: 5 }],
+    speciesId: 'srd-5.2.1:human', backgroundId: 'srd-5.2.1:acolyte',
     abilities: { str: 8, dex: 14, con: 14, int: 16, wis: 12, cha: 10 },
   }), content)
   const store = makeStore()
@@ -542,8 +542,8 @@ test('spell choices are grouped under their level, not listed as one alphabet', 
 
 test('a cantrip pool is headed Cantrips, not Level 0', () => {
   const doc = fillChoices(blankCharacter(content, {
-    name: 'Wiz2', classes: [{ classId: 'srd-5.1:wizard', level: 1 }],
-    speciesId: 'srd-5.1:human', backgroundId: 'srd-5.1:acolyte',
+    name: 'Wiz2', classes: [{ classId: 'srd-5.2.1:wizard', level: 1 }],
+    speciesId: 'srd-5.2.1:human', backgroundId: 'srd-5.2.1:acolyte',
     abilities: { str: 8, dex: 14, con: 14, int: 16, wis: 12, cha: 10 },
   }), content)
   const store = makeStore()

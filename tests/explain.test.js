@@ -23,14 +23,14 @@ function fighter(over = {}) {
     name: 'X',
     ruleset: '5.1',
     level: 5,
-    classes: [{ classId: 'srd-5.1:fighter', level: 5 }],
+    classes: [{ classId: 'srd-5.2.1:fighter', level: 5 }],
     species: null,
     background: null,
     abilities: { str: 16, dex: 14, con: 14, int: 10, wis: 10, cha: 8 },
     picks: {},
     items: [
-      { uid: 'a', itemId: 'srd-5.1:longsword', qty: 1 },
-      { uid: 'b', itemId: 'srd-5.1:dagger', qty: 1 },
+      { uid: 'a', itemId: 'srd-5.2.1:longsword', qty: 1 },
+      { uid: 'b', itemId: 'srd-5.2.1:dagger', qty: 1 },
     ],
     equipped: { main_hand: 'a', off_hand: 'b' },
     coins: { cp: 0, sp: 0, ep: 0, gp: 0, pp: 0 },
@@ -71,16 +71,16 @@ test('explain: a marker is not a number, and never appears in a total', () => {
   // the Grappler feat separates them, and only as a marker.
   const doc = fighter({
     level: 4,
-    classes: [{ classId: 'srd-5.1:fighter', level: 4 }],
+    classes: [{ classId: 'srd-5.2.1:fighter', level: 4 }],
     picks: {},
-    items: [{ uid: 'a', itemId: 'srd-5.1:longsword', qty: 1 }],
+    items: [{ uid: 'a', itemId: 'srd-5.2.1:longsword', qty: 1 }],
     equipped: { main_hand: 'a' },
   })
   const grappler = fighter({
     level: 4,
-    classes: [{ classId: 'srd-5.1:fighter', level: 4 }],
+    classes: [{ classId: 'srd-5.2.1:fighter', level: 4 }],
     picks: { 'fighter.l4.asi': ['feat'], 'fighter.l4.asi/feat': ['grappler'] },
-    items: [{ uid: 'a', itemId: 'srd-5.1:longsword', qty: 1 }],
+    items: [{ uid: 'a', itemId: 'srd-5.2.1:longsword', qty: 1 }],
     equipped: { main_hand: 'a' },
   })
   const sheet = derive(grappler, content)
@@ -102,7 +102,7 @@ test('explain: entries with no slot apply to every weapon', () => {
 test('explain: the item card names the parts instead of a bare total', () => {
   const doc = fighter()
   const sheet = derive(doc, content)
-  const sword = content.get('srd-5.1:longsword')
+  const sword = content.get('srd-5.2.1:longsword')
   const lines = describeItem(sword, doc, sheet, content, { weightLine: false })
   const hitLine = lines.find((line) => line.includes('to hit'))
   assert.ok(hitLine, `expected a to-hit line, got: ${lines.join(' | ')}`)

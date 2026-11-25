@@ -33,7 +33,7 @@ const content = loadContent(join(import.meta.dirname, '..', 'packs'))
 function character(classes, extra = {}) {
   return fillChoices(blankCharacter(content, {
     name: 'Test',
-    classes: classes.map(([bare, level]) => ({ classId: `srd-5.1:${bare}`, level })),
+    classes: classes.map(([bare, level]) => ({ classId: `srd-5.2.1:${bare}`, level })),
     abilities: { str: 10, dex: 12, con: 12, int: 14, wis: 15, cha: 10 },
   }), content)
 }

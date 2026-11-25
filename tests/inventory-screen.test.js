@@ -61,7 +61,7 @@ const content = loadContent(join(import.meta.dirname, '..', 'packs'))
 function fixture(seed) {
   const doc = seed ?? fillChoices(blankCharacter(content, {
     name: 'Vess',
-    classes: [{ classId: 'srd-5.1:fighter', level: 5 }],
+    classes: [{ classId: 'srd-5.2.1:fighter', level: 5 }],
     abilities: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 },
   }), content)
   const saved = []

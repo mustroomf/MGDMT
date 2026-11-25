@@ -6,7 +6,7 @@ import { loadContent } from '../dev/load.js'
 import { spellIcon, itemIcon, iconPath, actionIcon } from '../app/icons.js'
 
 const content = loadContent(join(import.meta.dirname, '..', 'packs'))
-const spell = (id) => content.get(`srd-5.1:${id}`)
+const spell = (id) => content.get(`srd-5.2.1:${id}`)
 
 test('icons: every glyph in the placeholder set has a file', () => {
   for (const glyph of ['buff', 'cantrip', 'debuff', 'interact', 'item', 'magic', 'melee', 'movement', 'ranged']) {
@@ -35,11 +35,11 @@ test('icons: the tone is the school for magic, so two spells differ in colour', 
 })
 
 test('icons: weapons wear the hand they are swung with', () => {
-  assert.equal(itemIcon(content.get('srd-5.1:greatsword')).glyph, 'melee')
-  assert.equal(itemIcon(content.get('srd-5.1:longbow')).glyph, 'ranged')
-  assert.equal(itemIcon(content.get('srd-5.1:dagger')).glyph, 'melee', 'a dagger is thrown, not shot')
-  assert.equal(itemIcon(content.get('srd-5.1:potion_of_healing')).glyph, 'buff')
-  assert.equal(itemIcon(content.get('srd-5.1:rope')).glyph, 'item', 'gear wears the flask')
+  assert.equal(itemIcon(content.get('srd-5.2.1:greatsword')).glyph, 'melee')
+  assert.equal(itemIcon(content.get('srd-5.2.1:longbow')).glyph, 'ranged')
+  assert.equal(itemIcon(content.get('srd-5.2.1:dagger')).glyph, 'melee', 'a dagger is thrown, not shot')
+  assert.equal(itemIcon(content.get('srd-5.2.1:potion_of_healing')).glyph, 'buff')
+  assert.equal(itemIcon(content.get('srd-5.2.1:rope')).glyph, 'item', 'gear wears the flask')
 })
 
 test('icons: the mask url actually reaches the element', async () => {
@@ -76,7 +76,7 @@ test('icons: a generic action that is not an attack wears the hand', () => {
   assert.equal(actionIcon({ kind: 'attack', slot: 'off_hand_ranged' }).glyph, 'ranged')
   assert.equal(actionIcon({ kind: 'resource' }).glyph, 'buff')
   assert.equal(actionIcon({ kind: 'maneuver' }).glyph, 'debuff')
-  assert.equal(actionIcon({ kind: 'spell', spell: content.get('srd-5.1:fire_bolt') }).glyph, 'cantrip')
+  assert.equal(actionIcon({ kind: 'spell', spell: content.get('srd-5.2.1:fire_bolt') }).glyph, 'cantrip')
 })
 
 test('icons: movement actions wear the boot, everything else the hand', () => {
@@ -90,19 +90,19 @@ test('icons: movement actions wear the boot, everything else the hand', () => {
 })
 
 test('icons: gear wears the flask, weapons wear the hand, consumables the plus', () => {
-  const weapon = itemIcon(content.get('srd-5.1:longsword'))
+  const weapon = itemIcon(content.get('srd-5.2.1:longsword'))
   assert.deepEqual(weapon, { glyph: 'melee', tone: 'weapon' })
 
-  const bow = itemIcon(content.get('srd-5.1:longbow'))
+  const bow = itemIcon(content.get('srd-5.2.1:longbow'))
   assert.equal(bow.glyph, 'ranged')
 
-  const armour = itemIcon(content.get('srd-5.1:chain_mail'))
+  const armour = itemIcon(content.get('srd-5.2.1:chain_mail'))
   assert.deepEqual(armour, { glyph: 'item', tone: 'item' }, 'armour is not a weapon')
 
-  const rope = itemIcon(content.get('srd-5.1:rope'))
+  const rope = itemIcon(content.get('srd-5.2.1:rope'))
   assert.equal(rope.glyph, 'item')
 
-  const potion = itemIcon(content.get('srd-5.1:potion_of_healing'))
+  const potion = itemIcon(content.get('srd-5.2.1:potion_of_healing'))
   assert.equal(potion.glyph, 'buff', 'a potion says what it does, not what it is')
 
   assert.equal(itemIcon(null), null, 'no definition, no glyph')

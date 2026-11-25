@@ -1,0 +1,6 @@
+- id: wizard_subclasses
+  kind: list
+  name: Arcane Traditions
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  items: [evoker]

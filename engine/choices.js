@@ -214,6 +214,61 @@ function abilityMeets(character, clause) {
   return of.some((ability) => (character.abilities?.[ability] ?? 0) >= min)
 }
 
+/**
+ * `[a, b]` grants both at any level. `{ 3: [...], 5: [...] }` is a printed table
+ * (the Fiend's patron spells, the Life Domain's list): everything at or below the
+ * level is in force. Lives here because two callers need it — the magic layer,
+ * to say what is prepared, and the choice layer, to stop offering a spell the
+ * character was already given.
+ */
+export function expandAlways(spec, level = 1) {
+  if (!spec) return []
+  if (Array.isArray(spec)) return spec.map(String)
+  const out = []
+  for (const [at, ids] of Object.entries(spec)) {
+    if ((level ?? 1) < Number(at)) continue
+    for (const id of Array.isArray(ids) ? ids : [ids]) out.push(String(id))
+  }
+  return out
+}
+
+/** How many levels the character has in the class an entity belongs to. */
+export function levelFor(character, content, entity) {
+  const own = entity?.of ?? entity?.class
+  if (!own) return character.level ?? 1
+  const bare = String(own).split(':').pop()
+  const entry = (character.classes ?? []).find((slot) => String(slot.classId).split(':').pop() === bare)
+  return entry?.level ?? character.level ?? 1
+}
+
+/**
+ * Spell ids this character already has without preparing them: a class table, a
+ * subclass table, or a feat's `apply: { to: spell }` pick. Mystic Arcanum is
+ * deliberately absent — those spells are chosen through a node of their own.
+ */
+export function grantedSpellIds(character, content) {
+  // Content writes bare ids (`alwaysPrepared: [bless]`); entities are namespaced.
+  // Both spellings go in the set so a caller may compare either.
+  const ids = new Set()
+  const add = (id) => {
+    ids.add(String(id))
+    const entity = content.get(String(id))
+    if (entity) ids.add(entity.$id)
+  }
+  for (const entry of character.classes ?? []) {
+    const def = content.get(entry.classId)
+    for (const id of expandAlways(def?.alwaysPrepared, entry.level)) add(id)
+  }
+  for (const picks of Object.values(character.picks ?? {})) {
+    for (const pick of picks) {
+      const entity = content.optionEntity(pick)
+      if (!entity?.alwaysPrepared) continue
+      for (const id of expandAlways(entity.alwaysPrepared, levelFor(character, content, entity))) add(id)
+    }
+  }
+  return ids
+}
+
 export function selectedSubclass(character, classDef, content) {
   for (const nodes of classDef.$levelMap.values()) {
     for (const node of nodes) {
@@ -381,8 +436,14 @@ export function optionStates(character, node, content) {
     }
   }
 
+  const granted = grantedSpellIds(character, content)
   return options.map((id) => {
     const entity = content.optionEntity(id, node.$pack)
+    // A spell the character was already given costs no preparation; offering it
+    // as a choice would spend a slot on nothing.
+    if (entity?.kind === 'spell' && granted.has(entity.$id)) {
+      return { id, available: false, reason: 'granted', takenBy: null }
+    }
     // A printed prerequisite on the option itself — "Level 15+ Warlock" on Witch
     // Sight. The node is offered long before the option is legal, so the gate has
     // to live here and not on the node.

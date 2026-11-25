@@ -1,6 +1,0 @@
-- id: rogue_subclasses
-  kind: list
-  name: Roguish Archetypes
-  source: srd-5.1
-  license: CC-BY-4.0
-  items: [thief]

@@ -191,7 +191,7 @@ export function describeItem(def, doc, sheet, content = null, { weightLine = tru
   if (def.description) lines.push(def.description.trim())
   for (const entry of weaponProperties(def)) lines.push(entry.text)
   if (def.mastery) {
-    const mastery = content?.get(`srd-5.1:${def.mastery}`) ?? content?.get(def.mastery)
+    const mastery = content?.get(`srd-5.2.1:${def.mastery}`) ?? content?.get(def.mastery)
     // `sheet.masteries` is one row per weapon whose mastery this character has
     // unlocked, so the question is about this weapon, not about the property.
     const unlocked = (sheet.masteries ?? []).some((entry) => entry.weaponId === def.id)

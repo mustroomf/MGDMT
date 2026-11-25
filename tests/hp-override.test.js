@@ -19,7 +19,7 @@ function fighter(over = {}) {
     name: 'H',
     ruleset: '5.1',
     level: 5,
-    classes: [{ classId: 'srd-5.1:fighter', level: 5 }],
+    classes: [{ classId: 'srd-5.2.1:fighter', level: 5 }],
     species: null,
     background: null,
     abilities: { str: 12, dex: 12, con: 14, int: 10, wis: 10, cha: 8 },

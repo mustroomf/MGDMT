@@ -1,0 +1,81 @@
+# Draconic ancestries. `damageType` feeds the breath weapon's colour and its
+# damage line; `breath` is the shape the save uses.
+- id: black
+  kind: ancestry
+  name: Black
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  damageType: acid
+  breath: { shape: '5 by 30 ft line', save: dex }
+
+- id: blue
+  kind: ancestry
+  name: Blue
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  damageType: lightning
+  breath: { shape: '5 by 30 ft line', save: dex }
+
+- id: brass
+  kind: ancestry
+  name: Brass
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  damageType: fire
+  breath: { shape: '5 by 30 ft line', save: dex }
+
+- id: bronze
+  kind: ancestry
+  name: Bronze
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  damageType: lightning
+  breath: { shape: '5 by 30 ft line', save: dex }
+
+- id: copper
+  kind: ancestry
+  name: Copper
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  damageType: acid
+  breath: { shape: '5 by 30 ft line', save: dex }
+
+- id: gold
+  kind: ancestry
+  name: Gold
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  damageType: fire
+  breath: { shape: '15 ft cone', save: dex }
+
+- id: green
+  kind: ancestry
+  name: Green
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  damageType: poison
+  breath: { shape: '15 ft cone', save: con }
+
+- id: red
+  kind: ancestry
+  name: Red
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  damageType: fire
+  breath: { shape: '15 ft cone', save: dex }
+
+- id: silver
+  kind: ancestry
+  name: Silver
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  damageType: cold
+  breath: { shape: '15 ft cone', save: con }
+
+- id: white
+  kind: ancestry
+  name: White
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  damageType: cold
+  breath: { shape: '15 ft cone', save: con }

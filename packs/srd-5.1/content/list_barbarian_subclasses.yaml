@@ -1,6 +1,0 @@
-- id: barbarian_subclasses
-  kind: list
-  name: Primal Paths
-  source: srd-5.1
-  license: CC-BY-4.0
-  items: [berserker]

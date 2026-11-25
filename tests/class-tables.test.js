@@ -13,11 +13,12 @@ import { join } from 'node:path'
 import { loadContent } from '../dev/load.js'
 import { blankCharacter, fillChoices } from '../app/create.js'
 import { derive, maxAtLevel, resourceMax } from '../engine/derive.js'
+import { allNodes } from '../engine/choices.js'
 import { knownSpells, preparedLevelled } from '../engine/magic.js'
 
 const content = loadContent(join(import.meta.dirname, '..', 'packs'))
 const at = (table, level) => maxAtLevel(table, level)
-const PACK = 'srd-5.1'
+const PACK = 'srd-5.2.1'
 const def = (id) => content.get(`${PACK}:${id}`)
 
 // ---------------------------------------------------------------- cantrips
@@ -198,6 +199,16 @@ test('tables: second wind and channel divinity use counts', () => {
 
 // ------------------------------------------------- what the pack actually does
 
+/** Drop the subclass pick, so nothing is granted beside the printed column. */
+function withoutSubclass(doc, content) {
+  const picks = { ...doc.picks }
+  for (const node of allNodes(doc, content)) {
+    if (node.kind === 'subclass') delete picks[node.id]
+  }
+  return { ...doc, picks }
+}
+
+
 function character(klass, level) {
   return fillChoices(blankCharacter(content, {
     name: 'T',
@@ -209,7 +220,11 @@ function character(klass, level) {
 test('tables: filling a class to level 20 lands exactly on the prepared column', () => {
   for (const [klass, printed] of Object.entries(PREPARED)) {
     for (let level = 1; level <= 20; level++) {
-      const doc = character(klass, level)
+      // No subclass: this test is about the printed *prepared* column, and a
+      // domain or patron that grants spells would add entries beside the column
+      // (and make picks spent on the same spell redundant, by design).
+      const doc = withoutSubclass(character(klass, level), content)
+
       const ready = preparedLevelled(doc, content).againstCap.length
       assert.equal(ready, printed[level - 1],
         `${klass} level ${level} has ${printed[level - 1]} spells ready, sheet says ${ready}`)

@@ -11,12 +11,12 @@ import { alwaysPreparedSpells, knownSpells, preparedSpells } from '../engine/mag
 const content = loadContent(join(import.meta.dirname, '..', 'packs'))
 
 const fighter = () => fillChoices(blankCharacter(content, {
-  name: 'Vess', classes: [{ classId: 'srd-5.1:fighter', level: 5 }],
+  name: 'Vess', classes: [{ classId: 'srd-5.2.1:fighter', level: 5 }],
   abilities: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 },
 }), content)
 
 const wizard = () => fillChoices(blankCharacter(content, {
-  name: 'Mira', classes: [{ classId: 'srd-5.1:wizard', level: 5 }],
+  name: 'Mira', classes: [{ classId: 'srd-5.2.1:wizard', level: 5 }],
   abilities: { str: 8, dex: 14, con: 13, int: 16, wis: 12, cha: 10 },
 }), content, { cantrips: 'fire_bolt', spellbook: 'magic_missile', spellbook2: 'misty_step', spellbook3: 'fireball' })
 
@@ -62,7 +62,7 @@ test('actions: an off-hand weapon shows up as a bonus action', () => {
   const base = fighter()
   const doc = {
     ...base,
-    items: [...base.items, { uid: 'i_dagger', itemId: 'srd-5.1:dagger', qty: 1 }],
+    items: [...base.items, { uid: 'i_dagger', itemId: 'srd-5.2.1:dagger', qty: 1 }],
     equipped: { ...base.equipped, main_hand: null, off_hand: 'i_dagger' },
   }
   const attacks = actionGroups(doc, derive(doc, content), content)[0].entries
@@ -115,7 +115,7 @@ test('magic: always-prepared spells cannot be unprepared and still cast', () => 
 test('multiclass: adding a second class is not blocked by a stale flag', async () => {
   const { validateCharacter } = await import('../engine/schema.js')
   const doc = fighter()
-  const multi = { ...doc, classes: [...doc.classes, { classId: 'srd-5.1:wizard', level: 1 }], level: 6 }
+  const multi = { ...doc, classes: [...doc.classes, { classId: 'srd-5.2.1:wizard', level: 1 }], level: 6 }
   // config still says false, because nothing flipped it — and that is fine now
   assert.equal(multi.config.multiclassing, false)
   validateCharacter(multi, content, { spare: true })
@@ -153,8 +153,8 @@ test('actions: the list is the repertoire, not the loadout', () => {
 })
 
 const dragonborn = () => fillChoices(blankCharacter(content, {
-  name: 'Rhogar', classes: [{ classId: 'srd-5.1:fighter', level: 3 }],
-  speciesId: 'srd-5.1:dragonborn', backgroundId: 'srd-5.1:acolyte',
+  name: 'Rhogar', classes: [{ classId: 'srd-5.2.1:fighter', level: 3 }],
+  speciesId: 'srd-5.2.1:dragonborn', backgroundId: 'srd-5.2.1:acolyte',
   abilities: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 },
 }), content)
 
@@ -213,9 +213,9 @@ test('background: acolyte grants two skills, an ASI and an origin feat', () => {
   assert.deepEqual(Object.keys(doc.picks).filter((id) => id.includes('acolyte')),
     ['acolyte.l1.ability'])
 
-  const acolyte = content.get('srd-5.1:acolyte')
+  const acolyte = content.get('srd-5.2.1:acolyte')
   assert.equal(acolyte.feat, 'magic_initiate', 'the 5.2.1 Magic Initiate, not the 5.1 split')
-  assert.ok(content.get('srd-5.1:' + acolyte.feat), 'and it resolves')
+  assert.ok(content.get('srd-5.2.1:' + acolyte.feat), 'and it resolves')
   assert.equal(acolyte.tool, 'Calligrapher’s Supplies')
   assert.match(acolyte.equipment, /50 GP/, 'the printed B option is on the card')
 

@@ -1,0 +1,398 @@
+# Feats.
+#
+# The first block is 5.1 content that predates the 5.2.1 port: Great Weapon Master,
+# Tough, Lucky, Resilient and Sentinel are not in this SRD's feat chapter, and the
+# two Magic Initiate entries are the 5.1 split (5.2.1 prints one repeatable feat
+# whose spell list is chosen when it is taken). They are kept so existing saves
+# still resolve their picks; see docs for the 5.1 import that will own them.
+#
+# Everything below "# printed in SRD 5.2.1" is the printed chapter: 4 Origin feats,
+# Grappler, and the 7 Epic Boons. Ability Score Improvement is printed as a General
+# feat but is modelled as the +2/+1 branch of every ASI node instead, so it has no
+# entity here.
+
+- id: great_weapon_master
+  kind: feat
+  name: Great Weapon Master
+  source: srd-5.1
+  license: CC-BY-4.0
+  edition: '5.1'
+  deprecated: true
+  proseOnly: true
+  proseOnlyReason: 'every benefit is a reaction to a hit or a kill, which the tracker resolves at the table, not on the sheet'
+  prerequisite: proficiency with a heavy weapon
+  description: |
+    On a critical hit or a kill with a melee weapon, make one more melee attack
+    as a bonus action. You may take -5 to hit for +10 damage with a heavy weapon.
+- id: toughness
+  kind: feat
+  name: Tough
+  source: srd-5.1
+  license: CC-BY-4.0
+  edition: '5.1'
+  deprecated: true
+  effects: { hpPerLevel: 2 }
+  description: Your hit point maximum increases by 2 for every level you have.
+- id: alert
+  kind: feat
+  category: origin
+  # +5 initiative is a number, so it is a modifier like any other.
+  effects:
+    modifiers:
+      - { scope: initiative, kind: flat, value: 5, label: Alert }
+  name: Alert
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: Gain +5 initiative, cannot be surprised while conscious, and unseen attackers gain no advantage against you.
+- id: lucky
+  kind: feat
+  name: Lucky
+  source: srd-5.1
+  license: CC-BY-4.0
+  edition: '5.1'
+  deprecated: true
+  uses: { max: 3, reset: long_rest }
+  description: Spend a luck point to roll an extra d20 on an attack, ability check, or save, or to force an attacker to reroll.
+- id: resilient
+  kind: feat
+  nodes:
+    - id: ability
+      kind: choice
+      label: Ability increased by 1
+      from: { category: ability }
+      count: 1
+      apply: { to: ability, amount: 1 }
+    - id: save
+      kind: choice
+      label: Saving throw proficiency
+      from: { category: ability }
+      count: 1
+      apply: { to: save }
+  name: Resilient
+  source: srd-5.1
+  license: CC-BY-4.0
+  edition: '5.1'
+  deprecated: true
+  description: Increase one ability score by 1 and gain proficiency in saving throws with that ability.
+- id: sentinel
+  kind: feat
+  name: Sentinel
+  source: srd-5.1
+  license: CC-BY-4.0
+  edition: '5.1'
+  deprecated: true
+  proseOnly: true
+  proseOnlyReason: 'its benefits change what a creature may do, not what this character rolls'
+  description: Your opportunity attacks stop movement, and creatures provoke them even when they disengage.
+
+- id: magic_initiate
+  kind: feat
+  name: Magic Initiate
+  category: origin
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  # Printed once, and explicitly repeatable: each time you take it you must pick
+  # a spell list you have not picked before. The 5.1 split into a Cleric and a
+  # Wizard feat could not express that, which is why it is gone.
+  repeatable: true
+  description: |
+    Two Cantrips. You learn two cantrips of your choice from the Cleric, Druid,
+    or Wizard spell list.
+    Level 1 Spell. Choose a level 1 spell from the same list you selected for
+    this feat's cantrips. You always have that spell prepared. You can cast it
+    once without a spell slot, and you regain the ability to cast it in that way
+    when you finish a Long Rest. You can also cast it using any spell slots you
+    have.
+    Spellcasting Ability. Intelligence, Wisdom, or Charisma is your spellcasting
+    ability for this feat's spells (choose when you select this feat).
+    Spell Change. Whenever you gain a new level, you can replace one of the
+    spells you chose for this feat with a different spell of the same level from
+    the chosen spell list.
+    Repeatable. You can take this feat more than once, but you must choose a
+    different spell list each time.
+
+  # The printed feat, as questions: a list, two cantrips and a level 1 spell from
+  # it, and the ability the feat's spells use. `apply.to: spell` means "these
+  # picks are spells" — magic.js reads them as known, and a levelled one as
+  # always prepared. One `group` spans every copy of the feat, so a second
+  # helping cannot pick the same list twice.
+  nodes:
+    - id: list
+      kind: either
+      label: Spell list
+      group: magic_initiate_list
+      options:
+        - id: cleric
+          label: Cleric
+          nodes:
+            - id: cantrips
+              kind: choice
+              label: Two Cleric cantrips
+              from: { category: spell, class: cleric, level: { min: 0, max: 0 } }
+              count: 2
+              apply: { to: spell }
+            - id: spell
+              kind: choice
+              label: One level 1 Cleric spell
+              from: { category: spell, class: cleric, level: { min: 1, max: 1 } }
+              count: 1
+              apply: { to: spell }
+        - id: druid
+          label: Druid
+          nodes:
+            - id: cantrips
+              kind: choice
+              label: Two Druid cantrips
+              from: { category: spell, class: druid, level: { min: 0, max: 0 } }
+              count: 2
+              apply: { to: spell }
+            - id: spell
+              kind: choice
+              label: One level 1 Druid spell
+              from: { category: spell, class: druid, level: { min: 1, max: 1 } }
+              count: 1
+              apply: { to: spell }
+        - id: wizard
+          label: Wizard
+          nodes:
+            - id: cantrips
+              kind: choice
+              label: Two Wizard cantrips
+              from: { category: spell, class: wizard, level: { min: 0, max: 0 } }
+              count: 2
+              apply: { to: spell }
+            - id: spell
+              kind: choice
+              label: One level 1 Wizard spell
+              from: { category: spell, class: wizard, level: { min: 1, max: 1 } }
+              count: 1
+              apply: { to: spell }
+    - id: ability
+      kind: choice
+      label: Spellcasting ability for this feat's spells
+      from: { category: ability, of: [int, wis, cha] }
+      count: 1
+      apply: { to: ability, amount: 0 }
+
+- id: magic_initiate_cleric
+  kind: feat
+  name: Magic Initiate (Cleric)
+  source: srd-5.1
+  license: CC-BY-4.0
+  edition: '5.1'
+  deprecated: true
+  origin: true
+  description: |
+    Choose two Cleric cantrips and one level 1 Cleric spell. You learn the
+    cantrips and always have the spell prepared; you can cast it once without a
+    slot, and regain that use on a Long Rest. Intelligence, Wisdom or Charisma is
+    your spellcasting ability for these spells.
+
+- id: magic_initiate_wizard
+  kind: feat
+  name: Magic Initiate (Wizard)
+  source: srd-5.1
+  license: CC-BY-4.0
+  edition: '5.1'
+  deprecated: true
+  origin: true
+  description: |
+    Choose two Wizard cantrips and one level 1 Wizard spell. You learn the
+    cantrips and always have the spell prepared; you can cast it once without a
+    slot, and regain that use on a Long Rest. Intelligence, Wisdom or Charisma is
+    your spellcasting ability for these spells.
+
+- id: savage_attacker
+  kind: feat
+  name: Savage Attacker
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  category: origin
+  proseOnly: true
+  proseOnlyReason: 'it rerolls damage dice once a turn, so it changes a roll already being made rather than any printed number'
+  description: |
+    Once per turn when you hit a target with a weapon, you can roll the weapon's
+    damage dice twice and use either roll against the target.
+
+# ── printed in SRD 5.2.1 and previously missing ─────────────────────────────
+- id: skilled
+  kind: feat
+  nodes:
+    - id: skills
+      kind: choice
+      label: Three skills or tools of your choice
+      from: { category: skill }
+      count: 3
+  name: Skilled
+  category: origin
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  repeatable: true
+  description: |
+    You gain proficiency in any combination of three skills or tools of your
+    choice. Repeatable: you can take this feat more than once.
+
+# "Ability Score Improvement" is a printed General feat, but this tool already
+# models it where it belongs — as the +2 / +1 branch of every ASI node — so a feat
+# entity of the same name would offer a pick that moves no numbers.
+
+- id: grappler
+  kind: feat
+  # The one printed benefit that touches a roll is Advantage — and advantage is
+  # never computed here, only marked where it would apply.
+  effects:
+    modifiers:
+      - scope: attack
+        kind: advantage
+        label: Grappler
+        condition: against a creature grappled by you
+  name: Grappler
+  category: general
+  requires: { level: 4, anyAbility: { of: [str, dex], min: 13 } }
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: |
+    You gain the following benefits. Punch and Grab: when you hit with an Unarmed
+    Strike as part of the Attack action, you can use both the Damage and the Grapple
+    option. Attack Advantage: you have Advantage on attack rolls against a creature
+    Grappled by you. Fast Wrestler: you don't spend extra movement to move a
+    creature Grappled by you if it is your size or smaller.
+
+- id: epic_boon_combat_prowess
+  kind: feat
+  nodes:
+    - id: ability
+      kind: choice
+      label: Ability increase
+      from: { category: ability }
+      count: 1
+      apply: { to: ability, amount: 1, max: 30 }
+  name: Boon of Combat Prowess
+  category: epic_boon
+  requires: { level: 19 }
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: |
+    Prerequisite: Level 19+. Increase one ability score of your choice by 1, to a
+    maximum of 30. Peerless Aim: when you miss with an attack roll, you can hit
+    instead — once, until the start of your next turn.
+
+- id: epic_boon_dimensional_travel
+  kind: feat
+  nodes:
+    - id: ability
+      kind: choice
+      label: Ability increase
+      from: { category: ability }
+      count: 1
+      apply: { to: ability, amount: 1, max: 30 }
+  name: Boon of Dimensional Travel
+  category: epic_boon
+  requires: { level: 19 }
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: |
+    Prerequisite: Level 19+. Increase one ability score of your choice by 1, to a
+    maximum of 30. Blink Steps: right after you take the Attack or Magic action, you
+    can teleport up to 30 feet to an unoccupied space you can see.
+
+- id: epic_boon_fate
+  kind: feat
+  nodes:
+    - id: ability
+      kind: choice
+      label: Ability increase
+      from: { category: ability }
+      count: 1
+      apply: { to: ability, amount: 1, max: 30 }
+  name: Boon of Fate
+  category: epic_boon
+  requires: { level: 19 }
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: |
+    Prerequisite: Level 19+. Increase one ability score of your choice by 1, to a
+    maximum of 30. Improve Fate: when you or a creature within 60 feet succeeds on
+    or fails a D20 Test, roll 2d4 and apply the total as a bonus or penalty to it —
+    once, until you roll Initiative or finish a rest.
+
+- id: epic_boon_irresistible_offense
+  kind: feat
+  nodes:
+    - id: ability
+      kind: choice
+      label: Strength or Dexterity increase
+      from: { category: ability, of: [str, dex] }
+      count: 1
+      apply: { to: ability, amount: 1, max: 30 }
+  name: Boon of Irresistible Offense
+  category: epic_boon
+  requires: { level: 19 }
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: |
+    Prerequisite: Level 19+. Increase your Strength or Dexterity by 1, to a maximum
+    of 30. Overcome Defenses: your Bludgeoning, Piercing and Slashing damage ignores
+    Resistance. Overwhelming Strike: on a critical hit you can add extra damage equal
+    to the ability score this feat increased.
+
+- id: epic_boon_spell_recall
+  kind: feat
+  nodes:
+    - id: ability
+      kind: choice
+      label: Spellcasting ability increase
+      from: { category: ability, of: [int, wis, cha] }
+      count: 1
+      apply: { to: ability, amount: 1, max: 30 }
+  name: Boon of Spell Recall
+  category: epic_boon
+  requires: { level: 19 }
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: |
+    Prerequisite: Level 19+, Spellcasting feature. Increase your Intelligence,
+    Wisdom or Charisma by 1, to a maximum of 30. Free Casting: when you cast a spell
+    with a level 1–4 slot, roll 1d4; if you roll the slot's level, the slot is not
+    expended.
+
+- id: epic_boon_night_spirit
+  kind: feat
+  nodes:
+    - id: ability
+      kind: choice
+      label: Ability increase
+      from: { category: ability }
+      count: 1
+      apply: { to: ability, amount: 1, max: 30 }
+  name: Boon of the Night Spirit
+  category: epic_boon
+  requires: { level: 19 }
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: |
+    Prerequisite: Level 19+. Increase one ability score of your choice by 1, to a
+    maximum of 30. Merge with Shadows: in Dim Light or Darkness you can take the
+    Invisible condition as a Bonus Action; it ends after you take an action, a Bonus
+    Action or a Reaction. Shadowy Form: in Dim Light or Darkness you have Resistance
+    to all damage except Psychic and Radiant.
+
+- id: epic_boon_truesight
+  kind: feat
+  nodes:
+    - id: ability
+      kind: choice
+      label: Ability increase
+      from: { category: ability }
+      count: 1
+      apply: { to: ability, amount: 1, max: 30 }
+  name: Boon of Truesight
+  category: epic_boon
+  requires: { level: 19 }
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  effects:
+    senses: { truesight: 60 }
+  description: |
+    Prerequisite: Level 19+. Increase one ability score of your choice by 1, to a
+    maximum of 30. You have Truesight with a range of 60 feet.

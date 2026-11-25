@@ -77,10 +77,10 @@ Rejected in favour of the explicit slot list below, which the operator specified
 
 ### 1. Item content entity
 
-`packs/srd-5.1/content/items.yaml`, entities of `kind: item`:
+`packs/srd-5.2.1/content/items.yaml`, entities of `kind: item`:
 
 ```yaml
-- id: srd-5.1:longsword
+- id: srd-5.2.1:longsword
   name: Longsword
   kind: weapon
   slot: main_hand            # null = cannot be equipped
@@ -91,7 +91,7 @@ Rejected in favour of the explicit slot list below, which the operator specified
   weight: 3
   value: { gp: 15 }
 
-- id: srd-5.1:flametongue
+- id: srd-5.2.1:flametongue
   name: Flametongue
   kind: weapon
   slot: main_hand
@@ -101,7 +101,7 @@ Rejected in favour of the explicit slot list below, which the operator specified
   weight: 3
   attunement: true
 
-- id: srd-5.1:shield
+- id: srd-5.2.1:shield
   name: Shield
   kind: armour
   slot: off_hand
@@ -109,7 +109,7 @@ Rejected in favour of the explicit slot list below, which the operator specified
   weight: 6
   value: { gp: 10 }
 
-- id: srd-5.1:chain_mail
+- id: srd-5.2.1:chain_mail
   name: Chain Mail
   kind: armour
   slot: torso
@@ -118,7 +118,7 @@ Rejected in favour of the explicit slot list below, which the operator specified
   weight: 55
   value: { gp: 75 }
 
-- id: srd-5.1:potion_of_healing
+- id: srd-5.2.1:potion_of_healing
   name: Potion of Healing
   kind: consumable
   slot: null
@@ -267,7 +267,7 @@ effect: [
   { kind: 'ac', value: 1 },                             // adds; see stacking below
   { kind: 'speed', value: 10 },
   { kind: 'attackDisadvantage', value: true },
-  { kind: 'condition', id: 'srd-5.1:poisoned' },         // applies a status, §6
+  { kind: 'condition', id: 'srd-5.2.1:poisoned' },         // applies a status, §6
 ]
 ```
 
@@ -298,11 +298,11 @@ decision, not in spite of it.
 `kind: condition` pack entities with the same effect shape, **plus an action-economy delta**:
 
 ```yaml
-- id: srd-5.1:poisoned
+- id: srd-5.2.1:poisoned
   name: Poisoned
   effect: [{ kind: attackDisadvantage, value: true }]
 
-- id: srd-5.1:hasted            # not SRD wording; the shape is the point
+- id: srd-5.2.1:hasted            # not SRD wording; the shape is the point
   name: Hasted
   effect:
     - { kind: 'ac', value: 2 }

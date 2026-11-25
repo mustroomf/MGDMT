@@ -1,0 +1,375 @@
+id: wizard
+kind: class
+name: Wizard
+source: srd-5.2.1
+license: CC-BY-4.0
+hitDie: 6
+saves: [int, wis]
+primaryAbility: [int]
+
+# Slot pools per character level: { spell level: how many }. A flat number would
+# only say "three slots"; a caster needs to know three of *what*.
+casting:
+  # # counts every level toward the Multiclass Spellcaster table
+  progression: full
+  ability: int
+  cantripsKnown: { 1: 3, 4: 4, 10: 5 }
+  # SRD 5.2.1, Wizard Features table, "Prepared Spells" column: one total, and
+  # the ability modifier plays no part. The chosen spells must be of a level you
+  # have slots for, in any combination.
+  prepared:
+    1: 4
+    2: 5
+    3: 6
+    4: 7
+    5: 9
+    6: 10
+    7: 11
+    8: 12
+    9: 14
+    10: 15
+    11: 16
+    12: 16
+    13: 17
+    14: 18
+    15: 19
+    16: 21
+    17: 22
+    18: 23
+    19: 24
+    20: 25
+  slots:
+    1: { 1: 2 }
+    2: { 1: 3 }
+    3: { 1: 4, 2: 2 }
+    4: { 1: 4, 2: 3 }
+    5: { 1: 4, 2: 3, 3: 2 }
+    6: { 1: 4, 2: 3, 3: 3 }
+    7: { 1: 4, 2: 3, 3: 3, 4: 1 }
+    8: { 1: 4, 2: 3, 3: 3, 4: 2 }
+    9: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 1 }
+    10: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 2 }
+    11: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 2, 6: 1 }
+    12: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 2, 6: 1 }
+    13: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 2, 6: 1, 7: 1 }
+    14: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 2, 6: 1, 7: 1 }
+    15: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 2, 6: 1, 7: 1, 8: 1 }
+    16: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 2, 6: 1, 7: 1, 8: 1 }
+    17: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 2, 6: 1, 7: 1, 8: 1, 9: 1 }
+    18: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 3, 6: 1, 7: 1, 8: 1, 9: 1 }
+    19: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 3, 6: 2, 7: 1, 8: 1, 9: 1 }
+    20: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 3, 6: 2, 7: 2, 8: 1, 9: 1 }
+
+levels:
+  - level: 1
+    nodes:
+      - id: wizard.l1.skills
+        kind: grant
+        from:
+          category: skill
+          of: [arcana, history, insight, investigation, medicine, nature, religion]
+        count: 2
+        label: Skill proficiencies
+      - id: wizard.l1.cantrips
+        kind: grant
+        from: { category: spell, level: 0, class: wizard }
+        count: 3
+        label: Cantrips
+      - id: wizard.l1.spellbook
+        kind: grant
+        from: { category: spell, level: { min: 1, max: 1 }, class: wizard }
+        count: 6
+        label: Spellbook — 1st level
+      - id: wizard.l1.arcane_recovery
+        kind: feature
+        ref: arcane_recovery
+
+  - level: 2
+    nodes:
+      - id: wizard.l2.scholar_text
+        kind: feature
+        ref: scholar
+      - id: wizard.l2.scholar
+        kind: choice
+        from:
+          category: skill
+          of: [arcana, history, investigation, medicine, nature, religion]
+        count: 1
+        label: Scholar — Expertise
+      - id: wizard.l2.spellbook
+        kind: grant
+        from: { category: spell, class: wizard, level: { min: 1, max: 1 } }
+        count: 2
+        label: Spellbook — 2 more spells
+  - level: 3
+    nodes:
+      - id: wizard.l3.subclass
+        kind: subclass
+        from: wizard_subclasses
+        count: 1
+        label: Arcane Tradition
+      - id: wizard.l3.spellbook2
+        kind: grant
+        from: { category: spell, level: { exact: 2 }, class: wizard }
+        count: 2
+        label: Spellbook — 2nd level
+  - level: 4
+    nodes:
+      - id: wizard.l4.cantrip
+        kind: grant
+        from: { category: spell, level: 0, class: wizard }
+        count: 1
+        label: Cantrip
+      - id: wizard.l4.asi
+        kind: either
+        label: Feat
+        options:
+          # the printed feat: +2 to one score, +1 to two, or another feat
+          - id: plus_two
+            label: +2 to one ability
+            node:
+              kind: choice
+              label: Ability +2
+              from: { category: ability }
+              count: 1
+              apply: { to: ability, amount: 2, max: 20 }
+          - id: two_ones
+            label: +1 to two abilities
+            node:
+              kind: choice
+              label: Ability +1 ×2
+              from: { category: ability }
+              count: 2
+              apply: { to: ability, amount: 1, max: 20 }
+          - id: feat
+            label: Choose a feat
+            node:
+              kind: grant
+              label: Feat
+              from: { category: feat, featCategory: [origin, general] }
+              count: 1
+      - id: wizard.l4.spellbook
+        kind: grant
+        from: { category: spell, class: wizard, level: { min: 1, max: 2 } }
+        count: 2
+        label: Spellbook — 2 more spells
+
+  - level: 5
+    nodes:
+      - id: wizard.l5.spellbook3
+        kind: grant
+        from: { category: spell, level: { exact: 3 }, class: wizard }
+        count: 2
+        label: Spellbook — 3rd level
+      - id: wizard.l5.memorize_spell
+        kind: feature
+        ref: memorize_spell
+  - level: 6
+    nodes:
+      - id: wizard.l6.spellbook
+        kind: grant
+        from: { category: spell, class: wizard, level: { min: 1, max: 3 } }
+        count: 2
+        label: Spellbook — 2 more spells
+  - level: 7
+    nodes:
+      - id: wizard.l7.spellbook
+        kind: grant
+        from: { category: spell, class: wizard, level: { min: 1, max: 4 } }
+        count: 2
+        label: Spellbook — 2 more spells
+  - level: 8
+    nodes:
+      - id: wizard.l8.asi
+        kind: either
+        label: Feat
+        options:
+          # the printed feat: +2 to one score, +1 to two, or another feat
+          - id: plus_two
+            label: +2 to one ability
+            node:
+              kind: choice
+              label: Ability +2
+              from: { category: ability }
+              count: 1
+              apply: { to: ability, amount: 2, max: 20 }
+          - id: two_ones
+            label: +1 to two abilities
+            node:
+              kind: choice
+              label: Ability +1 ×2
+              from: { category: ability }
+              count: 2
+              apply: { to: ability, amount: 1, max: 20 }
+          - id: feat
+            label: Choose a feat
+            node:
+              kind: grant
+              label: Feat
+              from: { category: feat, featCategory: [origin, general] }
+              count: 1
+      - id: wizard.l8.spellbook
+        kind: grant
+        from: { category: spell, class: wizard, level: { min: 1, max: 4 } }
+        count: 2
+        label: Spellbook — 2 more spells
+
+  - level: 9
+    nodes:
+      - id: wizard.l9.spellbook
+        kind: grant
+        from: { category: spell, class: wizard, level: { min: 1, max: 5 } }
+        count: 2
+        label: Spellbook — 2 more spells
+  - level: 10
+    nodes:
+      - id: wizard.l10.cantrip
+        kind: grant
+        from: { category: spell, level: 0, class: wizard }
+        count: 1
+        label: Cantrip
+      - id: wizard.l10.spellbook
+        kind: grant
+        from: { category: spell, class: wizard, level: { min: 1, max: 5 } }
+        count: 2
+        label: Spellbook — 2 more spells
+
+  - level: 11
+    nodes:
+      - id: wizard.l11.spellbook
+        kind: grant
+        from: { category: spell, class: wizard, level: { min: 1, max: 6 } }
+        count: 2
+        label: Spellbook — 2 more spells
+  - level: 12
+    nodes:
+      - id: wizard.l12.asi
+        kind: either
+        label: Feat
+        options:
+          # the printed feat: +2 to one score, +1 to two, or another feat
+          - id: plus_two
+            label: +2 to one ability
+            node:
+              kind: choice
+              label: Ability +2
+              from: { category: ability }
+              count: 1
+              apply: { to: ability, amount: 2, max: 20 }
+          - id: two_ones
+            label: +1 to two abilities
+            node:
+              kind: choice
+              label: Ability +1 ×2
+              from: { category: ability }
+              count: 2
+              apply: { to: ability, amount: 1, max: 20 }
+          - id: feat
+            label: Choose a feat
+            node:
+              kind: grant
+              label: Feat
+              from: { category: feat, featCategory: [origin, general] }
+              count: 1
+      - id: wizard.l12.spellbook
+        kind: grant
+        from: { category: spell, class: wizard, level: { min: 1, max: 6 } }
+        count: 2
+        label: Spellbook — 2 more spells
+
+  - level: 13
+    nodes:
+      - id: wizard.l13.spellbook
+        kind: grant
+        from: { category: spell, class: wizard, level: { min: 1, max: 7 } }
+        count: 2
+        label: Spellbook — 2 more spells
+  - level: 14
+    nodes:
+      - id: wizard.l14.spellbook
+        kind: grant
+        from: { category: spell, class: wizard, level: { min: 1, max: 7 } }
+        count: 2
+        label: Spellbook — 2 more spells
+  - level: 15
+    nodes:
+      - id: wizard.l15.spellbook
+        kind: grant
+        from: { category: spell, class: wizard, level: { min: 1, max: 8 } }
+        count: 2
+        label: Spellbook — 2 more spells
+  - level: 16
+    nodes:
+      - id: wizard.l16.asi
+        kind: either
+        label: Feat
+        options:
+          # the printed feat: +2 to one score, +1 to two, or another feat
+          - id: plus_two
+            label: +2 to one ability
+            node:
+              kind: choice
+              label: Ability +2
+              from: { category: ability }
+              count: 1
+              apply: { to: ability, amount: 2, max: 20 }
+          - id: two_ones
+            label: +1 to two abilities
+            node:
+              kind: choice
+              label: Ability +1 ×2
+              from: { category: ability }
+              count: 2
+              apply: { to: ability, amount: 1, max: 20 }
+          - id: feat
+            label: Choose a feat
+            node:
+              kind: grant
+              label: Feat
+              from: { category: feat, featCategory: [origin, general] }
+              count: 1
+      - id: wizard.l16.spellbook
+        kind: grant
+        from: { category: spell, class: wizard, level: { min: 1, max: 8 } }
+        count: 2
+        label: Spellbook — 2 more spells
+
+  - level: 17
+    nodes:
+      - id: wizard.l17.spellbook
+        kind: grant
+        from: { category: spell, class: wizard, level: { min: 1, max: 9 } }
+        count: 2
+        label: Spellbook — 2 more spells
+  - level: 18
+    nodes:
+      - id: wizard.l18.spell_mastery
+        kind: feature
+        ref: spell_mastery
+      - id: wizard.l18.spellbook
+        kind: grant
+        from: { category: spell, class: wizard, level: { min: 1, max: 9 } }
+        count: 2
+        label: Spellbook — 2 more spells
+  - level: 19
+    nodes:
+      - id: wizard.l19.epic_boon
+        kind: choice
+        from: epic_boons
+        count: 1
+        label: Epic Boon
+      - id: wizard.l19.spellbook
+        kind: grant
+        from: { category: spell, class: wizard, level: { min: 1, max: 9 } }
+        count: 2
+        label: Spellbook — 2 more spells
+  - level: 20
+    nodes:
+      - id: wizard.l20.signature_spells
+        kind: feature
+        ref: signature_spells
+      - id: wizard.l20.spellbook
+        kind: grant
+        from: { category: spell, class: wizard, level: { min: 1, max: 9 } }
+        count: 2
+        label: Spellbook — 2 more spells

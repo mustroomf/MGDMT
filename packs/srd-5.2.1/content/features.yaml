@@ -1,0 +1,1794 @@
+- id: second_wind
+  kind: feature
+  name: Second Wind
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: bonus
+  uses: { max: 1, reset: long_rest }
+  description: Regain 1d10 + fighter level hit points.
+- id: action_surge
+  kind: feature
+  name: Action Surge
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: free
+  description: Take one additional action on your turn.
+- id: indomitable
+  kind: feature
+  name: Indomitable
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: special
+  description: Reroll a failed saving throw.
+- id: indomitable_2
+  kind: feature
+  name: Indomitable (2 uses)
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: special
+  description: Two uses of Indomitable between rests.
+- id: indomitable_3
+  kind: feature
+  name: Indomitable (3 uses)
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: special
+  description: Three uses of Indomitable between rests.
+- id: extra_attack
+  kind: feature
+  name: Extra Attack
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: Attack twice instead of once when you take the Attack action.
+- id: extra_attack_2
+  kind: feature
+  name: Extra Attack (2)
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: Attack three times instead of once when you take the Attack action.
+- id: extra_attack_3
+  kind: feature
+  name: Extra Attack (3)
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: Attack four times instead of once when you take the Attack action.
+- id: fighter_mastery
+  kind: feature
+  name: Martial Mastery
+  source: srd-5.1
+  license: CC-BY-4.0
+  edition: '5.1'
+  deprecated: true
+  description: 5.1 Fighter capstone. The printed 5.2.1 fighter reaches Action Surge (two uses) and Indomitable (three uses) at level 17 instead.
+
+- id: action_surge_2
+  kind: feature
+  name: Action Surge (two uses)
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: free
+  description: Two uses of Action Surge between rests, but only one on a turn.
+- id: improved_critical
+  kind: feature
+  name: Improved Critical
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: Your weapon attacks score a critical hit on a 19 or 20.
+- id: remarkable_athlete
+  kind: feature
+  name: Remarkable Athlete
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: Add half your proficiency bonus to Strength, Dexterity, and Constitution checks you are not proficient in.
+- id: superior_critical
+  kind: feature
+  name: Superior Critical
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: Your weapon attacks score a critical hit on an 18, 19, or 20.
+- id: survivor
+  kind: feature
+  name: Survivor
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: Regain hit points at the start of each turn while bloodied but not dead.
+- id: student_of_war
+  kind: feature
+  name: Student of War
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: Gain proficiency with one type of artisan's tools.
+- id: know_your_enemy
+  kind: feature
+  name: Know Your Enemy
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: Learn whether a creature is your equal, superior, or inferior in chosen characteristics.
+- id: improved_combat_superiority
+  kind: feature
+  name: Improved Combat Superiority
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: Your superiority die becomes a d10.
+- id: relentless
+  kind: feature
+  name: Relentless
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: Regain one superiority die when you roll initiative with none left.
+- id: weapon_bond
+  kind: feature
+  name: Weapon Bond
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: Bond with two weapons; you cannot be disarmed of them and can summon them.
+- id: war_magic
+  kind: feature
+  name: War Magic
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: After casting a cantrip, make one weapon attack as a bonus action.
+- id: eldritch_strike
+  kind: feature
+  name: Eldritch Strike
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: A creature you hit with a weapon has disadvantage on its next save against your spell.
+- id: arcane_charge
+  kind: feature
+  name: Arcane Charge
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: Teleport up to 30 feet when you use Action Surge.
+- id: improved_war_magic
+  kind: feature
+  name: Improved War Magic
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: After casting a spell, make one weapon attack as a bonus action.
+
+# ── rogue ──────────────────────────────────────────────────────────────────
+- id: sneak_attack
+  kind: feature
+  name: Sneak Attack
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: free
+  description: |
+    Once per turn, when you hit with a Finesse or Ranged weapon and have
+    Advantage (or an ally is beside the target), add 1d6 damage. The die grows
+    with your rogue level.
+
+- id: expertise
+  kind: feature
+  name: Expertise
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: Choose two skills you are proficient in; your proficiency bonus is doubled for them.
+
+- id: thieves_cant
+  kind: feature
+  name: Thieves' Cant
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: A secret mix of dialect, jargon and code. You can hide messages in ordinary speech.
+
+- id: cunning_action
+  kind: feature
+  name: Cunning Action
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: bonus
+  description: Take the Dash, Disengage or Hide action as a Bonus Action.
+
+- id: uncanny_dodge
+  kind: feature
+  name: Uncanny Dodge
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: reaction
+  description: When an attacker you can see hits you, halve the attack's damage against you. One use per round.
+
+- id: fast_hands
+  kind: feature
+  name: Fast Hands
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: bonus
+  description: Sleight of Hand, use thieves' tools to disarm a trap or open a lock, or take the Utilize action as a Bonus Action.
+
+- id: steady_aim
+  kind: feature
+  name: Steady Aim
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: bonus
+  description: |
+    If you have not moved this turn, give yourself Advantage on your next attack
+    roll this turn. Your Speed becomes 0 until the end of the turn.
+
+# ── cleric ─────────────────────────────────────────────────────────────────
+- id: divine_order
+  kind: feature
+  name: Divine Order
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    Choose Protector (martial weapons and heavy armour) or Thaumaturge (an extra
+    cantrip and a bonus to Religion checks).
+
+- id: divine_spark
+  kind: feature
+  name: Divine Spark
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: action
+  description: |
+    Channel Divinity: point at a creature within 30 feet and roll 1d8; it either
+    regains that many hit points or takes that much Radiant or Necrotic damage
+    (your choice).
+
+- id: turn_undead
+  kind: feature
+  name: Turn Undead
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: action
+  description: Channel Divinity: each Undead within 30 feet that fails a Wisdom save is Frightened and Incapacitated for a minute.
+
+- id: disciple_of_life
+  kind: feature
+  name: Disciple of Life
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: A spell that restores hit points restores an extra 2 plus the spell's level.
+
+- id: preserve_life
+  kind: feature
+  name: Preserve Life
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: action
+  description: |
+    Channel Divinity: restore hit points equal to five times your Cleric level,
+    split among Bloodied creatures within 30 feet. No creature may go above half
+    its hit point maximum this way.
+
+# ── species ────────────────────────────────────────────────────────────────
+- id: adrenaline_rush
+  kind: feature
+  name: Adrenaline Rush
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: bonus
+  uses: { max: 2, reset: short_rest }
+  description: Take the Dash action as a Bonus Action and gain temporary hit points equal to your Proficiency Bonus.
+
+- id: relentless_endurance
+  kind: feature
+  name: Relentless Endurance
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: free
+  uses: { max: 1, reset: long_rest }
+  description: When you would drop to 0 hit points without dying outright, drop to 1 instead.
+
+- id: arcane_recovery
+  kind: feature
+  name: Arcane Recovery
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: special
+  uses: { max: 1, reset: long_rest }
+  description: |
+    When you finish a Short Rest, choose expended spell slots to recover. Their
+    combined level can be no more than half your Wizard level (round up), and
+    none of them can be level 6 or higher.
+
+- id: evocation_savant
+  kind: feature
+  name: Evocation Savant
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: |
+    Choose two Wizard spells of level 2 or lower from the Evocation school; they
+    are in your spellbook for free, and copying an Evocation spell into it costs
+    half the usual time and gold.
+
+- id: potent_cantrip
+  kind: feature
+  name: Potent Cantrip
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: |
+    When you cast a cantrip at a creature and miss with the attack roll, or the
+    target succeeds on its save, the target still takes half the cantrip's
+    damage. It suffers no other effect of the cantrip.
+
+- id: sculpt_spells
+  kind: feature
+  name: Sculpt Spells
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: |
+    When you cast an Evocation spell that affects creatures you can see, choose a
+    number of them equal to 1 plus the spell's level. They automatically succeed
+    on their saves against it and take no damage if they would take half.
+
+- id: empowered_evocation
+  kind: feature
+  name: Empowered Evocation
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: |
+    Whenever you cast a Wizard spell from the Evocation school, add your
+    Intelligence modifier to one damage roll of that spell.
+
+- id: overchannel
+  kind: feature
+  name: Overchannel
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: |
+    When you cast a Wizard spell with a slot of levels 1–5 that deals damage, you
+    can deal maximum damage with it. The first time you do so you suffer no
+    adverse effect; each later use before a Long Rest costs 2d12 Necrotic damage
+    per level of the slot, rising by 1d12 each time, ignoring Resistance and
+    Immunity.
+
+# ── barbarian ──────────────────────────────────────────────────────────────
+- id: rage
+  kind: feature
+  name: Rage
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: bonus
+  description: |
+    Enter a Rage as a Bonus Action if you are not wearing Heavy armour. You gain
+    Resistance to Bludgeoning, Piercing and Slashing damage, Advantage on Strength
+    checks and Strength saving throws, and a bonus to the damage of Strength-based
+    attacks — +2 at levels 1–8, +3 at 9–15, +4 from 16. You cannot cast or
+    concentrate on spells while raging. The Rage lasts until the end of your next
+    turn and can be extended by attacking or forcing a save.
+
+- id: unarmored_defense
+  kind: feature
+  name: Unarmored Defense
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    While you are not wearing armour, your base Armour Class is 10 plus your
+    Dexterity modifier plus your Constitution modifier. A Shield still adds its
+    bonus.
+
+- id: weapon_mastery
+  kind: feature
+  name: Weapon Mastery
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    You can use the mastery properties of two kinds of weapon of your choice.
+    The number grows to three at level 4 and four at level 10, and you may change
+    one choice after each Long Rest.
+
+- id: danger_sense
+  kind: feature
+  name: Danger Sense
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    You have Advantage on Dexterity saving throws unless you have the
+    Incapacitated condition.
+
+- id: reckless_attack
+  kind: feature
+  name: Reckless Attack
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: free
+  description: |
+    When you make your first attack roll on your turn, you can attack recklessly:
+    you have Advantage on Strength-based attack rolls until the start of your next
+    turn, but attack rolls against you have Advantage for the same span.
+
+- id: primal_knowledge
+  kind: feature
+  name: Primal Knowledge
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    You gain proficiency in one skill of your choice from the Barbarian list. While
+    your Rage is active you can use Strength in place of the usual ability for
+    Acrobatics, Intimidation, Perception, Stealth or Survival checks.
+
+- id: fast_movement
+  kind: feature
+  name: Fast Movement
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: Your speed increases by 10 feet while you are not wearing Heavy armour.
+
+- id: feral_instinct
+  kind: feature
+  name: Feral Instinct
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    You have Advantage on Initiative rolls. If you are surprised at the start of a
+    combat, you can enter your Rage as normal, and you act first if you are the
+    only one in your party who is not surprised.
+
+- id: instinctive_pounce
+  kind: feature
+  name: Instinctive Pounce
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: free
+  description: |
+    As part of the Bonus Action you use to enter your Rage, you can move up to half
+    your speed.
+
+- id: brutal_strike
+  kind: feature
+  name: Brutal Strike
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: free
+  description: |
+    When you use Reckless Attack, you can forgo Advantage on one Strength-based
+    attack of your choice this turn. If that attack hits, the target takes an extra
+    1d10 damage, and you can apply one effect: push it 15 feet away, or reduce its
+    speed by 15 feet until the start of your next turn.
+
+- id: relentless_rage
+  kind: feature
+  name: Relentless Rage
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: special
+  description: |
+    If you drop to 0 Hit Points while raging, you can make a DC 10 Constitution
+    saving throw. On a success you stay at 1 Hit Point instead, and the DC rises by
+    5 each time you use this before a Short or Long Rest.
+
+- id: improved_brutal_strike
+  kind: feature
+  name: Improved Brutal Strike
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: free
+  description: |
+    The extra damage of Brutal Strike becomes 2d10, and two more effects are
+    available: the target has Disadvantage on its next saving throw, or you gain
+    Temporary Hit Points equal to your Barbarian level plus your Constitution
+    modifier.
+
+- id: improved_brutal_strike_2
+  kind: feature
+  name: Improved Brutal Strike (3d10)
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: free
+  description: The extra damage of Brutal Strike becomes 3d10.
+
+- id: persistent_rage
+  kind: feature
+  name: Persistent Rage
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    Your Rage no longer ends early except by donning Heavy armour, being
+    Incapacitated, or choosing to end it. When you roll Initiative you regain one
+    expended use of Rage.
+
+- id: indomitable_might
+  kind: feature
+  name: Indomitable Might
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    If your total for a Strength check or Strength saving throw is less than your
+    Strength score, you use the score in place of the total.
+
+- id: epic_boon
+  kind: feature
+  name: Epic Boon
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: You gain an Epic Boon feat or another feat of your choice.
+
+- id: primal_champion
+  kind: feature
+  name: Primal Champion
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    Your Strength and Constitution increase by 4, to a maximum of 25. This is an
+    ability score increase like any other and is recorded as a choice on the
+    character, not folded into the base score.
+
+- id: frenzy
+  kind: feature
+  name: Frenzy
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: free
+  description: |
+    If you use Reckless Attack while your Rage is active, the first target you hit
+    on your turn with a Strength-based attack takes extra damage: a number of d6s
+    equal to your Rage Damage bonus, of the weapon's damage type.
+
+- id: mindless_rage
+  kind: feature
+  name: Mindless Rage
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    You are immune to the Charmed and Frightened conditions while raging, and such
+    a condition on you ends when you enter your Rage.
+
+- id: retaliation
+  kind: feature
+  name: Retaliation
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: reaction
+  description: |
+    When a creature within 5 feet of you damages you, you can take a Reaction to
+    make one melee attack against it.
+
+- id: intimidating_presence
+  kind: feature
+  name: Intimidating Presence
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: bonus
+  uses: { max: 1, reset: long_rest }
+  description: |
+    As a Bonus Action, each creature of your choice in a 30-foot Emanation must make
+    a Wisdom saving throw against 8 plus your Strength modifier plus your
+    Proficiency Bonus. On a failure it is Frightened for 1 minute and repeats the
+    save at the end of each of its turns. You cannot do this again until a Long
+    Rest, unless you expend a use of your Rage to restore it.
+
+# ── bard ───────────────────────────────────────────────────────────────────
+- id: bardic_inspiration
+  kind: feature
+  name: Bardic Inspiration
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: bonus
+  description: |
+    As a Bonus Action, give one creature within 60 feet that can see or hear you a
+    Bardic Inspiration die (d6; d8 at level 5, d10 at 10, d12 at 15). Within the
+    next hour it can add one roll of that die to a failed D20 test. You can do this
+    a number of times equal to your Charisma modifier (minimum of one) and regain
+    all uses on a Long Rest.
+
+- id: expertise_2
+  kind: feature
+  name: Expertise (two more skills)
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    Choose two more skill proficiencies; your Proficiency Bonus is doubled for
+    them, as with the Expertise you gained at level 2.
+
+- id: jack_of_all_trades
+  kind: feature
+  name: Jack of All Trades
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    Add half your Proficiency Bonus, rounded down, to any ability check that uses a
+    skill you lack proficiency in and that does not already add your Proficiency
+    Bonus.
+
+- id: font_of_inspiration
+  kind: feature
+  name: Font of Inspiration
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: You regain all uses of Bardic Inspiration when you finish a Short or Long Rest.
+
+- id: countercharm
+  kind: feature
+  name: Countercharm
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: reaction
+  description: |
+    When you or a creature within 30 feet fails a saving throw against being
+    Charmed or Frightened, you can take a Reaction to roll your Bardic Inspiration
+    die and add it to the save.
+
+- id: magical_secrets
+  kind: feature
+  name: Magical Secrets
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    When you reach Bard level 10, choose two spells from the Cleric, Druid or Wizard
+    list — a cantrip or a spell you have slots for. You always have them prepared,
+    and each new Bard level lets you swap one of them for another that qualifies.
+
+- id: superior_inspiration
+  kind: feature
+  name: Superior Inspiration
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: When you roll Initiative and have no uses of Bardic Inspiration left, you regain one.
+
+- id: words_of_creation
+  kind: feature
+  name: Words of Creation
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    You always have Power Word Heal and Power Word Kill prepared, and you can cast
+    each once per Long Rest without a spell slot.
+
+- id: cutting_words
+  kind: feature
+  name: Cutting Words
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: reaction
+  description: |
+    When a creature within 60 feet makes a damage roll or succeeds on an ability
+    check or attack roll, take a Reaction and expend a use of Bardic Inspiration:
+    roll the die and subtract it, reducing the damage or turning the success into a
+    failure.
+
+- id: magical_discoveries
+  kind: feature
+  name: Magical Discoveries
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    Learn two spells from the Cleric, Druid or Wizard list — a cantrip or a spell
+    you have slots for. You always have them prepared, and each new Bard level lets
+    you replace one.
+
+- id: peerless_skill
+  kind: feature
+  name: Peerless Skill
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: free
+  description: |
+    When an ability check or attack roll of yours fails, expend a use of Bardic
+    Inspiration to add the die to the d20. If the roll still fails the use is not
+    expended.
+
+# ── druid ──────────────────────────────────────────────────────────────────
+- id: druidic
+  kind: feature
+  name: Druidic
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    You know Druidic, the secret language of Druids, and you can always speak it.
+    You can also use it to leave hidden messages; others notice such a message only
+    if they succeed on a DC 15 Wisdom (Perception) check.
+
+- id: primal_order_magician
+  kind: feature
+  name: Primal Order — Magician
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    You know one extra Druid cantrip of your choice, and you gain proficiency in
+    the Arcana and Nature skills.
+
+- id: primal_order_warden
+  kind: feature
+  name: Primal Order — Warden
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    You gain proficiency with Martial weapons and training with Medium armour.
+
+- id: wild_shape
+  kind: feature
+  name: Wild Shape
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: bonus
+  description: |
+    As a Bonus Action, shape-shift into a Beast whose Challenge Rating is at most a
+    quarter of your Druid level. You keep your hit points, alignment, personality
+    and mental scores, and you cannot cast spells. You know a number of forms equal
+    to your Wisdom modifier plus your Druid level, and you regain expended uses on
+    a Short or Long Rest.
+
+- id: wild_companion
+  kind: feature
+  name: Wild Companion
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: magic
+  description: |
+    You can cast Find Familiar without a spell slot or material components by
+    expending a use of Wild Shape. The familiar is a Fey and disappears after a
+    number of hours equal to half your Druid level.
+
+- id: wild_resurgence
+  kind: feature
+  name: Wild Resurgence
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: free
+  description: |
+    Once on each of your turns, if you have no uses of Wild Shape left, you can
+    expend a spell slot to regain one. You can also expend a use of Wild Shape to
+    regain one level-1 spell slot, once per Long Rest.
+
+- id: elemental_fury
+  kind: feature
+  name: Elemental Fury
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    Your Wild Shape attacks count as magical, and you choose one of two effects when
+    you shape-shift: Primal Strike (once per turn, add 1d8 Cold, Fire, Lightning or
+    Thunder damage) or Potent Spellcasting (add your Wisdom modifier to the damage
+    of any Druid cantrip you cast).
+
+- id: improved_elemental_fury
+  kind: feature
+  name: Improved Elemental Fury
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: Primal Strike rises to 2d8, and Potent Spellcasting extends to a 30-foot range.
+
+- id: beast_spells
+  kind: feature
+  name: Beast Spells
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: You can cast Druid spells while shaped by Wild Shape, except spells with a costly material component.
+
+- id: archdruid
+  kind: feature
+  name: Archdruid
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    You regain one expended use of Wild Shape when you roll Initiative, and you can
+    convert spell slots into Wild Shape uses and back again.
+
+- id: circle_spells
+  kind: feature
+  name: Circle of the Land Spells
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    After each Long Rest, choose a land type — arid, polar, temperate or tropical.
+    You always have the spells listed for that land and your Druid level prepared:
+    three at level 3, then one more at levels 5, 7 and 9.
+
+- id: lands_aid
+  kind: feature
+  name: Land's Aid
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: magic
+  description: |
+    As a Magic action, expend a use of Wild Shape and pick a point within 60 feet:
+    each creature of your choice in a 10-foot Sphere makes a Constitution saving
+    throw against your spell save DC, taking 2d6 Necrotic damage on a failure or
+    half on a success, and one creature of your choice regains 2d6 Hit Points. Both
+    rise by 1d6 at Druid levels 10 (3d6) and 14 (4d6).
+
+- id: natural_recovery
+  kind: feature
+  name: Natural Recovery
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    Once per Long Rest, when you finish a Short Rest, recover expended spell slots
+    whose combined level is at most half your Druid level, none of them level 6 or
+    higher.
+
+- id: natures_ward
+  kind: feature
+  name: Nature's Ward
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    You are immune to the Poisoned condition and have Resistance to one damage type
+    tied to your chosen land: Fire (arid), Cold (polar), Lightning (temperate) or
+    Poison (tropical).
+
+- id: natures_sanctuary
+  kind: feature
+  name: Nature's Sanctuary
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: magic
+  description: |
+    As a Magic action, expend a use of Wild Shape to raise spectral trees and vines
+    in a 15-foot Cube within 120 feet for 1 minute. Each creature of your choice in
+    the area can be pulled 5 feet and has the Restrained condition unless it saves.
+
+# ── monk ───────────────────────────────────────────────────────────────────
+- id: martial_arts
+  kind: feature
+  name: Martial Arts
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    While unarmoured and not wielding a Shield, your Unarmed Strikes and Monk weapons
+    use Dexterity instead of Strength, deal 1d6 Bludgeoning (1d8 at level 5, 1d10 at
+    11, 1d12 at 17), and you can make one Unarmed Strike as a Bonus Action.
+
+- id: unarmored_defense_monk
+  kind: feature
+  name: Unarmored Defense
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    While you are not wearing armour and not wielding a Shield, your base Armour
+    Class is 10 plus your Dexterity modifier plus your Wisdom modifier.
+
+- id: monks_focus
+  kind: feature
+  name: Monk's Focus
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: special
+  description: |
+    You have Focus Points equal to your Monk level, regained on a Short or Long Rest.
+    You can spend them on Flurry of Blows (1 point, two Unarmed Strikes as a Bonus
+    Action), Patient Defense (1 point, Disengage as a Bonus Action) or Step of the
+    Wind (1 point, Dash as a Bonus Action).
+
+- id: unarmored_movement
+  kind: feature
+  name: Unarmored Movement
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    Your speed increases by 10 feet while you are not wearing armour or wielding a
+    Shield — 15 at level 6, 20 at 10, 25 at 14, 30 at 18. At level 9 you can also
+    move along vertical surfaces and across liquids on your turn.
+
+- id: uncanny_metabolism
+  kind: feature
+  name: Uncanny Metabolism
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: free
+  description: |
+    Once per Long Rest, when you roll Initiative you can regain all Focus Points and
+    regain hit points equal to your Monk level plus a roll of your Martial Arts die.
+
+- id: deflect_attacks
+  kind: feature
+  name: Deflect Attacks
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: reaction
+  description: |
+    When an attack roll hits you, use a Reaction to reduce the damage by 1d10 plus
+    your Dexterity modifier plus your Monk level. If you reduce it to 0 you can
+    spend 1 Focus Point to redirect it at a creature within 5 feet.
+
+- id: slow_fall
+  kind: feature
+  name: Slow Fall
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: reaction
+  description: When you fall, use a Reaction to reduce the falling damage by five times your Monk level.
+
+- id: stunning_strike
+  kind: feature
+  name: Stunning Strike
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: free
+  description: |
+    Once per turn when you hit with a Monk weapon or Unarmed Strike, spend 1 Focus
+    Point: the target makes a Constitution saving throw against your Focus DC and has
+    the Stunned condition until the start of your next turn on a failure.
+
+- id: empowered_strikes
+  kind: feature
+  name: Empowered Strikes
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: Your Unarmed Strikes count as magical for overcoming Resistance and Immunity.
+
+- id: evasion
+  kind: feature
+  name: Evasion
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    When an effect lets you make a Dexterity saving throw to take only half damage,
+    you take none on a success and half on a failure.
+
+- id: acrobatic_movement
+  kind: feature
+  name: Acrobatic Movement
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: You can move along vertical surfaces and across liquids on your turn without falling.
+
+- id: heightened_focus
+  kind: feature
+  name: Heightened Focus
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    Flurry of Blows costs 1 point for three Unarmed Strikes, Patient Defense grants
+    Disengage and Dodge, and Step of the Wind grants Disengage and Dash together.
+
+- id: self_restoration
+  kind: feature
+  name: Self-Restoration
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    At the end of each of your turns, you can end one of these conditions on
+    yourself: Charmed, Frightened or Poisoned.
+
+- id: deflect_energy
+  kind: feature
+  name: Deflect Energy
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: reaction
+  description: Deflect Attacks now works against attacks that deal Acid, Cold, Fire, Lightning or Thunder damage.
+
+- id: disciplined_survivor
+  kind: feature
+  name: Disciplined Survivor
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: You gain proficiency in all saving throws, and you can spend 1 Focus Point to reroll a failed save.
+
+- id: perfect_focus
+  kind: feature
+  name: Perfect Focus
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: free
+  description: When you roll Initiative and have fewer than 4 Focus Points, you regain Focus Points up to 4.
+
+- id: superior_defense
+  kind: feature
+  name: Superior Defense
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: free
+  description: |
+    At the start of your turn, spend 3 Focus Points to gain Resistance to all damage
+    except Force for 1 minute.
+
+- id: body_and_mind
+  kind: feature
+  name: Body and Mind
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: Your Dexterity and Wisdom scores increase by 4, to a maximum of 25.
+
+- id: open_hand_technique
+  kind: feature
+  name: Open Hand Technique
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: free
+  description: |
+    When you hit with a Flurry of Blows attack, you can impose one effect: the target
+    must succeed on a Dexterity save or have the Prone condition, must succeed on a
+    Strength save or be pushed 15 feet, or cannot take Reactions until the start of
+    your next turn.
+
+- id: wholeness_of_body
+  kind: feature
+  name: Wholeness of Body
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: bonus
+  uses: { max: 1, reset: long_rest }
+  description: |
+    As a Bonus Action, regain hit points equal to one roll of your Martial Arts die
+    plus your Wisdom modifier, and end one condition on yourself.
+
+- id: fleet_step
+  kind: feature
+  name: Fleet Step
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: bonus
+  description: When you take a Bonus Action other than Step of the Wind, you can also take the Dash action.
+
+- id: quivering_palm
+  kind: feature
+  name: Quivering Palm
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: free
+  description: |
+    When you hit with an Unarmed Strike, spend 4 Focus Points to set lethal vibrations
+    for a number of days equal to your Monk level. As a Magic action you can end them:
+    the target makes a Constitution saving throw, taking 10d12 Force damage on a
+    failure or half on a success.
+
+# ── paladin ────────────────────────────────────────────────────────────────
+- id: lay_on_hands
+  kind: feature
+  name: Lay On Hands
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: magic
+  description: |
+    You have a pool of healing worth five times your Paladin level, refilled on a
+    Long Rest. As a Magic action, touch a creature and draw from the pool to restore
+    that many hit points, or spend 5 points to end the Poisoned condition on it.
+
+- id: paladins_smite
+  kind: feature
+  name: Paladin's Smite
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: free
+  description: |
+    Always have Divine Smite prepared. Once per Long Rest you can cast it without
+    spending a spell slot.
+
+- id: channel_divinity
+  kind: feature
+  name: Channel Divinity
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: special
+  description: |
+    You can channel divine energy twice, three times from level 11, regaining all
+    uses on a Short or Long Rest. Each use activates one effect granted by your
+    subclass.
+
+- id: faithful_steed
+  kind: feature
+  name: Faithful Steed
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: magic
+  description: You can cast Find Steed without expending a spell slot, once per Long Rest.
+
+- id: aura_of_protection
+  kind: feature
+  name: Aura of Protection
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    You and allies within 10 feet gain a bonus to saving throws equal to your
+    Charisma modifier (minimum +1). A creature gains it only while you are conscious.
+
+- id: abjure_foes
+  kind: feature
+  name: Abjure Foes
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: magic
+  description: |
+    As a Magic action, expend a use of Channel Divinity: each creature of your choice
+    within 60 feet that can see or hear you makes a Wisdom saving throw against your
+    spell save DC, and has the Frightened condition for 1 minute on a failure.
+
+- id: aura_of_courage
+  kind: feature
+  name: Aura of Courage
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: You and allies within 10 feet are immune to the Frightened condition while you are conscious.
+
+- id: radiant_strikes
+  kind: feature
+  name: Radiant Strikes
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    Once per turn when you hit with a weapon or Unarmed Strike, you can deal an extra
+    1d8 Radiant damage.
+
+- id: restoring_touch
+  kind: feature
+  name: Restoring Touch
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: magic
+  description: |
+    When you use Lay On Hands, you can spend 5 points per condition to end the
+    Blinded, Charmed, Deafened, Frightened, Paralysed or Stunned condition.
+
+- id: aura_expansion
+  kind: feature
+  name: Aura Expansion
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: Your auras reach 30 feet instead of 10.
+
+- id: oath_of_devotion_spells
+  kind: feature
+  name: Oath of Devotion Spells
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    You always have these spells prepared: Protection from Evil and Good and Shield
+    of Faith at level 3, Aid and Zone of Truth at level 5, Beacon of Hope and
+    Dispel Magic at level 9, Freedom of Movement and Guardian of Faith at level 13,
+    and Commune and Flame Strike at level 17. They do not count against your
+    prepared spells.
+
+- id: sacred_weapon
+  kind: feature
+  name: Sacred Weapon
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: bonus
+  description: |
+    As a Bonus Action, expend a use of Channel Divinity and touch a weapon: for 10
+    minutes you add your Charisma modifier to its attack rolls (minimum +1) and it
+    sheds Bright Light in a 20-foot radius and can deal Radiant damage instead of
+    its normal type.
+
+- id: aura_of_devotion
+  kind: feature
+  name: Aura of Devotion
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: You and allies within 10 feet are immune to the Charmed condition while you are conscious.
+
+- id: smite_of_protection
+  kind: feature
+  name: Smite of Protection
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    When you cast Divine Smite, you and allies within 10 feet gain Temporary Hit
+    Points equal to your Charisma modifier plus your Paladin level.
+
+- id: holy_nimbus
+  kind: feature
+  name: Holy Nimbus
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: bonus
+  uses: { max: 1, reset: long_rest }
+  description: |
+    As a Bonus Action, for 10 minutes you emit Bright Light in a 30-foot radius and
+    each enemy starting its turn in it takes 10 Radiant damage. Fiends and Undead
+    have Disadvantage on attack rolls against you. Once per Long Rest.
+
+# ── ranger ─────────────────────────────────────────────────────────────────
+- id: favored_enemy
+  kind: feature
+  name: Favored Enemy
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: magic
+  description: |
+    You always have Hunter's Mark prepared. You can cast it twice without expending
+    a spell slot and regain those uses on a Long Rest, and the die is a d6 rather
+    than a d4 the first time each turn you deal its damage.
+
+- id: deft_explorer
+  kind: feature
+  name: Deft Explorer
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    You gain Expertise in one skill you are proficient in, and two languages of your
+    choice.
+
+- id: roving
+  kind: feature
+  name: Roving
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: Your speed increases by 10 feet, and you gain Climb and Swim speeds equal to your speed.
+
+- id: tireless
+  kind: feature
+  name: Tireless
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: magic
+  description: |
+    As a Magic action, you can give yourself Temporary Hit Points equal to 1d8 plus
+    your Wisdom modifier (uses equal to your Proficiency Bonus per Long Rest), and
+    finishing a Short Rest reduces your Exhaustion by 1.
+
+- id: relentless_hunter
+  kind: feature
+  name: Relentless Hunter
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: Taking damage cannot break your Concentration on Hunter's Mark.
+
+- id: natures_veil
+  kind: feature
+  name: Nature's Veil
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: bonus
+  description: As a Bonus Action, you have the Invisible condition until the end of your next turn.
+
+- id: precise_hunter
+  kind: feature
+  name: Precise Hunter
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: You have Advantage on attack rolls against the creature currently marked by Hunter's Mark.
+
+- id: feral_senses
+  kind: feature
+  name: Feral Senses
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    You have Blindsight out to 30 feet, and you do not have Disadvantage on attack
+    rolls against a creature you cannot see but that is not Hidden from you.
+
+- id: foe_slayer
+  kind: feature
+  name: Foe Slayer
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: free
+  description: |
+    Once per turn, when you hit a creature marked by Hunter's Mark, you can deal extra
+    damage equal to the die's result plus your Wisdom modifier.
+
+- id: hunters_lore
+  kind: feature
+  name: Hunter's Lore
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    You know the resistances, immunities and vulnerabilities of any creature marked
+    by your Hunter's Mark.
+
+- id: hunters_prey
+  kind: feature
+  name: Hunter's Prey
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    Choose one: Colossus Slayer (an extra 1d8 damage once per turn against a target
+    below its hit point maximum), Horde Breaker (a second attack against a different
+    creature within 5 feet of the first), or Horde Breaker's alternative — a
+    defensive stance that adds your Proficiency Bonus to AC against one attacker.
+
+- id: defensive_tactics
+  kind: feature
+  name: Defensive Tactics
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    Choose one: Escape the Horde (Opportunity Attacks against you have Disadvantage),
+    Multiattack Defense (+4 AC against later attacks from the same creature), or
+    Steel Will (Advantage on saves against being Frightened).
+
+- id: superior_hunters_prey
+  kind: feature
+  name: Superior Hunter's Prey
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    Once per turn when you hit a creature marked by Hunter's Mark, you can also deal
+    the mark's extra damage to a different creature within 30 feet of the target.
+
+- id: superior_hunters_defense
+  kind: feature
+  name: Superior Hunter's Defense
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: reaction
+  description: |
+    When you take damage, use a Reaction to gain Resistance to that damage and to all
+    damage from that same source until the end of the turn.
+
+# ── sorcerer ───────────────────────────────────────────────────────────────
+- id: innate_sorcery
+  kind: feature
+  name: Innate Sorcery
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: bonus
+  uses: { max: 2, reset: long_rest }
+  description: |
+    As a Bonus Action, for 1 minute your spell save DC increases by 1 and you have
+    Advantage on the attack rolls of Sorcerer spells. Twice per Long Rest.
+
+- id: font_of_magic
+  kind: feature
+  name: Font of Magic
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: special
+  description: |
+    You have Sorcery Points equal to your Sorcerer level, regained on a Long Rest.
+    You can spend a spell slot to gain points of its level, your points to gain a
+    slot of the same level or lower, once per Long Rest you can spend 1 point to
+    regain a slot, and 1 point can buy a Sorcery Point back.
+
+- id: sorcerous_restoration
+  kind: feature
+  name: Sorcerous Restoration
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: When you finish a Short Rest, regain Sorcery Points up to half your Sorcerer level.
+
+- id: sorcery_incarnate
+  kind: feature
+  name: Sorcery Incarnate
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    While Innate Sorcery is active you can apply two Metamagic options at once, and
+    you regain one expended use of Innate Sorcery when you finish a Short Rest.
+
+- id: arcane_apotheosis
+  kind: feature
+  name: Arcane Apotheosis
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: While Innate Sorcery is active you can apply two Metamagic options to a spell for free.
+
+- id: draconic_resilience
+  kind: feature
+  name: Draconic Resilience
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    Your hit point maximum increases by 3, and by 1 more for each Sorcerer level you
+    gain. While you are not wearing armour, your base Armour Class equals 10 plus
+    your Dexterity and Charisma modifiers.
+
+- id: draconic_spells
+  kind: feature
+  name: Draconic Spells
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    You always have these spells prepared: Alter Self, Chromatic Orb, Command and
+    Dragon's Breath at level 3; Fear and Fly at level 5; Arcane Eye and Charm Monster
+    at level 7; Legend Lore and Summon Dragon at level 9.
+
+- id: elemental_affinity
+  kind: feature
+  name: Elemental Affinity
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    Choose Acid, Cold, Fire, Lightning or Poison: you have Resistance to it, and you
+    can add your Charisma modifier to one damage roll of any spell that deals it.
+
+- id: dragon_wings
+  kind: feature
+  name: Dragon Wings
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: bonus
+  uses: { max: 1, reset: long_rest }
+  description: |
+    As a Bonus Action, sprout draconic wings for 1 hour: a Fly Speed of 60 feet.
+    Once per Long Rest, or again by spending 3 Sorcery Points.
+
+- id: dragon_companion
+  kind: feature
+  name: Dragon Companion
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: magic
+  description: |
+    You can cast Summon Dragon without a Material component, and once per Long Rest
+    without a spell slot. You can also cast it without Concentration.
+
+# ── warlock ────────────────────────────────────────────────────────────────
+- id: magical_cunning
+  kind: feature
+  name: Magical Cunning
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: special
+  uses: { max: 1, reset: long_rest }
+  description: |
+    As an action, regain expended Pact Magic spell slots — all of them if you have
+    one slot, otherwise half your maximum (rounded up). Once per Long Rest.
+
+- id: contact_patron
+  kind: feature
+  name: Contact Patron
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: magic
+  description: You can cast Contact Other Plane without a spell slot to contact your patron, once per Long Rest.
+
+- id: mystic_arcanum_6
+  kind: feature
+  name: Mystic Arcanum (level 6)
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    Choose one level-6 Warlock spell. You can cast it once per Long Rest without a
+    spell slot, and it does not count against your prepared spells.
+
+- id: mystic_arcanum_7
+  kind: feature
+  name: Mystic Arcanum (level 7)
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: Choose one level-7 Warlock spell; cast it once per Long Rest without a slot.
+
+- id: mystic_arcanum_8
+  kind: feature
+  name: Mystic Arcanum (level 8)
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: Choose one level-8 Warlock spell; cast it once per Long Rest without a slot.
+
+- id: mystic_arcanum_9
+  kind: feature
+  name: Mystic Arcanum (level 9)
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: Choose one level-9 Warlock spell; cast it once per Long Rest without a slot.
+
+- id: eldritch_master
+  kind: feature
+  name: Eldritch Master
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: special
+  description: |
+    When you use Magical Cunning, you regain all expended Pact Magic slots instead of
+    half of them.
+
+- id: dark_ones_blessing
+  kind: feature
+  name: Dark One's Blessing
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    When you reduce a creature to 0 hit points, you gain Temporary Hit Points equal
+    to your Charisma modifier plus your Warlock level (minimum 1).
+
+- id: fiend_spells
+  kind: feature
+  name: Fiend Spells
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    You always have these spells prepared: Burning Hands and Command at level 3;
+    Scorching Ray and Suggestion at level 5; Fireball and Stinking Cloud at level 7;
+    Fire Shield and Wall of Fire at level 9.
+
+- id: dark_ones_own_luck
+  kind: feature
+  name: Dark One's Own Luck
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: special
+  uses: { max: 1, reset: long_rest }
+  description: |
+    When you make an ability check or saving throw, add a d10 to the roll. Once per
+    Long Rest, or again by spending a Pact Magic slot.
+
+- id: fiendish_resilience
+  kind: feature
+  name: Fiendish Resilience
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: special
+  description: |
+    Choose a damage type other than Force after each Short or Long Rest: you have
+    Resistance to it until you choose again.
+
+- id: hurl_through_hell
+  kind: feature
+  name: Hurl Through Hell
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: free
+  uses: { max: 1, reset: long_rest }
+  description: |
+    Once per Long Rest, when you hit a creature with an attack roll, it vanishes
+    through the Lower Planes: at the end of your next turn it returns and takes 8d10
+    Psychic damage if it is not a Fiend.
+
+# --- Cleric 5-20 ----------------------------------------------------------
+
+- id: sear_undead
+  kind: feature
+  name: Sear Undead
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: >
+    Whenever you use Turn Undead, you can roll a number of d8s equal to your
+    Wisdom modifier (minimum of 1d8) and add the rolls together. Each Undead
+    that fails its saving throw against that use takes Radiant damage equal to
+    the total. This damage doesn't end the turn effect.
+
+- id: divine_strike
+  kind: feature
+  name: Divine Strike
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: >
+    Once on each of your turns when you hit a creature with an attack roll using
+    a weapon, you can cause the target to take an extra 1d8 Necrotic or Radiant
+    damage (your choice). At Cleric level 14 this becomes 2d8.
+
+- id: potent_spellcasting
+  kind: feature
+  name: Potent Spellcasting
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: >
+    Add your Wisdom modifier to the damage you deal with any Cleric cantrip. From
+    Cleric level 14, when a Cleric cantrip you cast deals damage you can also give
+    Temporary Hit Points equal to twice your Wisdom modifier to yourself or a
+    creature within 60 feet.
+
+- id: improved_blessed_strikes
+  kind: feature
+  name: Improved Blessed Strikes
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: >
+    The option you chose for Blessed Strikes grows more powerful. Divine Strike's
+    extra damage increases to 2d8, and Potent Spellcasting also grants Temporary
+    Hit Points equal to twice your Wisdom modifier.
+
+- id: divine_intervention
+  kind: feature
+  name: Divine Intervention
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: action
+  uses: { max: 1, reset: long_rest }
+  description: >
+    As a Magic action, choose any Cleric spell of level 5 or lower that doesn't
+    require a Reaction to cast. As part of the same action you cast it without
+    expending a spell slot or needing Material components. Once you use this
+    feature, you can't use it again until you finish a Long Rest.
+
+- id: greater_divine_intervention
+  kind: feature
+  name: Greater Divine Intervention
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: >
+    When you use Divine Intervention, you can choose Wish when you select the
+    spell. If you do so, you can't use Divine Intervention again until you finish
+    2d4 Long Rests.
+
+# --- Rogue 5-20 -----------------------------------------------------------
+
+- id: cunning_strike
+  kind: feature
+  name: Cunning Strike
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: >
+    When you deal Sneak Attack damage, you can add one Cunning Strike effect,
+    forgoing Sneak Attack dice equal to its cost. Poison (1d6, needs a Poisoner's
+    Kit): Constitution save or Poisoned for 1 minute. Trip (1d6): Dexterity save
+    or Prone. Withdraw (1d6): move up to half your Speed without provoking
+    Opportunity Attacks. The save DC is 8 plus your Dexterity modifier and
+    Proficiency Bonus.
+
+- id: reliable_talent
+  kind: feature
+  name: Reliable Talent
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: >
+    Whenever you make an ability check that uses one of your skill or tool
+    proficiencies, you can treat a d20 roll of 9 or lower as a 10.
+
+- id: improved_cunning_strike
+  kind: feature
+  name: Improved Cunning Strike
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: >
+    You can use up to two Cunning Strike effects when you deal Sneak Attack
+    damage, paying the die cost for each effect.
+
+- id: devious_strikes
+  kind: feature
+  name: Devious Strikes
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: >
+    Daze (Cost 2d6): Constitution save or the target can only move or take an
+    action or a Bonus Action on its next turn. Knock Out (Cost 6d6): Constitution
+    save or Unconscious for 1 minute. Obscure (Cost 3d6): Dexterity save or
+    Blinded until the end of its next turn.
+
+- id: slippery_mind
+  kind: feature
+  name: Slippery Mind
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: >
+    You gain proficiency in Wisdom and Charisma saving throws.
+
+- id: elusive
+  kind: feature
+  name: Elusive
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: >
+    No attack roll can have Advantage against you unless you have the
+    Incapacitated condition.
+
+- id: stroke_of_luck
+  kind: feature
+  name: Stroke of Luck
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: special
+  uses: { max: 1, reset: short_rest }
+  description: >
+    If you fail a D20 Test, you can turn the roll into a 20. Once you use this
+    feature, you can't use it again until you finish a Short or Long Rest.
+
+# --- Wizard 5-20 ----------------------------------------------------------
+
+- id: memorize_spell
+  kind: feature
+  name: Memorize Spell
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: >
+    Whenever you finish a Short Rest, you can study your spellbook and replace
+    one of the level 1+ Wizard spells you have prepared with another level 1+
+    spell from the book.
+
+- id: spell_mastery
+  kind: feature
+  name: Spell Mastery
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: >
+    Choose a level 1 and a level 2 spell in your spellbook that have a casting
+    time of an action. You always have them prepared, and you can cast them at
+    their lowest level without expending a spell slot; casting either at a higher
+    level still costs a slot. After a Long Rest you can replace one of them with
+    another eligible spell of the same level from the book.
+
+- id: signature_spells
+  kind: feature
+  name: Signature Spells
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: >
+    Choose two level 3 spells in your spellbook as your signature spells. You
+    always have them prepared, and you can cast each of them once at level 3
+    without expending a spell slot, regaining that use when you finish a Short or
+    Long Rest. Casting either at a higher level costs a slot as usual.
+
+- id: scholar
+  kind: feature
+  name: Scholar
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: >
+    Choose one skill in which you have proficiency, from Arcana, History,
+    Investigation, Medicine, Nature, or Religion. You gain Expertise in it — your
+    Proficiency Bonus is doubled for checks that use it.
+
+- id: tactical_mind
+  kind: feature
+  name: Tactical Mind
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: >
+    When you fail an ability check, you can expend a use of Second Wind to push
+    yourself toward success: roll 1d10 and add it to the check, instead of
+    regaining Hit Points. If the check still fails, the use isn't expended.
+
+- id: tactical_shift
+  kind: feature
+  name: Tactical Shift
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: >
+    Whenever you activate Second Wind with a Bonus Action, you can move up to
+    half your Speed without provoking Opportunity Attacks.
+
+- id: tactical_master
+  kind: feature
+  name: Tactical Master
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: >
+    When you attack with a weapon whose mastery property you can use, you can
+    replace that property with the Push, Sap, or Slow property for that attack.
+
+- id: studied_attacks
+  kind: feature
+  name: Studied Attacks
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: >
+    If you make an attack roll against a creature and miss, you have Advantage on
+    your next attack roll against that creature before the end of your next turn.

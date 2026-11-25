@@ -16,7 +16,7 @@ import { derive } from '../engine/derive.js'
 import { optionStates, picksOf } from '../engine/choices.js'
 
 const content = loadContent(join(import.meta.dirname, '..', 'packs'))
-const PACK = 'srd-5.1'
+const PACK = 'srd-5.2.1'
 
 function make(classId, level, over = {}) {
   return fillChoices(blankCharacter(content, {

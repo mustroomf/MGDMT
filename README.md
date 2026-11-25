@@ -13,7 +13,7 @@ modules and one stylesheet.
 |---|---|
 | `engine/` | pure derivation. `derive(character, content) -> Sheet`; nothing derived is stored |
 | `app/` | the browser: shell, screens, storage, the right-hand inspector |
-| `packs/srd-5.1/` | all content as YAML — 12 classes, 14 subclasses, 339 spells, 53 items, 19 feats … |
+| `packs/srd-5.2.1/` | all content as YAML — 12 classes, 14 subclasses, 339 spells, 53 items, 19 feats … |
 | `tests/` | 351 tests, `node --test`, no test framework |
 | `docs/` | `DESIGN.md` (the whole design), `ROADMAP.md` (what is done, what is next), `DATA-MODEL.md`, `COLOURS.md` |
 | `refs/` | the SRD itself: the CC-BY-4.0 PDF and text extractions. The authority for every number |
@@ -66,7 +66,7 @@ node dev/verify-features.mjs   # expect 44/44 — walks every feature the app cl
 
 ## Where to change things
 
-- **A number is wrong** → `packs/srd-5.1/content/*.yaml`, and check it against
+- **A number is wrong** → `packs/srd-5.2.1/content/*.yaml`, and check it against
   `refs/srd.txt`. The printed tables transcribed in `tests/class-tables.test.js`
   are the contract.
 - **A rule is missing** → read `docs/DESIGN.md` §2 ("where does a change go?")

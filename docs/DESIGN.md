@@ -66,7 +66,7 @@ Each of these has been violated once and cost a rebuild. Treat them as law.
 ## 2. Layers, and where a change goes
 
 ```
-packs/srd-5.1/content/*.yaml     content: classes, subclasses, species, feats, spells, items,
+packs/srd-5.2.1/content/*.yaml     content: classes, subclasses, species, feats, spells, items,
         │                        masteries, actions, prose templates, printed tables
         ▼
 engine/packs.js                  load, inherit (`extends`), validate provenance, index by id
@@ -341,15 +341,15 @@ the combatant list, or the round structure until that arrives.
 
 ## 7. Content rules
 
-- **One pack, one manifest.** `packs/srd-5.1/manifest.json` declares the pack and
+- **One pack, one manifest.** `packs/srd-5.2.1/manifest.json` declares the pack and
   lists its files. `buildContent(files)` takes any file list and validates
   manifests, identity, ordering and dependencies; **the browser** builds that list
   from `manifest.files` (`app/content-loader.js`), so a content file missing from
   the manifest is invisible in the app even though the Node tests still read it
   off disk. Add the file to the manifest. Every entity needs `source:` + `license:`,
-  and the source must be on `SOURCE_ALLOWLIST` (`srd-5.1 → CC-BY-4.0`).
+  and the source must be on `SOURCE_ALLOWLIST` (`srd-5.2.1 → CC-BY-4.0`).
 - **`id` is unnamespaced** and globally unique across kinds for the graph
-  (`action_surge`, not `srd-5.1:action_surge`).
+  (`action_surge`, not `srd-5.2.1:action_surge`).
 - **`extends:`** declares an entity on top of another. Plain objects deep-merge,
   arrays replace, `$base` records the parent. Resolved once, in the loader.
   Weapons use this so one prose edit fixes a family (`kind: prose` templates).

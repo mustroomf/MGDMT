@@ -1,6 +1,0 @@
-- id: cleric_channel_options
-  kind: list
-  name: Channel Divinity
-  source: srd-5.1
-  license: CC-BY-4.0
-  items: [divine_spark, turn_undead]

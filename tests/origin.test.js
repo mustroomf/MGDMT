@@ -21,9 +21,9 @@ const content = loadContent(join(import.meta.dirname, '..', 'packs'))
 
 const make = (patch = {}) => blankCharacter(content, {
   name: 'Vess',
-  classes: [{ classId: 'srd-5.1:fighter', level: 1 }],
-  speciesId: 'srd-5.1:hill_dwarf',
-  backgroundId: 'srd-5.1:soldier',
+  classes: [{ classId: 'srd-5.2.1:fighter', level: 1 }],
+  speciesId: 'srd-5.2.1:hill_dwarf',
+  backgroundId: 'srd-5.2.1:soldier',
   abilities: { str: 15, dex: 12, con: 14, int: 10, wis: 13, cha: 8 },
   ...patch,
 })
@@ -82,10 +82,10 @@ test('origin: the spread lands where it was put and says where it came from', ()
   // A part carries its source as well as its label: "Soldier +2" is a claim, and
   // the registry later needs to know which entity made it.
   assert.deepEqual(sheet.abilities.con.parts, [
-    { label: 'Soldier · Ability +2', value: 2, source: 'background:srd-5.1:soldier' },
+    { label: 'Soldier · Ability +2', value: 2, source: 'background:srd-5.2.1:soldier' },
   ])
   assert.deepEqual(sheet.abilities.str.parts, [
-    { label: 'Soldier · Ability +1', value: 1, source: 'background:srd-5.1:soldier' },
+    { label: 'Soldier · Ability +1', value: 1, source: 'background:srd-5.2.1:soldier' },
   ])
   assert.deepEqual(sheet.abilities.dex.parts, [], 'nothing touched DEX')
   assert.equal(sheet.abilities.dex.score, 12)
@@ -112,7 +112,7 @@ test('origin: only the spread is left unanswered at creation', () => {
     ['soldier.l1.ability/two_one/plus2', 'soldier.l1.ability/two_one/plus1'],
     'the app fills everything except the numbers that move the player’s scores')
 
-  const level5 = fillChoices(make({ classes: [{ classId: 'srd-5.1:fighter', level: 5 }] }), content)
+  const level5 = fillChoices(make({ classes: [{ classId: 'srd-5.2.1:fighter', level: 5 }] }), content)
   assert.deepEqual(pendingNodes(level5, content).map((n) => n.id).sort(),
     ['fighter.l4.asi/plus_two', 'soldier.l1.ability/two_one/plus1', 'soldier.l1.ability/two_one/plus2'],
     'a level ASI is a question for the player too')
@@ -120,12 +120,12 @@ test('origin: only the spread is left unanswered at creation', () => {
 
 test('origin: the wizard gets a subclass and a spellbook of its own list', () => {
   const doc = fillChoices(make({
-    classes: [{ classId: 'srd-5.1:wizard', level: 5 }],
-    backgroundId: 'srd-5.1:sage',
+    classes: [{ classId: 'srd-5.2.1:wizard', level: 5 }],
+    backgroundId: 'srd-5.2.1:sage',
   }), content)
 
   assert.deepEqual(picksOf(doc, 'wizard.l3.subclass'), ['evoker'], 'an arcane tradition at 3')
-  const evoker = content.get('srd-5.1:evoker')
+  const evoker = content.get('srd-5.2.1:evoker')
   assert.deepEqual(evoker.levels.map((l) => l.level), [3, 6, 10, 14])
 
   const wizardSpells = content.list('spell').filter((s) => (s.classes ?? []).includes('wizard'))

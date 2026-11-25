@@ -1,6 +1,0 @@
-- id: metamagic
-  kind: list
-  name: Metamagic
-  source: srd-5.1
-  license: CC-BY-4.0
-  items: [careful_spell, distant_spell, empowered_spell, extended_spell, heightened_spell, quickened_spell, seeking_spell, subtle_spell, transmuted_spell, twinned_spell]

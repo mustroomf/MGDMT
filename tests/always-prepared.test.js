@@ -29,7 +29,7 @@ function character(classId, level, over = {}) {
     ruleset: '5.1',
     level,
     classes: [{ classId, level }],
-    species: 'srd-5.1:human',
+    species: 'srd-5.2.1:human',
     background: null,
     abilities: { str: 12, dex: 14, con: 14, int: 10, wis: 16, cha: 16 },
     picks: {},
@@ -41,9 +41,9 @@ function character(classId, level, over = {}) {
   }
 }
 
-const RANGER = 'srd-5.1:ranger'
-const PALADIN = 'srd-5.1:paladin'
-const WARLOCK = 'srd-5.1:warlock'
+const RANGER = 'srd-5.2.1:ranger'
+const PALADIN = 'srd-5.2.1:paladin'
+const WARLOCK = 'srd-5.2.1:warlock'
 
 // -------------------------------------------------------------------- Ranger
 
@@ -51,7 +51,7 @@ test('ranger: Hunter’s Mark is always prepared without being chosen', () => {
   const doc = character(RANGER, 1)
   const always = alwaysPreparedSpells(doc, content).map(name)
   assert.ok(always.includes('Hunter’s Mark'), `always prepared: ${always.join(', ')}`)
-  assert.equal(isAlwaysPrepared(doc, content, 'srd-5.1:hunters_mark'), true)
+  assert.equal(isAlwaysPrepared(doc, content, 'srd-5.2.1:hunters_mark'), true)
 })
 
 test('ranger: a granted spell does not eat a prepared slot', () => {
@@ -60,7 +60,7 @@ test('ranger: a granted spell does not eat a prepared slot', () => {
   const [ranger] = levelled.byClass
   assert.equal(ranger.cap, 2, 'the printed Ranger 1 cap')
   assert.ok(
-    levelled.beyond.some((spell) => spell.id === 'hunters_mark' || spell.$id === 'srd-5.1:hunters_mark'),
+    levelled.beyond.some((spell) => spell.id === 'hunters_mark' || spell.$id === 'srd-5.2.1:hunters_mark'),
     'Hunter’s Mark sits beside the list, not inside it',
   )
   assert.equal(
@@ -87,7 +87,7 @@ test('paladin: Divine Smite arrives at 2 and Find Steed at 5, both free once', (
   assert.equal(atOne.resources.some((r) => r.id === 'divine_smite_free'), false, 'not yet at 1')
 
   const atTwo = derive(character(PALADIN, 2), content)
-  assert.ok(isAlwaysPrepared(character(PALADIN, 2), content, 'srd-5.1:divine_smite'))
+  assert.ok(isAlwaysPrepared(character(PALADIN, 2), content, 'srd-5.2.1:divine_smite'))
   const smite = atTwo.resources.find((r) => r.id === 'divine_smite_free')
   assert.equal(smite.max, 1)
   assert.equal(smite.reset, 'long_rest')
@@ -96,7 +96,7 @@ test('paladin: Divine Smite arrives at 2 and Find Steed at 5, both free once', (
   const steed = atFive.resources.find((r) => r.id === 'find_steed_free')
   assert.ok(steed, 'Find Steed at 5')
   assert.equal(steed.max, 1)
-  assert.ok(isAlwaysPrepared(character(PALADIN, 5), content, 'srd-5.1:find_steed'))
+  assert.ok(isAlwaysPrepared(character(PALADIN, 5), content, 'srd-5.2.1:find_steed'))
 })
 
 // ------------------------------------------------------------ Fiend warlock
@@ -136,7 +136,7 @@ test('fiend: the granted spells still do not count against the pact column', () 
 // --------------------------------------------------------- Magic Initiate
 
 test('magic initiate: it asks for a list, two cantrips, a spell and an ability', () => {
-  const doc = character('srd-5.1:fighter', 4, {
+  const doc = character('srd-5.2.1:fighter', 4, {
     picks: { 'fighter.l4.asi': ['feat'], 'fighter.l4.asi/feat': ['magic_initiate'] },
   })
   const opened = allNodes(doc, content)
@@ -147,7 +147,7 @@ test('magic initiate: it asks for a list, two cantrips, a spell and an ability',
 })
 
 test('magic initiate: the chosen cantrips are known and the spell is always prepared', () => {
-  const doc = character('srd-5.1:fighter', 4, {
+  const doc = character('srd-5.2.1:fighter', 4, {
     picks: { 'fighter.l4.asi': ['feat'], 'fighter.l4.asi/feat': ['magic_initiate'] },
   })
   const prefix = 'fighter.l4.asi/feat/magic_initiate/list/wizard'
@@ -160,9 +160,9 @@ test('magic initiate: the chosen cantrips are known and the spell is always prep
   assert.ok(known.includes('light') && known.includes('mage_hand'), 'both cantrips are known')
   assert.ok(known.includes('shield_spell'), 'and so is the level 1 spell')
 
-  assert.equal(isAlwaysPrepared(built, content, 'srd-5.1:shield_spell'), true,
+  assert.equal(isAlwaysPrepared(built, content, 'srd-5.2.1:shield_spell'), true,
     'the level 1 spell is always prepared')
-  assert.equal(isAlwaysPrepared(built, content, 'srd-5.1:light'), false,
+  assert.equal(isAlwaysPrepared(built, content, 'srd-5.2.1:light'), false,
     'a cantrip is not a prepared spell')
 
   // a fighter has no casting class, so nothing may be counted against a cap
@@ -175,7 +175,7 @@ test('magic initiate: a second helping cannot reuse the same spell list', () => 
   // Twice in one build: the ASI at 4 and the ASI at 8. The printed rule is
   // "you must choose a different spell list each time", so the two list nodes
   // have to share one vocabulary.
-  let doc = character('srd-5.1:fighter', 8, {
+  let doc = character('srd-5.2.1:fighter', 8, {
     picks: {
       'fighter.l4.asi': ['feat'],
       'fighter.l4.asi/feat': ['magic_initiate'],

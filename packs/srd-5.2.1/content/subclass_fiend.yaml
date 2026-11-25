@@ -1,0 +1,36 @@
+id: fiend
+kind: subclass
+of: warlock
+name: Fiend Patron
+source: srd-5.2.1
+license: CC-BY-4.0
+# SRD 5.2.1, Fiend Spells: the patron grants its table as the Warlock rises.
+alwaysPrepared:
+  3: [burning_hands, command, scorching_ray, suggestion]
+  5: [fireball, stinking_cloud]
+  7: [fire_shield, wall_of_fire]
+  9: [geas, insect_plague]
+levels:
+  - level: 3
+    nodes:
+      - id: fiend.l3.dark_ones_blessing
+        kind: feature
+        ref: dark_ones_blessing
+      - id: fiend.l3.fiend_spells
+        kind: feature
+        ref: fiend_spells
+  - level: 6
+    nodes:
+      - id: fiend.l6.dark_ones_own_luck
+        kind: feature
+        ref: dark_ones_own_luck
+  - level: 10
+    nodes:
+      - id: fiend.l10.fiendish_resilience
+        kind: feature
+        ref: fiendish_resilience
+  - level: 14
+    nodes:
+      - id: fiend.l14.hurl_through_hell
+        kind: feature
+        ref: hurl_through_hell

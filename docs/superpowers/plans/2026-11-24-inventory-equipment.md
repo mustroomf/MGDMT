@@ -29,9 +29,9 @@
 
 ### Task 2: Item content
 
-**Files:** `packs/srd-5.1/content/items.yaml` (create), `packs/srd-5.1/manifest.json`
+**Files:** `packs/srd-5.2.1/content/items.yaml` (create), `packs/srd-5.2.1/manifest.json`
 
-**Interfaces → produces:** entities `srd-5.1:<id>` with `kind: item`, fields `name, kind, slot, damage[], versatile, properties[], armorBase, dexCap, shieldBonus, use{cost,effect[]}, weight, value{copper…}, attunement`.
+**Interfaces → produces:** entities `srd-5.2.1:<id>` with `kind: item`, fields `name, kind, slot, damage[], versatile, properties[], armorBase, dexCap, shieldBonus, use{cost,effect[]}, weight, value{copper…}, attunement`.
 
 - [ ] Write ~14 items: longsword, greatsword, dagger, handaxe, longbow, shield, chain_mail, studded_leather, torch, potion_of_healing, rope, backpack, arrows, holy_water.
 - [ ] Add the file to `manifest.files`.

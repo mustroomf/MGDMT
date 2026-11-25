@@ -60,7 +60,7 @@ const { optionCard, optionIcon } = await import('../app/options.js')
 const content = loadContent(join(import.meta.dirname, '..', 'packs'))
 const hero = fillChoices(blankCharacter(content, {
   name: 'Vesh',
-  classes: [{ classId: 'srd-5.1:sorcerer', level: 3 }],
+  classes: [{ classId: 'srd-5.2.1:sorcerer', level: 3 }],
   abilities: { str: 8, dex: 14, con: 12, int: 10, wis: 10, cha: 16 },
 }), content)
 const sheet = derive(hero, content)
@@ -78,7 +78,7 @@ const card = (entity, extra = {}) => optionCard({
 })
 
 test('a spell option shows the stat block, not a fallback sentence', () => {
-  const result = card(content.get('srd-5.1:fireball'))
+  const result = card(content.get('srd-5.2.1:fireball'))
   const stat = result.statline.map((row) => `${row.label} ${lineText(row)}`).join(' | ')
   assert.match(stat, /Casting Time/)
   assert.match(stat, /Components/)
@@ -89,17 +89,17 @@ test('a spell option shows the stat block, not a fallback sentence', () => {
 })
 
 test('a spell option names the character’s own numbers', () => {
-  const result = card(content.get('srd-5.1:charm_person'))
+  const result = card(content.get('srd-5.2.1:charm_person'))
   assert.ok(result.chips.some((chip) => /^DC \d+$/.test(chip)), `got ${result.chips.join(',')}`)
 })
 
 test('a spell option says whether it is already chosen', () => {
-  const result = card(content.get('srd-5.1:charm_person'), { chosen: true })
+  const result = card(content.get('srd-5.2.1:charm_person'), { chosen: true })
   assert.ok(result.chips.includes('chosen'))
 })
 
 test('a non-spell option still uses its own description', () => {
-  const result = card(content.get('srd-5.1:defense'))
+  const result = card(content.get('srd-5.2.1:defense'))
   const body = text(result.body)
   assert.match(body, /wearing armor/i)
   assert.equal(result.title, 'Defense')
@@ -111,8 +111,8 @@ test('an option with nothing written about it says so, once', () => {
 })
 
 test('spell options carry a glyph again; spells and weapons differ', () => {
-  assert.deepEqual(optionIcon(content.get('srd-5.1:mage_hand')), { glyph: 'cantrip', tone: 'conjuration' })
-  assert.equal(optionIcon(content.get('srd-5.1:fireball')).glyph, 'magic')
-  assert.deepEqual(optionIcon(content.get('srd-5.1:greatsword')), { glyph: 'melee', tone: 'weapon' })
-  assert.equal(optionIcon(content.get('srd-5.1:defense')), null)
+  assert.deepEqual(optionIcon(content.get('srd-5.2.1:mage_hand')), { glyph: 'cantrip', tone: 'conjuration' })
+  assert.equal(optionIcon(content.get('srd-5.2.1:fireball')).glyph, 'magic')
+  assert.deepEqual(optionIcon(content.get('srd-5.2.1:greatsword')), { glyph: 'melee', tone: 'weapon' })
+  assert.equal(optionIcon(content.get('srd-5.2.1:defense')), null)
 })

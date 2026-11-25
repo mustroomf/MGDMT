@@ -22,7 +22,7 @@ import { weaponProperties } from '../engine/equipment.js'
 
 const content = loadContent(join(import.meta.dirname, '..', 'packs'))
 const weapons = content.list('item').filter((item) => item.type === 'weapon')
-const get = (id) => content.get(`srd-5.1:${id}`)
+const get = (id) => content.get(`srd-5.2.1:${id}`)
 
 test('prose: every printed weapon carries a description', () => {
   const missing = weapons.filter((item) => !(item.description ?? '').trim())
@@ -34,7 +34,7 @@ test('prose: every printed weapon carries a description', () => {
 })
 
 test('prose: a family inherits one description through extends', () => {
-  assert.equal(get('greatsword').$base, 'srd-5.1:prose_sword')
+  assert.equal(get('greatsword').$base, 'srd-5.2.1:prose_sword')
   assert.equal(get('greatsword').description, get('longsword').description,
     'both swords read the same, because one wrote it')
   assert.equal(get('greataxe').description, get('handaxe').description, 'and so do the axes')
@@ -46,10 +46,10 @@ test('prose: every weapon descends from one prose family, and may override it', 
   for (const item of weapons) {
     assert.ok(item.$base, `${item.id} descends from a template`)
   }
-  assert.equal(get('flametongue').$base, 'srd-5.1:longsword')
+  assert.equal(get('flametongue').$base, 'srd-5.2.1:longsword')
   assert.notEqual(get('flametongue').description, get('longsword').description,
     'the flaming sword earns its own sentence')
-  assert.equal(get('lance').$base, 'srd-5.1:prose_polearm')
+  assert.equal(get('lance').$base, 'srd-5.2.1:prose_polearm')
   assert.notEqual(get('lance').description, get('spear').description, 'the lance argues with the polearm')
   assert.notEqual(get('rapier').description, get('longsword').description, 'a rapier is not a sword you cut with')
   assert.notEqual(get('rapier').description, get('scimitar').description, 'nor is it a sabre')
@@ -59,7 +59,7 @@ test('prose: description templates stay out of the shop', () => {
   const ids = new Set(content.list('item').map((item) => item.id))
   for (const id of ['prose_sword', 'prose_axe', 'prose_bow']) {
     assert.equal(ids.has(id), false, `${id} is a template, not gear`)
-    assert.ok(content.get(`srd-5.1:${id}`), 'but it still resolves, so `extends` works')
+    assert.ok(content.get(`srd-5.2.1:${id}`), 'but it still resolves, so `extends` works')
   }
 })
 

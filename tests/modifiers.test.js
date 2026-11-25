@@ -24,7 +24,7 @@ const FIXTURE = join(import.meta.dirname, 'fixtures')
 const PACKS = join(import.meta.dirname, '..', 'packs')
 const real = loadContent(PACKS)
 
-const FIGHTER = 'srd-5.1:fighter'
+const FIGHTER = 'srd-5.2.1:fighter'
 
 /** The golden fixture from golden.test.js: chain mail, shield, greatsword, Defense. */
 function battleMaster11() {
@@ -34,8 +34,8 @@ function battleMaster11() {
     ruleset: '5.1',
     level: 11,
     classes: [{ classId: FIGHTER, level: 11 }],
-    species: 'srd-5.1:hill_dwarf',
-    background: 'srd-5.1:soldier',
+    species: 'srd-5.2.1:hill_dwarf',
+    background: 'srd-5.2.1:soldier',
     abilities: { str: 15, dex: 12, con: 14, int: 10, wis: 13, cha: 8 },
     picks: {
       'fighter.l1.skills': ['perception', 'survival'],
@@ -55,9 +55,9 @@ function battleMaster11() {
       'battlemaster.l10.maneuvers': ['sweeping_attack', 'parry'],
     },
     items: [
-      { uid: 'i_armour', itemId: 'srd-5.1:chain_mail', qty: 1 },
-      { uid: 'i_shield', itemId: 'srd-5.1:shield', qty: 1 },
-      { uid: 'i_sword', itemId: 'srd-5.1:greatsword', qty: 1 },
+      { uid: 'i_armour', itemId: 'srd-5.2.1:chain_mail', qty: 1 },
+      { uid: 'i_shield', itemId: 'srd-5.2.1:shield', qty: 1 },
+      { uid: 'i_sword', itemId: 'srd-5.2.1:greatsword', qty: 1 },
     ],
     equipped: { torso: 'i_armour', off_hand: 'i_shield', main_hand: 'i_sword' },
     coins: { cp: 0, sp: 0, ep: 0, gp: 15, pp: 0 },

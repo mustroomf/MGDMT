@@ -1,6 +1,0 @@
-- id: sorcerer_subclasses
-  kind: list
-  name: Sorcerer Subclasses
-  source: srd-5.1
-  license: CC-BY-4.0
-  items: [draconic]

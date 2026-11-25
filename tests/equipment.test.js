@@ -8,7 +8,7 @@ import { canEquip, equip, unequip, equippedList, attunedCount, useItem } from '.
 import { defaultEquipped } from '../engine/schema.js'
 
 const content = loadContent(join(import.meta.dirname, '..', 'packs'))
-const FIGHTER = 'srd-5.1:fighter'
+const FIGHTER = 'srd-5.2.1:fighter'
 
 function fighter(level = 5) {
   return fillChoices(blankCharacter(content, {
@@ -22,7 +22,7 @@ function fighter(level = 5) {
 function bag(items, equipped = {}) {
   return {
     ...fighter(5),
-    items: items.map((itemId, i) => ({ uid: `u${i}`, itemId: `srd-5.1:${itemId}`, qty: 1 })),
+    items: items.map((itemId, i) => ({ uid: `u${i}`, itemId: `srd-5.2.1:${itemId}`, qty: 1 })),
     equipped: { ...defaultEquipped(), ...equipped },
   }
 }
@@ -30,7 +30,7 @@ function bag(items, equipped = {}) {
 test('equipment: the starting kit comes out of the pack, with instance ids', () => {
   const doc = fighter()
   assert.ok(doc.items.length >= 5)
-  assert.ok(doc.items.every((i) => typeof i.uid === 'string' && i.itemId.startsWith('srd-5.1:')))
+  assert.ok(doc.items.every((i) => typeof i.uid === 'string' && i.itemId.startsWith('srd-5.2.1:')))
   assert.equal(new Set(doc.items.map((i) => i.uid)).size, doc.items.length, 'uids are unique')
   assert.equal(equippedList(doc, content).length, 3, 'mail, shield and greatsword are worn')
   assert.equal(doc.coins.gp, 15)

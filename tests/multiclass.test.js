@@ -29,7 +29,7 @@ import {
 } from '../engine/magic.js'
 
 const content = loadContent(join(import.meta.dirname, '..', 'packs'))
-const id = (bare) => `srd-5.1:${bare}`
+const id = (bare) => `srd-5.2.1:${bare}`
 
 /** A character with the given class levels, every node answered. */
 function mix(classes, abilities = {}) {

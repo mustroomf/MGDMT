@@ -6,7 +6,7 @@
  * player makes each day*, which is state and lives on the document.
  */
 
-import { allNodes, picksOf } from './choices.js'
+import { allNodes, expandAlways, grantedSpellIds, levelFor, picksOf } from './choices.js'
 import { maxAtLevel } from './derive.js'
 
 const byLevel = (a, b) => (a.level ?? 0) - (b.level ?? 0)
@@ -115,7 +115,7 @@ export function alwaysPreparedSpells(doc, content) {
   }
 
   const resolve = (id) => {
-    const entity = content.get(id) ?? content.get(`srd-5.1:${id}`)
+    const entity = content.get(id) ?? content.get(`srd-5.2.1:${id}`)
     return entity?.kind === 'spell' ? entity : null
   }
 
@@ -139,25 +139,7 @@ export function alwaysPreparedSpells(doc, content) {
   return [...out.values()].sort(byLevel)
 }
 
-export function expandAlways(spec, level = 1) {
-  if (!spec) return []
-  if (Array.isArray(spec)) return spec.map(String)
-  const out = []
-  for (const [at, ids] of Object.entries(spec)) {
-    if ((level ?? 1) < Number(at)) continue
-    for (const id of Array.isArray(ids) ? ids : [ids]) out.push(String(id))
-  }
-  return out
-}
-
-/** How many levels the character has in the class an entity belongs to. */
-function levelFor(doc, content, entity) {
-  const own = entity.of ?? entity.class
-  if (!own) return doc.level ?? 1
-  const bare = String(own).split(':').pop()
-  const entry = (doc.classes ?? []).find((slot) => String(slot.classId).split(':').pop() === bare)
-  return entry?.level ?? doc.level ?? 1
-}
+export { expandAlways }
 
 export const isAlwaysPrepared = (doc, content, spellId) =>
   alwaysPreparedSpells(doc, content).some((spell) => spell.$id === spellId)
@@ -224,7 +206,7 @@ export function preparedCap(doc, content) {
 }
 
 const spellById = (content, id) => {
-  const entity = content.get(id) ?? content.get(`srd-5.1:${id}`)
+  const entity = content.get(id) ?? content.get(`srd-5.2.1:${id}`)
   return entity?.kind === 'spell' ? entity : null
 }
 
@@ -284,6 +266,7 @@ export function preparedSpells(doc, content) {
   const known = knownSpells(doc, content)
   const always = alwaysPreparedSpells(doc, content)
   const grantedIds = new Set(always.map((spell) => spell.$id))
+  const alwaysIds = grantedIds
   const arcana = arcanumIds(doc, content)
   const map = preparedByClass(doc, content)
   const out = new Map()
@@ -305,6 +288,7 @@ export function preparedSpells(doc, content) {
       // an always-prepared spell has its own line; counting it here would put it
       // in a numbered slot the printed cap does not have room for
       if (arcana.has(spell.$id) || arcana.has(spell.id)) continue
+      if (alwaysIds.has(spell.$id)) continue
       add(spell)
     }
   }
@@ -320,6 +304,11 @@ export function preparedLevelled(doc, content) {
   const arcana = arcanumIds(doc, content)
   const known = knownSpells(doc, content)
   const map = preparedByClass(doc, content)
+  // A spell the character is *given* is already prepared; counting it again
+  // would spend a slot on something that costs nothing. That is common in
+  // practice — a sorcerer can pick Chromatic Orb the same day the Draconic table
+  // grants it — and it used to show the spell twice and inflate the count.
+  const granted = new Set(alwaysPreparedSpells(doc, content).map((spell) => spell.$id))
   const byClass = castingClasses(doc, content).map((caster) => {
     const ids = map?.[caster.classId]
     const list = ids == null
@@ -328,7 +317,7 @@ export function preparedLevelled(doc, content) {
     const spells = list
       .map((id) => spellById(content, id))
       .filter((spell) => spell && (spell.level ?? 0) > 0
-        && !arcana.has(spell.$id) && !arcana.has(spell.id))
+        && !arcana.has(spell.$id) && !arcana.has(spell.id) && !granted.has(spell.$id))
     return {
       classId: caster.classId,
       name: caster.name,

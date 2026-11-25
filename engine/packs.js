@@ -504,7 +504,12 @@ function makeContent({ registry, nodeIndex, packs, byBareId, resolveRef }) {
     nodes: nodeIndex,
 
     get(ref, fromPack) {
-      return resolveRef(ref, fromPack)
+      const found = resolveRef(ref, fromPack)
+      if (found || typeof ref !== 'string' || !ref.startsWith('srd-5.1:')) return found
+      // `srd-5.1:x` predates the rename; the same entity now lives under
+      // `srd-5.2.1`. Resolving the old spelling keeps every save made before b53
+      // readable without a data-version bump and without two names for one thing.
+      return resolveRef(`srd-5.2.1:${ref.slice('srd-5.1:'.length)}`, fromPack)
     },
 
     /**

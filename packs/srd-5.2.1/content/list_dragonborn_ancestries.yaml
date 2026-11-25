@@ -1,0 +1,6 @@
+- id: dragonborn_ancestries
+  kind: list
+  name: Draconic Ancestry
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  items: [black, blue, brass, bronze, copper, gold, green, red, silver, white]

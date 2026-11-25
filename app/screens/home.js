@@ -1,6 +1,7 @@
 import { h } from '../dom.js'
 import { panel, section, chip } from '../components.js'
 import { initials } from './leveling.js'
+import { BUILD } from '../build.js'
 import { exportCharacters, importCharacters, transferFilename } from '../transfer.js'
 import { validateCharacter } from '../../engine/schema.js'
 
@@ -45,7 +46,8 @@ export function renderHome(store) {
           h('div', { class: 'chiprow' },
             ...store.content.packs.map((p) => chip(`${p.id} · ${p.ruleset}`, 'key'))),
           h('p', { class: 'hint', style: { marginTop: '8px' } },
-            `${store.content.nodes.size} choice nodes · ${[...store.content.kinds.values()].reduce((n, list) => n + list.length, 0)} entities`)),
+            `${store.content.nodes.size} choice nodes · ${[...store.content.kinds.values()].reduce((n, list) => n + list.length, 0)} entities`),
+          h('p', { class: 'hint hint--stamp' }, `build ${BUILD}`)),
       )))]
 }
 

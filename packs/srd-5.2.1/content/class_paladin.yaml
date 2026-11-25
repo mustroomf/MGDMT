@@ -1,0 +1,373 @@
+id: paladin
+kind: class
+name: Paladin
+source: srd-5.2.1
+license: CC-BY-4.0
+hitDie: 10
+saves: [wis, cha]
+attackCount: { 1: 1, 5: 2 }
+primaryAbility: [str, cha]
+
+# A half caster with its own table: the slots below *are* the half-caster
+# progression, so they are read at the Paladin's own level and never scaled.
+casting:
+  # # counts half its levels, rounded up (SRD 5.2.1, Multiclassing)
+  progression: half
+  ability: cha
+  prepares: rest
+  prepared:
+    1: 2
+    2: 3
+    3: 4
+    4: 5
+    5: 6
+    6: 6
+    7: 7
+    8: 7
+    9: 9
+    10: 9
+    11: 10
+    12: 10
+    13: 11
+    14: 11
+    15: 12
+    16: 12
+    17: 14
+    18: 14
+    19: 15
+    20: 15
+  slots:
+    1: { 1: 2 }
+    2: { 1: 2 }
+    3: { 1: 3 }
+    4: { 1: 3 }
+    5: { 1: 4, 2: 2 }
+    6: { 1: 4, 2: 2 }
+    7: { 1: 4, 2: 3 }
+    8: { 1: 4, 2: 3 }
+    9: { 1: 4, 2: 3, 3: 2 }
+    10: { 1: 4, 2: 3, 3: 2 }
+    11: { 1: 4, 2: 3, 3: 3 }
+    12: { 1: 4, 2: 3, 3: 3 }
+    13: { 1: 4, 2: 3, 3: 3, 4: 1 }
+    14: { 1: 4, 2: 3, 3: 3, 4: 1 }
+    15: { 1: 4, 2: 3, 3: 3, 4: 2 }
+    16: { 1: 4, 2: 3, 3: 3, 4: 2 }
+    17: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 1 }
+    18: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 1 }
+    19: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 2 }
+    20: { 1: 4, 2: 3, 3: 3, 4: 3, 5: 2 }
+
+# SRD 5.2.1: "You always have the Divine Smite spell prepared" (level 2), and
+# "You always have the Find Steed spell prepared" (level 5). Each may be cast
+# without a slot once, and the use returns on a Long Rest.
+alwaysPrepared:
+  2: [divine_smite]
+  5: [find_steed]
+
+resources:
+  - id: divine_smite_free
+    name: Divine Smite — free cast
+    max: { at: 2, flat: 1 }
+    reset: long_rest
+  - id: find_steed_free
+    name: Find Steed — free cast
+    max: { at: 5, flat: 1 }
+    reset: long_rest
+  - id: lay_on_hands
+    name: Lay On Hands
+    # five points per Paladin level, spent in any amount
+    max: { perLevel: 5 }
+    reset: long_rest
+  - id: channel_divinity
+    name: Channel Divinity
+    max: { 3: 2, 11: 3 }
+    reset: short_rest
+
+levels:
+  - level: 1
+    nodes:
+      - id: paladin.l1.skills
+        kind: grant
+        from:
+          category: skill
+          of: [athletics, insight, intimidation, medicine, persuasion, religion]
+        count: 2
+        label: Skill proficiencies
+      - id: paladin.l1.prepared
+        kind: grant
+        from: { category: spell, class: paladin, level: { min: 1, max: 1 } }
+        count: 2
+        label: Prepared spells
+      - id: paladin.l1.lay_on_hands
+        kind: feature
+        ref: lay_on_hands
+      - id: paladin.l1.weapon_mastery
+        kind: feature
+        ref: weapon_mastery
+      # how many kinds of weapon the class unlocks; the weapon itself
+      # carries the property (see masteries.yaml).
+      - id: paladin.l1.mastery
+        kind: grant
+        group: weapon_mastery
+        from: { category: item, type: weapon }
+        count: 2
+        label: Weapon Mastery
+
+  - level: 2
+    nodes:
+      - id: paladin.l2.fighting_style
+        kind: choice
+        from: fighting_styles
+        count: 1
+        label: Fighting Style
+      - id: paladin.l2.smite
+        kind: feature
+        ref: paladins_smite
+      - id: paladin.l2.prepared
+        kind: grant
+        from: { category: spell, class: paladin, level: { min: 1, max: 1 } }
+        count: 1
+        label: Prepared spells
+
+  - level: 3
+    nodes:
+      - id: paladin.l3.channel_divinity
+        kind: feature
+        ref: channel_divinity
+      - id: paladin.l3.subclass
+        kind: subclass
+        from: paladin_subclasses
+        count: 1
+        label: Paladin Subclass
+      - id: paladin.l3.prepared
+        kind: grant
+        from: { category: spell, class: paladin, level: { min: 1, max: 1 } }
+        count: 1
+        label: Prepared spells
+
+  - level: 4
+    nodes:
+      - id: paladin.l4.asi
+        kind: either
+        label: Feat
+        options:
+          # the printed feat: +2 to one score, +1 to two, or another feat
+          - id: plus_two
+            label: +2 to one ability
+            node:
+              kind: choice
+              label: Ability +2
+              from: { category: ability }
+              count: 1
+              apply: { to: ability, amount: 2, max: 20 }
+          - id: two_ones
+            label: +1 to two abilities
+            node:
+              kind: choice
+              label: Ability +1 ×2
+              from: { category: ability }
+              count: 2
+              apply: { to: ability, amount: 1, max: 20 }
+          - id: feat
+            label: Choose a feat
+            node:
+              kind: grant
+              label: Feat
+              from: { category: feat, featCategory: [origin, general] }
+              count: 1
+      - id: paladin.l4.prepared
+        kind: grant
+        from: { category: spell, class: paladin, level: { min: 1, max: 1 } }
+        count: 1
+        label: Prepared spells
+  - level: 5
+    nodes:
+      - id: paladin.l5.extra_attack
+        kind: feature
+        ref: extra_attack
+      - id: paladin.l5.faithful_steed
+        kind: feature
+        ref: faithful_steed
+      - id: paladin.l5.prepared
+        kind: grant
+        from: { category: spell, class: paladin, level: { min: 1, max: 2 } }
+        count: 1
+        label: Prepared spells
+
+  - level: 6
+    nodes:
+      - id: paladin.l6.aura_of_protection
+        kind: feature
+        ref: aura_of_protection
+
+  - level: 7
+    nodes:
+      - id: paladin.l7.prepared
+        kind: grant
+        from: { category: spell, class: paladin, level: { min: 1, max: 2 } }
+        count: 1
+        label: Prepared spells
+  - level: 8
+    nodes:
+      - id: paladin.l8.asi
+        kind: either
+        label: Feat
+        options:
+          # the printed feat: +2 to one score, +1 to two, or another feat
+          - id: plus_two
+            label: +2 to one ability
+            node:
+              kind: choice
+              label: Ability +2
+              from: { category: ability }
+              count: 1
+              apply: { to: ability, amount: 2, max: 20 }
+          - id: two_ones
+            label: +1 to two abilities
+            node:
+              kind: choice
+              label: Ability +1 ×2
+              from: { category: ability }
+              count: 2
+              apply: { to: ability, amount: 1, max: 20 }
+          - id: feat
+            label: Choose a feat
+            node:
+              kind: grant
+              label: Feat
+              from: { category: feat, featCategory: [origin, general] }
+              count: 1
+  - level: 9
+    nodes:
+      - id: paladin.l9.abjure_foes
+        kind: feature
+        ref: abjure_foes
+      - id: paladin.l9.prepared
+        kind: grant
+        from: { category: spell, class: paladin, level: { min: 1, max: 3 } }
+        count: 2
+        label: Prepared spells
+
+  - level: 10
+    nodes:
+      - id: paladin.l10.aura_of_courage
+        kind: feature
+        ref: aura_of_courage
+
+  - level: 11
+    nodes:
+      - id: paladin.l11.radiant_strikes
+        kind: feature
+        ref: radiant_strikes
+      - id: paladin.l11.prepared
+        kind: grant
+        from: { category: spell, class: paladin, level: { min: 1, max: 3 } }
+        count: 1
+        label: Prepared spells
+
+  - level: 12
+    nodes:
+      - id: paladin.l12.asi
+        kind: either
+        label: Feat
+        options:
+          # the printed feat: +2 to one score, +1 to two, or another feat
+          - id: plus_two
+            label: +2 to one ability
+            node:
+              kind: choice
+              label: Ability +2
+              from: { category: ability }
+              count: 1
+              apply: { to: ability, amount: 2, max: 20 }
+          - id: two_ones
+            label: +1 to two abilities
+            node:
+              kind: choice
+              label: Ability +1 ×2
+              from: { category: ability }
+              count: 2
+              apply: { to: ability, amount: 1, max: 20 }
+          - id: feat
+            label: Choose a feat
+            node:
+              kind: grant
+              label: Feat
+              from: { category: feat, featCategory: [origin, general] }
+              count: 1
+  - level: 13
+    nodes:
+      - id: paladin.l13.prepared
+        kind: grant
+        from: { category: spell, class: paladin, level: { min: 1, max: 4 } }
+        count: 1
+        label: Prepared spells
+  - level: 14
+    nodes:
+      - id: paladin.l14.restoring_touch
+        kind: feature
+        ref: restoring_touch
+
+  - level: 15
+    nodes:
+      - id: paladin.l15.prepared
+        kind: grant
+        from: { category: spell, class: paladin, level: { min: 1, max: 4 } }
+        count: 1
+        label: Prepared spells
+  - level: 16
+    nodes:
+      - id: paladin.l16.asi
+        kind: either
+        label: Feat
+        options:
+          # the printed feat: +2 to one score, +1 to two, or another feat
+          - id: plus_two
+            label: +2 to one ability
+            node:
+              kind: choice
+              label: Ability +2
+              from: { category: ability }
+              count: 1
+              apply: { to: ability, amount: 2, max: 20 }
+          - id: two_ones
+            label: +1 to two abilities
+            node:
+              kind: choice
+              label: Ability +1 ×2
+              from: { category: ability }
+              count: 2
+              apply: { to: ability, amount: 1, max: 20 }
+          - id: feat
+            label: Choose a feat
+            node:
+              kind: grant
+              label: Feat
+              from: { category: feat, featCategory: [origin, general] }
+              count: 1
+  - level: 17
+    nodes:
+      - id: paladin.l17.prepared
+        kind: grant
+        from: { category: spell, class: paladin, level: { min: 1, max: 5 } }
+        count: 2
+        label: Prepared spells
+  - level: 18
+    nodes:
+      - id: paladin.l18.aura_expansion
+        kind: feature
+        ref: aura_expansion
+
+  - level: 19
+    nodes:
+      - id: paladin.l19.epic_boon
+        kind: choice
+        from: epic_boons
+        count: 1
+        label: Epic Boon
+      - id: paladin.l19.prepared
+        kind: grant
+        from: { category: spell, class: paladin, level: { min: 1, max: 5 } }
+        count: 1
+        label: Prepared spells

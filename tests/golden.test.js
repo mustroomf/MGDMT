@@ -7,7 +7,7 @@ import { allNodes, pendingNodes, applyPick, picksOf, availableOptions, optionSta
 
 const PACKS = join(import.meta.dirname, '..', 'packs')
 const content = loadContent(PACKS)
-const FIGHTER = 'srd-5.1:fighter'
+const FIGHTER = 'srd-5.2.1:fighter'
 
 function battleMaster11() {
   return {
@@ -16,8 +16,8 @@ function battleMaster11() {
     ruleset: '5.1',
     level: 11,
     classes: [{ classId: FIGHTER, level: 11 }],
-    species: 'srd-5.1:hill_dwarf',
-    background: 'srd-5.1:soldier',
+    species: 'srd-5.2.1:hill_dwarf',
+    background: 'srd-5.2.1:soldier',
     abilities: { str: 15, dex: 12, con: 14, int: 10, wis: 13, cha: 8 },
     picks: {
       'fighter.l1.skills': ['perception', 'survival'],
@@ -39,9 +39,9 @@ function battleMaster11() {
       'battlemaster.l10.maneuvers': ['sweeping_attack', 'parry'],
     },
     items: [
-      { uid: 'i_armour', itemId: 'srd-5.1:chain_mail', qty: 1 },
-      { uid: 'i_shield', itemId: 'srd-5.1:shield', qty: 1 },
-      { uid: 'i_sword', itemId: 'srd-5.1:greatsword', qty: 1 },
+      { uid: 'i_armour', itemId: 'srd-5.2.1:chain_mail', qty: 1 },
+      { uid: 'i_shield', itemId: 'srd-5.2.1:shield', qty: 1 },
+      { uid: 'i_sword', itemId: 'srd-5.2.1:greatsword', qty: 1 },
     ],
     equipped: { torso: 'i_armour', off_hand: 'i_shield', main_hand: 'i_sword' },
     coins: { cp: 0, sp: 0, ep: 0, gp: 15, pp: 0 },
@@ -135,8 +135,8 @@ test('walking a fighter 1 to 20 answering every pending node never desyncs', () 
     ruleset: '5.1',
     level: 1,
     classes: [{ classId: FIGHTER, level: 1 }],
-    species: 'srd-5.1:hill_dwarf',
-    background: 'srd-5.1:soldier',
+    species: 'srd-5.2.1:hill_dwarf',
+    background: 'srd-5.2.1:soldier',
     abilities: { str: 15, dex: 12, con: 14, int: 10, wis: 13, cha: 8 },
     picks: {},
     items: [],
@@ -179,7 +179,7 @@ test('picks survive a JSON round trip unchanged', () => {
 
 test('a missing character does not throw; the sheet reports warnings', () => {
   const c = battleMaster11()
-  c.species = 'srd-5.1:not_a_thing'
+  c.species = 'srd-5.2.1:not_a_thing'
   const sheet = derive(c, content)
   assert.match(sheet.warnings.join('\n'), /not installed/)
 })

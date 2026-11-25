@@ -17,7 +17,7 @@ import { allNodes, applyPick, optionStates, pendingNodes, picksOf } from '../eng
 import { setLevelOnClass, setOrigin } from '../app/screens/leveling.js'
 
 const content = loadContent(join(import.meta.dirname, '..', 'packs'))
-const PACK = 'srd-5.1'
+const PACK = 'srd-5.2.1'
 
 function make(classId, level, abilities = {}) {
   return fillChoices(blankCharacter(content, {

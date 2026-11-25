@@ -1,6 +1,0 @@
-- id: acolyte_languages
-  kind: list
-  name: Languages
-  source: srd-5.1
-  license: CC-BY-4.0
-  items: [celestial, draconic, deep_speech, infernal, primordial, sylvan, undercommon]

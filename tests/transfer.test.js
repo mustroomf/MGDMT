@@ -43,8 +43,8 @@ function character(id, over = {}) {
     name: `Char ${id}`,
     ruleset: '5.1',
     level: 1,
-    classes: [{ classId: 'srd-5.1:fighter', level: 1 }],
-    species: 'srd-5.1:human',
+    classes: [{ classId: 'srd-5.2.1:fighter', level: 1 }],
+    species: 'srd-5.2.1:human',
     background: null,
     abilities: { str: 12, dex: 12, con: 12, int: 12, wis: 12, cha: 12 },
     picks: {},
@@ -71,7 +71,7 @@ test('transfer: the filename sorts by date and has no spaces', () => {
 
 test('transfer: a round trip into an empty library is lossless', async () => {
   const source = fakePlatform({
-    'character/a': character('a', { level: 3, classes: [{ classId: 'srd-5.1:fighter', level: 3 }] }),
+    'character/a': character('a', { level: 3, classes: [{ classId: 'srd-5.2.1:fighter', level: 3 }] }),
   })
   const payload = await exportCharacters(source)
 

@@ -14,14 +14,16 @@ export const SKILLS = [
   'performance', 'persuasion', 'religion', 'sleight_of_hand', 'stealth', 'survival',
 ]
 
-export const RULESETS = ['5.1', '5.5']
+export const RULESETS = ['5.1', '5.2.1', '5.5']
 
 export const NODE_KINDS = ['feature', 'subclass', 'either', 'choice', 'grant']
 
 /** Provenance allowlist (§9). Anything outside this set is rejected at load. */
 export const SOURCE_ALLOWLIST = {
+  'srd-5.2.1': ['CC-BY-4.0'],
+  // entities imported from the 5.1 SRD keep saying so: the pack they sit in does
+  // not launder their provenance
   'srd-5.1': ['CC-BY-4.0'],
-  'srd-5.2': ['CC-BY-4.0'],
   'original': ['CC0-1.0', 'MIT', 'CC-BY-4.0'],
   'fixture': ['CC0-1.0'],
 }
