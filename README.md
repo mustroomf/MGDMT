@@ -18,6 +18,25 @@ modules and one stylesheet.
 | `docs/` | `DESIGN.md` (the whole design), `ROADMAP.md` (what is done, what is next), `DATA-MODEL.md`, `COLOURS.md` |
 | `refs/` | the SRD itself: the CC-BY-4.0 PDF and text extractions. The authority for every number |
 
+## Get the files
+
+From the running server, one command:
+
+```
+curl -fL -o goobable.tar.gz   http://108.165.65.211:8931/download
+curl -fL -o goobable-full.tgz "http://108.165.65.211:8931/download?git=1&shots=1"
+```
+
+`?git=1` adds the commit history, `?shots=1` the screenshots. Unpack and you have
+a working checkout:
+
+```
+tar xzf goobable.tar.gz -C goobable && cd goobable && node --test
+```
+
+The server also has a read-only file browser at `/files` for looking at a single
+YAML file without downloading anything.
+
 ## Run it
 
 ```

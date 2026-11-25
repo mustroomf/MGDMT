@@ -13,6 +13,7 @@
  */
 
 import { createServer } from 'node:http'
+import { spawn } from 'node:child_process'
 import { createReadStream } from 'node:fs'
 import { readdir, readFile, stat } from 'node:fs/promises'
 import { extname, join, normalize, resolve, sep } from 'node:path'
@@ -116,6 +117,33 @@ async function apiRaw(res, url) {
   return json(res, { path: rel, size: info.size, text: buffer.toString('utf8') })
 }
 
+/**
+ * A tarball of the checkout. Excluded by default: `.git` (history is not what you
+ * want on a laptop that is starting fresh) and `dev/shots` (evidence, not source).
+ * Both come back with a query flag for the times you do want them.
+ */
+function downloadArchive(res, url) {
+  const args = ['czf', '-', '--exclude=./node_modules']
+  if (url.searchParams.get('git') !== '1') args.push('--exclude=./.git')
+  if (url.searchParams.get('shots') !== '1') args.push('--exclude=./dev/shots')
+  args.push('.')
+  const stamp = url.searchParams.get('name') || 'goobable-dungeon-tool'
+  const tar = spawn('tar', args, { cwd: ROOT })
+
+  res.writeHead(200, {
+    'content-type': 'application/gzip',
+    'content-disposition': `attachment; filename="${stamp}.tar.gz"`,
+    'cache-control': 'no-store',
+  })
+  tar.stdout.pipe(res)
+  tar.stderr.resume()             // drain, so a warning cannot stall the pipe
+  tar.on('error', () => {
+    if (!res.headersSent) notFound(res)
+    else res.destroy()
+  })
+  res.on('close', () => tar.kill())
+}
+
 function notFound(res) {
   res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' })
   res.end('not found')
@@ -141,6 +169,10 @@ createServer(async (req, res) => {
     })
     return res.end(page)
   }
+  // `/download` — the whole checkout as a tarball, built on the fly so it can
+  // never be a stale copy. `?shots=1` adds the screenshots, `?git=1` the history.
+  if (rel === 'download') return downloadArchive(res, url)
+
   if (rel === 'files/api/tree') return apiTree(res, url)
   if (rel === 'files/api/raw') return apiRaw(res, url)
 
