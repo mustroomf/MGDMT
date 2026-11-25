@@ -1,0 +1,37 @@
+Goobable Dungeon Tool
+=====================
+
+Double-click  Goobable.exe  in this folder. That is the whole install.
+
+Everything the app shows is in this folder, as plain files:
+  index.html  app/  engine/  app.css   the tool itself
+  packs/                                the SRD content, as YAML
+  assets/                               icons and paper textures
+  BUILD.txt                             which build this is (ask for this if you
+                                        report a bug; it is also in the window)
+
+UPDATING
+  Open this folder, run:   git pull
+  Then press F5 in the window. The next page you load is the new one.
+  Your characters are not in this folder and a pull does not touch them.
+
+EDITING THE CONTENT
+  packs/srd-5.2.1/content/*.yaml is text. Open it in Notepad, change a number,
+  save, press F5. If a file is broken the window shows one line naming the file
+  and roughly where; fix that line, or run:   git checkout -- packs/
+
+  These edits are yours, on your copy. `git pull` may ask you to merge a file
+  that changed on both sides — for a home rule that is usually worth keeping, so
+  take a copy of the file before you pull.
+
+YOUR CHARACTERS
+  Characters live in the app's own store on this machine (not in this folder,
+  not on a server). Nothing is uploaded anywhere.
+  Characters screen -> Export all, to save every character into one file.
+  Keep that file. Re-importing it restores them, and importing never overwrites
+  what is already there.
+
+IF THE WINDOW IS BLANK
+  Press F5 once. If it stays blank, open a terminal in this folder and run
+  Goobable.exe from there to see anything it says. Send that, plus the build
+  line, and the last thing you changed.

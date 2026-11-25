@@ -1,0 +1,85 @@
+#!/usr/bin/env node
+/**
+ * Build the folder that gets handed to someone else.
+ *
+ *   node desktop/stage.mjs              -> desktop/dist
+ *   node desktop/stage.mjs <out-dir>    -> somewhere else
+ *
+ * The desktop exe is a window plus a file server: it answers every request by
+ * reading a file from its own directory. So this is not a bundle step, it is a
+ * copy — the app has no build step, and the whole point of shipping loose files
+ * is that the recipient can open `packs/srd-5.2.1/content/feats.yaml` in Notepad
+ * and press F5.
+ *
+ * What travels is fixed by SHIPPED and nothing else. `dev/`, `tests/`, `docs/`,
+ * `src-tauri/` and `.git` stay home: none of them are read at runtime.
+ */
+
+import { cp, mkdir, readdir, rm, stat } from 'node:fs/promises'
+import { join, relative, resolve, sep } from 'node:path'
+
+const ROOT = resolve(import.meta.dirname, '..')
+
+/** The only things that are read while the app runs, in serving order. */
+export const SHIPPED = ['index.html', 'app.css', 'BUILD.txt', 'app', 'engine', 'packs', 'assets']
+
+/** README.txt is not in the tree; it is the note written for the recipient. */
+const README_SOURCE = join(ROOT, 'desktop', 'README-dist.txt')
+
+/** Every file under `dir`, as POSIX paths relative to `dir`, with sizes. */
+async function walk(dir, prefix = '', out = []) {
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name
+    const full = join(dir, entry.name)
+    if (entry.isDirectory()) {
+      await walk(full, rel, out)
+    } else if (entry.isFile()) {
+      out.push({ path: rel, bytes: (await stat(full)).size })
+    }
+  }
+  return out
+}
+
+/**
+ * Copy the shippable entries into `out`, replacing whatever was there.
+ *
+ * `out` is wiped first on purpose: a stale file left from a previous stage would
+ * be served by the exe, and a stale `app/screens/leveling.js` is exactly the
+ * "the update did nothing" report this has to be able to avoid.
+ */
+export async function stage({ root = ROOT, out = join(ROOT, 'desktop', 'dist') } = {}) {
+  const dest = resolve(out)
+  const base = resolve(root)
+
+  if (dest === base) throw new Error(`refusing to stage over the project root: ${dest}`)
+  for (const entry of SHIPPED) {
+    const inside = resolve(base, entry)
+    if (dest === inside || dest.startsWith(`${inside}${sep}`)) {
+      throw new Error(`refusing to stage inside the shipped tree: ${dest}`)
+    }
+  }
+
+  await rm(dest, { recursive: true, force: true })
+  await mkdir(dest, { recursive: true })
+
+  for (const entry of SHIPPED) {
+    await cp(join(base, entry), join(dest, entry), { recursive: true })
+  }
+  await cp(README_SOURCE, join(dest, 'README.txt'))
+
+  const staged = await walk(dest)
+  return {
+    out: dest,
+    files: staged.map((file) => file.path),
+    bytes: staged.reduce((sum, file) => sum + file.bytes, 0),
+  }
+}
+
+// Run as a script: stage, then say what landed where.
+if (process.argv[1] && resolve(process.argv[1]) === resolve(import.meta.filename)) {
+  const out = process.argv[2]
+  const { files, bytes } = await stage(out ? { out } : {})
+  const mb = (bytes / 1024 / 1024).toFixed(2)
+  console.log(`staged ${files.length} files, ${mb} MB -> ${relative(ROOT, resolve(out ?? join(ROOT, 'desktop', 'dist')))}`)
+  console.log('put Goobable.exe in that folder, hand the folder over, done.')
+}

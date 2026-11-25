@@ -15,3 +15,6 @@ node_modules/
 # screenshots are evidence for a build, not source: keep the newest set out of
 # version control and let the docs name them
 dev/shots/*.png
+
+# the staged desktop folder: produced by `node desktop/stage.mjs`
+desktop/dist/
