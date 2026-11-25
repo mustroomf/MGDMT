@@ -34,9 +34,17 @@ const rename = (id, pack) =>
 
 /**
  * Rewrite pack-namespaced ids to the current pack. Bare ids — every pick value
- * (`champion`), every prepared spell — are not namespaced and pass through
- * untouched. Pure: the same document in, an equal document out when nothing is
- * stale.
+ * (`champion`) — are not namespaced and pass through untouched.
+ *
+ * `doc.prepared` is deliberately left alone, spelling and all. The old flat
+ * array still says `srd-5.1:fire_bolt`, and that spelling is the only evidence a
+ * document carries that the list predates b53 — the spellbook reads it to decide
+ * whether the list is a snapshot of a replaced decision or today's loadout
+ * (`isPreRenameSnapshot` in `engine/magic.js`). Renaming here would erase the
+ * evidence and hand the player back their stale list. The ids still resolve:
+ * `content.get` forgives the old pack.
+ *
+ * Pure: the same document in, an equal document out when nothing is stale.
  */
 export function migrateCharacter(doc, { pack = CURRENT_PACK } = {}) {
   if (!doc || typeof doc !== 'object') return doc

@@ -7,6 +7,7 @@
  */
 
 import { allNodes, expandAlways, grantedSpellIds, levelFor, picksOf } from './choices.js'
+import { LEGACY_PACK } from './migrate.js'
 import { maxAtLevel } from './derive.js'
 
 const byLevel = (a, b) => (a.level ?? 0) - (b.level ?? 0)
@@ -223,9 +224,17 @@ function defaultPrepared(doc, content, caster, known, arcana) {
 }
 
 /**
+ * Whether a flat array was written before the pack rename — the only evidence of
+ * age a document carries for this field. `migrateCharacter` deliberately leaves
+ * those spellings alone (see `engine/migrate.js`), so the evidence survives.
+ */
+const isPreRenameSnapshot = (ids) =>
+  ids.some((id) => typeof id === 'string' && id.startsWith(`${LEGACY_PACK}:`))
+
+/**
  * `doc.prepared` as a map of class → spell ids, or null when the player has
- * never chosen. A legacy flat array is attributed spell by spell, so an old save
- * opens with its list intact and the classes it actually belongs to.
+ * never chosen. A flat array is attributed spell by spell, so an old save opens
+ * with its list intact and the classes it actually belongs to.
  */
 export function preparedByClass(doc, content) {
   const casters = castingClasses(doc, content)
@@ -239,6 +248,24 @@ export function preparedByClass(doc, content) {
       const classId = classForSpell(doc, content, spell)
       if (!classId || !map[classId] || map[classId].includes(spell.$id)) continue
       map[classId].push(spell.$id)
+    }
+    // Provenance decides, not shape. An array still spelled `srd-5.1:` was
+    // written before b53, by a spellbook screen that predates the leveling list
+    // — so it is a snapshot, and where the picks supply a list it is a snapshot
+    // of a decision the player has since replaced. A real character had sixteen
+    // spells in such an array and eighteen different ones in its picks, and the
+    // spellbook showed the sixteen.
+    //
+    // An array spelled `srd-5.2.1:` was written by a build that already had
+    // picks, and means what it says: *today's* loadout, often narrower than what
+    // the character knows ("the book is what you know, the loadout is what you
+    // prepared"). That one is honoured.
+    if (isPreRenameSnapshot(raw)) {
+      const arcana = arcanumIds(doc, content)
+      const known = knownSpells(doc, content)
+      const picksSupply = casters.some((caster) =>
+        defaultPrepared(doc, content, caster, known, arcana).length > 0)
+      if (picksSupply) return null
     }
     return map
   }
