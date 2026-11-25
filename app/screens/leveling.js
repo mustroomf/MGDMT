@@ -372,43 +372,81 @@ function nodeRow(store, doc, sheet, node, unresolved, inspector) {
 function optionsBody(store, doc, sheet, node, limit, picks, inspector) {
   const states = optionStates(doc, node, store.content)
 
-  return h('div', { class: 'node__options' },
-    ...states.map((state) => {
-      const entity = store.content.optionEntity(state.id, node.$pack) ?? store.content.get(state.id)
-      const chosen = picks.includes(state.id)
-      const blocked = !state.available && !chosen
-      return h('button', {
-        class: `opt${chosen ? ' opt--chosen' : ''}${blocked ? ' opt--blocked' : ''}`,
-        type: 'button',
-        'aria-selected': chosen ? 'true' : null,
-        disabled: blocked,
-        onMouseEnter: () => inspector.show(optionCard({
-          node, state, entity, sheet, chosen, blocked, store,
-        })),
-        onClick: () => {
-          if (chosen) {
-            return commit(store, applyPick(doc, node.id, picks.filter((p) => p !== state.id), store.content))
-          }
-          if (picks.length >= limit) {
-            store.overlay.open({
-              title: `${nodeLabel(node)} ${limit}/${limit} already chosen`,
-              body: `Unselect the current ${limit === 1 ? 'one' : 'selection'} to change it.`,
-            })
-            return
-          }
-          return commit(store, applyPick(doc, node.id, [...picks, state.id], store.content))
-        },
+  const option = (state) => {
+    const entity = store.content.optionEntity(state.id, node.$pack) ?? store.content.get(state.id)
+    const chosen = picks.includes(state.id)
+    const blocked = !state.available && !chosen
+    return h('button', {
+      class: `opt${chosen ? ' opt--chosen' : ''}${blocked ? ' opt--blocked' : ''}`,
+      type: 'button',
+      'aria-selected': chosen ? 'true' : null,
+      disabled: blocked,
+      onMouseEnter: () => inspector.show(optionCard({
+        node, state, entity, sheet, chosen, blocked, store,
+      })),
+      onClick: () => {
+        if (chosen) {
+          return commit(store, applyPick(doc, node.id, picks.filter((p) => p !== state.id), store.content))
+        }
+        if (picks.length >= limit) {
+          store.overlay.open({
+            title: `${nodeLabel(node)} ${limit}/${limit} already chosen`,
+            body: `Unselect the current ${limit === 1 ? 'one' : 'selection'} to change it.`,
+          })
+          return
+        }
+        return commit(store, applyPick(doc, node.id, [...picks, state.id], store.content))
       },
-        h('span', { class: 'opt__glyph' }, chosen ? '●' : '○'),
-        optionIcon(entity) ? h('span', { class: 'opt__icon' }, icon(optionIcon(entity))) : null,
-        h('span', { class: 'opt__name' }, entity?.name ?? optionLabel(store.content, state.id, node.$pack, node)),
-        blocked ? h('span', { class: 'opt__meta' }, state.reason === 'level' ? `level ${state.needs}+` : 'taken') : null,
-      )
-    }),
-  )
+    },
+      h('span', { class: 'opt__glyph' }, chosen ? '●' : '○'),
+      optionIcon(entity) ? h('span', { class: 'opt__icon' }, icon(optionIcon(entity))) : null,
+      h('span', { class: 'opt__name' }, entity?.name ?? optionLabel(store.content, state.id, node.$pack, node)),
+      blocked ? h('span', { class: 'opt__meta' }, state.reason === 'level' ? `level ${state.needs}+` : 'taken') : null,
+    )
+  }
+
+  return h('div', { class: 'node__options' }, ...bySpellLevel(node, states, store).map((row) =>
+    row.heading
+      ? h('div', { class: 'node__level' }, row.heading)
+      : option(row.state)))
 }
 
+/**
+ * A spell list reads by level, not as one long alphabet: "Level 1 … / Level 2 …".
+ * Nothing is decided here — the rows are the same `optionStates` — the list just
+ * gets the heading a printed spell chapter would have. A node whose options are
+ * not spells comes back untouched, so every other choice costs nothing.
+ */
+function bySpellLevel(node, states, store) {
+  const entries = states.map((state) => {
+    const entity = store.content.optionEntity(state.id, node.$pack) ?? store.content.get(state.id)
+    return {
+      state,
+      entity,
+      level: entity?.kind === 'spell' ? entity.level : null,
+      name: entity?.name ?? state.id,
+    }
+  })
 
+  // A spell list is ordered by level, then by name — the order the book prints.
+  // Without the sort the headings would interleave, because the catalogue is
+  // alphabetical and a level 2 spell can sit between two level 1 spells.
+  const spells = entries.every((entry) => entry.level != null)
+  if (spells) {
+    entries.sort((a, b) => (a.level - b.level) || a.name.localeCompare(b.name))
+  }
+
+  const rows = []
+  let current = null
+  for (const entry of entries) {
+    if (spells && entry.level !== current) {
+      current = entry.level
+      rows.push({ heading: current === 0 ? 'Cantrips' : `Level ${current}` })
+    }
+    rows.push({ state: entry.state })
+  }
+  return rows
+}
 
 function effectSentence(effects) {
   const parts = []

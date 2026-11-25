@@ -514,3 +514,42 @@ test('screens: a spell past its class cap is marked, and the header counts it', 
   const chips = root.findAll((el) => el.has('slot__chip--over'))
   assert.equal(chips.length, 1, 'exactly the fifth chip is flagged')
 })
+
+test('spell choices are grouped under their level, not listed as one alphabet', () => {
+  // The wizard's second-level spellbook pool spans levels 1–2, which is exactly
+  // where a flat list is hardest to read. The headings are labels; the rows and
+  // their rules are untouched.
+  const doc = fillChoices(blankCharacter(content, {
+    name: 'Wiz', classes: [{ classId: 'srd-5.1:wizard', level: 5 }],
+    speciesId: 'srd-5.1:human', backgroundId: 'srd-5.1:acolyte',
+    abilities: { str: 8, dex: 14, con: 14, int: 16, wis: 12, cha: 10 },
+  }), content)
+  const store = makeStore()
+  store.ui.openNode = 'wizard.l4.spellbook'
+  const root = rootOf(renderLeveling(store, doc, derive(doc, content), inspector))
+
+  // Read the first option list: other nodes may be open on the same screen.
+  const list = root.findAll((el) => el.has('node__options'))[0]
+  const headings = list.findAll((el) => el.has('node__level')).map((el) => el.textContent)
+  assert.deepEqual(headings, ['Level 1', 'Level 2'], 'one heading per level, ascending')
+
+  // every spell row still sits under the heading of its own level
+  const rows = list.findAll((el) => el.has('opt'))
+  const names = rows.map((el) => el.textContent)
+  assert.ok(names.some((text) => /Magic Missile/.test(text)), `level 1 spells are listed: ${names.slice(0, 3).join(', ')}`)
+  assert.ok(names.some((text) => /Misty Step|Scorching Ray|Web/.test(text)), 'and so are level 2 spells')
+})
+
+test('a cantrip pool is headed Cantrips, not Level 0', () => {
+  const doc = fillChoices(blankCharacter(content, {
+    name: 'Wiz2', classes: [{ classId: 'srd-5.1:wizard', level: 1 }],
+    speciesId: 'srd-5.1:human', backgroundId: 'srd-5.1:acolyte',
+    abilities: { str: 8, dex: 14, con: 14, int: 16, wis: 12, cha: 10 },
+  }), content)
+  const store = makeStore()
+  store.ui.openNode = 'wizard.l1.cantrips'
+  const root = rootOf(renderLeveling(store, doc, derive(doc, content), inspector))
+  const list = root.findAll((el) => el.has('node__options'))[0]
+  const headings = list.findAll((el) => el.has('node__level')).map((el) => el.textContent)
+  assert.deepEqual(headings, ['Cantrips'])
+})

@@ -1,3 +1,3 @@
-goobable build: b50
+goobable build: b51
 date: 2026-11-26
-changes: the library can be moved — "Export all" on the Characters screen writes every character into one JSON file, "Import" reads it back, validating each character against the schema and reporting what landed; an id that already exists here is imported under a fresh id, so importing can never overwrite the copy you were looking at, and one broken character does not cost you the others
+changes: a spell choice now reads by level — the option list is sorted level by level then by name, with a small heading ("Level 1", "Level 2", "Cantrips") before each group, so a sorcerer's two-spell pick is a short chapter instead of one alphabetical run; nothing about the rules changed, the same options are offered and the same `count` applies

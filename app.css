@@ -1131,6 +1131,17 @@ select.field { appearance: none; cursor: pointer; padding-right: 26px; backgroun
 }
 .node__chevron { font-size: 9px; color: var(--ink-faint); }
 
+/* A spell list is read by level; the heading is a piece of the list, not a box
+   around it — same rule as every other label in the tool. */
+.node__level {
+  margin: 7px 0 2px;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.node__level:first-child { margin-top: 2px; }
+
 .node__options {
   display: grid;
   gap: 2px;
