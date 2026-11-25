@@ -1158,6 +1158,14 @@ select.field { appearance: none; cursor: pointer; padding-right: 26px; backgroun
 }
 .node__level:first-child { margin-top: 2px; }
 
+/* A list that still has room says so on the list: a spell chapter is longer than
+   the window, and a folded branch puts a second list beside the first, so the
+   cue cannot live only on the row that owns it. What is left to answer carries
+   the unresolved colour; what has been answered stays ink, which is how a long
+   yellow list still shows where the answers are. */
+.node__options--pending .node__level { color: var(--accent); }
+.node__options--pending .opt:not(.opt--chosen) { color: var(--accent); }
+
 .node__options {
   display: grid;
   gap: 2px;
@@ -1165,9 +1173,12 @@ select.field { appearance: none; cursor: pointer; padding-right: 26px; backgroun
   border-left: 1px solid var(--line);
   margin-left: 7px;
 }
+/* Flex, not a fixed three-column grid: an option sometimes carries an icon
+   (every spell does) and sometimes does not (feats, abilities, skills), and the
+   name has to take the room either way. A grid put the icon in the stretchy
+   column, so spell names jumped to the right edge. */
 .opt {
-  display: grid;
-  grid-template-columns: 14px minmax(0, 1fr) auto;
+  display: flex;
   align-items: center;
   gap: 8px;
   padding: 3px 6px;
@@ -1183,8 +1194,10 @@ select.field { appearance: none; cursor: pointer; padding-right: 26px; backgroun
 .opt:hover:not(:disabled) { border-color: var(--line); background: var(--panel); color: var(--ink); }
 .opt--chosen { color: var(--ink); border-color: var(--line); background: var(--sunk); }
 .opt--blocked { opacity: 0.42; cursor: default; }
-.opt__glyph { font-size: 9px; text-align: center; }
-.opt__meta { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
+.opt__glyph { flex: 0 0 14px; font-size: 9px; text-align: center; }
+.opt__icon { flex: 0 0 14px; display: grid; place-items: center; }
+.opt__name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.opt__meta { flex: 0 0 auto; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
 
 /* origin */
 .origin { display: grid; gap: 4px; }

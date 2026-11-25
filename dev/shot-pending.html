@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pending lists — Goobable dev</title>
+<style>
+  html, body { margin: 0; background: #1b1b1b; color: #aaa; font: 13px/1.5 ui-monospace, monospace; }
+  header { padding: 8px 14px; display: flex; gap: 18px; align-items: baseline; }
+  header b { color: #e6e6e6; font-weight: 600; }
+  header a { color: #9fc6ff; text-decoration: none; }
+  iframe { width: 1440px; height: 1180px; border: 0; display: block; }
+  #note { color: #d9a640; }
+</style>
+</head>
+<body>
+
+<!--
+  Development harness. Builds a level-4 Sorcerer in the page (the app's own
+  modules, no fixture on disk) and leaves three lists unfinished at once:
+
+    · Prepared at level 1 — emptied, so all 19 spells show by level
+    · Cantrips            — two of four
+    · Ability Score Improvement answered "feat", the feat itself not
+
+  Used to look at the pending mark on the lists themselves: the long spell
+  chapter, and two marked lists on screen together.
+-->
+
+<header>
+  <b>seed: sorcerer, three open lists</b>
+  <span id="note">loading…</span>
+  <a href="/dev/shot-asi.html">ASI fold</a>
+  <a href="/dev/seed.html">legacy save</a>
+  <a href="/" target="_top">app root</a>
+</header>
+
+<iframe id="app" title="app"></iframe>
+
+<script type="module">
+const note = document.getElementById('note')
+const frame = document.getElementById('app')
+try {
+  const { loadContent } = await import('/app/content-loader.js')
+  const { blankCharacter, fillChoices } = await import('/app/create.js')
+  const { applyPick } = await import('/engine/choices.js')
+
+  const content = await loadContent('/packs')
+  const P = 'srd-5.2.1'
+  let doc = fillChoices(blankCharacter(content, {
+    name: 'Nyx',
+    classes: [{ classId: `${P}:sorcerer`, level: 4 }],
+    speciesId: `${P}:human`,
+    backgroundId: `${P}:soldier`,
+    abilities: { str: 8, dex: 14, con: 14, int: 10, wis: 10, cha: 16 },
+  }), content)
+
+  doc.id = 'c-pending'
+  doc = applyPick(doc, 'sorcerer.l1.prepared', [], content)
+  doc = applyPick(doc, 'sorcerer.l1.cantrips', ['acid_splash', 'chill_touch'], content)
+  doc = applyPick(doc, 'sorcerer.l4.asi', ['feat'], content)
+
+  localStorage.clear()
+  localStorage.setItem('goobable/v1/meta', JSON.stringify({ version: 4, at: new Date().toISOString() }))
+  localStorage.setItem(`goobable/v1/character/${doc.id}`, JSON.stringify(doc))
+
+  frame.addEventListener('load', () => {
+    // One row open, so the long list is on screen next to the folded feat list.
+    const tick = setInterval(() => {
+      const rows = frame.contentDocument?.querySelectorAll('.node') ?? []
+      const row = [...rows].find((el) => el.textContent.includes('Prepared at level 1'))
+      if (!row) return
+      clearInterval(tick)
+      row.click()
+      note.textContent = 'sorcerer 4 · 0/2 prepared, 2/4 cantrips, feat unanswered'
+      // `?scroll=1500` lands the shot further down the list without a mouse.
+      const at = Number(new URLSearchParams(location.search).get('scroll') ?? 0)
+      if (at) setTimeout(() => {
+        const view = frame.contentDocument
+        const scroller = [...view.querySelectorAll('*')]
+          .find((el) => el.scrollHeight > el.clientHeight + 40)
+        if (scroller) scroller.scrollTop = at
+      }, 400)
+    }, 150)
+  }, { once: true })
+
+  frame.src = `/v59/#/c/${doc.id}/leveling`
+  note.textContent = 'building…'
+} catch (error) {
+  note.textContent = `could not seed: ${error.message}`
+}
+</script>
+</body>
+</html>

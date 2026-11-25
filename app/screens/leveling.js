@@ -460,10 +460,15 @@ function optionsBody(store, doc, sheet, node, limit, picks, inspector) {
     )
   }
 
-  return h('div', { class: 'node__options' }, ...bySpellLevel(node, states, store).map((row) =>
-    row.heading
-      ? h('div', { class: 'node__level' }, row.heading)
-      : option(row.state)))
+  // The list says it is open work, on the list. A spell chapter runs past the
+  // window, and a folded branch can put a second list beside this one, so the
+  // cue cannot live only on the row that owns it.
+  const open = picks.length < limit
+  return h('div', { class: `node__options${open ? ' node__options--pending' : ''}` },
+    ...bySpellLevel(node, states, store).map((row) =>
+      row.heading
+        ? h('div', { class: 'node__level' }, row.heading)
+        : option(row.state)))
 }
 
 /**
