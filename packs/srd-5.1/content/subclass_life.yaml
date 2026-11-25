@@ -4,6 +4,13 @@ of: cleric
 name: Life Domain
 source: srd-5.1
 license: CC-BY-4.0
+# SRD 5.2.1, Life Domain Spells: "you thereafter always have the listed spells
+# prepared" — granted at Cleric level 3, 5, 7 and 9, beside the prepared cap.
+alwaysPrepared:
+  3: [aid, bless, cure_wounds, lesser_restoration]
+  5: [mass_healing_word, revivify]
+  7: [aura_of_life, death_ward]
+  9: [greater_restoration, mass_cure_wounds]
 levels:
   - level: 3
     nodes:

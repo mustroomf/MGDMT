@@ -4,6 +4,12 @@ of: sorcerer
 name: Draconic Sorcery
 source: srd-5.1
 license: CC-BY-4.0
+# SRD 5.2.1, Draconic Spells — always prepared from Sorcerer level 3.
+alwaysPrepared:
+  3: [alter_self, chromatic_orb, command, dragons_breath]
+  5: [fear, fly]
+  7: [arcane_eye, charm_monster]
+  9: [legend_lore, summon_dragon]
 # Scales, not armour: 10 + Dex + Cha while unarmoured, which is the same shape as
 # the Monk's trait with a different ability.
 unarmoredDefense: { ability: cha, shield: false }

@@ -4,6 +4,13 @@ of: paladin
 name: Oath of Devotion
 source: srd-5.1
 license: CC-BY-4.0
+# SRD 5.2.1, Oath of Devotion Spells — always prepared from Paladin level 3.
+alwaysPrepared:
+  3: [protection_from_evil_and_good, shield_of_faith]
+  5: [aid, zone_of_truth]
+  9: [beacon_of_hope, dispel_magic]
+  13: [freedom_of_movement, guardian_of_faith]
+  17: [commune, flame_strike]
 levels:
   - level: 3
     nodes:

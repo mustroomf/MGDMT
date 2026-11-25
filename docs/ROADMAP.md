@@ -106,14 +106,20 @@ subclass file at a time, numbers read from `refs/srd.txt`:
 
 | subclass | printed table | SRD |
 |---|---|---|
-| `life` (Cleric) | Domain Spells from Cleric level 3 | `refs/srd.txt:2427` |
-| `land` (Druid) | Circle Spells, by land choice (four lists) | `refs/srd.txt:2788` |
-| `devotion` (Paladin) | Oath Spells from Paladin level 3 | `refs/srd.txt:3366` |
-| `draconic` (Sorcerer) | Draconic Spells from Sorcerer level 3 | `refs/srd.txt:4176` |
+| `life` (Cleric) | Domain Spells from Cleric level 3 | **done b52** |
+| `devotion` (Paladin) | Oath Spells from Paladin level 3 | **done b52** |
+| `draconic` (Sorcerer) | Draconic Spells from Sorcerer level 3 | **done b52** |
+| `land` (Druid) | Circle Spells, by land choice (four lists) | **blocked** — see below |
 
-`fiend` is done (b47) and is the template. The Druid's is the only one with a
-branch (the land chosen at level 3 decides the list), so it uses the same
-`either`-under-a-pick shape Magic Initiate uses.
+`fiend` (b47) was the template; the three above follow it exactly.
+
+**The Druid is blocked on a design question, not on content.** The SRD says
+"whenever you finish a Long Rest, choose one type of land", so the land is a
+*rest-time* choice, not a level-up one. The tool has no rest-time picker yet (the
+spellbook is read-only by rule, and the picker lives in level-up), so putting it
+there would be a lie. It needs either the notebook's rest step or a dedicated
+"change land" control on the sheet — decide which before writing the four tables
+(they are transcribed in `refs/srd.txt:2788`).
 
 ### N5 · Loose ends (small, each independent)
 
