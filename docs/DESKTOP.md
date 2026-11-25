@@ -57,6 +57,53 @@ The exe lands at `src-tauri\target\release\goobable.exe` (about 6–9 MB). It on
 runs correctly **when it sits inside the app folder** — that is the whole design.
 A copy anywhere else opens a window that says `not found: /index.html`.
 
+### If a crate download times out
+
+The first build pulls ~160 crates. Two of them are the big ones for Windows —
+`windows v0.62.x` (8.9 MB) and `webview2-com-sys` (5.5 MB) — and cargo gives up
+when a download moves under 10 bytes/s for 30 s:
+
+```
+warning: spurious network error (3 tries remaining): [28] Timeout was reached
+error: failed to download from `https://static.crates.io/crates/windows/0.62.2/download`
+```
+
+Nothing is wrong with the project; the fetch is just too slow for the default
+budget. Raise the budget and retry — everything already downloaded stays cached:
+
+```powershell
+$env:CARGO_HTTP_TIMEOUT = "600"        # seconds, instead of 30
+$env:CARGO_HTTP_LOW_SPEED_LIMIT = "1"  # bytes/s floor, instead of 10
+$env:CARGO_NET_RETRY = "10"
+cargo fetch                            # only downloads; retry this until it exits 0
+cargo build --release
+```
+
+On a slow link to crates.io, point cargo at a mirror once. In
+`%USERPROFILE%\.cargo\config.toml`:
+
+```toml
+[source.crates-io]
+replace-with = "rsproxy-sparse"
+
+[source.rsproxy-sparse]
+registry = "sparse+https://rsproxy.cn/index/"
+
+[net]
+retry = 10
+
+[http]
+timeout = 600
+low-speed-limit = 1
+```
+
+(`https://mirrors.tuna.tsinghua.edu.cn/crates.io-index/` with a `sparse+` prefix
+is the other common mirror.) The committed `Cargo.lock` still applies: a mirror
+serves the same crates, so the checksums match and nothing is silently swapped.
+
+Once `cargo fetch` has completed, `cargo build --release --offline` works, and a
+rebuild after a `git pull` needs no network at all.
+
 For an installer instead of a loose exe:
 
 ```powershell
