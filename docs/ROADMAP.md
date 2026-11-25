@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status: b56 · 2026-11-26** — 391 tests green, `dev/verify-features.mjs` 46/46.
+**Status: b57 · 2026-11-26** — 402 tests green, `dev/verify-features.mjs` 46/46.
 Design rationale for everything below lives in `docs/DESIGN.md`; shapes live in
 `docs/DATA-MODEL.md`. This file only decides **order** and **what "done" means**.
 
@@ -15,6 +15,7 @@ Design rationale for everything below lives in `docs/DESIGN.md`; shapes live in
 | 1b | **Creator & level-up** | 12 classes × 20 levels, 52 ASI nodes in three shapes (＋2/＋1＋1/feat), feat prerequisites, epic boons gated at 19, subclass choice, background/species/lineage, spare levels that render but buy nothing, origin-change pruning, per-class skill lists | `leveling`, `class-content`, `origin`, `multiplicity`, verify 37 |
 | 1c | **Spells** | 339 spells; `full/half/pact` progression; Multiclass Spellcaster table read from `rules.yaml`; pact as a second pool (`pactSpent`); prepared spells per class (`doc.prepared` map, legacy array migrated on read); `prepares: rest|level|book`; Mystic Arcanum beside the pact list; `character.pools` for homebrew action economy | `multiclass`, `pools`, `prepared-per-class`, `magic`, verify 25–29 |
 | 1d | **Items** | 39 printed weapons + armour/gear; `kind: prose` templates with `extends` so one edit fixes a family; property rule text **generated** from data (`weaponProperties`); mastery line that admits when it is not unlocked; `describeItem` prose → properties → mastery → numbers → weight | `items-prose`, `inventory-screen`, `mastery`, verify 38 |
+| 1e | **Desktop exe** | `desktop/stage.mjs` decides what travels (the app, and nothing else); `src-tauri/` is the window — a `goobable` URI scheme answered by reading the folder the exe sits in, `no-store` on every response, no IPC, no fs, no shell. The app grew the three things a chrome-less window needs: reload keys, a boot failure that names the file and line, and one download path that cannot cancel itself | `stage`, `shell-keys`, `failure`, `download`, `serve.rs` (9 rust tests), `docs/DESKTOP.md`'s checklist — the last two only on Windows |
 
 **Content at b43:** 339 spell · 53 item · 19 feat · 10 species · 4 background ·
 12 class · 14 subclass · 8 mastery · 11 prose template · 9 action · 1 rules

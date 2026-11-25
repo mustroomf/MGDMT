@@ -1,0 +1,152 @@
+# The desktop exe
+
+One window, one folder, no terminal. For the person who was given the tool and
+does not want a dev server.
+
+- **What ships:** a Windows `.exe` and the app folder beside it. The exe contains
+  no app code.
+- **What the exe does:** registers the URI scheme `goobable`, answers every
+  request under it by reading a file from the directory it sits in, and opens a
+  window on `goobable://localhost/index.html`. Inside the webview that origin is
+  `http://goobable.localhost`.
+- **Why that shape:** one origin means module scripts, `fetch` of the pack YAMLs
+  and `localStorage` behave exactly as they do at `/v59/` today, and the files
+  stay editable on disk.
+- **Design and decisions:** `docs/superpowers/specs/2026-11-26-desktop-exe-design.md`.
+
+There are **five Rust files** and they are all shell: `src-tauri/src/serve.rs`
+(the file server), `src-tauri/src/main.rs` (the scheme + the window),
+`Cargo.toml`, `build.rs`, `tauri.conf.json`, plus `capabilities/default.json`.
+
+## Two frozen strings
+
+Changing either one orphans every character the recipient has made, because
+`localStorage` is keyed by origin and lives in a directory named after the bundle
+identifier:
+
+| where | value | why it is frozen |
+|---|---|---|
+| `src-tauri/tauri.conf.json` → `identifier` | `com.mustroomf.goobable` | decides `%LOCALAPPDATA%\com.mustroomf.goobable\` — the webview store |
+| `src-tauri/tauri.conf.json` → window `url` scheme, and `main.rs`'s scheme string | `goobable` | becomes the origin `http://goobable.localhost` |
+
+## One-time toolchain (Windows)
+
+```powershell
+winget install --id Rustlang.Rustup
+winget install --id Microsoft.VisualStudio.2022.BuildTools --override "--quiet --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
+```
+
+Close and reopen the terminal afterwards so `cargo` is on `PATH`. WebView2 is
+already on Windows 10/11; nothing to install.
+
+## Build
+
+In order — the staging step comes **first**, because `tauri.conf.json` points
+`frontendDist` at `../desktop/dist` and the build refuses a missing directory:
+
+```powershell
+git pull
+node desktop/stage.mjs                     # refresh desktop\dist
+cd src-tauri
+cargo build --release
+copy target\release\goobable.exe ..\desktop\dist\Goobable.exe
+..\desktop\dist\Goobable.exe
+```
+
+The exe lands at `src-tauri\target\release\goobable.exe` (about 6–9 MB). It only
+runs correctly **when it sits inside the app folder** — that is the whole design.
+A copy anywhere else opens a window that says `not found: /index.html`.
+
+For an installer instead of a loose exe:
+
+```powershell
+cd src-tauri
+cargo tauri build nsis                      # if cargo-tauri is installed
+```
+
+…or just zip the folder:
+
+```powershell
+Compress-Archive -Path desktop\dist\* -DestinationPath Goobable-0.1.0-win64.zip
+```
+
+## What is verified here, and what is not
+
+`serve.rs` is pure and std-only, so it is verified on any machine with a Rust
+toolchain:
+
+```bash
+cd src-tauri && cargo test          # 9 tests
+```
+
+The nine tests are the review-focus list from the plan: a query string on a
+relative URL, a path with spaces or non-ASCII, a missing file, three shapes of
+`..`, a double-encoded escape, the MIME table, and a real file read.
+
+`tauri.conf.json` is validated against the published schema, so the window URL
+form (`goobable://localhost/index.html`), `minWidth`/`minHeight`, `devtools` and
+`bundle.targets` are the spellings tauri 2 actually reads:
+
+```bash
+curl -sS -o /tmp/tauri-schema.json https://schema.tauri.app/config/2
+python3 - <<'EOF'
+import json, jsonschema
+schema = json.load(open('/tmp/tauri-schema.json'))
+jsonschema.Draft7Validator(schema).validate(json.load(open('src-tauri/tauri.conf.json')))
+print('valid')
+EOF
+```
+
+**Not verified without Windows:** `main.rs` (it needs the tauri crate and a
+WebView2 build) and everything in the checklist below. Do not claim otherwise.
+
+The staged folder itself is checked by serving it as a plain static directory —
+if `stage.mjs` missed a file the app fails to boot, so this is the cheapest proof
+that what travels is complete:
+
+```bash
+node desktop/stage.mjs
+cd desktop/dist && python3 -m http.server 8932 --bind 127.0.0.1
+# open http://127.0.0.1:8932/ — Characters screen, the build stamp, the pack counts
+```
+
+## Pre-release checklist
+
+Each line is a step; none of them are optional, because each one is a way the
+recipient's first day goes wrong.
+
+1. The window opens, titled `Goobable Dungeon Tool`, on the Characters screen.
+2. The build stamp at the bottom of the Content block matches `BUILD.txt`.
+3. `Ctrl+Shift+I` → Network: the pack YAMLs and manifests are the only requests,
+   all `200`, all `http://goobable.localhost` — no CORS, no mixed content, no
+   module errors.
+4. Open a character: Leveling shows its nodes and the Spellbook shows spells.
+   (Proves `fetch` and the whole engine run under the scheme.)
+5. Edit one number in `packs/srd-5.2.1/content/feats.yaml`, press **F5** in the
+   window: the change appears. (Proves `Cache-Control: no-store`.)
+6. Characters → **Export all**: a file lands on disk. If it does not, the shell
+   refuses the download handoff → implement Task 4 of the plan
+   (`app/screens/transfer-overlay.js`, paste-the-JSON fallback).
+7. Close, reopen: the character is still there, and
+   `%LOCALAPPDATA%\com.mustroomf.goobable\` exists. (Proves the storage contract
+   — this is the line that only a **release** build can prove, because `tauri dev`
+   runs at `127.0.0.1:8931` and therefore has a *separate* library.)
+
+## Notes for whoever touches this next
+
+- **`tauri dev` is not the shipping path.** It loads `devUrl`
+  (`127.0.0.1:8931`), which is a different origin and a different storage
+  directory. The dev loop for the app itself stays `node dev/serve.mjs` + a
+  browser; the shell is verified by building a release and double-clicking it.
+- **No IPC, no fs plugin, no shell plugin.** The window answers HTTP and nothing
+  else, and `capabilities/default.json` grants it `core:default` only. A download
+  is handed to the OS by the webview itself.
+- **The window is declared in `tauri.conf.json`**, not built in `setup`. Creating
+  windows from Rust needs tauri's `unstable` feature; the config needs nothing.
+- **`beforeBuildCommand` is deliberately absent.** Tauri runs hooks in a
+  working directory that depends on how the project is laid out, and a wrong
+  `node desktop/stage.mjs` path fails the build in a way that reads as a broken
+  toolchain. The build order above is explicit instead.
+- **The staged folder is not the app.** It is a copy for the bundle step and for
+  handing over; the running exe always reads its own directory. Re-staging is
+  cheap (`node desktop/stage.mjs`), so do it rather than editing `desktop/dist`.

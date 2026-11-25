@@ -15,7 +15,9 @@ modules and one stylesheet.
 | `app/` | the browser: shell, screens, storage, the right-hand inspector |
 | `packs/srd-5.2.1/` | all content as YAML — 12 classes, 14 subclasses, 339 spells, 53 items, 19 feats … |
 | `tests/` | 351 tests, `node --test`, no test framework |
-| `docs/` | `DESIGN.md` (the whole design), `ROADMAP.md` (what is done, what is next), `DATA-MODEL.md`, `COLOURS.md` |
+| `docs/` | `DESIGN.md` (the whole design), `ROADMAP.md` (what is done, what is next), `DATA-MODEL.md`, `COLOURS.md`, `DESKTOP.md` (how the exe is built) |
+| `desktop/` | `stage.mjs` (build the folder that gets handed over) and `README-dist.txt` (the note that ships *inside* it) |
+| `src-tauri/` | the window: ~200 lines of Rust that serve the folder the exe sits in. No app code |
 | `refs/` | the SRD itself: the CC-BY-4.0 PDF and text extractions. The authority for every number |
 
 ## Get the files
@@ -47,6 +49,19 @@ In the browser: `localStorage`, key `goobable/v1/character/<id>` (+
 To move a library: **Characters → Export all** downloads one JSON file;
 **Import** on the other origin reads it back. Existing ids are imported beside the
 local copy under a fresh id, never on top of it.
+
+## Give it to someone (the exe)
+
+They get a folder and double-click `Goobable.exe`; the window is the app, and
+`packs/srd-5.2.1/content/*.yaml` is plain text they can edit and reload with F5.
+Nothing is embedded in the exe and no server is involved — the exe is a window
+plus a file server for the folder beside it.
+
+Building it is a Windows job and is written out in `docs/DESKTOP.md`. If you are
+the one *receiving* the folder, `README.txt` inside it is written for you:
+double-click, `git pull` then F5 to update, **Characters → Export all** for a
+backup, and if the window ever shows one line naming a file, that line is the
+file to fix.
 
 ## Run it
 
