@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The finished sheet — Goobable dev</title>
+<style>
+  html, body { margin: 0; background: #1b1b1b; color: #aaa;
+    font: 13px/1.5 ui-monospace, monospace; }
+  header { padding: 8px 14px; display: flex; gap: 18px; align-items: baseline; }
+  header b { color: #e6e6e6; font-weight: 600; }
+  header a { color: #9fc6ff; text-decoration: none; }
+  iframe { width: 1440px; height: 1220px; border: 0; display: block; }
+  #note { color: #d9a640; }
+</style>
+</head>
+<body>
+
+<!--
+  Development harness, not part of the app.
+
+  Seeds a level-17 Dwarf Cleric of the Life Domain so one screenshot carries
+  everything b63 added to the state column:
+
+    · Senses          Darkvision 120 ft (the range, not just the word)
+    · Defences        Resistance · Poison
+    · Movement        Walk 25 ft (the Dwarf's printed speed, not 30)
+    · Hit dice        17d8
+    · Initiative and passive Perception beside the name
+    · Saving throws   Wisdom and Charisma, dotted
+    · Concentrating   Bless, with the control that ends it
+    · Life Domain     Blessed Healer at 6, Supreme Healing at 17
+
+  The character is also over its carrying limit on purpose, so the inventory
+  screen's weight line has something to say with `?tab=inventory`.
+-->
+
+<header>
+  <b>sheet: dwarf cleric 17, life domain</b>
+  <span id="note">loading…</span>
+  <a href="/dev/shot-pending.html">pending lists</a>
+  <a href="/" target="_top">app root</a>
+</header>
+
+<iframe id="app" title="app"></iframe>
+
+<script type="module">
+const note = document.getElementById('note')
+const frame = document.getElementById('app')
+const tab = new URLSearchParams(location.search).get('tab') ?? 'leveling'
+
+try {
+  const { loadContent } = await import('/app/content-loader.js')
+  const { blankCharacter, fillChoices } = await import('/app/create.js')
+  const { setConcentration } = await import('/engine/vitals.js')
+
+  const content = await loadContent('/packs')
+  const P = 'srd-5.2.1'
+  let doc = fillChoices(blankCharacter(content, {
+    name: 'Vesna',
+    classes: [{ classId: `${P}:cleric`, level: 17 }],
+    speciesId: `${P}:dwarf`,
+    backgroundId: `${P}:acolyte`,
+    abilities: { str: 14, dex: 8, con: 14, int: 10, wis: 18, cha: 12 },
+    alignment: 'Neutral Good',
+  }), content)
+
+  // Holding a spell, so the concentration control has a name in it.
+  doc = setConcentration(doc, 'bless').doc
+  doc.hp = { current: 96, temp: 8 }
+
+  // Five suits of mail on a Strength-14 Dwarf: over the 210 lb limit, so the
+  // inventory screen's weight line is the interesting colour.
+  const bulk = Array.from({ length: 5 }, (_, i) => ({ uid: `bulk-${i}`, itemId: `${P}:chain_mail`, qty: 1 }))
+  doc.items = [...doc.items, ...bulk]
+
+  localStorage.clear()
+  localStorage.setItem('goobable/v1/meta', JSON.stringify({ version: 4, at: new Date().toISOString() }))
+  localStorage.setItem(`goobable/v1/character/${doc.id}`, JSON.stringify(doc))
+
+  frame.addEventListener('load', () => {
+    note.textContent = 'dwarf cleric 17 · life domain · holding Bless'
+  }, { once: true })
+
+  frame.src = `/v63/#/c/${doc.id}/${tab}`
+  note.textContent = 'building…'
+} catch (error) {
+  note.textContent = `could not seed: ${error.message}`
+}
+</script>
+</body>
+</html>

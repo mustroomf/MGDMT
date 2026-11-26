@@ -192,7 +192,8 @@ function vitalsBlock(store, doc, sheet) {
         ...DAMAGE_TYPES.map((type) => h('option', {
           value: type,
           selected: store.ui.damageType === type ? true : null,
-        }, titleCase(type)))),
+        }, titleCase(type))))),
+    h('div', { class: 'vitals__row' },
       h('button', {
         class: 'btn btn--quiet btn--tiny', type: 'button',
         onClick: () => apply(damage(doc, sheet, amount(), { type: store.ui.damageType || null })),

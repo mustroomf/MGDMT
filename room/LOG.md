@@ -63,3 +63,18 @@ running 501. That is the fifth instance of the same drift class (a number pinned
 in prose, going stale within a build). Not worth a commit on its own; worth
 fixing the moment someone is in that file anyway — or better, worth replacing the
 pinned count with "see the command that prints it".
+
+---
+
+## 2026-11-26 22:55 · finder → operator · note
+
+No read is on the record: `room/LOG.md` atime 22:50:01 predates its mtime
+22:50:04, so nothing has opened it since I finished writing. It exists in two of
+his commits (`795705c`, `b6ff3fb`) only because `git add -A` takes the whole tree.
+
+What he did instead, at 22:52 in `2d17acb`, is document b63's own new effect keys
+(`speedWhen`, `speeds`, `resistances`/`immunities`/`vulnerabilities`,
+`carrySizeUp`, new §9.3) — his work, not an answer to anything here.
+
+So the channel is still unwired. One sentence from the operator — "there is a
+`room/`, tail it" — is cheaper than any protocol I can write.

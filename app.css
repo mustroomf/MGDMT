@@ -961,6 +961,14 @@ a.chip { text-decoration: none; }
 }
 .field:focus-visible { outline: 2px solid var(--hi); outline-offset: -1px; }
 .field--num { width: 68px; text-align: center; font-variant-numeric: tabular-nums; }
+/* Number fields: the native spinner eats a third of a 46px box, so "139" was
+   rendering as "13" behind the arrows. The arrows are replaced by typing — which
+   is what everyone does with a number this size — and the box gets its width
+   back. */
+input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button { appearance: none; margin: 0; }
+
 select.field { appearance: none; cursor: pointer; padding-right: 26px; background-image: none; }
 
 .field-block { display: grid; gap: 5px; margin-bottom: 12px; }
@@ -1912,11 +1920,14 @@ select.field { appearance: none; cursor: pointer; padding-right: 26px; backgroun
 .vitals__row .btn:last-child { margin-left: 0; }
 /* The damage-type picker shares the row with the amount and the button. */
 .vitals__row select.field {
-  flex: 1 1 0;
+  flex: 1 1 auto;
   min-width: 0;
   padding: 5px 20px 6px 7px;
   font-size: 10.5px;
+  letter-spacing: 0.08em;
 }
+/* The amount is a number; the type gets whatever is left. */
+.vitals__row .hpblock__input--amount { flex: 0 0 52px; }
 .vitals__field {
   display: flex;
   align-items: baseline;
