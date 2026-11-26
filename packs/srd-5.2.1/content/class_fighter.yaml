@@ -7,6 +7,15 @@ hitDie: 10
 saves: [str, con]
 primaryAbility: [str, dex]
 
+# From the class table's own rows: Weapon Proficiencies, Tool
+# Proficiencies, Armor Training. A bare word is a category; a
+# `martial:<property>` entry means "martial weapons that have that
+# property" — a rogue's Finesse-or-Light sentence, unsplit.
+proficiencies:
+  weapons: [simple, martial]
+  armour: [light, medium, heavy, shield]
+
+
 # Derived from class level, never stored on the character (§3.4).
 # Highest threshold at or below the character's level in this class wins.
 attackCount: { 1: 1, 5: 2, 11: 3, 20: 4 }

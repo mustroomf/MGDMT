@@ -437,6 +437,13 @@ stored on the character:
   hitDie: 8
   primaryAbility: [wis]         # printed metadata
   saves: [wis, cha]
+  # Training, from the class table's Weapon/Tool/Armor-Proficiency rows. A bare
+  # word is a category; `martial:<property>` means "martial weapons that have
+  # that property". See §9.2.
+  proficiencies:
+    weapons: [simple, martial]
+    armour: [light, medium, shield]
+    tools: ["Herbalism Kit"]
   attackCount: { 1: 1, 5: 2 }   # extra attacks, by class level
   speedBonus: { 2: 10 }         # a class that moves faster
   unarmoredDefense: { ability: wis, shield: false }
@@ -784,6 +791,7 @@ effects:
   speed: 5
   hpPerLevel: 2
   skills: [stealth]
+  proficiencies: { weapons: [martial:light], armour: [light], tools: ["Thieves’ Tools"] }
   senses: { darkvision: 60, truesight: 30, darkvisionBonus: 30 }
   modifiers:
     - { scope: initiative, kind: flat, value: 5, label: Alert }
@@ -791,7 +799,7 @@ effects:
     - { scope: damage, kind: dice, dice: 1d6, label: Sneak Attack }
 ```
 
-Eight keys. **Any other key is a warning and does nothing**:
+Nine keys. **Any other key is a warning and does nothing**:
 `declares an effect key 'armorClass' this version does not understand`.
 
 | key | stacking |
@@ -802,6 +810,7 @@ Eight keys. **Any other key is a warning and does nothing**:
 | `speed` | adds |
 | `hpPerLevel` | adds |
 | `skills` | set union |
+| `proficiencies` | set union per kind — see §9.2 |
 | `senses.darkvision` / `senses.truesight` | **highest wins** — 120 feet replaces 60, it does not become 180 |
 | `senses.darkvisionBonus` | adds, for "increases your darkvision by 30 feet" |
 | `modifiers` | see below |
@@ -835,6 +844,46 @@ a roll the registry has no scope for, the honest answer is that the sheet will
 print the label and not the number.
 
 ---
+
+### 9.2 `proficiencies` — training, and what it changes
+
+Four kinds, and they answer two different questions:
+
+```yaml
+effects:
+  proficiencies:
+    weapons: [simple, martial:light, longsword]   # category | category:property | id
+    armour:  [light, medium, shield]              # light | medium | heavy | shield
+    tools:   ["Thieves’ Tools", "Herbalism Kit"]  # free prose, printed as written
+    languages: [common, dwarfish]                 # free prose
+```
+
+`weapons` entries are matched three ways, in this order:
+
+| entry | covers |
+|---|---|
+| `simple` / `martial` | every weapon whose `weaponClass` starts with it (`simple_melee`, `martial_ranged`, …) |
+| `martial:light`, `martial:finesse` | martial weapons **that have that property** — a Rogue's "Simple weapons and Martial weapons that have the Finesse or Light property" is two entries, one per property |
+| `longsword` | that weapon, by id |
+
+A class states its training at the top of its file; a species, feat, subclass or
+node states it here under `effects`. Both land in the same place, so a Dwarf that
+trains with a battleaxe and a Fighter that trains with all martial weapons need no
+special case.
+
+**Two consequences, both enforced:**
+
+- **An untrained weapon gets no proficiency bonus.** It is still equipped, still
+  rolls damage, and says `not proficient` in the action list.
+- **An untrained shield gives no AC**, and untrained body armour produces a
+  warning — *"Disadvantage on Strength and Dexterity D20 tests, and you cannot
+  cast spells"* (SRD 5.2.1, Armor Training). The disadvantage half is a warning
+  rather than a modifier because `disadvantage` is not in the roll vocabulary
+  yet; a silent half-rule would be worse than a loud one.
+
+Armour items need one field for this to work: `armorCategory: light|medium|heavy`.
+An armour item without it is never "untrained", which is the right default for
+homebrew gear.
 
 ## 10. Overriding, extending, and the one sharp edge
 

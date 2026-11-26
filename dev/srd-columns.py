@@ -16,8 +16,37 @@ import sys
 import fitz
 
 
+def first_lines(page):
+    """Each block's first line of text, `bbox -> top`, from the span baselines.
+
+    A block's own `y0` lies when the block has swallowed a table row: the row's
+    cells come along for the ride, and the box then starts above the row even
+    though the row is printed above the paragraph. That is how `Indifference /
+    Neither good nor bad` ended up after the two paragraphs beneath it, and how
+    one row of the Materials, Species and Scrying tables fell off the end of
+    their spells. A span's baseline is where the ink sits: top is `origin_y -
+    size`.
+    """
+    tops = {}
+    for block in page.get_text("dict")["blocks"]:
+        if block.get("type") != 0:
+            continue
+        origins = [span["origin"][1] - span["size"]
+                   for line in block.get("lines") or [] for span in line["spans"]]
+        if origins:
+            tops[tuple(round(v, 1) for v in block["bbox"])] = min(origins)
+    return tops
+
+
 def page_text(page):
-    blocks = [b for b in page.get_text("blocks") if b[6] == 0]
+    """One page in reading order: the left column top to bottom, then the right.
+
+    Sorted by where each block's first line sits, not by its box — see
+    `first_lines` for why the box cannot be trusted.
+    """
+    tops = first_lines(page)
+    blocks = [(*b[:4], b[4], tops.get(tuple(round(v, 1) for v in b[:4]), b[1]))
+              for b in page.get_text("blocks") if b[6] == 0]
     mid = page.rect.width / 2
     columns = (
         [b for b in blocks if (b[0] + b[2]) / 2 < mid],
@@ -25,7 +54,7 @@ def page_text(page):
     )
     parts = []
     for column in columns:
-        column.sort(key=lambda b: (round(b[1] / 4), b[0]))
+        column.sort(key=lambda b: (round(b[5] / 4), b[0]))
         parts.extend(b[4].strip() for b in column)
     return "\n".join(parts)
 

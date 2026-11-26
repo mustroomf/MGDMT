@@ -6,6 +6,15 @@ license: CC-BY-4.0
 hitDie: 12
 saves: [str, con]
 primaryAbility: [str]
+
+# From the class table's own rows: Weapon Proficiencies, Tool
+# Proficiencies, Armor Training. A bare word is a category; a
+# `martial:<property>` entry means "martial weapons that have that
+# property" — a rogue's Finesse-or-Light sentence, unsplit.
+proficiencies:
+  weapons: [simple, martial]
+  armour: [light, medium, shield]
+
 # 10 + Dex + Con while not wearing armour. The trait replaces the base, so
 # derive() takes it before the sum instead of adding to it.
 unarmoredDefense: con

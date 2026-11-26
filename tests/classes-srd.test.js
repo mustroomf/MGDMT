@@ -124,13 +124,18 @@ test('druid: Wild Shape uses start at level 2, not level 1', () => {
 
 test('monk: Unarmored Defense is 10 + Dex + Wis, and a Shield cancels it', () => {
   const bare = derive(make('monk', 1, { dex: 16, wis: 16 }), content)
-  assert.equal(bare.ac, 16)
+  assert.equal(bare.ac, 16, '10 + 3 Dex + 3 Wis')
   const shielded = derive({
     ...make('monk', 1, { dex: 16, wis: 16 }),
     items: [{ uid: 'u0', itemId: 'srd-5.2.1:shield', qty: 1 }],
     equipped: { ...defaultEquipped(), off_hand: 'u0' },
   }, content)
-  assert.equal(shielded.ac, 15, 'the shield bonus applies, the Wisdom does not')
+  // 10 + 3 Dex, and nothing else. The Wisdom is gone because Unarmored Defense
+  // ends while holding a shield — and the shield itself adds nothing here,
+  // because a Monk has no Shield training (SRD 5.2.1, Armor Training: "If you
+  // use a Shield and lack training with it, you don't gain its AC bonus").
+  // Until b62 the +2 was added to everyone; see tests/proficiencies.test.js.
+  assert.equal(shielded.ac, 13, 'the Wisdom does not apply, and an untrained shield gives no AC')
 })
 
 test('monk: Focus Points are one per level, from level 2', () => {

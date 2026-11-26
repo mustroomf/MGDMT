@@ -16,13 +16,13 @@ or “5E compatible.”
 Section 5 of CC-BY-4.0 includes a Disclaimer of Warranties and Limitation of Liability that limits our liability 
 to you.
 ===== page 2 =====
+Contents
 Fighter...............................................................47
 Fighter Subclass: Champion..............49
 Monk...................................................................49
-Contents
+Legal Information...................................1
 Hand............................................................52
 Paladin...............................................................53
-Legal Information...................................1
 Playing the Game.....................................5
 Rhythm of Play.................................................5
 The Six Abilities...............................................5
@@ -158,6 +158,8 @@ Monsters................................................254
 Stat Block Overview................................254
 Parts of a Stat Block.................................254
 Running a Monster...................................255
+Monsters A–Z.......................................258
+Animals................................................. 344
 Dragonborn................................................84
 Dwarf............................................................84
 Elf....................................................................84
@@ -167,8 +169,6 @@ Halfling.........................................................86
 Human..........................................................86
 Orc..................................................................86
 Tiefling.........................................................86
-Monsters A–Z.......................................258
-Animals................................................. 344
 Index of Stat
 Blocks
 Aboleth...........................................................258
@@ -682,6 +682,7 @@ on a character sheet or in a stat block (see “Rules
 Glossary”).
 System Reference Document 5.2.1
 6
+Ability Checks
 An ability check represents a creature using talent 
 and training to try to overcome a challenge, such as 
 forcing open a stuck door, picking a lock, entertaining a crowd, or deciphering a cipher. The GM and the 
@@ -689,7 +690,6 @@ rules often call for an ability check when a creature
 attempts something other than an attack that has a 
 chance of meaningful failure. When the outcome is 
 uncertain and narratively interesting, the dice determine the result.
-Ability Checks
 Ability Modifier
 An ability check is named for the ability modifier it 
 uses: a Strength check, an Intelligence check, and so 
@@ -744,6 +744,7 @@ Medium
 Hard
 20
 ===== page 7 =====
+Saving Throws
 A saving throw—also called a save—represents an 
 attempt to evade or resist a threat, such as a fiery 
 explosion, a blast of poisonous gas, or a spell trying 
@@ -752,7 +753,6 @@ make a save; you must make one because your character or a monster (if you’re 
 save’s result is detailed in the effect that caused it.
 	 If you don’t want to resist the effect, you can 
 choose to fail the save without rolling.
-Saving Throws
 Ability Modifier
 Saving throws are named for the ability modifiers 
 they use: a Constitution saving throw, a Wisdom 
@@ -823,6 +823,7 @@ of a character is determined at character creation
 monster appears in its stat block.
 	 Calculating AC. All creatures start with the same 
 base AC calculation:
+Base AC = 10 + the creature’s Dexterity modifier
 A creature’s AC can then be modified by armor, 
 magic items, spells, and more.
 	 Only One Base AC. Some spells and class features 
@@ -830,7 +831,6 @@ give characters a different way to calculate their AC.
 A character with multiple features that give different ways to calculate AC must choose which one to 
 use; only one base calculation can be in effect for a 
 creature.
-Base AC = 10 + the creature’s Dexterity modifier
 Rolling 20 or 1
 If you roll a 20 on the d20 (called a “natural 20”) for 
 an attack roll, the attack hits regardless of any modifiers or the target’s AC. This is called a Critical Hit 
@@ -924,6 +924,7 @@ Up to 4
 +5
 29–30
 +9
+The Bonus Doesn’t Stack
 Your Proficiency Bonus can’t be added to a die roll 
 or another number more than once. For example, if 
 a rule allows you to make a Charisma (Deception or 
@@ -936,7 +937,6 @@ feature (see “Rules Glossary”) doubles the Proficiency Bonus for certain abi
 the bonus is used, it can be multiplied only once and 
 divided only once.
 Skill Proficiencies
-The Bonus Doesn’t Stack
 Most ability checks involve using a skill, which represents a category of things creatures try to do with 
 an ability check. The descriptions of the actions 
 you take (see “Actions” later in “Playing the Game”) 
@@ -1089,6 +1089,8 @@ Make a Wisdom (Insight, Medicine,
 Perception, or Survival) check.
 Study
 Make an Intelligence (Arcana, History, Investigation, Nature, or Religion) check.
+Utilize
+Use a nonmagical object.
 Player characters and monsters can also do things 
 not covered by these actions. Many class features 
 and other abilities provide additional action options, and you can improvise other actions. When 
@@ -1097,8 +1099,6 @@ rules, the Game Master tells you whether that action
 is possible and what kind of D20 Test you need to 
 make, if any.
 One Thing at a Time
-Utilize
-Use a nonmagical object.
 The game uses actions to govern how much you can 
 do at one time. You can take only one action at a 
 time. This principle is most important in combat, as 
@@ -1212,11 +1212,11 @@ for example, to push a sinister-looking button that
 you’re reluctant to touch.
 System Reference Document 5.2.1
 11
+Vision and Light
 Some adventuring tasks—such as noticing danger, 
 hitting an enemy, and targeting certain spells—are 
 affected by sight, so effects that obscure vision can 
 hinder you, as explained below.
-Vision and Light
 Obscured Areas
 An area might be Lightly or Heavily Obscured. In a 
 Lightly Obscured area—such as an area with Dim 
@@ -1300,15 +1300,16 @@ order any way you like: write it down, for example,
 or arrange miniatures to show it.
 System Reference Document 5.2.1
 12
+Hazards
 Monsters are the main perils characters face, but 
 other dangers await. “Rules Glossary” defines the 
 following hazards:
-Hazards
 Burning
 Dehydration
 Falling
 Malnutrition
 Suffocation
+Travel
 During an adventure, the characters might travel 
 long distances on trips that could take hours or 
 days. The GM can summarize this travel without 
@@ -1317,7 +1318,6 @@ GM might have you use the travel pace rules below.
 	 If you need to know how fast you can move when 
 every second matters, see the movement rules in 
 “Combat” later in “Playing the Game.”
-Travel
 Travel Pace
 While traveling outside combat, a group can move 
 at a Fast, Normal, or Slow pace, as shown on the 
@@ -1343,15 +1343,15 @@ Normal
 300 feet
 3 miles
 24 miles
+Slow
+200 feet
+2 miles
+18 miles
 Each travel pace has a game effect, as defined below.
 	 Fast. Traveling at a Fast pace imposes Disadvantage on a traveler’s Wisdom (Perception or Survival) and Dexterity (Stealth) checks.
 	 Normal. Traveling at a Normal pace imposes Disadvantage on Dexterity (Stealth) checks.
 	 Slow. Traveling at a Slow pace grants Advantage 
 on Wisdom (Perception or Survival) checks.
-Slow
-200 feet
-2 miles
-18 miles
 Vehicles
 Travelers in wagons, carriages, or other land vehicles choose a pace as normal. Characters in a waterborne vessel are limited to the speed of the vessel, 
 and they don’t choose a travel pace. Depending on 
@@ -1609,11 +1609,11 @@ Can’t be targeted
 directly
 An object that covers 
 the whole target
+Ranged Attacks
 When you make a ranged attack, you fire a bow, 
 hurl an axe, or otherwise send projectiles to strike a 
 foe at a distance. Many spells also involve making a 
 ranged attack.
-Ranged Attacks
 Range
 You can make ranged attacks only against targets 
 within a specified range. If a ranged attack, such as 
@@ -2048,6 +2048,8 @@ Ability
 Background
 Wisdom
 Acolyte
+Charisma
+Acolyte
 Record Your Feat. A background gives you a feat, 
 which grants your character particular capabilities. 
 Feats are detailed in “Feats.” Write the feat on your 
@@ -2061,8 +2063,6 @@ your Proficiency Bonus (described in “Playing the
 Game”), which is +2 for a level 1 character. Note this 
 number on your character sheet. You’ll fill in other 
 numbers connected to these proficiencies in step 5.
-Charisma
-Acolyte
 Choose Starting Equipment
 Your background and class both provide starting 
 equipment. Any coins that you gain at this step 
@@ -2128,12 +2128,12 @@ Gnomish
 Goblin
 10–11
 Halfling
+12
+Orc
 The Rare Languages table lists languages that are 
 either secret or derived from other planes of existence and thus less widespread in the worlds of the 
 Material Plane. Some features let a character learn a 
 rare language.
-12
-Orc
 Rare Languages
 Language
 Language
@@ -2410,6 +2410,7 @@ determine your Passive Perception score:
 System Reference Document 5.2.1
 22
 Passive Perception = 10 + Wisdom (Perception)
+check modifier
 Include all modifiers that apply to your Wisdom 
 (Perception) checks. For example, if your character 
 has a Wisdom of 15 and proficiency in the Perception skill, you have a Passive Perception of 14 (10 + 
@@ -2417,7 +2418,6 @@ has a Wisdom of 15 and proficiency in the Perception skill, you have a Passive P
 	 Hit Points. Your class and Constitution modifier 
 determine your Hit Point maximum at level 1, as 
 shown on the Level 1 Hit Points by Class table.
-check modifier
 Level 1 Hit Points by Class
 Class
 Hit Point Maximum
@@ -2428,6 +2428,8 @@ Fighter, Paladin, or Ranger
 Bard, Cleric, Druid, Monk, 
 Rogue, or Warlock
 8 + Con. modifier
+Sorcerer or Wizard
+6 + Con. modifier
 The character sheet includes room to note your 
 current Hit Points when you take damage, as well as 
 any Temporary Hit Points you might gain. There’s 
@@ -2450,11 +2452,10 @@ section of the character sheet, write your starting
 weapons. The attack roll bonus for a weapon with 
 which you have proficiency is one of the following 
 unless a weapon’s property says otherwise:
-Sorcerer or Wizard
-6 + Con. modifier
 Melee attack bonus = Strength modifier
 + Proficiency Bonus
 Ranged attack bonus = Dexterity modifier
++ Proficiency Bonus
 Look up the damage and properties of your 
 weapons in “Equipment.” You add the same ability 
 modifier you use for attacks with a weapon to your 
@@ -2462,11 +2463,11 @@ damage rolls with that weapon.
 	 Spellcasting. Note both the saving throw DC for 
 your spells and the attack bonus for attacks you 
 make with them, using these formulas:
-+ Proficiency Bonus
 ===== page 23 =====
 Spell save DC = 8 + spellcasting ability modifier
 + Proficiency Bonus
 Spell attack bonus = spellcasting ability modifier
++ Proficiency Bonus
 Your spellcasting ability modifier for a spell is determined by whatever feature gives you the ability 
 to cast the spell.
 	 Spell Slots, Cantrips, and Prepared Spells. If 
@@ -2487,7 +2488,6 @@ you need to advance to a level and the Proficiency
 Bonus for a character of that level. When your XP 
 total equals or exceeds a number in the Experience 
 Points column, you reach the corresponding level.
-+ Proficiency Bonus
 Character Advancement
 Level
 Experience Points
@@ -2554,8 +2554,8 @@ Proficiency Bonus
 +6
 System Reference Document 5.2.1
 23
-When you gain a level, follow these steps:
 Gaining a Level
+When you gain a level, follow these steps:
 1:	Choose a Class. Most characters advance in the 
 same class. However, you might decide to gain a 
 level in another class using the rules in the “Multiclassing” section.
@@ -2576,6 +2576,8 @@ Fighter, Paladin, or Ranger
 Bard, Cleric, Druid, Monk, 
 Rogue, or Warlock
 5 + Con. modifier
+Sorcerer or Wizard
+4 + Con. modifier
 3:	Record New Class Features. Look at your class 
 features table in “Classes,” and note the features 
 you gain at your new level in that class. Make any 
@@ -2599,8 +2601,6 @@ the Constitution modifier increases to +4. The
 character’s Hit Point maximum then increases by 
 8, in addition to the Hit Points gained for reaching level 8.
 Tiers of Play
-Sorcerer or Wizard
-4 + Con. modifier
 With each new level, characters acquire new capabilities that equip them to handle greater challenges. As characters advance in level, the tone of 
 the game also changes, and the stakes of the campaign get higher. It’s helpful to think of a character’s 
 (and a campaign’s) arc in terms of four tiers of play,
@@ -3607,12 +3607,12 @@ Level 20: Primal Champion
 You embody primal power. Your Strength and Constitution scores increase by 4, to a maximum of 25.
 Barbarian Subclass: 
 Path of the Berserker
+Channel Rage into Violent Fury
 Barbarians who walk the Path of the Berserker 
 direct their Rage primarily toward violence. Their 
 path is one of untrammeled fury, and they thrill in 
 the chaos of battle as they allow their Rage to seize 
 and empower them.
-Channel Rage into Violent Fury
 Level 3: Frenzy
 If you use Reckless Attack while your Rage is active, 
 you deal extra damage to the first target you hit on 
@@ -4579,11 +4579,11 @@ Transmutation
 C
 Bard Subclass:  
 College of Lore
+Plumb the Depths of Magical Knowledge
 Bards of the College of Lore collect spells and secrets from diverse sources, such as scholarly tomes, 
 mystical rites, and peasant tales. The college’s members gather in libraries and universities to share 
 their lore with one another. They also meet at festivals or affairs of state, where they can expose corruption, unravel lies, and poke fun at self-important 
 figures of authority.
-Plumb the Depths of Magical Knowledge
 Level 3: Bonus Proficiencies
 You gain proficiency with three skills of your choice.
 System Reference Document 5.2.1
@@ -5506,6 +5506,7 @@ True Resurrection
 Necromancy
 M
 Cleric Subclass: Life Domain
+Soothe the Hurts of the World
 The Life Domain focuses on the positive energy that 
 helps sustain all life in the multiverse. Clerics who 
 tap into this domain are masters of healing, using 
@@ -5516,7 +5517,6 @@ particularly associated with agricultural deities,
 gods of healing or endurance, and gods of home and 
 community. Religious orders of healing also seek 
 the magic of this domain.
-Soothe the Hurts of the World
 Level 3: Disciple of Life
 When a spell you cast with a spell slot restores Hit 
 Points to a creature, that creature regains additional Hit Points on the turn you cast the spell. The 
@@ -6144,11 +6144,11 @@ so again until you finish a Long Rest.
 causes you to age more slowly. For every ten years 
 that pass, your body ages only one year.
 ===== page 44 =====
+Druid Spell List
 This section presents the Druid spell list. The spells 
 are organized by spell level and then alphabetized, 
 and each spell’s school of magic is listed. In the Special column, C means the spell requires Concentration, R means it’s a Ritual, and M means it requires a 
 specific Material component.
-Druid Spell List
 Cantrips (Level 0 Druid Spells)
 Spell
 School
@@ -6569,12 +6569,12 @@ M
 ===== page 46 =====
 Druid Subclass:  
 Circle of the Land
+Celebrate Connection to the Natural World
 The Circle of the Land comprises mystics and sages 
 who safeguard ancient knowledge and rites. These 
 Druids meet within sacred circles of trees or standing stones to whisper primal secrets in Druidic. The 
 circle’s wisest members preside as the chief priests 
 of their communities.
-Celebrate Connection to the Natural World
 Level 3: Circle of the Land Spells
 Whenever you finish a Long Rest, choose one type 
 of land: arid, polar, temperate, or tropical. Consult 
@@ -6922,12 +6922,12 @@ You can attack four times instead of once whenever
 you take the Attack action on your turn.
 ===== page 49 =====
 Fighter Subclass: Champion
+Pursue Physical Excellence in Combat
 A Champion focuses on the development of martial 
 prowess in a relentless pursuit of victory. Champions combine rigorous training with physical excellence to deal devastating blows, withstand peril, 
 and garner glory. Whether in athletic contests or 
 bloody battle, Champions strive for the crown of the 
 victor.
-Pursue Physical Excellence in Combat
 Level 3: Improved Critical
 Your attack rolls with weapons and Unarmed 
 Strikes can score a Critical Hit on a roll of 19 or 20 
@@ -7311,11 +7311,11 @@ System Reference Document 5.2.1
 52
 Monk Subclass: Warrior of the 
 Open Hand
+Master Unarmed Combat Techniques
 Warriors of the Open Hand are masters of unarmed 
 combat. They learn techniques to push and trip 
 their opponents and manipulate their own energy 
 to protect themselves from harm.
-Master Unarmed Combat Techniques
 Level 3: Open Hand Technique
 Whenever you hit a creature with an attack granted 
 by your Flurry of Blows, you can impose one of the 
@@ -7927,6 +7927,7 @@ M
 System Reference Document 5.2.1
 56
 Paladin Subclass: Oath of Devotion
+Uphold the Ideals of Justice and Order
 The Oath of Devotion binds Paladins to the ideals 
 of justice and order. These Paladins meet the archetype of the knight in shining armor. They hold 
 themselves to the highest standards of conduct, and 
@@ -7938,7 +7939,6 @@ measure of personal devotion. Others hold angels as
 their ideals and incorporate images of angelic wings 
 into their helmets or coats of arms. 
 	 These paladins share the following tenets:
-Uphold the Ideals of Justice and Order
 •	 	 Let your word be your promise.
 •	 	 Protect the weak and never fear to act.
 •	 	 Let your honorable deeds be an example.
@@ -8393,12 +8393,12 @@ Level 20: Foe Slayer
 The damage die of your Hunter’s Mark is a d10 
 rather than a d6.
 ===== page 60 =====
+Ranger Spell List
 This section presents the Ranger spell list. The 
 spells are organized by spell level and then alphabetized, and each spell’s school of magic is listed. 
 In the Special column, C means the spell requires 
 Concentration, R means it’s a Ritual, and M means it 
 requires a specific Material component.
-Ranger Spell List
 Level 1 Ranger Spells
 Spell
 School
@@ -8567,11 +8567,11 @@ Conjuration
 C
 ===== page 61 =====
 Ranger Subclass: Hunter
+Protect Nature and People from Destruction
 You stalk prey in the wilds and elsewhere, using 
 your abilities as a Hunter to protect nature and 
 people everywhere from forces that would destroy 
 them.
-Protect Nature and People from Destruction
 Level 3: Hunter’s Lore
 You can call on the forces of nature to reveal certain 
 strengths and weaknesses of your prey. While a 
@@ -8881,11 +8881,11 @@ roll into a 20.
 until you finish a Short or Long Rest.
 ===== page 64 =====
 Rogue Subclass: Thief
+Hunt for Treasure as a Classic Adventurer
 A mix of burglar, treasure hunter, and explorer, you 
 are the epitome of an adventurer. In addition to improving your agility and stealth, you gain abilities 
 useful for delving into ruins and getting maximum 
 benefit from the magic items you find there.
-Hunt for Treasure as a Classic Adventurer
 Level 3: Fast Hands
 As a Bonus Action, you can do one of the following.
 	 Sleight of Hand. Make a Dexterity (Sleight of 
@@ -9986,6 +9986,7 @@ Conjuration
 —
 Sorcerer Subclass: Draconic 
 Sorcery
+Breathe the Magic of Dragons
 Your innate magic comes from the gift of a dragon. 
 Perhaps an ancient dragon facing death bequeathed 
 some of its magical power to you or your ancestor. 
@@ -9994,7 +9995,6 @@ with dragons’ power. Or perhaps you handled a
 treasure taken from a dragon’s hoard that was 
 steeped in draconic power. Or you might have a 
 dragon for an ancestor.
-Breathe the Magic of Dragons
 Level 3: Draconic Resilience
 The magic in your body manifests physical traits 
 of your draconic gift. Your Hit Point maximum increases by 3, and it increases by 1 whenever you 
@@ -10873,6 +10873,7 @@ Weird
 Illusion
 C
 Warlock Subclass: Fiend Patron
+Make a Deal with the Lower Planes
 Your pact draws on the Lower Planes, the realms of 
 perdition. You might forge a bargain with a demon 
 lord, an archdevil, or another fiend that is especially 
@@ -10880,7 +10881,6 @@ mighty. That patron’s aims are evil—the corruption
 or destruction of all things, ultimately including 
 you—and your path is defined by the extent to 
 which you strive against those aims.
-Make a Deal with the Lower Planes
 Level 3: Dark One’s Blessing
 When you reduce an enemy to 0 Hit Points, you gain 
 Temporary Hit Points equal to your Charisma modifier plus your Warlock level (minimum of 1 Temporary Hit Point). You also gain this benefit if someone 
@@ -12119,6 +12119,7 @@ Wish
 Conjuration
 —
 Wizard Subclass: Evoker
+Create Explosive Elemental Effects
 Your studies focus on magic that creates powerful 
 elemental effects such as bitter cold, searing flame, 
 rolling thunder, crackling lightning, and burning 
@@ -12126,7 +12127,6 @@ acid. Some Evokers find employment in military
 forces, serving as artillery to blast armies from 
 afar. Others use their power to protect others, while 
 some seek their own gain.
-Create Explosive Elemental Effects
 System Reference Document 5.2.1
 82
 Level 3: Evocation Savant
@@ -12803,12 +12803,12 @@ objects—retain their full value in the marketplace.
 “Magic Items” has prices for magic items.
 System Reference Document 5.2.1
 89
+Weapon Proficiency
 Anyone can wield a weapon, but you must have 
 proficiency with it to add your Proficiency Bonus to 
 an attack roll you make with it. A player character’s 
 features can provide weapon proficiencies. A monster is proficient with any weapon in its stat block.
 Properties
-Weapon Proficiency
 Here are definitions of the properties in the Properties column of the Weapons table.
 Ammunition
 You can use a weapon that has the Ammunition 
@@ -13201,12 +13201,12 @@ Heavy Armor (10 Minutes to Don and 5 Minutes to Doff)
 Shield (Utilize Action to Don or Doff)
 System Reference Document 5.2.1
 92
+Armor Training
 Anyone can don armor or hold a Shield, but only 
 those with training can use them effectively, as 
 explained below. A character’s class and other features determine the character’s armor training. 
 A monster has training with any armor in its stat 
 block.
-Armor Training
 Light, Medium, or Heavy Armor
 If you wear Light, Medium, or Heavy armor and lack 
 training with it, you have Disadvantage on any D20 
@@ -14310,9 +14310,9 @@ Stabling per day
 Wagon
 400 lb.
 35 GP
+Large Vehicles
 The Airborne and Waterborne Vehicles table provides statistics for various types of large vehicles. 
 The following notes apply.
-Large Vehicles
 Speed
 A ship sailing against a strong wind moves at half 
 speed. In a dead calm (no wind), waterborne ships 
@@ -14431,11 +14431,11 @@ Warship
 500
 20
 25,000 GP
+Squalid (1 SP per Day)
 You spend the bare minimum for your necessities. 
 You might be exposed to unhealthy conditions and 
 opportunistic criminals.
 Poor (2 SP per Day)
-Squalid (1 SP per Day)
 You spend frugally for your necessities.
 Modest (1 GP per Day)
 You support yourself at an average level.
@@ -14763,12 +14763,12 @@ One
 Warlock
 Gain a level
 One
-Most spellcasting monsters don’t change their lists 
-of prepared spells, but the GM is free to alter them.
-Always-Prepared Spells
 Wizard
 Finish a Long Rest
 Any
+Most spellcasting monsters don’t change their lists 
+of prepared spells, but the GM is free to alter them.
+Always-Prepared Spells
 Certain features might give you a spell that you 
 always have prepared. If you also have a list of prepared spells that you can change, a spell that you 
 always have prepared doesn’t count against the 
@@ -14782,12 +14782,12 @@ You must have training with any armor you are wearing to cast spells while weari
 too hampered by the armor for spellcasting.
 System Reference Document 5.2.1
 104
+Spell Level
 Every spell has a level from 0 to 9, which is indicated in a spell’s description. A spell’s level is an 
 indicator of how powerful it is. Cantrips—simple 
 spells that can be cast almost by rote—are level 0. 
 The rules for each spellcasting class say when its 
 members gain access to spells of certain levels.
-Spell Level
 Spell Slots
 Spellcasting is taxing, so a spellcaster can cast only 
 a limited number of level 1+ spells before resting. 
@@ -14856,13 +14856,13 @@ Necromancy
 Manipulates life and death
 Transmutation
 Transforms creatures or objects
+Class Spell Lists
 If a spell is on a class’s spell list, the class’s name 
 appears in parentheses after the spell’s school of 
 magic. Some features add a spell to a character’s 
 spell list even if the character isn’t a member of a 
 class in the parentheses.
 Casting Time
-Class Spell Lists
 Most spells require the Magic action to cast, but 
 some spells require a Bonus Action, a Reaction, or 1 
 minute or more. A spell’s Casting Time entry specifies which of those is required.
@@ -15509,13 +15509,13 @@ Woe
 Bad
 Weal and woe
 Good and bad
+Indifference
+Neither good nor bad
 The spell doesn’t account for circumstances, such as 
 other spells, that might change the results.
 	 If you cast the spell more than once before finishing a Long Rest, there is a cumulative 25 percent 
 chance for each casting after the first that you get 
 no answer.
-Indifference
-Neither good nor bad
 Aura of Life
 Level 4 Abjuration (Cleric, Paladin)
 Casting Time: Action
@@ -16117,14 +16117,14 @@ The target doesn’t move or take actions.
 The target doesn’t move, and it takes the Attack action to make one melee attack against 
 a random creature within reach. If none are 
 within reach, the target takes no action.
+9–10
+The target chooses its behavior.
 At the end of each of its turns, an affected target 
 repeats the save, ending the spell on itself on a 
 success.
 	 Using a Higher-Level Spell Slot. The Sphere’s 
 radius increases by 5 feet for each spell slot level 
 above 4.
-9–10
-The target chooses its behavior.
 Conjure Animals
 Level 3 Conjuration (Druid, Ranger)
 Casting Time: Action
@@ -16550,9 +16550,9 @@ Precious metals
 1 hour
 Gems
 10 minutes
-Using a Higher-Level Spell Slot. The Cube increases by 5 feet for each spell slot level above 5.
 Adamantine or mithral
 1 minute
+Using a Higher-Level Spell Slot. The Cube increases by 5 feet for each spell slot level above 5.
 Cure Wounds
 Level 1 Abjuration (Bard, Cleric, Druid, Paladin, 
 Ranger)
@@ -20224,14 +20224,14 @@ Human
 Elf
 9
 Orc
-The reincarnated creature makes any choices that 
-a species’ description offers, and the creature recalls its former life. It retains the capabilities it had 
-in its original form, except it loses the traits of its 
-previous species and gains the traits of its new one.
 5
 Gnome
 10
 Tiefling
+The reincarnated creature makes any choices that 
+a species’ description offers, and the creature recalls its former life. It retains the capabilities it had 
+in its original form, except it loses the traits of its 
+previous species and gains the traits of its new one.
 Remove Curse
 Level 3 Abjuration (Cleric, Paladin, Warlock, Wizard)
 Casting Time: Action
@@ -20420,6 +20420,8 @@ Picture or other likeness
 −2
 Garment or other possession
 −4
+Body part, lock of hair, or bit of nail
+−10
 On a successful save, the target isn’t affected, and 
 you can’t use this spell on it again for 24 hours.
 	 On a failed save, the spell creates an Invisible, 
@@ -20432,8 +20434,6 @@ about the size of your fist.
 	 Instead of targeting a creature, you can target a 
 location you have seen. When you do so, the sensor 
 appears at that location and doesn’t move.
-Body part, lock of hair, or bit of nail
-−10
 Searing Smite
 Level 1 Evocation (Paladin)
 Casting Time: Bonus Action, which you take immediately after hitting a target with a Melee weapon or an 
@@ -22091,10 +22091,10 @@ N
 Neutral
 CE
 Chaotic Evil
-NE
-Neutral Evil
 CG
 Chaotic Good
+NE
+Neutral Evil
 Cha.
 Charisma
 NG
@@ -22315,14 +22315,14 @@ Mithral
 Wood
 23
 Adamantine
+17
+Stone
 Hit Points. An object is destroyed when it has 0 
 Hit Points. The Object Hit Points table suggests Hit 
 Points for fragile and resilient objects that are Large 
 or smaller. To track Hit Points for a Huge or Gargantuan object, divide it into Large or smaller sections, 
 and track each section’s Hit Points separately. The 
 GM determines whether destroying part of an object causes the whole thing to collapse.
-17
-Stone
 Object Hit Points
 Size
 Fragile
@@ -22336,6 +22336,9 @@ Small (chest, lute)
 Medium (barrel, chandelier)
 4 (1d8)
 18 (4d8)
+Large (cart, dining table)
+5 (1d10)
+27 (5d10)
 Damage Types and Objects. Objects have Immunity to Poison and Psychic damage. The GM might 
 decide that some damage types are more or less effective against an object. For example, Bludgeoning 
 damage works well for smashing things but not for 
@@ -22347,9 +22350,6 @@ damage threshold. See also “Damage Threshold.”
 unless a rule assigns scores to the object. Without 
 ability scores, an object can’t make ability checks, 
 and it fails all saving throws.
-Large (cart, dining table)
-5 (1d10)
-27 (5d10)
 Bright Light
 Bright Light is normal illumination. See also “Playing the Game” (“Exploration”).
 Burning [Hazard]
@@ -23873,11 +23873,11 @@ throw. On a successful save, the effect ends on the
 creature. A Dispel Evil and Good spell or any magic 
 that removes a curse also ends the effect on it.
 ===== page 194 =====
+Magical Contagions
 Alchemists, potion brewers, and areas of wild magic 
 are credited with creating the first magical contagions. An outbreak of such a contagion can form 
 the basis of an adventure as characters search for a 
 cure and try to stop the contagion’s spread.
-Magical Contagions
 Rest and Recuperation
 If a creature infected with a magical contagion 
 spends 3 days recuperating—engaging in no 
@@ -23994,12 +23994,12 @@ or Immunity to Cold damage automatically succeed on the save, as do creatures th
 adapted to living in ice-cold water.
 System Reference Document 5.2.1
 195
+Heavy Precipitation
 Everything within an area of heavy rain or heavy 
 snowfall is Lightly Obscured, and creatures in the 
 area have Disadvantage on all Wisdom (Perception) 
 checks. Heavy rain also extinguishes open flames.
 High Altitude
-Heavy Precipitation
 Traveling at altitudes of 10,000 feet or higher above 
 sea level is taxing for most creatures because of the 
 reduced amount of oxygen in the air. Each hour such 
@@ -24073,6 +24073,7 @@ Advantage.
 following on each of its turns: move, take an action, or take a Bonus Action.
 System Reference Document 5.2.1
 196
+Mental Stress Effects
 When a character is subjected to an effect that 
 causes intense mental stress, Psychic damage is the 
 best way to emulate that effect.
@@ -24084,7 +24085,6 @@ sometimes an Intelligence or Charisma save is more
 appropriate. On a successful save, a character might 
 take half as much damage instead of no damage, at 
 your discretion.
-Mental Stress Effects
 Sample Mental Stress Effects
 Save
 Psychic 
@@ -24167,10 +24167,10 @@ character fails the check by 5 or more, the character
 is subjected to the creature’s poison.
 System Reference Document 5.2.1
 197
+Sample Poisons
 Example poisons are detailed here in alphabetical 
 order. Each poison’s description includes the suggested price for a single dose of the poison, its type 
 (contact, ingested, inhaled, or injury), and a description of the poison’s debilitating effects.
-Sample Poisons
 Assassin’s Blood (150 GP)
 Ingested Poison
 A creature subjected to Assassin’s Blood makes a 
@@ -24837,6 +24837,7 @@ Weapons
 +1 Ammunition, +1 Longsword
 Wondrous Items
 Bag of Holding, Boots of Elvenkind
+Armor
 An item in the Armor category is typically a magical 
 version of armor from “Equipment.” Unless an armor’s description notes otherwise, the armor must 
 be worn for its magic to function.
@@ -24844,7 +24845,6 @@ be worn for its magic to function.
 no type is specified, choose the type or determine it 
 randomly.
 Potions
-Armor
 An item in the Potion category might be a magical 
 brew that must be imbibed or an oil that must be 
 applied to a creature or an object. A typical potion 
@@ -24901,15 +24901,16 @@ most fun. For example, a Potion of Healing
 might increase the drinker’s Hit Point maximum by 2d4 + 2, or a Potion of Invisibility might 
 give the drinker the Invisible condition indefinitely. At your discretion, a Dispel Magic spell 
 or similar magic might end this lasting effect.
+Rings
 For its magic to function, an item in the Ring category must be worn on a finger or a similar digit unless its description notes otherwise.
 Rods
-Rings
 An item in the Rod category is a scepter usually 
 made of metal, wood, or bone. A typical rod weighs 
 2 to 5 pounds.
 	 Unless its description notes otherwise, a rod can 
 be used as an Arcane Focus.
 ===== page 205 =====
+Scrolls
 An item in the Scroll category is a roll of paper or 
 parchment, sometimes attached to wooden rods 
 and typically kept safe in a tube of ivory, jade, 
@@ -24922,7 +24923,6 @@ crumbles into dust.
 	 Any creature that can understand a written language can read a scroll and attempt to activate it 
 unless its description notes otherwise.
 Staffs
-Scrolls
 Items in the Staff category vary widely in appearance: some are of nearly equal diameter throughout 
 and smooth, others are gnarled and twisted, some 
 are made of wood, and others are composed of polished metal or crystal. A staff weighs between 2 and 
@@ -25125,10 +25125,10 @@ Wondrous Item
 Tinker’s Tools or the tool required 
 to make the nonmagical item on 
 which the magic item is based
+Spells
 If a magic item allows its user to cast any spells 
 from it, you must have all those spells prepared every day you spend crafting the item.
 Time and Cost
-Spells
 Crafting a magic item takes an amount of time and 
 money based on the item’s rarity as shown in the 
 Magic Item Crafting Time and Cost table.
@@ -26495,6 +26495,8 @@ Death Ward
 2
 Detect Magic
 0
+Scrying (save DC 18)
+3
 Call Dragons. While you control the orb, you 
 can take a Magic action to cause the orb to issue a 
 telepathic call that extends in all directions for 40 
@@ -26507,8 +26509,6 @@ property, it can’t be used again for 1 hour.
 	 Destroying an Orb. A Dragon Orb has AC 20 and is 
 destroyed if it takes damage from a +3 Weapon or a 
 Disintegrate spell. Nothing else can harm it.
-Scrying (save DC 18)
-3
 Dragon Scale Mail
 Armor (Scale Mail), Very Rare (Requires Attunement)
 Dragon Scale Mail is made of the scales of one kind 
@@ -27904,6 +27904,9 @@ Talons
 89–96
 92–96
 Throne
+97–00
+97–00
+Void
 Each card’s effect is described below.
 	 Balance. You can increase one of your ability 
 scores by 2, to a maximum of 22, provided you also 
@@ -27945,9 +27948,6 @@ count as one of your declared draws.
 	 Gem. Twenty-five pieces of jewelry worth 2,000 
 GP each or fifty gems worth 1,000 GP each appear at 
 your feet.
-97–00
-97–00
-Void
 ===== page 232 =====
 Jester. You have Advantage on D20 Tests for the 
 next 72 hours, or you can draw two additional cards 
@@ -28750,6 +28750,10 @@ Damage
 4d12
 3
 2d6
+2
+5d4
+4
+2d4
 Shooting Stars. You can expend 1 to 3 charges as 
 a Magic action. For every charge you expend, you 
 launch a glowing mote of light from the ring at a 
@@ -28758,10 +28762,6 @@ creature in a 15-foot Cube originating from that
 point is showered in sparks and makes a DC 15 
 Dexterity saving throw, taking 5d4 Radiant damage 
 on a failed save or half as much damage on a successful one.
-2
-5d4
-4
-2d4
 Ring of Spell Storing
 Ring, Rare (Requires Attunement)
 This ring stores spells cast into it, holding them until the attuned wearer uses them. The ring can store 
@@ -29323,16 +29323,16 @@ Very Rare
 Very Rare
 18
 +10
+9
+Legendary
+19
++11
 Copying a Scroll into a Spellbook. A Wizard spell 
 on a Spell Scroll can be copied into a spellbook. 
 When a spell is copied in this way, the copier must 
 succeed on an Intelligence (Arcana) check with a 
 DC equal to 10 plus the spell’s level. On a successful 
 check, the spell is copied. Whether the check succeeds or fails, the Spell Scroll is destroyed.
-9
-Legendary
-19
-+11
 Sphere of Annihilation
 Wondrous Item, Legendary
 This 2-foot-diameter black sphere is a hole in the 
@@ -29416,12 +29416,12 @@ Burning Hands
 1
 Wall of Fire
 4
+Fireball
+3
 Regaining Charges. The staff regains 1d6 + 4 
 expended charges daily at dawn. If you expend the 
 last charge, roll 1d20. On a 1, the staff crumbles into 
 cinders and is destroyed.
-Fireball
-3
 System Reference Document 5.2.1
 245
 Staff of Frost
@@ -29443,13 +29443,13 @@ Cone of Cold
 5
 Ice Storm
 4
-Regaining Charges. The staff regains 1d6 + 4 expended charges daily at dawn. If you expend the last 
-charge, roll 1d20. On a 1, the staff turns to water 
-and is destroyed.
 Fog Cloud
 1
 Wall of Ice
 4
+Regaining Charges. The staff regains 1d6 + 4 expended charges daily at dawn. If you expend the last 
+charge, roll 1d20. On a 1, the staff turns to water 
+and is destroyed.
 Staff of Healing
 Staff, Rare (Requires Attunement by a Bard, Cleric, or 
 Druid)
@@ -29466,12 +29466,12 @@ Cure Wounds
 spell)
 Lesser Restoration
 2
+Mass Cure Wounds
+5
 Regaining Charges. The staff regains 1d6 + 4 
 expended charges daily at dawn. If you expend the 
 last charge, roll 1d20. On a 1, the staff vanishes in a 
 flash of light, lost forever.
-Mass Cure Wounds
-5
 Staff of Power
 Staff, Very Rare (Requires Attunement by a Sorcerer, 
 Warlock, or Wizard)
@@ -29503,6 +29503,8 @@ Magic Missile
 1
 Ray of Enfeeblement
 1
+Wall of Force
+5
 Regaining Charges. The staff regains 2d8 + 4 
 expended charges daily at dawn. If you expend the 
 last charge, roll 1d20. On a 1, the staff retains its +2 
@@ -29517,8 +29519,6 @@ of charges in the staff. Each other creature in the
 area makes a DC 17 Dexterity saving throw. On a 
 failed save, a creature takes Force damage equal to 
 4 times the number of charges in the staff. On a successful save, a creature takes half as much damage.
-Wall of Force
-5
 Staff of Striking
 Staff, Very Rare (Requires Attunement)
 This staff can be wielded as a magic Quarterstaff 
@@ -29554,12 +29554,12 @@ Charge
 Cost
 Giant Insect
 4
+Insect Plague
+5
 Regaining Charges. The staff regains 1d6 + 4 
 expended charges daily at dawn. If you expend the 
 last charge, roll 1d20. On a 1, a swarm of insects 
 consumes and destroys the staff, then disperses.
-Insect Plague
-5
 Staff of the Magi
 Staff, Legendary (Requires Attunement by a Sorcerer, 
 Warlock, or Wizard)
@@ -29623,6 +29623,8 @@ Telekinesis
 5
 Wall of Fire
 4
+Web
+2
 Regaining Charges. The staff regains 4d6 + 2 expended charges daily at dawn. If you expend the last 
 charge, roll 1d20. On a 20, the staff regains 1d12 + 1 
 charges.
@@ -29634,8 +29636,6 @@ of charges in the staff. Each other creature in the
 area makes a DC 17 Dexterity saving throw. On a 
 failed save, a creature takes Force damage equal to 
 6 times the number of charges in the staff. On a successful save, a creature takes half as much damage.
-Web
-2
 Staff of the Python
 Staff, Uncommon (Requires Attunement)
 As a Magic action, you can throw this staff so that it 
@@ -29686,6 +29686,8 @@ Speak with Animals
 1
 Speak with Plants
 3
+Wall of Thorns
+6
 Tree Form. You can take a Magic action to plant 
 one end of the staff in earth in an unoccupied space 
 and expend 1 charge to transform the staff into 
@@ -29700,8 +29702,6 @@ creature in the tree falls when the tree reverts to
 a staff.
 	 Regaining Charges. The staff regains 1d6 expended charges daily at dawn. If you expend the last 
 charge, roll 1d20. On a 1, the staff loses its properties and becomes a nonmagical Quarterstaff.
-Wall of Thorns
-6
 Staff of Thunder and Lightning
 Staff, Very Rare (Requires Attunement)
 This staff can be wielded as a magic Quarterstaff 
@@ -29981,12 +29981,12 @@ Charge
 Cost
 Hold Monster
 5
+Hold Person
+2
 Regaining Charges. The wand regains 1d6 + 
 1 expended charges daily at dawn. If you expend 
 the wand’s last charge, roll 1d20. On a 1, the wand 
 crumbles into ashes and is destroyed.
-Hold Person
-2
 Wand of Enemy Detection
 Wand, Rare (Requires Attunement)
 This wand has 7 charges. While holding it, you can 
@@ -30011,12 +30011,12 @@ Charge
 Cost
 Command (“flee” or “grovel” only)
 1
+Fear (60-foot Cone)
+3
 Regaining Charges. The wand regains 1d6 + 
 1 expended charges daily at dawn. If you expend 
 the wand’s last charge, roll 1d20. On a 1, the wand 
 crumbles into ashes and is destroyed.
-Fear (60-foot Cone)
-3
 Wand of Fireballs
 Wand, Rare (Requires Attunement by a Spellcaster)
 This wand has 7 charges. While holding it, you can 
@@ -30378,6 +30378,7 @@ the Initiative score as the monster’s Initiative in
 combat. Initiative is further detailed in “Playing the 
 Game.”
 ===== page 255 =====
+Hit Points
 A monster’s Hit Points are presented as a number 
 followed by parentheses, where the monster’s Hit 
 Point Dice are provided, along with any contribution from its Constitution. Either use the number for 
@@ -30387,7 +30388,6 @@ randomly; don’t use both.
 	 A monster’s size typically determines the die used 
 to calculate its Hit Points, as shown in the Hit Dice 
 by Size table.
-Hit Points
 Hit Dice by Size
 Monster Size
 Hit Die
@@ -30407,6 +30407,9 @@ d10
 Huge
 d12
 6½
+Gargantuan
+d20
+10½
 A monster’s Constitution modifier is multiplied by 
 the number of Hit Dice it possesses, and the result 
 is added to its Hit Points. For example, if a monster 
@@ -30414,9 +30417,6 @@ has a Constitution of 12 (+1 modifier) and 2d8 Hit
 Dice, it has 2d8 + 2 Hit Points (average 11).
 	 For more on Hit Points, see “Playing the Game.”
 Speed
-Gargantuan
-d20
-10½
 The Speed entry specifies a monster’s Speed. Some 
 monsters have one or more of the following speeds: 
 Burrow, Climb, Fly, Swim. Rules for Speed and these 
@@ -30452,12 +30452,12 @@ Bonus Actions, Reactions, Legendary Actions. If
 the monster has Bonus Actions, Reactions, or 
 Legendary Actions in its stat block, make sure it 
 uses them as often as it can.
+Immunities
 This entry lists the monster’s Immunities, if any. If 
 the monster has damage and condition Immunities, 
 the damage types are listed before the conditions. 
 See “Playing the Game” for details.
 Gear
-Immunities
 Monsters have proficiency with their equipment. If 
 a monster has equipment that can be given away or 
 retrieved, the items are listed in the Gear entry. The 
@@ -30616,9 +30616,9 @@ PB
 +5
 29–30
 +9
+Traits
 A monster’s traits, if any, are features that are active at all times or in certain situations.
 Actions
-Traits
 A monster can take the actions in this section or 
 take one of the actions available to all creatures, as 
 described in “Playing the Game.”
@@ -30685,10 +30685,10 @@ If a monster has Bonus Action options, they are
 listed in this section. See “Playing the Game” for details on Bonus Actions.
 257
 System Reference Document 5.2.1
+Reactions
 If the monster has Reaction options, those are listed 
 in this section along with their triggers. See “Playing the Game” for details on Reactions.
 Legendary Actions
-Reactions
 If the monster has Legendary Action options, those 
 are listed in this section. A Legendary Action is an 
 action that a monster can take immediately after 

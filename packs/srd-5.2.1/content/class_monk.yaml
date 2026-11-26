@@ -7,6 +7,16 @@ hitDie: 8
 saves: [str, dex]
 primaryAbility: [dex, wis]
 
+# From the class table's own rows: Weapon Proficiencies, Tool
+# Proficiencies, Armor Training. A bare word is a category; a
+# `martial:<property>` entry means "martial weapons that have that
+# property" — a rogue's Finesse-or-Light sentence, unsplit.
+proficiencies:
+  weapons: [simple, martial:light]
+  armour: []
+  tools: ["Artisan’s Tools or Musical Instrument"]
+
+
 # 10 + Dex + Wis, and a Shield cancels it — hence the object form rather than the
 # bare ability name the Barbarian uses.
 unarmoredDefense: { ability: wis, shield: false }

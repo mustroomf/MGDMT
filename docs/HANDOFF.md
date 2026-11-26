@@ -170,7 +170,7 @@ without the operator asking.
    and read by nothing. No catalogue of the 15 conditions, no duration, no effect
    on any roll. Exhaustion has no level and no maths. *(Reserved for the tracker
    work.)*
-2. **Proficiencies.** No weapon, armour, tool or language proficiency exists
+2. **Proficiencies — shipped in b62.** No weapon, armour, tool or language proficiency exists
    anywhere — no `effects` key, no sheet field, no class field. `engine/derive.js`
    adds the proficiency bonus to **every** equipped weapon unconditionally, so
    "not proficient" is unrepresentable, and `shieldBonus` applies to anyone who

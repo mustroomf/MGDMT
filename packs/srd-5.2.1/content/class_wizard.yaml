@@ -7,6 +7,15 @@ hitDie: 6
 saves: [int, wis]
 primaryAbility: [int]
 
+# From the class table's own rows: Weapon Proficiencies, Tool
+# Proficiencies, Armor Training. A bare word is a category; a
+# `martial:<property>` entry means "martial weapons that have that
+# property" — a rogue's Finesse-or-Light sentence, unsplit.
+proficiencies:
+  weapons: [simple]
+  armour: []
+
+
 # Slot pools per character level: { spell level: how many }. A flat number would
 # only say "three slots"; a caster needs to know three of *what*.
 casting:

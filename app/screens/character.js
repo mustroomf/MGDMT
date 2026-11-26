@@ -265,6 +265,8 @@ function leftPanel(store, doc, sheet) {
     h('div', { style: { marginTop: '13px' } },
       section('Skills', null),
       skillList(store, sheet)),
+
+    proficienciesBlock(sheet),
   )
 }
 
@@ -350,6 +352,54 @@ function skillList(store, sheet) {
         h('span', { class: 'skillline__glyph' }, skill.proficient ? '●' : '·'),
         h('span', { class: 'skillline__name' }, titleCase(key)),
         h('span', { class: 'skillline__mod' }, fmt(skill.mod)))))
+}
+
+/**
+ * Training, as the class table prints it. Reference, not state — so it is plain
+ * lines at the end of the column rather than anything you can click.
+ *
+ * A category name is expanded in brackets, because "martial" alone does not tell
+ * you that a Monk's training is martial weapons *with the Light property*.
+ */
+const PROFICIENCY_ROW = [
+  ['armour', 'Armour'],
+  ['weapons', 'Weapons'],
+  ['tools', 'Tools'],
+  ['languages', 'Languages'],
+]
+
+function proficienciesBlock(sheet) {
+  const profs = sheet.proficiencies
+  const rows = PROFICIENCY_ROW
+    .map(([kind, label]) => [label, (profs?.[kind] ?? [])
+      // Weapons and armour are vocabulary and get cased to match their label
+      // ("heavy" → "Heavy"). Tools and languages are prose the book wrote once;
+      // re-casing those is how "Thieves' Tools" becomes something nobody typed.
+      .map((entry) => (kind === 'weapons' || kind === 'armour'
+        ? explainProficiency(entry)
+        : entry))])
+    .filter(([, values]) => values.length)
+
+  if (!rows.length) return null
+  return h('div', { style: { marginTop: '13px' } },
+    section('Proficiencies', null),
+    h('div', { class: 'proflist' },
+      ...rows.map(([label, values]) =>
+        h('div', { class: 'proflist__row' },
+          h('span', { class: 'proflist__label' }, label),
+          h('span', { class: 'proflist__value' }, values.join(' · '))))))
+}
+
+/** `martial:light` is a shorthand for a sentence; print the sentence. */
+const PROPERTY_NAME = {
+  light: 'Light', finesse: 'Finesse', heavy: 'Heavy', ranged: 'Ranged',
+  reach: 'Reach', thrown: 'Thrown', versatile: 'Versatile', loading: 'Loading',
+}
+
+function explainProficiency(entry) {
+  const [category, property] = String(entry).split(':')
+  if (!property) return titleCase(category)
+  return `${titleCase(category)} (${PROPERTY_NAME[property] ?? titleCase(property)})`
 }
 
 function subtitle(store, doc) {

@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status: b60 · 2026-11-26** — 430 tests green, `dev/verify-features.mjs` 46/46,
+**Status: b62 · 2026-11-26** — 445 tests green, `dev/verify-features.mjs` 46/46,
 `dev/check-content.mjs --sample` clean on 772 entities / 449 choice nodes.
 Design rationale for everything below lives in `docs/DESIGN.md`; shapes live in
 `docs/DATA-MODEL.md`. This file only decides **order** and **what "done" means**.
@@ -19,6 +19,7 @@ Design rationale for everything below lives in `docs/DESIGN.md`; shapes live in
 | 1e | **Desktop exe** | `desktop/stage.mjs` decides what travels (the app, and nothing else); `src-tauri/` is the window — a `goobable` URI scheme answered by reading the folder the exe sits in, `no-store` on every response, no IPC, no fs, no shell. The app grew the three things a chrome-less window needs: reload keys, a boot failure that names the file and line, and one download path that cannot cancel itself | `stage`, `shell-keys`, `failure`, `download`, `serve.rs` (9 rust tests), `docs/DESKTOP.md`'s checklist — the last two only on Windows |
 | 1f | **Import docs** | `docs/IMPORTING.md` — the pack format as an API doc: entity kinds, the five node kinds and the save keys they derive, the five `from` filters, the four `apply` targets, eight `effects` keys, the modifier vocabulary, the accepted YAML subset, and two catalogues (loud errors / silent omissions). Plus `dev/check-content.mjs`, which loads every pack and derives a level-3 character from every class so a misspelled effect key has somewhere to fail — writing it found the bare-id/`extends` bug | `tests/check-content`, `tests/bare-lookup` |
 | 1g | **Live sheet** | What is *left*, not just what the maximum is: `engine/vitals.js` — damage (temp HP first, floored at zero), healing, a typed total, temporary HP that replaces instead of stacking, pool spending, Hit Dice (`d6 + CON`, at least 1), and the two rests. A short rest returns `reset: short_rest` pools and Pact Magic; a long rest returns HP, slots, pact slots, every use and **half your total Hit Dice**. `hp.current` had been stored since the first schema and no screen had ever read it | `tests/vitals` (13), `dev/shots/b60-vitals.png` |
+| 1h | **Proficiencies** | Weapon, armour, tool and language training as data: `proficiencies:` on a class, `effects: { proficiencies: }` everywhere else, one merge. `martial:<property>` entries so a Rogue's Finesse-or-Light sentence stays one rule. The attack bonus now needs training (it used to be added to every weapon), an untrained shield gives no AC, and untrained armour warns with the rule it breaks. All 12 classes entered from the SRD rows | `tests/proficiencies` (8), `screens-render`, `dev/shots/b62-proficiencies.png` |
 
 **Content at b43:** 339 spell · 53 item · 19 feat · 10 species · 4 background ·
 12 class · 14 subclass · 8 mastery · 11 prose template · 9 action · 1 rules

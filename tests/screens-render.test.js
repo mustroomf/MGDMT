@@ -404,6 +404,17 @@ test('screens: a species’ traits reach the sheet as traits', () => {
   }
 })
 
+test('screens: the training a class grants is printed on the sheet', () => {
+  const doc = created(5)
+  const sheet = derive(doc, content)
+  assert.deepEqual(sheet.proficiencies.armour, ['light', 'medium', 'heavy', 'shield'])
+  const text = frameOf(renderCharacter(sheetStore(doc))).textContent
+  assert.match(text, /Proficiencies/)
+  assert.match(text, /Armour/)
+  assert.match(text, /Heavy/, 'the categories are spelled out, not hidden')
+  assert.match(text, /Martial/)
+})
+
 test('screens: a level-20 warlock renders with arcanum and epic boon rows', () => {
   const doc = fillChoices(blankCharacter(content, {
     name: 'Nyx',

@@ -7,6 +7,16 @@ hitDie: 8
 saves: [dex, int]
 primaryAbility: [dex]
 
+# From the class table's own rows: Weapon Proficiencies, Tool
+# Proficiencies, Armor Training. A bare word is a category; a
+# `martial:<property>` entry means "martial weapons that have that
+# property" — a rogue's Finesse-or-Light sentence, unsplit.
+proficiencies:
+  weapons: [simple, martial:finesse, martial:light]
+  armour: [light]
+  tools: ["Thieves’ Tools"]
+
+
 levels:
   - level: 1
     nodes:

@@ -8,6 +8,15 @@ saves: [str, dex]
 attackCount: { 1: 1, 5: 2 }
 primaryAbility: [dex, wis]
 
+# From the class table's own rows: Weapon Proficiencies, Tool
+# Proficiencies, Armor Training. A bare word is a category; a
+# `martial:<property>` entry means "martial weapons that have that
+# property" — a rogue's Finesse-or-Light sentence, unsplit.
+proficiencies:
+  weapons: [simple, martial]
+  armour: [light, medium, shield]
+
+
 # SRD 5.2.1, Favored Enemy: "You always have the Hunter's Mark spell prepared.
 # You can cast it twice without expending a spell slot" — the printed Favored
 # Enemy column is 2,2,2,2,3,3,3,3,4,4,4,4,4,5,5,5,5,5,6,6.

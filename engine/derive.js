@@ -47,6 +47,7 @@ const ABILITY_LABELS = {
 /** The keys an entity's `effects` block may use. Anything else is a typo. */
 const EFFECT_KEYS = new Set([
   'abilityBonus', 'abilityCap', 'ac', 'speed', 'hpPerLevel', 'skills', 'senses', 'modifiers',
+  'proficiencies',
 ])
 
 /** Everything the pipeline accumulates, in one shape so stages stay uniform. */
@@ -63,6 +64,10 @@ function emptyEffects() {
     darkvision: 0,        // a grant: highest wins
     darkvisionBonus: 0,   // an increase: adds up
     truesight: 0,         // a grant: highest wins, like darkvision
+    // Weapon/armour/tool/language training. Two shapes say the same thing:
+    //   class or subclass  `proficiencies: { weapons: [...] }`  (def, not effects)
+    //   species/feat/node  `effects: { proficiencies: { ... } }`
+    proficiencies: { weapons: new Set(), armour: new Set(), tools: new Set(), languages: new Set() },
     skills: new Set(),
     // Expertise is a *doubling of a proficiency that already exists*, never a
     // proficiency on its own, so it lives apart from `skills`.
@@ -75,6 +80,25 @@ function emptyEffects() {
     acParts: [],
     // Anything content declares outright, already in registry shape.
     modifiers: [],
+  }
+}
+
+const PROFICIENCY_KINDS = ['weapons', 'armour', 'tools', 'languages']
+
+/**
+ * Training, from either route. A class declares its proficiencies at the top of
+ * its file (`proficiencies:`), a species or feat hands them over as an effect
+ * (`effects: { proficiencies: }`) — both land in the same three buckets through
+ * this one function, because two merge rules is how they drift apart.
+ */
+function addProficiencies(into, source, warnings, where) {
+  if (!source || typeof source !== 'object') return
+  for (const [kind, values] of Object.entries(source)) {
+    if (!PROFICIENCY_KINDS.includes(kind)) {
+      warnings.push(`${where} declares a proficiency kind '${kind}' this version does not understand`)
+      continue
+    }
+    for (const value of Array.isArray(values) ? values : [values]) into[kind].add(String(value))
   }
 }
 
@@ -114,6 +138,7 @@ function absorb(into, source, warnings, where, meta) {
   if (typeof source.speed === 'number') into.speed += source.speed
   if (typeof source.hpPerLevel === 'number') into.hpPerLevel += source.hpPerLevel
   for (const skill of source.skills ?? []) into.skills.add(skill)
+  addProficiencies(into.proficiencies, source.proficiencies, warnings, where)
 
   // The channel feats will use: a bonus that is not an ability score, a die that
   // is rolled rather than added, or a marker saying "advantage applies here".
@@ -384,7 +409,19 @@ export function derive(character, content) {
     // the class's, and it must not apply before the subclass is chosen.
     addTrait(selectedSubclass(character, def, content)?.unarmoredDefense)
   }
-  const { value: ac, parts: acParts } = computeAc(worn, mods, effects.acParts, unarmored)
+  // A class states its training once, at the top of its file, so it is read from
+  // the definition rather than through `effects` — nothing about it is a bonus
+  // that depends on a pick.
+  for (const entry of character.classes) {
+    const def = content.get(entry.classId)
+    addProficiencies(effects.proficiencies, def?.proficiencies, warnings,
+      `class '${def?.id ?? entry.classId}'`)
+    addProficiencies(effects.proficiencies, selectedSubclass(character, def, content)?.proficiencies,
+      warnings, `subclass of '${def?.id ?? entry.classId}'`)
+  }
+
+  const training = checkArmourTraining(worn, effects.proficiencies.armour, warnings)
+  const { value: ac, parts: acParts } = computeAc(worn, mods, effects.acParts, unarmored, training)
 
   // --- hit points ----------------------------------------------------------
   let hpMax = 0
@@ -575,7 +612,7 @@ export function derive(character, content) {
   }
 
   const darkvision = effects.darkvision + effects.darkvisionBonus
-  const attacks = deriveAttacks(worn, mods, prof, mastered)
+  const attacks = deriveAttacks(worn, mods, prof, mastered, effects.proficiencies)
   const weight = (character.items ?? []).reduce((total, inst) => {
     const def = content.get(inst.itemId)
     return total + (typeof def?.weight === 'number' ? def.weight * inst.qty : 0)
@@ -598,6 +635,10 @@ export function derive(character, content) {
     }])),
     saves,
     skills,
+    // Arrays, in the order the content listed them. Sets above because two
+    // classes or a species can name the same training twice.
+    proficiencies: Object.fromEntries(
+      PROFICIENCY_KINDS.map((kind) => [kind, [...effects.proficiencies[kind]]])),
     ac,
     hpMax,
     hpMaxDerived,
@@ -712,7 +753,36 @@ function foldSlotPools(spellcasting, resources) {
  * the registry entries for that slot, so a card and the sheet cannot disagree
  * about what a +8 is made of.
  */
-function deriveAttacks(worn, mods, prof, mastered = new Map()) {
+/**
+ * Whether a weapon's category, property or name covers it. Three answers in one
+ * function because a rogue's "Simple weapons and Martial weapons that have the
+ * Finesse or Light property" is one sentence and should stay one rule:
+ *
+ *   `simple`          a whole category           (`def.weaponClass`)
+ *   `martial:finesse` a category *with that property*
+ *   `shortsword`      one weapon, by id
+ */
+function weaponProficient(def, profs) {
+  const list = profs?.weapons
+  if (!list || list.size === 0) return false
+  const id = def.id ?? def.$id
+  // Items say `simple_melee` / `martial_ranged`: a category *and* a mode, because
+  // the mode is what the attack maths needs. Training names the category only, so
+  // the match is on the prefix.
+  const cls = String(def.weaponClass ?? '')
+  const [category] = cls.split('_')
+  const properties = def.properties ?? []
+  if (id && list.has(id)) return true
+  if (cls && (list.has(cls) || list.has(category))) return true
+  for (const entry of list) {
+    const [kind, property] = String(entry).split(':')
+    if (!property || kind !== category) continue
+    if (properties.includes(property)) return true
+  }
+  return false
+}
+
+function deriveAttacks(worn, mods, prof, mastered = new Map(), profs = null) {
   const out = []
   for (const { slot, def } of worn) {
     if (!Array.isArray(def.damage) || def.damage.length === 0) continue
@@ -729,9 +799,15 @@ function deriveAttacks(worn, mods, prof, mastered = new Map()) {
     const ability = ranged || properties.includes('finesse')
       ? (mods.dex >= mods.str ? 'dex' : 'str')
       : 'str'
+    // Was unconditional until b62: every equipped weapon collected the
+    // proficiency bonus, so "not proficient" could not be represented and a
+    // Wizard with a longsword read as trained with it.
+    const proficient = weaponProficient(def, profs)
     const parts = [
       { scope: 'attack', for: slot, kind: 'flat', label: ABILITY_LABELS[ability], value: mod, source: `ability:${ability}` },
-      { scope: 'attack', for: slot, kind: 'flat', label: 'Proficiency', value: prof, source: 'proficiency:attack' },
+      ...(proficient
+        ? [{ scope: 'attack', for: slot, kind: 'flat', label: 'Proficiency', value: prof, source: 'proficiency:attack' }]
+        : []),
     ]
     // 5.2.1, Light: "you don't add your ability modifier to the damage of that
     // extra attack unless that modifier is negative". The attack roll keeps the
@@ -754,6 +830,7 @@ function deriveAttacks(worn, mods, prof, mastered = new Map()) {
         : null,
       ranged,
       offHand,
+      proficient,
     })
   }
   return out
@@ -764,9 +841,39 @@ function deriveAttacks(worn, mods, prof, mastered = new Map()) {
  * DM asking "why 19?" gets chain mail 16 / shield 2 / Defense 1, each naming the
  * entity it came from.
  */
-function computeAc(worn, mods, acParts, unarmored = []) {
+function checkArmourTraining(worn, trained, warnings) {
+  const out = { shieldAllowed: true, untrained: [] }
+  for (const { def } of worn) {
+    if (typeof def.shieldBonus === 'number') {
+      // 5.2.1, Armor Training: "If you use a Shield and lack training with it,
+      // you don't gain its AC bonus." Nothing else about a shield changes.
+      if (!trained.has('shield')) {
+        out.shieldAllowed = false
+        warnings.push(`${def.name ?? def.$id} gives no AC without Shield training`)
+      }
+      continue
+    }
+    const category = def.armorCategory
+    if (!category || trained.has(category)) continue
+    out.untrained.push(def)
+    // The other half of the rule — Disadvantage on Str/Dex D20 tests and no
+    // spellcasting — has no word in the modifier vocabulary yet (`advantage`
+    // exists, `disadvantage` does not), so it is a warning rather than a
+    // silently wrong number.
+    warnings.push(`wearing ${def.name ?? def.$id} (${category} armour) without training: `
+      + 'Disadvantage on Strength and Dexterity D20 tests, and you cannot cast spells')
+  }
+  return out
+}
+
+function computeAc(worn, mods, acParts, unarmored = [], training = { shieldAllowed: true }) {
   const armour = worn.find((w) => w.slot === 'torso' && typeof w.def.armorBase === 'number')
+  // Two different questions, and b62 taught the difference the hard way:
+  //   `shield`     — is one worn? A Monk's Unarmored Defense ends either way,
+  //                  because it ends on *holding* a shield, training or not.
+  //   `shown`      — does its AC count? Only with Shield training.
   const shield = worn.some((w) => typeof w.def.shieldBonus === 'number')
+  const shieldApplies = shield && training.shieldAllowed
   let parts
   if (armour) {
     const cap = armour.def.dexCap ?? 99
@@ -797,9 +904,11 @@ function computeAc(worn, mods, acParts, unarmored = []) {
   // A shield is whatever is worn in a hand slot and says it is one. Shields and
   // off-hand weapons already cannot coexist (the equip rule enforces that), so
   // summing is safe.
-  for (const { def } of worn) {
-    if (typeof def.shieldBonus === 'number') {
-      parts.push({ label: def.name ?? def.$id, value: def.shieldBonus, source: sourceOf(def, 'item') })
+  if (shieldApplies) {
+    for (const { def } of worn) {
+      if (typeof def.shieldBonus === 'number') {
+        parts.push({ label: def.name ?? def.$id, value: def.shieldBonus, source: sourceOf(def, 'item') })
+      }
     }
   }
   parts.push(...acParts)

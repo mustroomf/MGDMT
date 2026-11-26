@@ -1949,3 +1949,23 @@ select.field { appearance: none; cursor: pointer; padding-right: 26px; backgroun
 }
 .status__row--off { opacity: 0.4; }
 .status__row--off.status__row--hover { cursor: default; }
+
+/* Training, printed as the class table prints it: a label and a line of prose.
+   No boxes — these are reference lines, not controls. */
+.proflist { display: grid; gap: 3px; }
+.proflist__row {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 6px;
+}
+.proflist__label {
+  font-size: 9.5px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.proflist__value {
+  font-size: 10px;
+  color: var(--ink-dim);
+}

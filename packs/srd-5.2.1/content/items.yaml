@@ -810,6 +810,7 @@
   license: CC-BY-4.0
   name: Chain Mail
   type: armour
+  armorCategory: heavy
   slot: torso
   armorBase: 16
   dexCap: 0
@@ -823,6 +824,7 @@
   license: CC-BY-4.0
   name: Studded Leather
   type: armour
+  armorCategory: light
   slot: torso
   armorBase: 12
   dexCap: 99
@@ -836,6 +838,7 @@
   license: CC-BY-4.0
   name: Leather Armor
   type: armour
+  armorCategory: light
   slot: torso
   armorBase: 11
   dexCap: 99
@@ -849,6 +852,7 @@
   license: CC-BY-4.0
   name: Chain Shirt
   type: armour
+  armorCategory: medium
   slot: torso
   armorBase: 13
   dexCap: 2

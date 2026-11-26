@@ -18,14 +18,14 @@ import sys
 from collections import Counter, OrderedDict
 
 SOURCE = 'refs/srd-columns.txt'
-TARGET = 'packs/srd-5.1/content/spells.yaml'
+TARGET = 'packs/srd-5.2.1/content/spells.yaml'
 
 # The two-column extraction sometimes glues a spell's name and stat line onto
 # the tail of the previous spell's last paragraph, so these are searched, not
 # anchored: the line is split at the match and the name is read backwards.
 LEVEL_HEADER = re.compile(r'Level (\d) ([A-Z][A-Za-z]+) \(([^)]*)\)')
 CANTRIP_HEADER = re.compile(r'([A-Z][A-Za-z]+) Cantrip \(([^)]*)\)')
-CONNECTORS = ('of', 'the', 'and', 'or', 'to', 'from', 'in', 'a', 'with', 'via', 'upon', 'without')
+CONNECTORS = ('of', 'the', 'and', 'or', 'to', 'into', 'from', 'in', 'a', 'with', 'via', 'upon', 'without')
 FURNITURE = re.compile(r'^(?:={5} page \d+ ={5}|System Reference Document 5\.2\.1|\d{1,3})$')
 HEADER_KEYS = ('Casting Time', 'Range', 'Components', 'Duration')
 
@@ -171,6 +171,35 @@ def trailing_name(text):
     return ' '.join(picked) if picked else None
 
 
+def without_trailing_name(lines, name):
+    """Drop `name` from the end of the last line of a body.
+
+    `stream()` hands back the text that sits in front of a stat line, and that
+    text ends with the name of the spell that stat line belongs to. The name is
+    read by `trailing_name()` and is the *next* spell's — so it also has to be
+    taken out of the body it was sitting in, or the previous description ends
+    with the title of the spell printed below it. The whole chapter did.
+    """
+    if not name or not lines:
+        return lines
+    pattern = re.compile(
+        r'\s*' + r'\s+'.join(re.escape(word) for word in name.split()) + r'\s*$')
+    for index in range(len(lines) - 1, -1, -1):
+        line = lines[index]
+        if not line.strip():
+            continue
+        trimmed = pattern.sub('', line, count=1)
+        if trimmed == line:
+            return lines      # not this body's tail; leave it alone
+        kept = list(lines)
+        if trimmed.strip():
+            kept[index] = trimmed
+        else:
+            del kept[index]
+        return kept
+    return lines
+
+
 def stream(lines):
     """Split every physical line where a stat line begins mid-line."""
     out = []
@@ -230,13 +259,17 @@ def parse(path):
             last_text = item
             continue
         match = item
-        flush()
         if match.re is LEVEL_HEADER:
-            pending = (int(match.group(1)), SCHOOL_IDS[match.group(2)], match.group(3),
-                       trailing_name(last_text))
+            head = (int(match.group(1)), SCHOOL_IDS[match.group(2)], match.group(3))
         else:
-            pending = (0, SCHOOL_IDS[match.group(1)], match.group(2), trailing_name(last_text))
-        body = []
+            head = (0, SCHOOL_IDS[match.group(1)], match.group(2))
+        # The text in front of a stat line is the previous spell's tail with
+        # this spell's name on the end of it. The name belongs to `pending`;
+        # left in the body it became the previous spell's last words.
+        name = trailing_name(last_text)
+        body = without_trailing_name(body, name)
+        flush()
+        pending = head + (name,)
     flush()
     return [spell for spell in spells if spell]
 
@@ -275,7 +308,7 @@ def build(name, level, school, classes, body):
         spell['name'] = name
         spell['school'] = school
         spell['level'] = level
-        spell['source'] = 'srd-5.1'
+        spell['source'] = 'srd-5.2.1'
         spell['license'] = 'CC-BY-4.0'
         spell['classes'] = sorted(
             CLASS_IDS[c.strip().lower()] for c in classes.split(',') if c.strip().lower() in CLASS_IDS
@@ -321,7 +354,7 @@ def reserved_ids():
     Spells that hit an existing id get a `_spell` suffix instead.
     """
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    root = os.path.join(here, 'packs', 'srd-5.1', 'content')
+    root = os.path.join(here, 'packs', 'srd-5.2.1', 'content')
     taken = set()
     for name in sorted(os.listdir(root)):
         if not name.endswith(('.yaml', '.yml')) or name == 'spells.yaml':

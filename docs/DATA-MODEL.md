@@ -278,6 +278,19 @@ sheet.spellcasting = {
 }
 ```
 
+### Proficiencies
+
+`sheet.proficiencies` is `{ weapons, armour, tools, languages }`, built from two
+sources that merge identically: a class's or subclass's `proficiencies:` block,
+and anybody's `effects.proficiencies`. It is derived, never stored — there is no
+`character.proficiencies`, because training comes from the class and not from the
+save.
+
+Per weapon, `sheet.attacks[].proficient` decides whether the proficiency bonus is
+in `toHit.parts` at all. An untrained shield is worn but contributes no AC:
+`computeAc` asks two questions, `shield` (worn — ends a Monk's Unarmored Defense)
+and `shieldApplies` (worn *and* trained — adds the bonus).
+
 State is spent from counters, never from totals: `slotsSpent[level]`, `pactSpent`,
 `resourcesSpent[id]` and `hitDiceSpent[classId]`. All four are written by `engine/vitals.js`
 and all four prune a zero rather than store it, so `{}` is the only spelling of "nothing spent".

@@ -20,6 +20,43 @@
 import { parse as parseYaml } from './yaml.js'
 import { BUILTIN_CATEGORIES, ContentError, NODE_KINDS, SOURCE_ALLOWLIST, RULESETS } from './schema.js'
 
+/**
+ * Entity ids that were renamed, and what a save holding the old one resolves to.
+ *
+ * b61: `dev/gen-spells.py` reads a spell's name backwards off the line above its
+ * stat block, and `into` was missing from its list of joiners, so `Meld into
+ * Stone` was cut down to `Stone` — wrong title, wrong id, shipped since the
+ * spells landed. The id is now `meld_into_stone`; a character that prepared
+ * `stone` keeps resolving, because the sheet asks `content.get` for it.
+ */
+const RENAMED = new Map([
+  ['stone', 'meld_into_stone'],
+])
+
+/** `pack:entity` -> `pack:new`, or `entity` -> `new`; null when nothing moved. */
+function renamed(ref) {
+  const at = ref.lastIndexOf(':')
+  const head = at === -1 ? '' : ref.slice(0, at + 1)
+  const to = RENAMED.get(at === -1 ? ref : ref.slice(at + 1))
+  return to ? `${head}${to}` : null
+}
+
+/**
+ * The spellings a save may hold for `ref` that are not `ref`: the pack namespace
+ * moved at b53 (`srd-5.1:` -> `srd-5.2.1:`) and one entity id was wrong until
+ * b61. Both are the same bargain — one entity, one name, and the old spellings
+ * keep resolving — so they are one list rather than two special cases in `get`.
+ */
+function olderSpellings(ref) {
+  const rebased = ref.startsWith('srd-5.1:') ? `srd-5.2.1:${ref.slice('srd-5.1:'.length)}` : ref
+  const out = rebased === ref ? [] : [rebased]
+  for (const candidate of [ref, rebased]) {
+    const moved = renamed(candidate)
+    if (moved && !out.includes(moved)) out.push(moved)
+  }
+  return out
+}
+
 export function buildContent(files) {
   const packFiles = groupByPack(files)
   const manifests = new Map()
@@ -511,11 +548,15 @@ function makeContent({ registry, nodeIndex, packs, byBareId, resolveRef }) {
 
     get(ref, fromPack) {
       const found = resolveRef(ref, fromPack)
-      if (found || typeof ref !== 'string' || !ref.startsWith('srd-5.1:')) return found
-      // `srd-5.1:x` predates the rename; the same entity now lives under
-      // `srd-5.2.1`. Resolving the old spelling keeps every save made before b53
-      // readable without a data-version bump and without two names for one thing.
-      return resolveRef(`srd-5.2.1:${ref.slice('srd-5.1:'.length)}`, fromPack)
+      if (found || typeof ref !== 'string' || !ref) return found
+      // A save made before b53 names the pack `srd-5.1`; a save made before b61
+      // may name one spell by the id the generator mis-read. Ask for every older
+      // spelling before admitting the entity is gone.
+      for (const older of olderSpellings(ref)) {
+        const hit = resolveRef(older, fromPack)
+        if (hit) return hit
+      }
+      return undefined
     },
 
     /**

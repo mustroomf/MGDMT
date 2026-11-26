@@ -7,6 +7,15 @@ hitDie: 8
 saves: [wis, cha]
 primaryAbility: [wis]
 
+# From the class table's own rows: Weapon Proficiencies, Tool
+# Proficiencies, Armor Training. A bare word is a category; a
+# `martial:<property>` entry means "martial weapons that have that
+# property" — a rogue's Finesse-or-Light sentence, unsplit.
+proficiencies:
+  weapons: [simple]
+  armour: [light, medium, shield]
+
+
 casting:
   # # counts every level toward the Multiclass Spellcaster table
   progression: full

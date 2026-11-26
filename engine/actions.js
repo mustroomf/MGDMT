@@ -63,7 +63,11 @@ function attackRows(sheet) {
     // without a second computation (and the card can print them inline).
     detail: `${fmt(attack.toHit.total)} · ${damageLine(attack.damage)}`,
     parts: attack.toHit.parts,
-    meta: attack.properties?.length ? attack.properties.join(', ') : (attack.ranged ? 'ranged' : 'melee'),
+    // "not proficient" belongs on the row: it is the reason the number is lower
+    // than the player expects, and hunting for it in a tooltip is a bad trade.
+    meta: !attack.proficient
+      ? 'not proficient'
+      : attack.properties?.length ? attack.properties.join(', ') : (attack.ranged ? 'ranged' : 'melee'),
     cost: attack.offHand ? 'bonus' : 'action',
     slot: attack.slot,
   }))
