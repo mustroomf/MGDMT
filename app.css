@@ -1998,3 +1998,32 @@ select.field { appearance: none; cursor: pointer; padding-right: 26px; backgroun
   color: var(--ink-dim);
 }
 .ability-budget--over { color: var(--accent); }
+
+/* Initiative and passive Perception, under the name. */
+.quickstats {
+  display: flex;
+  gap: 12px;
+  margin: 2px 0 8px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+.quickstats__item { cursor: default; }
+.quickstats__item b { color: var(--ink); font-weight: 500; }
+
+/* The Hit Dice pool. */
+.vitals__dicevalue {
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--ink-dim);
+}
+
+/* A multiclass prerequisite the character does not meet. */
+.klass__gap {
+  margin: 0 0 6px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}

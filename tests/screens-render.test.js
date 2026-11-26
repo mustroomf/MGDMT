@@ -384,6 +384,38 @@ test('screens: movement modes and carried weight are printed', async () => {
   assert.match(inv.textContent, /lb limit/, 'against the limit')
 })
 
+test('screens: saves, initiative, passive Perception and Hit Dice are on the sheet', async () => {
+  const { derive: deriveSheet } = await import('../engine/derive.js')
+  const doc = fillChoices(blankCharacter(content, {
+    name: 'Watch',
+    classes: [{ classId: 'srd-5.2.1:fighter', level: 5 }],
+    speciesId: 'srd-5.2.1:human',
+    backgroundId: content.list('background')[0]?.$id,
+    abilities: { str: 16, dex: 14, con: 14, int: 10, wis: 12, cha: 8 },
+  }), content)
+  const sheet = deriveSheet(doc, content)
+  const text = frameOf(renderCharacter(sheetStore(doc))).textContent
+
+  // A Fighter saves with Strength and Constitution; the sheet had no save row at
+  // all — `sheet.saves` was derived and read by nothing.
+  assert.match(text, /Saving throws/, 'the save block exists')
+  assert.ok(text.includes('Strength'), 'and names the ability')
+  assert.equal(sheet.saves.str.proficient, true)
+  assert.equal(sheet.saves.dex.proficient, false)
+
+  // Initiative and passive Perception: the two numbers a DM asks for first.
+  assert.match(text, /Init/, 'initiative is printed')
+  assert.ok(text.includes(`+${sheet.initiative}`) || text.includes(String(sheet.initiative)),
+    'with its number')
+  assert.match(text, /Passive/, 'passive Perception is printed')
+  assert.ok(text.includes(String(sheet.passivePerception)), 'with its number')
+
+  // The Hit Dice pool: derived since the first build, spent by the rests, never
+  // shown.
+  assert.match(text, /Hit dice/i, 'the pool is listed')
+  assert.ok(text.includes('5d10'), 'Fighter 5 is 5d10')
+})
+
 test('screens: a fighter sees actions, not spells', () => {
   const doc = created()
   const sheet = derive(doc, content)
@@ -691,4 +723,22 @@ test('a cantrip pool is headed Cantrips, not Level 0', () => {
   const list = root.findAll((el) => el.has('node__options'))[0]
   const headings = list.findAll((el) => el.has('node__level')).map((el) => el.textContent)
   assert.deepEqual(headings, ['Cantrips'])
+})
+
+test('screens: an illegal multiclass says why on the class it belongs to', async () => {
+  const { derive: deriveSheet } = await import('../engine/derive.js')
+  const doc = fillChoices(blankCharacter(content, {
+    name: 'Dip',
+    classes: [
+      { classId: 'srd-5.2.1:fighter', level: 4 },
+      { classId: 'srd-5.2.1:wizard', level: 1 },
+    ],
+    abilities: { str: 16, dex: 14, con: 14, int: 8, wis: 12, cha: 10 },
+  }), content)
+  const sheet = deriveSheet(doc, content)
+  assert.ok(sheet.warnings.some((w) => /wizard/i.test(w) && /13/.test(w)), 'the engine warns')
+
+  const text = rootOf(renderLeveling(makeStore(), doc, sheet, inspector)).textContent
+  assert.match(text, /needs Intelligence 13/, 'and the leveling tab says it out loud')
+  assert.match(text, /Intelligence 8/, 'with the score that fails')
 })

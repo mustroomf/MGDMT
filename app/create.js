@@ -197,11 +197,33 @@ function mintKit(kit) {
   return { items, equipped, coins: { cp: 0, sp: 0, ep: 0, gp: 0, pp: 0, ...kit.coins } }
 }
 
+/**
+ * The flat column of "Starting Equipment at Higher Levels" (SRD 5.2.1):
+ * 2–4 nothing, 5–10 500 GP, 11–16 5,000 GP, 17–20 20,000 GP.
+ *
+ * Pure and exported so a test can read the rows instead of trusting them.
+ */
+export function higherLevelGold(level) {
+  if (level >= 17) return 20000
+  if (level >= 11) return 5000
+  if (level >= 5) return 500
+  return 0
+}
+
 export function blankCharacter(content, spec) {
   const [first] = spec.classes
   const kit = kitFor(content, first.classId)
   const { items, equipped, coins } = mintKit(kit)
   const totalLevel = spec.classes.reduce((n, entry) => n + entry.level, 0)
+
+  // SRD 5.2.1, "Starting Equipment at Higher Levels": a character who begins
+  // above 1st level has their class kit *and* a purse. The table's "Magic Items"
+  // column is deliberately not read — this pack has two magic items, and
+  // handing out a Very Rare at 17th level is a catalogue problem, not a builder
+  // one. The d10 in "1d10 × 25 GP" is left to the table for the same reason a
+  // rolled hit point total is: it is one number, entered once, and rolling it
+  // here would make character creation non-repeatable.
+  const startingGold = higherLevelGold(totalLevel)
 
   const doc = {
     id: newId(spec.name),
@@ -218,7 +240,8 @@ export function blankCharacter(content, spec) {
     bio: spec.bio ?? '',
     items,
     equipped,
-    coins,
+    coins: { ...coins, gp: (coins.gp ?? 0) + startingGold },
+    alignment: spec.alignment ?? null,
     log: [],
     conditions: [],
     config: { feats: true, multiclassing: spec.classes.length > 1, hpMode: 'average' },

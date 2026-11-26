@@ -27,6 +27,18 @@ export const SKILLS = [
   'performance', 'persuasion', 'religion', 'sleight_of_hand', 'stealth', 'survival',
 ]
 
+/**
+ * Alignment (SRD 5.2.1, "Step 4: Alignment"). Nine options, nothing derived from
+ * them: this is a word on the sheet, so the only job here is to keep the
+ * vocabulary closed and to let the field be absent for a character who has not
+ * decided.
+ */
+export const ALIGNMENTS = [
+  'Lawful Good', 'Neutral Good', 'Chaotic Good',
+  'Lawful Neutral', 'Neutral', 'Chaotic Neutral',
+  'Lawful Evil', 'Neutral Evil', 'Chaotic Evil',
+]
+
 export const RULESETS = ['5.1', '5.2.1', '5.5']
 
 export const NODE_KINDS = ['feature', 'subclass', 'either', 'choice', 'grant']
@@ -104,6 +116,10 @@ export function validateCharacter(c, content, opts = {}) {
   if (!c || typeof c !== 'object') throw new CharacterError('character must be an object')
   if (!c.id) throw new CharacterError('character.id is required')
   if (!c.name) throw new CharacterError('character.name is required')
+  if (c.alignment != null && !ALIGNMENTS.includes(c.alignment)) {
+    throw new CharacterError(
+      `character.alignment must be one of ${ALIGNMENTS.join(', ')}; got '${c.alignment}'`)
+  }
   if (c.bio != null && typeof c.bio !== 'string') {
     throw new CharacterError('character.bio must be a string when present')
   }

@@ -33,7 +33,9 @@ test('equipment: the starting kit comes out of the pack, with instance ids', () 
   assert.ok(doc.items.every((i) => typeof i.uid === 'string' && i.itemId.startsWith('srd-5.2.1:')))
   assert.equal(new Set(doc.items.map((i) => i.uid)).size, doc.items.length, 'uids are unique')
   assert.equal(equippedList(doc, content).length, 3, 'mail, shield and greatsword are worn')
-  assert.equal(doc.coins.gp, 15)
+  // Fighter kit A prints 15 GP; the character is level 5, so the "Starting
+  // Equipment at Higher Levels" row adds 500 more.
+  assert.equal(doc.coins.gp, 515)
   assert.equal(doc.hp.current, derive(doc, content).hpMax, 'starts full')
 })
 

@@ -3,7 +3,7 @@ import { panel, section, chip } from '../components.js'
 import { ABILITY_NAMES, titleCase } from '../labels.js'
 import { blankCharacter, fillChoices, kitFor, STANDARD_ARRAY, evenSpread } from '../create.js'
 import { allNodes, applyPick, optionStates, picksOf } from '../../engine/choices.js'
-import { ABILITIES } from '../../engine/schema.js'
+import { ABILITIES, ALIGNMENTS } from '../../engine/schema.js'
 import {
   POINT_BUDGET, POINT_MAX, POINT_MIN, pointBuyStart, pointCost, rollScores,
 } from '../ability-gen.js'
@@ -61,6 +61,12 @@ export function renderNew(store) {
     })),
 
     h('div', { class: 'fieldrow' },
+      field('Alignment', select({
+        options: [{ value: '', label: '—' },
+          ...ALIGNMENTS.map((name) => ({ value: name, label: name }))],
+        value: draft.alignment ?? '',
+        onChange: (value) => set({ alignment: value || null }),
+      })),
       field('Class', select({
         options: classes.map((c) => ({ value: c.$id, label: c.name })),
         value: draft.classId,
@@ -147,6 +153,7 @@ export function renderNew(store) {
             speciesId: draft.speciesId,
             backgroundId: draft.backgroundId,
             abilities: draft.abilities,
+            alignment: draft.alignment ?? null,
             picks: draft.picks,
             bio: draft.bio ?? '',
           })

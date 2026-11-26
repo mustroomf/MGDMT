@@ -96,7 +96,8 @@ test('inventory screen: one page, equipment and coins on top, the bag below', ()
   const coins = root.findAll((el) => el.has('coin__input'))
   assert.equal(coins.length, 5, 'five denominations')
   const total = root.findAll((el) => el.has('coin__totalnum'))[0]
-  assert.equal(total.textContent, '15', 'gp equivalent reads the purse')
+  // 15 GP from the Fighter kit plus 500 from the level-5 starting-gold row.
+  assert.equal(total.textContent, '515', 'gp equivalent reads the purse')
 })
 
 test('inventory screen: taking an item off writes the document', () => {
@@ -132,7 +133,7 @@ test('inventory screen: an empty coin field rolls back instead of zeroing', () =
   gp.value = ''
   gp.listeners.blur[0]({ target: gp })
   assert.equal(saved.length, 0, 'nothing was written')
-  assert.equal(gp.value, '15', 'the field is put back')
+  assert.equal(gp.value, '515', 'the field is put back')
 })
 
 test('inventory screen: the potion has a use affordance and it heals', () => {

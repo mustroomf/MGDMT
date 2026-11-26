@@ -10,7 +10,7 @@ import { renderInventory } from './inventory.js'
 import { renderSpellbook } from './spellbook.js'
 import {
   damage, heal, setHp, setTempHp, shortRest, longRest, spendResource,
-  setConcentration, clearConcentration,
+  setConcentration, clearConcentration, hitDiceLeft,
 } from '../../engine/vitals.js'
 import { concentrationSpells } from '../../engine/magic.js'
 import { DAMAGE_TYPES } from '../../engine/schema.js'
@@ -211,7 +211,8 @@ function vitalsBlock(store, doc, sheet) {
         class: 'btn btn--quiet btn--tiny', type: 'button',
         title: 'Long rest: all HP, all slots, all uses, and half your Hit Dice back',
         onClick: () => apply(longRest(doc, sheet)),
-      }, 'Long rest')))
+      }, 'Long rest')),
+    hitDiceLine(store, doc, sheet))
 }
 
 /**
@@ -394,6 +395,72 @@ function speedsBlock(sheet) {
           h('span', { class: 'status__meta' }, `${speed.feet} ft`))))))
 }
 
+/**
+ * The two numbers a DM asks for before anything else.
+ *
+ * `sheet.initiative` and `sheet.passivePerception` have been derived since the
+ * first build and read by nothing: the initiative was only reachable through the
+ * roll registry's tooltip, and passive Perception not at all.
+ */
+function quickStats(store, sheet) {
+  return h('div', { class: 'quickstats' },
+    h('span', {
+      class: 'quickstats__item',
+      onMouseEnter: (event) => store.tooltip.show(event.currentTarget,
+        `Initiative ${fmt(sheet.initiative)}`, rowsFor(sheet, 'initiative', { fmt, total: sheet.initiative })),
+      onMouseLeave: () => store.tooltip.hide(),
+    }, 'Init ', h('b', {}, fmt(sheet.initiative))),
+    h('span', {
+      class: 'quickstats__item',
+      title: 'Passive Perception: 10 + your Perception modifier',
+    }, 'Passive ', h('b', {}, String(sheet.passivePerception))))
+}
+
+/**
+ * Saving throws — six rows, same shape as skills, same dot for proficiency.
+ *
+ * They were derived (`sheet.saves`) and displayed nowhere, which meant the one
+ * number a save-or-suck spell resolves against was not on the character sheet.
+ */
+function savesBlock(store, sheet) {
+  return h('div', { style: { marginTop: '13px' } },
+    section('Saving throws', null),
+    h('div', { class: 'skilllist skilllist--compact' },
+      ...Object.entries(sheet.saves).map(([key, save]) =>
+        h('div', {
+          class: `skillline${save.proficient ? ' skillline--on' : ''}`,
+          onMouseEnter: (event) => store.tooltip.show(
+            event.currentTarget,
+            `${ABILITY_NAME[key] ?? key} save ${fmt(save.mod)}`,
+            rowsFor(sheet, `save:${key}`, { fmt, total: save.mod }),
+          ),
+          onMouseLeave: () => store.tooltip.hide(),
+        },
+          h('span', { class: 'skillline__glyph' }, save.proficient ? '●' : '·'),
+          h('span', { class: 'skillline__name' }, ABILITY_NAME[key] ?? key),
+          h('span', { class: 'skillline__mod' }, fmt(save.mod))))))
+}
+
+/**
+ * The Hit Dice pool, as dice: "5d10", and how many are left.
+ *
+ * The rests already spend and return them (`engine/vitals.js`), so a pool the
+ * sheet never printed was a resource the player had to remember.
+ */
+function hitDiceLine(store, doc, sheet) {
+  const entries = Object.entries(sheet.hitDice ?? {})
+  if (!entries.length) return null
+  const chips = entries.map(([classId, count]) => {
+    const def = store.content.get(classId)
+    const die = def?.hitDie ? `d${def.hitDie}` : 'd?'
+    const left = hitDiceLeft(doc, sheet, classId)
+    return `${count}${die}${left === count ? '' : ` · ${left} left`}`
+  })
+  return h('div', { class: 'vitals__row vitals__dice', title: 'Hit Dice: spend them on a short rest' },
+    h('span', { class: 'hpblock__label' }, 'Hit dice'),
+    h('span', { class: 'vitals__dicevalue' }, chips.join(' · ')))
+}
+
 function leftPanel(store, doc, sheet) {
   return panel(
     h('div', { class: 'stack', style: { gap: '5px' } },
@@ -412,6 +479,7 @@ function leftPanel(store, doc, sheet) {
       h('div', { class: 'whoami' },
         h('span', { class: 'whoami__name' }, doc.name),
         h('span', { class: 'whoami__class' }, subtitle(store, doc))),
+      quickStats(store, sheet),
       vitalsBlock(store, doc, sheet)),
     poolsBlock(store, doc, sheet),
     concentrationBlock(store, doc, sheet),
@@ -423,6 +491,7 @@ function leftPanel(store, doc, sheet) {
     masteriesBlock(store, sheet),
 
     h('div', { style: { marginTop: '13px' } }, section('Abilities'), abilityList(store, sheet)),
+    savesBlock(store, sheet),
 
     h('div', { style: { marginTop: '13px' } },
       section('Skills', null),
@@ -581,7 +650,9 @@ function subtitle(store, doc) {
     return `${def?.name ?? entry.classId} ${entry.level}`
   })
   const subclass = subclassName(store, doc)
-  return [parts.join(' / '), subclass].filter(Boolean).join(' · ')
+  // Alignment is identity, not a number: it belongs on the name line and
+  // nowhere else (SRD 5.2.1, Step 4 — nothing derives from it).
+  return [parts.join(' / '), subclass, doc.alignment].filter(Boolean).join(' · ')
 }
 
 function subclassName(store, doc) {

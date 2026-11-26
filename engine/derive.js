@@ -417,6 +417,27 @@ export function derive(character, content) {
 
   const prof = profBonus(placed)
 
+  // --- multiclass prerequisites -------------------------------------------
+  // SRD 5.2.1, "Multiclassing → Prerequisites": "you must have a score of at
+  // least 13 in the primary ability of the new class and your current classes."
+  // A Fighter's row reads "Strength or Dexterity", so a class that says
+  // `primaryAny` needs one of them; every other multi-ability class (Monk,
+  // Paladin, Ranger) needs both.
+  for (const entry of character.classes) {
+    const def = content.get(entry.classId)
+    if (!def?.primaryAbility?.length) continue
+    const need = def.primaryAbility
+    const ok = def.primaryAny
+      ? need.some((a) => (scores[a] ?? 0) >= 13)
+      : need.every((a) => (scores[a] ?? 0) >= 13)
+    if (!ok) {
+      const which = need.map((a) => ABILITY_LABELS[a] ?? a).join(def.primaryAny ? ' or ' : ' and ')
+      warnings.push(
+        `${def.name ?? def.id} needs ${which} 13 to multiclass into or out of it (currently ${
+          need.map((a) => `${ABILITY_LABELS[a] ?? a} ${scores[a] ?? 0}`).join(', ')})`)
+    }
+  }
+
   // --- saves ---------------------------------------------------------------
   // 5.1: multiciassing grants a reduced proficiency list and never grants
   // saving throw proficiencies. `classes[0]` is the class the character started

@@ -6,6 +6,8 @@ license: CC-BY-4.0
 hitDie: 10
 saves: [str, con]
 primaryAbility: [str, dex]
+# "Strength or Dexterity" — one of the two is enough, unlike the Monk's "and".
+primaryAny: true
 
 # From the class table's own rows: Weapon Proficiencies, Tool
 # Proficiencies, Armor Training. A bare word is a category; a

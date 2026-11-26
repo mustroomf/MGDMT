@@ -11,7 +11,7 @@ import { optionCard, optionIcon } from '../options.js'
 import { panel, section, chip, fmt } from '../components.js'
 import { ABILITY_NAMES, nodeLabel, optionLabel, titleCase } from '../labels.js'
 import { allNodes, applyPick, availableOptions, optionStates, picksOf, pendingNodes, prunePicks } from '../../engine/choices.js'
-import { validateCharacter } from '../../engine/schema.js'
+import { ALIGNMENTS, validateCharacter } from '../../engine/schema.js'
 import { maxAtLevel } from '../../engine/derive.js'
 import { setLevel, kitFor } from '../create.js'
 
@@ -139,6 +139,24 @@ function levelDial(store, doc, inspector) {
     }, '+'))
 }
 
+/**
+ * The multiclass prerequisite, as a sentence the player can act on.
+ *
+ * The warning lives in `sheet.warnings`, and warnings are a developer screen —
+ * so the rule also has to be visible here, where the class was added, or it is a
+ * rule nobody can see. Returns null when the class qualifies.
+ */
+function primaryGap(def, sheet) {
+  const need = def?.primaryAbility
+  if (!need?.length) return null
+  const label = (key) => ABILITY_NAMES[key] ?? key
+  const met = (key) => (sheet.abilities[key]?.score ?? 0) >= 13
+  const ok = def.primaryAny ? need.some(met) : need.every(met)
+  if (ok) return null
+  const which = need.map(label).join(def.primaryAny ? ' or ' : ' and ')
+  return `needs ${which} 13 — ${need.map((k) => `${label(k)} ${sheet.abilities[k]?.score ?? 0}`).join(', ')}`
+}
+
 function classFrame(store, doc, sheet, inspector, entry, index, pending, spare) {
   const content = store.content
   const def = content.get(entry.classId)
@@ -207,7 +225,15 @@ function classFrame(store, doc, sheet, inspector, entry, index, pending, spare) 
             return nodeRow(store, doc, sheet, node, open, inspector, nested)
           }))))
 
-  return h('section', { class: `klass${incomplete ? ' klass--incomplete' : ''}` }, header, body)
+  // Only a class added after the first has to qualify: the starting class is
+  // whatever you brought to the table.
+  const gap = index === 0 ? null : primaryGap(def, sheet)
+  return h('section', { class: `klass${incomplete ? ' klass--incomplete' : ''}` },
+    header,
+    gap
+      ? h('p', { class: 'klass__gap' }, `${def?.name ?? entry.classId} ${gap} to multiclass`)
+      : null,
+    body)
 }
 
 const ORDINAL = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th']
@@ -598,6 +624,16 @@ function originBody(store, doc, sheet, inspector) {
       h('label', { class: 'field-block' },
         h('span', { class: 'field-block__hint' },
           'Anything you like. It is never derived, never validated, and it is saved with the character.'),
+        h('div', { class: 'field-block' },
+          h('span', { class: 'field-block__label' }, 'Alignment'),
+          h('span', { class: 'field-block__hint' },
+            'SRD 5.2.1, Step 4 — nine options, and nothing is derived from them.'),
+          selectField('Alignment',
+            [{ value: '', label: '—' },
+              ...ALIGNMENTS.map((name) => ({ value: name, label: name }))],
+            doc.alignment ?? '',
+            (value) => commit(store, { ...doc, alignment: value || null }),
+            inspector, store)),
         h('textarea', {
           class: 'field bio',
           rows: '5',
