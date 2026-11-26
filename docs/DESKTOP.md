@@ -285,6 +285,30 @@ because they were chosen by eye at 32 px, which is the size that decides:
 not survive it. If that matters, the fix is a hand-drawn two-shape variant for
 `icon-16.png`, not a bigger glyph.
 
+### Which exe is the build
+
+While you work there are **three** files called `MGDMT.exe` on disk, and only one
+of them is a build:
+
+| path | produced by | committed? |
+|---|---|---|
+| `src-tauri\target\release\mgdmt.exe` | `cargo build --release` | no |
+| `desktop\dist\MGDMT.exe` | `desktop/release.ps1` | no |
+| `MGDMT.exe` (repo root) | `desktop/release.ps1` | **yes** — a clone runs this |
+
+The root copy used to be updated by hand, which meant it could sit for weeks as
+the *previous* build: a file named like the app, in the place you expect the app,
+carrying the old icon. `release.ps1` now writes all three, so after one release
+run they cannot disagree. If an icon "refuses to change", settle it before
+anything else:
+
+```powershell
+Get-ChildItem .\MGDMT.exe, .\desktop\dist\MGDMT.exe, .\src-tauri\target\release\mgdmt.exe |
+  Select-Object FullName, Length, LastWriteTime
+```
+
+Same length and an old timestamp on the root copy means it is not a build.
+
 ### Why the old mark survives a rebuild
 
 The icon reaches Windows by **two routes, rebuilt by two different tools** — and
@@ -295,15 +319,24 @@ a mismatch between them is the most useful clue you will get:
 | File Explorer, the file's icon | `icons/icon.ico` → PE resource | `tauri_build`, from `build.rs` |
 | title bar and taskbar | `icons/128x128.png` → the window's default icon | `generate_context!`, when `main.rs` compiles |
 
+Both facts are in `tauri-build`'s own source, and they disagree about freshness:
+
+- its Windows step picks the **first `.ico` in `bundle.icon`** (else
+  `icons/icon.ico`) and compiles it into the resource — but it emits
+  `cargo:rerun-if-changed` for the *config files only*, never for the icon, which
+  is why replacing an icon used to build nothing at all;
+- `generate_context!` inlines the window's default icon, and the crate only
+  regenerates that **when the crate recompiles** — its documentation says so in as
+  many words. Hence the `include_bytes!` in `main.rs`.
+
 So: Explorer shows the new mark but the title bar shows the old one means the
 `.ico` landed and the crate did not recompile. Both old means neither landed.
 
 Four things can hide a new icon, and only the last is the exe:
 
-1. **You are looking at the wrong file.** The `MGDMT.exe` at the repo root is the
-   *renamed old binary* — `git mv` rebuilds nothing. A build is
-   `src-tauri\target\release\mgdmt.exe`, and whatever `release.ps1` copied into
-   `desktop\dist\`.
+1. **You are looking at the wrong file** — see the table above. A build is
+   `src-tauri\target\release\mgdmt.exe`; the root copy is only a build after
+   `release.ps1` has run.
 2. **The tree never got the artwork.** A rename of a tracked binary is exactly the
    kind of thing a `git pull` refuses half way through.
 3. **Explorer's per-file icon cache.** It will happily show a cached icon for a

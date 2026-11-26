@@ -70,6 +70,15 @@ $bare = Join-Path $dist "MGDMT.exe"
 Copy-Item $exeInfo.FullName $bare -Force
 Write-Host ("exe: {0:N1} MB -> desktop/dist/MGDMT.exe" -f ($exeInfo.Length / 1MB)) -ForegroundColor Cyan
 
+# ... and to the repo root, which is the *committed* copy: a clone has to be
+# runnable in one step, so `MGDMT.exe` sits next to index.html. Writing it here is
+# what stops the root copy drifting into a stale binary that looks like a build —
+# there are three copies of this exe on disk and only this script should ever
+# produce the other two.
+$rootExe = Join-Path $root "MGDMT.exe"
+Copy-Item $exeInfo.FullName $rootExe -Force
+Write-Host ("exe: {0:N1} MB -> MGDMT.exe (repo root, commit this one)" -f ($exeInfo.Length / 1MB)) -ForegroundColor Cyan
+
 # 3. The loose copy: the app folder with the exe inside it.
 Write-Host "zipping..." -ForegroundColor Cyan
 if (Test-Path $zip) { Remove-Item $zip -Force }
