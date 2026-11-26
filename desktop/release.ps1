@@ -43,13 +43,25 @@ Write-Host "staging..." -ForegroundColor Cyan
 node desktop/stage.mjs
 if ($LASTEXITCODE -ne 0) { throw "staging failed" }
 
-# 2. The exe. Refuse a missing one, and refuse one older than the Rust sources —
-#    that is the "I forgot to rebuild" case, and it ships silently otherwise.
+# 2. The exe. Refuse a missing one, and refuse one older than anything that gets
+#    compiled into it — that is the "I forgot to rebuild" case, and it ships
+#    silently otherwise.
 if (-not (Test-Path $Exe)) {
   throw "no exe at $Exe — run: cd src-tauri; cargo build --release"
 }
 $exeInfo = Get-Item $Exe
-$newestSource = Get-ChildItem (Join-Path $root "src-tauri/src") -Filter *.rs -Recurse |
+#    Not just the .rs files. The icon is *compiled into* the binary by
+#    tauri_build, and tauri.conf.json decides the window title and size — so an
+#    icon-only change leaves an exe that silently ships the previous mark. This
+#    guard watched only src-tauri/src and would have passed that ship.
+$inputs = @(
+  (Join-Path $root "src-tauri/src"),
+  (Join-Path $root "src-tauri/icons"),
+  (Join-Path $root "src-tauri/Cargo.toml"),
+  (Join-Path $root "src-tauri/build.rs"),
+  (Join-Path $root "src-tauri/tauri.conf.json")
+)
+$newestSource = Get-ChildItem $inputs -Recurse -File -ErrorAction SilentlyContinue |
   Sort-Object LastWriteTime -Descending | Select-Object -First 1
 if ($newestSource -and $newestSource.LastWriteTime -gt $exeInfo.LastWriteTime) {
   throw "the exe is older than $($newestSource.Name) — rebuild: cd src-tauri; cargo build --release"
