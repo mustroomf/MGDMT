@@ -5,7 +5,7 @@ Generate every icon this project needs from one master image.
     node --test is not involved; this is called by hand when the mark changes:
     python3 dev/gen-brand.py
 
-Source: `assets/brand/gd-mark.png` — the mark as it was drawn, white glyph on a
+Source: `assets/brand/source.png` — the mark as it was drawn, a white glyph on a
 flat light plate. It is the only version-controlled artwork; everything else is
 output and safe to delete and rebuild.
 
@@ -32,7 +32,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE = ROOT / 'assets' / 'brand' / 'gd-mark.png'
+SOURCE = ROOT / 'assets' / 'brand' / 'source.png'
 BRAND = ROOT / 'assets' / 'brand'
 TAURI = ROOT / 'src-tauri' / 'icons'
 

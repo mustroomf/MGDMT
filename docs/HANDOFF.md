@@ -239,7 +239,7 @@ folder, not the exe. Each committed rebuild adds ~2.05 MB to `.git` permanently.
 `desktop/release.ps1` decides which of the two you are doing. See
 `docs/DESKTOP.md`, including its **Icons** section: the favicon and the exe icon
 are two different files, and only the second needs a rebuild. `src-tauri/icons/`
-is regenerated from `assets/brand/gd-mark.png` by `python3 dev/gen-brand.py` —
+is regenerated from `assets/brand/source.png` by `python3 dev/gen-brand.py` —
 never hand-edit those PNGs.
 
 ### 7.4 Tests and fixtures

@@ -264,7 +264,7 @@ above).
 
 ### Regenerating the set
 
-`assets/brand/gd-mark.png` is the only artwork under version control: the mark as
+`assets/brand/source.png` is the only artwork under version control: the mark as
 it was drawn, white glyph on a flat plate. Everything else is output.
 
 ```
