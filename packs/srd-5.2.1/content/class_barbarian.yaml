@@ -15,6 +15,11 @@ proficiencies:
   weapons: [simple, martial]
   armour: [light, medium, shield]
 
+# SRD 5.2.1, "As a Multiclass Character": a class you add later grants
+# only this list, never the full table above.
+multiclassProficiencies:
+  weapons: [martial]
+  armour: [shield]
 # 10 + Dex + Con while not wearing armour. The trait replaces the base, so
 # derive() takes it before the sum instead of adding to it.
 unarmoredDefense: con

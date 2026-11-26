@@ -137,7 +137,10 @@ test('proficiencies: light and medium training covers the light armour they name
   assert.ok(!cleric.warnings.some((w) => /leather/i.test(w)))
 })
 
-test('proficiencies: two classes pool their training', () => {
+test('proficiencies: two classes pool their training, the dip only what it grants', () => {
+  // SRD 5.2.1, Multiclassing → Proficiencies: a class you add later grants the
+  // short "As a Multiclass Character" list, not the class table. So a Fighter
+  // *dip* is light/medium/shield and Martial weapons — no Heavy armour.
   const doc = fillChoices(blankCharacter(content, {
     name: 'Test',
     classes: [
@@ -147,7 +150,7 @@ test('proficiencies: two classes pool their training', () => {
     abilities: { str: 14, dex: 14, con: 14, int: 16, wis: 12, cha: 10 },
   }), content)
   const sheet = derive(doc, content)
-  assert.deepEqual(sheet.proficiencies.armour, ['light', 'medium', 'heavy', 'shield'])
+  assert.deepEqual(sheet.proficiencies.armour, ['light', 'medium', 'shield'])
   assert.deepEqual(sheet.proficiencies.weapons, ['simple', 'martial'], 'deduped, not doubled')
 })
 

@@ -328,6 +328,28 @@ test('screens: defences are printed, and typed damage is arithmetic', async () =
   assert.equal(sheet.defences.resistances.join(), 'poison')
 })
 
+test('screens: movement modes and carried weight are printed', async () => {
+  const { derive: deriveSheet } = await import('../engine/derive.js')
+  // A Thief climbs at walking speed, and the sheet says so in feet.
+  const thief = fillChoices(blankCharacter(content, {
+    name: 'Skulk',
+    classes: [{ classId: 'srd-5.2.1:rogue', level: 9 }],
+    speciesId: 'srd-5.2.1:human',
+    backgroundId: content.list('background')[0]?.$id,
+    abilities: { str: 12, dex: 16, con: 14, int: 10, wis: 12, cha: 8 },
+  }), content)
+  const sheet = deriveSheet(thief, content)
+  assert.equal(sheet.speeds.climb, 30)
+  const text = frameOf(renderCharacter(sheetStore(thief))).textContent
+  assert.match(text, /Movement/, 'the movement block is on the sheet')
+  assert.ok(text.includes('Climb'), 'and names the mode')
+
+  // The inventory says what is carried against the limit.
+  const inv = rootOf(renderInventory(makeStore(), thief, sheet, inspector))
+  assert.match(inv.textContent, /lb carried/, 'carried weight is shown')
+  assert.match(inv.textContent, /lb limit/, 'against the limit')
+})
+
 test('screens: a fighter sees actions, not spells', () => {
   const doc = created()
   const sheet = derive(doc, content)

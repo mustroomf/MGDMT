@@ -215,6 +215,9 @@
   source: srd-5.2.1
   license: CC-BY-4.0
   activation: passive
+  # "You gain a Climb Speed equal to your Speed" — not a number, so the effect
+  # says `walk` and the engine resolves it once the walking speed is known.
+  effects: { speeds: { climb: walk } }
   description: |
     Climber: you have a Climb Speed equal to your Speed. Jumper: you determine
     your jump distance using Dexterity rather than Strength.

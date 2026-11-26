@@ -15,7 +15,10 @@ proficiencies:
   weapons: [simple]
   armour: [light, medium, shield]
 
-
+# SRD 5.2.1, "As a Multiclass Character": a class you add later grants
+# only this list, never the full table above.
+multiclassProficiencies:
+  armour: [light, medium, shield]
 casting:
   # # counts every level toward the Multiclass Spellcaster table
   progression: full

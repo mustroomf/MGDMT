@@ -1,0 +1,10 @@
+id: speed_probe
+kind: species
+name: Speed Probe
+source: fixture
+license: CC0-1.0
+# One numeric grant (fly 40) and one that means "the same as walking", so both
+# shapes of the `speeds` effect have a user.
+speed: 25
+effects: { speeds: { fly: 40, swim: walk } }
+description: A test species with three ways to move.

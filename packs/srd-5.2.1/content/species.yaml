@@ -141,8 +141,7 @@
   license: CC-BY-4.0
   size: medium
   speed: 35
-  effects:
-    speed: 5
+  effects: {}
   traits:
     - name: Giant Ancestry
       text: Choose one supernatural boon from your ancestry. You can use it a number of times equal to your Proficiency Bonus, regaining all uses on a Long Rest.

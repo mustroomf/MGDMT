@@ -16,7 +16,12 @@ proficiencies:
   weapons: [simple, martial]
   armour: [light, medium, shield]
 
-
+# SRD 5.2.1, "As a Multiclass Character": a class you add later grants
+# only this list, never the full table above.
+multiclassProficiencies:
+  weapons: [martial]
+  armour: [light, medium, shield]
+  skills: 1
 # SRD 5.2.1, Favored Enemy: "You always have the Hunter's Mark spell prepared.
 # You can cast it twice without expending a spell slot" — the printed Favored
 # Enemy column is 2,2,2,2,3,3,3,3,4,4,4,4,4,5,5,5,5,5,6,6.

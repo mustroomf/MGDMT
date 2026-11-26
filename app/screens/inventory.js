@@ -59,6 +59,13 @@ export function renderInventory(store, doc, sheet, inspector) {
 
       h('div', {},
         section('Inventory', carried.length),
+        // Carrying capacity is a rule with a number, and until now the only
+        // weight anywhere was per item. The row is the sum against the limit.
+        h('p', { class: `inv__weight${sheet.overCapacity ? ' inv__weight--over' : ''}` },
+          `${fmtWeight(sheet.weight)} lb carried · ${fmtWeight(sheet.capacity)} lb limit`,
+          sheet.overCapacity
+            ? ' — over the limit: Speed 5 ft while dragging, lifting or pushing'
+            : ''),
         carried.length
           ? h('div', { class: 'inv__list' }, ...carried.map((inst) => itemRow(store, doc, sheet, inspector, inst)))
           : h('p', { class: 'detail__prose' }, 'Nothing carried.')),

@@ -16,7 +16,11 @@ proficiencies:
   weapons: [simple, martial]
   armour: [light, medium, heavy, shield]
 
-
+# SRD 5.2.1, "As a Multiclass Character": a class you add later grants
+# only this list, never the full table above.
+multiclassProficiencies:
+  weapons: [martial]
+  armour: [light, medium, shield]
 # A half caster with its own table: the slots below *are* the half-caster
 # progression, so they are read at the Paladin's own level and never scaled.
 casting:

@@ -15,7 +15,10 @@ proficiencies:
   weapons: [simple]
   armour: [light]
 
-
+# SRD 5.2.1, "As a Multiclass Character": a class you add later grants
+# only this list, never the full table above.
+multiclassProficiencies:
+  armour: [light]
 # Pact Magic: every slot is the same level, the count grows slowly, and they come
 # back on a Short Rest. The table below is written the same way as any other —
 # `{ slot level: count }` keyed by Warlock level.

@@ -47,7 +47,7 @@ const ABILITY_LABELS = {
 /** The keys an entity's `effects` block may use. Anything else is a typo. */
 const EFFECT_KEYS = new Set([
   'abilityBonus', 'abilityCap', 'ac', 'speed', 'hpPerLevel', 'skills', 'senses', 'modifiers',
-  'proficiencies', 'resistances', 'immunities', 'vulnerabilities',
+  'proficiencies', 'resistances', 'immunities', 'vulnerabilities', 'speeds',
 ])
 
 /** Everything the pipeline accumulates, in one shape so stages stay uniform. */
@@ -68,6 +68,12 @@ function emptyEffects() {
     //   class or subclass  `proficiencies: { weapons: [...] }`  (def, not effects)
     //   species/feat/node  `effects: { proficiencies: { ... } }`
     proficiencies: { weapons: new Set(), armour: new Set(), tools: new Set(), languages: new Set() },
+    // Proficiencies the rules owe the player but the app cannot choose for them.
+    proficiencyNotes: [],
+    // Movement modes other than walking. A number is a grant (highest wins);
+    // the string `walk` means "equal to the walking speed", which is only known
+    // once every bonus is in, so it is resolved at the end.
+    speeds: { fly: 0, swim: 0, climb: 0, walk: 0 },
     skills: new Set(),
     // Damage defences. Sets, because the SRD is explicit that two instances of
     // the same resistance are one instance ("No Stacking"), so a species and a
@@ -209,6 +215,20 @@ function absorb(into, source, warnings, where, meta) {
     into.modifiers.push(out)
   }
 
+  // Movement modes. Same rule as senses: a grant replaces, it does not add.
+  const speeds = source.speeds
+  if (speeds && typeof speeds === 'object') {
+    for (const mode of ['fly', 'swim', 'climb']) {
+      const value = speeds[mode]
+      if (value === 'walk') into.speeds[mode] = 'walk'
+      else if (typeof value === 'number') {
+        into.speeds[mode] = Math.max(into.speeds[mode] === 'walk' ? 0 : into.speeds[mode], value)
+      } else if (value != null) {
+        warnings.push(`${where} declares a '${mode}' speed that is neither feet nor 'walk'`)
+      }
+    }
+  }
+
   // Two grants of the same sense do not accumulate — 120 feet replaces 60, it
   // does not become 180. What stacks is an effect that says "increases by X
   // feet" (e.g. Superior Darkvision), because that is an addition, not a grant.
@@ -264,6 +284,19 @@ export function derive(character, content) {
     const picks = picksOf(character, node.id)
     absorb(effects, node.effects, warnings, `node '${node.id}'`,
       { label: node.label ?? node.id, sourceId: `feature:${node.id}` })
+    // A `feature` node points at an entity, and until now only the node's own
+    // `effects` were read — so a feature could be *printed* but never *grant*
+    // anything. Feats already work this way (`entity.effects`), and a feature is
+    // the same idea with a timetable, so it reads the same field.
+    if (node.kind === 'feature' && node.ref) {
+      const feature = content.get(node.ref, node.$pack)
+      if (!feature) {
+        warnings.push(`node '${node.id}' points at '${node.ref}', which is not in any pack`)
+      } else {
+        absorb(effects, feature.effects, warnings, `'${feature.name ?? node.ref}'`,
+          { label: feature.name ?? node.ref, sourceId: sourceOf(feature, `feature:${node.ref}`) })
+      }
+    }
 
     if (node.apply && picks.length) {
       if (node.apply.to === 'ability') {
@@ -444,8 +477,23 @@ export function derive(character, content) {
   // that depends on a pick.
   for (const entry of character.classes) {
     const def = content.get(entry.classId)
-    addProficiencies(effects.proficiencies, def?.proficiencies, warnings,
-      `class '${def?.id ?? entry.classId}'`)
+    // The starting class hands over its whole table; a class you add later
+    // hands over the short "As a Multiclass Character" list instead (SRD 5.2.1,
+    // Multiclassing → Proficiencies). `classes[0]` is the starting class — the
+    // same fact that decides which saves are proficient.
+    const first = entry === character.classes[0]
+    addProficiencies(effects.proficiencies,
+      first ? def?.proficiencies : (def?.multiclassProficiencies ?? def?.proficiencies),
+      warnings, `class '${def?.id ?? entry.classId}'${first ? '' : ' (multiclass)'}`)
+    // "One skill of your choice from the Bard's skill list" is a decision, and a
+    // decision needs somewhere to be stored. Nothing stores it yet, so the sheet
+    // says it is owed rather than inventing a pick: a note the table can act on
+    // is better than a silently granted skill nobody chose.
+    const owed = first ? 0 : Number(def?.multiclassProficiencies?.skills ?? 0)
+    for (let i = 0; i < owed; i += 1) {
+      effects.proficiencyNotes.push(
+        `${def.name ?? def.id} (multiclass) grants one skill of your choice — write it in`)
+    }
     addProficiencies(effects.proficiencies, selectedSubclass(character, def, content)?.proficiencies,
       warnings, `subclass of '${def?.id ?? entry.classId}'`)
   }
@@ -641,6 +689,12 @@ export function derive(character, content) {
     classSpeed += maxAtLevel(def.speedBonus, entry.level)
   }
 
+  // Speeds. The species prints its own base ("Speed: 25 feet"), so it is the
+  // floor rather than a bonus: `effects.speed` and a class's `speedBonus` add to
+  // it. It was hardcoded to 30 until a 25-foot species was checked.
+  const size = String(speciesDef?.size ?? 'medium').toLowerCase()
+  const walk = Number(speciesDef?.speed ?? 30) + effects.speed + classSpeed
+
   const darkvision = effects.darkvision + effects.darkvisionBonus
   const attacks = deriveAttacks(worn, mods, prof, mastered, effects.proficiencies)
   const weight = (character.items ?? []).reduce((total, inst) => {
@@ -667,8 +721,11 @@ export function derive(character, content) {
     skills,
     // Arrays, in the order the content listed them. Sets above because two
     // classes or a species can name the same training twice.
-    proficiencies: Object.fromEntries(
-      PROFICIENCY_KINDS.map((kind) => [kind, [...effects.proficiencies[kind]]])),
+    proficiencies: {
+      ...Object.fromEntries(
+        PROFICIENCY_KINDS.map((kind) => [kind, [...effects.proficiencies[kind]]])),
+      notes: [...effects.proficiencyNotes],
+    },
     // Sorted so the sheet does not reorder itself when content is re-ordered.
     defences: {
       resistances: [...effects.resistances].sort(),
@@ -686,8 +743,19 @@ export function derive(character, content) {
     attacks,
     equipment: worn.map((w) => ({ slot: w.slot, uid: w.uid, itemId: w.inst.itemId, name: w.def.name ?? w.inst.itemId })),
     weight,
-    capacity: scores.str * 15,
-    speed: 30 + effects.speed + classSpeed,
+    capacity: scores.str * carryMultiplier(size),
+    dragCapacity: scores.str * carryMultiplier(size) * 2,
+    overCapacity: weight > scores.str * carryMultiplier(size),
+    size,
+    speed: walk,
+    // The four modes, resolved: a grant of `walk` becomes the walking number,
+    // which is only known here because every bonus is already in.
+    speeds: {
+      walk,
+      fly: mode.resolve(effects.speeds.fly, walk),
+      swim: mode.resolve(effects.speeds.swim, walk),
+      climb: mode.resolve(effects.speeds.climb, walk),
+    },
     senses: {
       darkvision: darkvision > 0 ? darkvision : null,
       truesight: effects.truesight > 0 ? effects.truesight : null,
@@ -720,6 +788,24 @@ function concentrationOf(character, content, warnings) {
     return null
   }
   return { id: spell.$id ?? spell.id, name: spell.name, level: spell.level ?? 0 }
+}
+
+/**
+ * Carrying capacity, by creature size (SRD 5.2.1, "Carrying Capacity").
+ *
+ * The table prints Carry and Drag/Lift/Push as one row per size, and the drag
+ * figure is exactly double, so only the carry column is transcribed here.
+ * Small and Medium share a row, which is why the default is 15 and not 10.
+ */
+const CARRY = { tiny: 7.5, small: 15, medium: 15, large: 30, huge: 60, gargantuan: 120 }
+const carryMultiplier = (size) => CARRY[size] ?? 15
+
+/** A speed entry is feet, `walk` (meaning "the same"), or nothing. */
+const mode = {
+  resolve(value, walk) {
+    if (value === 'walk') return walk
+    return typeof value === 'number' && value > 0 ? value : null
+  },
 }
 
 /**

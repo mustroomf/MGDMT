@@ -361,6 +361,39 @@ function defencesBlock(sheet) {
           h('span', { class: 'status__meta' }, titleCase(row.type)))))))
 }
 
+/**
+ * Movement modes other than walking.
+ *
+ * A Climb Speed equal to your Speed is a rule the sheet can now print as a
+ * number, because the engine resolves `walk` against the final walking speed.
+ * Only modes that exist are listed: four rows of "—" would be a table of things
+ * the character cannot do, which is what the trait text is for.
+ */
+const SPEED_MODES = [
+  { key: 'climb', label: 'Climb' },
+  { key: 'fly', label: 'Fly' },
+  { key: 'swim', label: 'Swim' },
+]
+
+function speedsBlock(sheet) {
+  const rows = SPEED_MODES
+    .filter((speed) => Number(sheet.speeds?.[speed.key]) > 0)
+    .map((speed) => ({ ...speed, feet: sheet.speeds[speed.key] }))
+  if (!rows.length) return null
+
+  return h('div', { style: { marginTop: '13px' } },
+    section('Movement', rows.length + 1),
+    h('div', { class: 'status' },
+      h('div', { class: 'status__grid status__grid--wide' },
+        ...[{ label: 'Walk', feet: sheet.speeds.walk }, ...rows].map((speed) => h('div', {
+          class: 'status__row status__row--count',
+          title: `${speed.label} speed ${speed.feet} ft`,
+        },
+          h('span', { class: 'status__icon status__icon--empty' }, ''),
+          h('span', { class: 'status__name' }, speed.label),
+          h('span', { class: 'status__meta' }, `${speed.feet} ft`))))))
+}
+
 function leftPanel(store, doc, sheet) {
   return panel(
     h('div', { class: 'stack', style: { gap: '5px' } },
@@ -398,6 +431,7 @@ function leftPanel(store, doc, sheet) {
     proficienciesBlock(sheet),
     defencesBlock(sheet),
     sensesBlock(sheet),
+    speedsBlock(sheet),
   )
 }
 
@@ -511,14 +545,22 @@ function proficienciesBlock(sheet) {
         : entry))])
     .filter(([, values]) => values.length)
 
-  if (!rows.length) return null
+  // Proficiencies the rules owe but the app cannot choose: a multiclass dip's
+  // "one skill of your choice". Printed rather than granted, because a silently
+  // picked skill is a choice the player did not make.
+  const notes = profs?.notes ?? []
+  if (!rows.length && !notes.length) return null
   return h('div', { style: { marginTop: '13px' } },
     section('Proficiencies', null),
     h('div', { class: 'proflist' },
       ...rows.map(([label, values]) =>
         h('div', { class: 'proflist__row' },
           h('span', { class: 'proflist__label' }, label),
-          h('span', { class: 'proflist__value' }, values.join(' · '))))))
+          h('span', { class: 'proflist__value' }, values.join(' · ')))),
+      ...notes.map((note) =>
+        h('div', { class: 'proflist__row proflist__row--owed' },
+          h('span', { class: 'proflist__label' }, 'Owed'),
+          h('span', { class: 'proflist__value' }, note)))))
 }
 
 /** `martial:light` is a shorthand for a sentence; print the sentence. */

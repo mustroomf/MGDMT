@@ -16,7 +16,12 @@ proficiencies:
   armour: [light]
   tools: ["Musical Instrument (any three)"]
 
-
+# SRD 5.2.1, "As a Multiclass Character": a class you add later grants
+# only this list, never the full table above.
+multiclassProficiencies:
+  armour: [light]
+  skills: 1
+  # one Musical Instrument of your choice
 casting:
   # # counts every level toward the Multiclass Spellcaster table
   progression: full

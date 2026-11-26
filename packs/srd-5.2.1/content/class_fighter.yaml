@@ -15,7 +15,11 @@ proficiencies:
   weapons: [simple, martial]
   armour: [light, medium, heavy, shield]
 
-
+# SRD 5.2.1, "As a Multiclass Character": a class you add later grants
+# only this list, never the full table above.
+multiclassProficiencies:
+  weapons: [martial]
+  armour: [light, medium, shield]
 # Derived from class level, never stored on the character (§3.4).
 # Highest threshold at or below the character's level in this class wins.
 attackCount: { 1: 1, 5: 2, 11: 3, 20: 4 }

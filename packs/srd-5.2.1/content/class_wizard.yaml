@@ -15,7 +15,9 @@ proficiencies:
   weapons: [simple]
   armour: []
 
-
+# SRD 5.2.1, "As a Multiclass Character": a class you add later grants
+# only this list, never the full table above.
+multiclassProficiencies: {}
 # Slot pools per character level: { spell level: how many }. A flat number would
 # only say "three slots"; a caster needs to know three of *what*.
 casting:

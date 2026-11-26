@@ -16,7 +16,12 @@ proficiencies:
   armour: [light]
   tools: ["Thieves’ Tools"]
 
-
+# SRD 5.2.1, "As a Multiclass Character": a class you add later grants
+# only this list, never the full table above.
+multiclassProficiencies:
+  armour: [light]
+  tools: ["Thieves’ Tools"]
+  skills: 1
 levels:
   - level: 1
     nodes:

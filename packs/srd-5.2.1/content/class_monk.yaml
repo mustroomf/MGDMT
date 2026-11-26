@@ -16,7 +16,9 @@ proficiencies:
   armour: []
   tools: ["Artisan’s Tools or Musical Instrument"]
 
-
+# SRD 5.2.1, "As a Multiclass Character": a class you add later grants
+# only this list, never the full table above.
+multiclassProficiencies: {}
 # 10 + Dex + Wis, and a Shield cancels it — hence the object form rather than the
 # bare ability name the Barbarian uses.
 unarmoredDefense: { ability: wis, shield: false }
