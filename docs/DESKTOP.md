@@ -245,3 +245,42 @@ recipient's first day goes wrong.
 - **The staged folder is not the app.** It is a copy for the bundle step and for
   handing over; the running exe always reads its own directory. Re-staging is
   cheap (`node desktop/stage.mjs`), so do it rather than editing `desktop/dist`.
+
+
+## Icons
+
+Two different things are called "the icon", and only one of them needs a build.
+
+| what | file | changes without a rebuild? |
+|---|---|---|
+| the browser tab | `assets/brand/icon-{16,32,48,64,128}.png`, linked from `index.html` | yes |
+| the window, the taskbar and File Explorer | `src-tauri/icons/icon.ico` + `128x128.png`, listed in `tauri.conf.json → bundle.icon` | **no** |
+
+The `.ico` is compiled **into** `Goobable.exe` by `tauri_build` at build time. So
+editing it in the repo changes nothing about an exe that is already committed:
+Windows will keep showing the old mark until you rebuild on Windows and commit
+the new binary (which costs ~2.05 MB in `.git`, permanently — see the exe rule
+above).
+
+### Regenerating the set
+
+`assets/brand/gd-mark.png` is the only artwork under version control: the mark as
+it was drawn, white glyph on a flat plate. Everything else is output.
+
+```
+python3 dev/gen-brand.py
+```
+
+It measures the plate colour from the source rather than assuming it, keys the
+glyph to alpha, trims to the glyph's own bounding box, and emits every size plus
+a multi-resolution `.ico` (16/24/32/48/64/128/256). Two numbers are worth knowing
+because they were chosen by eye at 32 px, which is the size that decides:
+
+- the glyph fills 72% of the tile, and the tile's corners are 22% round;
+- below 32 px both change (86% / 16%) — at 16 the mark turns into three grey
+  smudges if it keeps the generous margins. Full-bleed small sizes are what every
+  OS icon family does.
+
+16 px is still the weakest size: the mark's thin accent stroke and its counter do
+not survive it. If that matters, the fix is a hand-drawn two-shape variant for
+`icon-16.png`, not a bigger glyph.
