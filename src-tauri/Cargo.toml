@@ -1,5 +1,5 @@
 [package]
-name = "goobable"
+name = "mgdmt"
 version = "0.1.0"
 description = "The window around the folder: serves the app out of its own directory"
 edition = "2021"

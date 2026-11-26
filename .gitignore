@@ -26,7 +26,7 @@ src-tauri/target/
 # clone is runnable in one step and `git pull` replaces it. Commit a new one only
 # when src-tauri/ changed — the app itself rides on the folder, not the exe.
 # `desktop/release.ps1` says which of the two you are doing.
-/desktop/dist/Goobable.exe
+/desktop/dist/MGDMT.exe
 
 # the zip is a build artefact of the folder, never committed
-/Goobable-*.zip
+/MGDMT-*.zip

@@ -53,12 +53,12 @@ local copy under a fresh id, never on top of it.
 
 ## Give it to someone (the exe)
 
-They get a folder and double-click `Goobable.exe`; the window is the app, and
+They get a folder and double-click `MGDMT.exe`; the window is the app, and
 `packs/srd-5.2.1/content/*.yaml` is plain text they can edit and reload with F5.
 Nothing is embedded in the exe and no server is involved — the exe is a window
 plus a file server for the folder beside it.
 
-`Goobable.exe` at the repo root is committed, so a clone is runnable in one step:
+`MGDMT.exe` at the repo root is committed, so a clone is runnable in one step:
 `git clone`, then double-click it. Updates are `git pull` and F5 — the exe holds
 no app code, so it only needs rebuilding when `src-tauri/` itself changes
 (`docs/DESKTOP.md` has the rule and the release path for people who will not

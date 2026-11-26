@@ -81,5 +81,5 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(import.meta.filename
   const { files, bytes } = await stage(out ? { out } : {})
   const mb = (bytes / 1024 / 1024).toFixed(2)
   console.log(`staged ${files.length} files, ${mb} MB -> ${relative(ROOT, resolve(out ?? join(ROOT, 'desktop', 'dist')))}`)
-  console.log('put Goobable.exe in that folder, hand the folder over, done.')
+  console.log('put MGDMT.exe in that folder, hand the folder over, done.')
 }

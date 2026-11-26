@@ -2,23 +2,23 @@
 #
 #   .\desktop\release.ps1                     build the zip, print what to do next
 #   .\desktop\release.ps1 -Publish            ... and create/update the release
-#   .\desktop\release.ps1 -Exe path\to\Goobable.exe -Publish
+#   .\desktop\release.ps1 -Exe path\to\MGDMT.exe -Publish
 #
 # Run it from the repo root, in PowerShell, after `cargo build --release` has
 # succeeded. It compiles nothing: it stages the folder, refuses an exe older than
 # the Rust sources, zips the loose copy, and hands both to `gh`.
 #
 # Two assets, two recipients:
-#   Goobable.exe               for someone who clones the repo — drop it next to
+#   MGDMT.exe                  for someone who clones the repo — drop it next to
 #                              index.html, and `git pull` updates the app forever
-#   Goobable-<version>-win64.zip  the whole folder, for someone who will not clone
+#   MGDMT-<version>-win64.zip     the whole folder, for someone who will not clone
 #
 # Paths use forward slashes: PowerShell on Windows accepts them, and it keeps this
 # script runnable (and tested) off Windows too.
 
 [CmdletBinding()]
 param(
-  [string]$Exe = "src-tauri/target/release/goobable.exe",
+  [string]$Exe = "src-tauri/target/release/mgdmt.exe",
   [string]$Version = "0.1.0",
   [string]$Tag = "desktop-0.1.0",
   [string]$Repo = "mustroomf/MGDMT",
@@ -29,7 +29,7 @@ param(
 $ErrorActionPreference = "Stop"
 $root = (Get-Location).Path
 $dist = Join-Path $root "desktop/dist"
-$zip = Join-Path $root "Goobable-$Version-win64.zip"
+$zip = Join-Path $root "MGDMT-$Version-win64.zip"
 $notes = Join-Path $root "desktop/RELEASE-NOTES.md"
 
 if (-not (Test-Path (Join-Path $root "index.html"))) {
@@ -66,9 +66,9 @@ $newestSource = Get-ChildItem $inputs -Recurse -File -ErrorAction SilentlyContin
 if ($newestSource -and $newestSource.LastWriteTime -gt $exeInfo.LastWriteTime) {
   throw "the exe is older than $($newestSource.Name) — rebuild: cd src-tauri; cargo build --release"
 }
-$bare = Join-Path $dist "Goobable.exe"
+$bare = Join-Path $dist "MGDMT.exe"
 Copy-Item $exeInfo.FullName $bare -Force
-Write-Host ("exe: {0:N1} MB -> desktop/dist/Goobable.exe" -f ($exeInfo.Length / 1MB)) -ForegroundColor Cyan
+Write-Host ("exe: {0:N1} MB -> desktop/dist/MGDMT.exe" -f ($exeInfo.Length / 1MB)) -ForegroundColor Cyan
 
 # 3. The loose copy: the app folder with the exe inside it.
 Write-Host "zipping..." -ForegroundColor Cyan

@@ -232,7 +232,7 @@ need a bump.
 
 ### 7.3 The exe
 
-`Goobable.exe` (6.2 MB) is **committed on purpose** at repo root: it sits next to
+`MGDMT.exe` (6.2 MB) is **committed on purpose** at repo root: it sits next to
 `index.html`, so a clone is runnable in one step, and `git pull` replaces it.
 Rebuild and recommit it **only when `src-tauri/` changed** — the app rides on the
 folder, not the exe. Each committed rebuild adds ~2.05 MB to `.git` permanently.
@@ -286,6 +286,41 @@ Treat these as standing requirements, not preferences:
   edges, frameless top-bar buttons, Inter.
 - Answer first, no preamble, no hedging. Correct a wrong premise plainly with the
   evidence.
+
+### 7.8 The spell chapter is generated, in two stages
+
+`packs/srd-5.2.1/content/spells.yaml` is not authored. Nothing in it is editable:
+a wrong word goes into the generator or into the reference, never into the YAML.
+
+```
+refs/SRD_CC_v5.2.1.pdf → dev/srd-columns.py → refs/srd-columns.txt
+                       → dev/gen-spells.py  → packs/srd-5.2.1/content/spells.yaml
+```
+
+- `dev/srd-columns.py` is the page orderer: it splits each page at the midline and
+  sorts blocks **by the baseline of their first span** (`origin_y - size`), never
+  by `bbox[1]`. A block's box lies when the extraction has merged a table row into
+  a paragraph — the box then starts above the row, and a sort on it puts the row
+  after the paragraph printed below it. That is what put one row of the Omens,
+  Materials, Species, Scrying and Confusion tables on the wrong side of their
+  spells for four builds (b61). If you change the sort key, diff the *pack*, not
+  the reference: 236 lines of reference churn was six spells.
+- `dev/gen-spells.py` is the block parser. It names a spell by reading backwards
+  off the line above its stat block (`trailing_name`), so that function's
+  `CONNECTORS` is load-bearing: `into` was missing and `Meld into Stone` shipped
+  as `stone` / "Stone" until b61.
+- `refs/srd-columns.txt` and `spells.yaml` are both committed. Regenerating is
+  normal; check the pack diff is the change you meant, because a re-sorted page
+  can move table rows into a different spell's body without failing any test that
+  only counts entities.
+- `tests/spell-prose.test.js` is the contract for the body text. It pins two tails
+  exactly, forbids a body ending in another spell's title, and pins which table
+  row comes before which sentence for the five re-sorted spells.
+- Two things in the shipped text are the book's own and will regenerate forever:
+  `telekinesis` stops mid-sentence (PDF p168) and `guards_and_wards` /
+  `greater_restoration` end their last list item without a full stop.
+  `control_weather`'s two side-by-side three-column tables still read
+  row-interleaved — that is table capture, and the sheet has no table shape.
 
 ---
 

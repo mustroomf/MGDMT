@@ -50,11 +50,11 @@ git pull
 node desktop/stage.mjs                     # refresh desktop\dist
 cd src-tauri
 cargo build --release
-copy target\release\goobable.exe ..\desktop\dist\Goobable.exe
-..\desktop\dist\Goobable.exe
+copy target\release\mgdmt.exe ..\desktop\dist\MGDMT.exe
+..\desktop\dist\MGDMT.exe
 ```
 
-The exe lands at `src-tauri\target\release\goobable.exe` (about 6–9 MB). It only
+The exe lands at `src-tauri\target\release\mgdmt.exe` (about 6–9 MB). It only
 runs correctly **when it sits inside the app folder** — that is the whole design.
 A copy anywhere else opens a window that says `not found: /index.html`.
 
@@ -107,13 +107,13 @@ rebuild after a `git pull` needs no network at all.
 
 ## Shipping: the exe is *in* the repo
 
-`Goobable.exe` sits at the repo root, committed. That is the whole distribution
+`MGDMT.exe` sits at the repo root, committed. That is the whole distribution
 story for the preferred recipient:
 
 ```
 git clone https://github.com/mustroomf/MGDMT
 cd MGDMT
-.\Goobable.exe
+.\MGDMT.exe
 ```
 
 One step each way. Updates are `git pull` and F5 — and because the exe contains no
@@ -126,7 +126,7 @@ life. To see which case you are in:
 
 ```powershell
 git log -1 --format="%h %s" -- src-tauri/src   # when the shell last changed
-git log -1 --format="%h %s" -- Goobable.exe    # when the exe last changed
+git log -1 --format="%h %s" -- MGDMT.exe    # when the exe last changed
 ```
 
 If the exe's commit is at or after the shell's, the exe in the repo is current —
@@ -144,7 +144,7 @@ It stages the folder, **refuses an exe older than `src-tauri/src/*.rs`** (the
 
 | asset | for whom | how they update |
 |---|---|---|
-| `Goobable.exe` | the same build as the committed one, for release-only visitors | download again |
+| `MGDMT.exe` | the same build as the committed one, for release-only visitors | download again |
 | `Goobable-0.1.0-win64.zip` | someone who will not clone — unzip anywhere, double-click | download a newer zip |
 
 Without `-Publish` it only builds and prints the `gh` command it would run; the
@@ -256,7 +256,7 @@ Two different things are called "the icon", and only one of them needs a build.
 | the browser tab | `assets/brand/icon-{16,32,48,64,128}.png`, linked from `index.html` | yes |
 | the window, the taskbar and File Explorer | `src-tauri/icons/icon.ico` + `128x128.png`, listed in `tauri.conf.json → bundle.icon` | **no** |
 
-The `.ico` is compiled **into** `Goobable.exe` by `tauri_build` at build time. So
+The `.ico` is compiled **into** `MGDMT.exe` by `tauri_build` at build time. So
 editing it in the repo changes nothing about an exe that is already committed:
 Windows will keep showing the old mark until you rebuild on Windows and commit
 the new binary (which costs ~2.05 MB in `.git`, permanently — see the exe rule

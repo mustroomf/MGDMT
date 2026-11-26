@@ -11,14 +11,14 @@ Two ways to have it, and only the first one updates itself.
 PREFERRED  (updates with `git pull`)
   1. Clone the repo somewhere you can find it:
        git clone https://github.com/mustroomf/MGDMT
-  2. Download Goobable.exe from this release and put it in that folder, next to
+  2. Download MGDMT.exe from this release and put it in that folder, next to
      index.html.
   3. Double-click it. That is the whole install.
   4. To update: `git pull` in the folder, then press F5 in the window.
-     To update the window itself (rare): download Goobable.exe again.
+     To update the window itself (rare): download MGDMT.exe again.
 
 ALTERNATIVE  (no git, no updates)
-  Download Goobable-0.1.0-win64.zip, unzip it, double-click Goobable.exe. This is
+  Download MGDMT-0.1.0-win64.zip, unzip it, double-click MGDMT.exe. This is
   a frozen copy of the app at the moment the zip was made; the only way to update
   it is to download a newer zip.
 
