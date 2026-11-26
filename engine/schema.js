@@ -57,6 +57,10 @@ export const SOURCE_ALLOWLIST = {
 export const BUILTIN_CATEGORIES = {
   ability: ABILITIES,
   skill: SKILLS,
+  // A choice whose options are damage types is a real thing the SRD asks for
+  // ("choose one of those types: Acid, Cold, Fire, Lightning, or Poison") and
+  // it needs no entities: the vocabulary is already closed.
+  damage: DAMAGE_TYPES,
 }
 
 export class ContentError extends Error {

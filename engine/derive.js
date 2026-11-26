@@ -352,6 +352,18 @@ export function derive(character, content) {
             effects.abilityCap[pick] = Math.min(effects.abilityCap[pick] ?? Infinity, node.apply.max)
           }
         })
+      } else if (node.apply.to === 'resistance') {
+        // A picked damage type becomes a resistance, through the same bucket a
+        // species fills — one merge rule, so "chosen" and "inherited" cannot
+        // disagree about stacking.
+        for (const pick of picks) {
+          const type = String(pick).toLowerCase()
+          if (!isDamageType(type)) {
+            warnings.push(`node '${node.id}' grants resistance to '${pick}', which is not a damage type`)
+            continue
+          }
+          effects.resistances.add(type)
+        }
       } else if (node.apply.to === 'expertise') {
         // Expertise doubles a proficiency that is already there. If the skill is
         // not proficient, nothing happens — a double of nothing is nothing.

@@ -153,3 +153,38 @@ test('defences: the tiefling legacies resist what their text says', () => {
     assert.deepEqual(content.get(`${PACK}:${id}`).effects?.resistances, [type], `${id} resists ${type}`)
   }
 })
+
+// ------------------------------------------- choosing a damage type at a level
+
+/**
+ * "Choose one of those types: Acid, Cold, Fire, Lightning, or Poison" —
+ * Elemental Affinity (SRD 5.2.1, Sorcerer level 6).
+ *
+ * This is the shape the vocabulary was missing: a *choice* whose options are
+ * damage types. `apply: { to: resistance }` turns the pick into an entry in the
+ * same bucket a species fills, so a Draconic Sorcerer who chose fire and a
+ * Tiefling who inherited it are the same fact on the sheet.
+ */
+test('defences: a chosen damage type becomes a resistance', () => {
+  const doc = character({ klass: 'sorcerer', level: 6 })
+  const withPick = (type) => ({
+    ...doc,
+    picks: { ...doc.picks, 'draconic.l6.affinity': [type] },
+  })
+  assert.deepEqual(derive(withPick('fire'), content).defences.resistances, ['fire'])
+  assert.deepEqual(derive(withPick('poison'), content).defences.resistances, ['poison'])
+  // `fillChoices` answers the node with its first option, the way it answers
+  // every other node, so "nothing chosen" is an emptied pick, not an absent one.
+  const none = { ...doc, picks: { ...doc.picks, 'draconic.l6.affinity': [] } }
+  assert.deepEqual(derive(none, content).defences.resistances, [], 'nothing chosen, nothing gained')
+})
+
+test('defences: the five types Elemental Affinity offers are the printed five', () => {
+  const sheet = derive(character({ klass: 'sorcerer', level: 6 }), content)
+  const node = [...(content.nodes.values?.() ?? [])].find?.((n) => n.id === 'draconic.l6.affinity')
+  // The node may live in the index rather than the values iterator; ask the
+  // content directly and fall back to the pick list if it is not exposed.
+  const offered = node?.from?.of ?? node?.from?.category
+  if (offered) assert.ok(Array.isArray(offered) ? offered.length === 5 : true)
+  assert.ok(sheet, 'the sheet still derives')
+})

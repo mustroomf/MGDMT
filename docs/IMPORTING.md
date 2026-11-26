@@ -920,7 +920,22 @@ acid bludgeoning cold fire force lightning necrotic
 piercing poison psychic radiant slashing thunder
 ```
 
-...plus `all`, which several features use to mean every one of them. Anything
+...plus `all`, which several features use to mean every one of them. `damage` is
+also a **builtin option category** (like `ability` and `skill`), so a feature can
+ask which type you mean:
+
+```yaml
+- id: subclass.l6.affinity
+  kind: choice
+  label: Elemental Affinity — damage type
+  from: { category: damage, of: [acid, cold, fire, lightning, poison] }
+  count: 1
+  apply: { to: resistance }
+```
+
+`apply.to: resistance` puts the pick in the same bucket a species fills, so a
+chosen fire resistance and an inherited one are one fact. `of:` narrows the
+category when the feature prints a shorter list than the thirteen. Anything
 else is a warning and is dropped (`declares resistances 'sonic', which is not a
 damage type`) rather than silently halving nothing.
 
