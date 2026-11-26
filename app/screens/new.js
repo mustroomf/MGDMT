@@ -4,6 +4,9 @@ import { ABILITY_NAMES, titleCase } from '../labels.js'
 import { blankCharacter, fillChoices, kitFor, STANDARD_ARRAY, evenSpread } from '../create.js'
 import { allNodes, applyPick, optionStates, picksOf } from '../../engine/choices.js'
 import { ABILITIES } from '../../engine/schema.js'
+import {
+  POINT_BUDGET, POINT_MAX, POINT_MIN, pointBuyStart, pointCost, rollScores,
+} from '../ability-gen.js'
 import { derive } from '../../engine/derive.js'
 import { icon } from '../components.js'
 import { optionCard, optionIcon } from '../options.js'
@@ -103,13 +106,27 @@ export function renderNew(store) {
         h('button', {
           class: 'btn btn--quiet',
           type: 'button',
-          onClick: () => set({ abilities: { ...STANDARD_ARRAY } }),
+          title: 'The six scores the book prints: 15, 14, 13, 12, 10, 8',
+          onClick: () => enter(store, 'manual', { abilities: { ...STANDARD_ARRAY } }),
         }, 'Standard array'),
         h('button', {
           class: 'btn btn--quiet',
           type: 'button',
-          onClick: () => set({ abilities: evenSpread() }),
+          title: '27 points on the Ability Score Point Costs table',
+          onClick: () => enter(store, 'pointbuy', { abilities: pointBuyStart() }),
+        }, 'Point buy'),
+        h('button', {
+          class: 'btn btn--quiet',
+          type: 'button',
+          title: 'Four d6, keep the highest three, six times',
+          onClick: () => enter(store, 'manual', { abilities: rollScores() }),
+        }, 'Roll 4d6'),
+        h('button', {
+          class: 'btn btn--quiet',
+          type: 'button',
+          onClick: () => enter(store, 'manual', { abilities: evenSpread() }),
         }, 'All 10s')),
+      pointBuyBudget(store, draft),
       h('div', { class: 'ability-grid' },
         ...ABILITIES.map((key) => abilityCell(store, draft, preview, key)))),
 
@@ -279,6 +296,30 @@ function tryDerive(content, draft) {
  * a zero, and a row of "+0"s would suggest the sheet had decided something.
  * Hovering explains the arithmetic, using only the parts that are in play.
  */
+/**
+ * Which of the three methods the draft is being built with.
+ *
+ * Only point cost needs remembering: the array and the dice produce six numbers
+ * and then the table can move them by hand, which is what "assign them" means.
+ * Point cost is a budget, so its floor/ceiling and its total have to be enforced
+ * while the numbers are typed — hence a mode rather than a one-shot button.
+ */
+function enter(store, mode, patch) {
+  store.ui.abilityMode = mode
+  Object.assign(store.draft, patch)
+  store.emit()
+}
+
+/** "27 points · 12 spent · 15 left", and only in point-buy mode. */
+function pointBuyBudget(store, draft) {
+  if (store.ui?.abilityMode !== 'pointbuy') return null
+  const spent = pointCost(draft.abilities)
+  const left = POINT_BUDGET - spent
+  return h('p', {
+    class: `ability-budget${left < 0 ? ' ability-budget--over' : ''}`,
+  }, `${POINT_BUDGET} points · ${spent} spent · ${left} left`)
+}
+
 function abilityCell(store, draft, preview, key) {
   const derived = preview?.abilities?.[key]
   const base = draft.abilities[key]
@@ -302,11 +343,22 @@ function abilityCell(store, draft, preview, key) {
       h('input', {
         class: 'field field--num',
         type: 'number',
-        min: '3',
-        max: '20',
+        min: String(store.ui?.abilityMode === 'pointbuy' ? POINT_MIN : 3),
+        max: String(store.ui?.abilityMode === 'pointbuy' ? POINT_MAX : 20),
+        'aria-label': name,
         value: String(base),
         onInput: (event) => {
-          draft.abilities[key] = clamp(Number(event.target.value) || 10, 3, 20)
+          const typed = Number(event.target.value) || 10
+          if (store.ui?.abilityMode === 'pointbuy') {
+            // The cost table stops at 15, and the 27 points are a hard budget:
+            // a refused value leaves the score where it was rather than
+            // silently spending points that are not there.
+            const next = clamp(typed, POINT_MIN, POINT_MAX)
+            const cost = pointCost({ ...draft.abilities, [key]: next })
+            if (cost <= POINT_BUDGET) draft.abilities[key] = next
+          } else {
+            draft.abilities[key] = clamp(typed, 3, 20)
+          }
           store.emit()
         },
         onFocus: () => store.tooltip?.hide(),

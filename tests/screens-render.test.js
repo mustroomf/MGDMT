@@ -112,6 +112,40 @@ test('screens: the creator renders and its Create button makes a character', asy
   assert.equal(store.saved[0].items.length >= 7, true)
 })
 
+test('screens: the creator offers all three ability methods, and point buy holds its budget', async () => {
+  const store = makeStore()
+  renderNew(store)
+  store.draft.name = 'Budget'
+  const root = rootOf(renderNew(store))
+
+  const byText = (label) => root.findAll((el) => el.textContent === label)[0]
+  assert.ok(byText('Standard array'), 'the array is offered')
+  assert.ok(byText('Point buy'), 'point cost is offered')
+  assert.ok(byText('Roll 4d6'), 'random generation is offered')
+
+  byText('Point buy').click()
+  const start = store.draft.abilities
+  assert.deepEqual(Object.values(start), [8, 8, 8, 8, 8, 8], 'point buy starts at the floor')
+
+  // The budget line only exists in point-buy mode, and it starts unspent.
+  const view = rootOf(renderNew(store))
+  const budget = view.findAll((el) => el.has('ability-budget'))[0]
+  assert.ok(budget, 'the budget is shown')
+  assert.match(budget.textContent, /27/)
+
+  // Raising past 15 is refused: the table has no cost for 16.
+  const strField = view.findAll((el) => el.attrs['aria-label'] === 'Strength')[0]
+  strField.listeners.input?.forEach((fn) => fn({ target: { value: '18' } }))
+  assert.equal(store.draft.abilities.str, 15, 'clamped at the ceiling')
+
+  // 15/15/15 costs the whole 27, so a fourth score cannot move.
+  for (const key of ['str', 'dex', 'con']) store.draft.abilities[key] = 15
+  const spent = rootOf(renderNew(store))
+  const intField = spent.findAll((el) => el.attrs['aria-label'] === 'Intelligence')[0]
+  intField.listeners.input?.forEach((fn) => fn({ target: { value: '9' } }))
+  assert.equal(store.draft.abilities.int, 8, 'no points left, so nothing moves')
+})
+
 test('screens: the creator answers origin choices before the character exists', async () => {
   const store = makeStore()
   // pick the species whose ancestry needs answering

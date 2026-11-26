@@ -1988,3 +1988,13 @@ select.field { appearance: none; cursor: pointer; padding-right: 26px; backgroun
   color: var(--ink-dim);
 }
 .inv__weight--over { color: var(--accent); }
+
+/* Point-buy budget line in the creator. */
+.ability-budget {
+  margin: 0 0 8px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+.ability-budget--over { color: var(--accent); }
