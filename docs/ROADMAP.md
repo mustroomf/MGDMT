@@ -121,17 +121,26 @@ subclass file at a time, numbers read from `refs/srd.txt`:
 | `life` (Cleric) | Domain Spells from Cleric level 3 | **done b52** |
 | `devotion` (Paladin) | Oath Spells from Paladin level 3 | **done b52** |
 | `draconic` (Sorcerer) | Draconic Spells from Sorcerer level 3 | **done b52** |
-| `land` (Druid) | Circle Spells, by land choice (four lists) | **blocked** — see below |
+| `land` (Druid) | Circle Spells, by land choice (four lists) | **unblocked 2026-11-26** — content only, see below |
 
 `fiend` (b47) was the template; the three above follow it exactly.
 
-**The Druid is blocked on a design question, not on content.** The SRD says
-"whenever you finish a Long Rest, choose one type of land", so the land is a
-*rest-time* choice, not a level-up one. The tool has no rest-time picker yet (the
-spellbook is read-only by rule, and the picker lives in level-up), so putting it
-there would be a lie. It needs either the notebook's rest step or a dedicated
-"change land" control on the sheet — decide which before writing the four tables
-(they are transcribed in `refs/srd.txt:2788`).
+**How the rest-time choice is handled — decided 2026-11-26, and it needs no
+picker.** The land is an ordinary subclass choice and stays one; the DM re-picks it
+on the Leveling tab when the table rests, and the *sheet* says so. The SRD's wording
+is "whenever you finish a **Long Rest**, choose one type of land", so the reminder
+text says long rest, not short:
+
+> `Circle of the Land — editable on a long rest`  · on the always-prepared line of
+> the spellbook, next to the count that already reads "N always prepared".
+
+One convention, and it covers the other rest-time choice in the pack: Warlock
+**Fiendish Resilience** ("choose a damage type after a short or long rest") gets the
+same suffix on the Defences line it feeds. That is two SRD features unblocked for
+one sentence of UI, no rest-time picker, and no lie about where the choice lives.
+
+So `land` is **content only** now: four `alwaysPrepared` tables from
+`refs/srd.txt:2788` keyed by the land choice, which is already a `choice` node.
 
 ### N5 · Loose ends (small, each independent)
 
@@ -139,7 +148,7 @@ there would be a lie. It needs either the notebook's rest step or a dedicated
 |---|---|
 | ~~Multiclass armour/weapon/tool proficiencies~~ **done in b63** | the reduced "As a Multiclass Character" list is read for every class after the first; saves stay starting-class-only; the free skill is printed as owed rather than picked |
 | ~~`hpMode: 'rolled'` entry UI~~ **done in b46** | fixed points stay the default; the sheet's maximum is editable, so a table that rolled types its own total (`doc.hp.max`, derived value still shown, one click to clear) |
-| Eldritch Knight `casting` block | EK is a third-caster; its slots and prepared pool come from the multiclass table like any other |
+| ~~Eldritch Knight `casting` block~~ **done in b64, tables owed** | `casting:` is live (`third`, `int`, `from: wizard`). Its `slots:` / `prepared:` / `cantripsKnown:` are 5.1 printed tables and `refs/` holds only the 5.2.1 SRD, so the multiclass fallback is in force and EK stays `deprecated` until they are transcribed |
 | ~~Per-mode speeds~~ **done in b63** | `sheet.speeds` has all four, `walk` in an effect resolves against the final total, and conditional bonuses (`speedWhen`) are honoured |
 | Armour and gear prose | same `kind: prose` treatment weapons got — one family template, per-item overrides |
 
@@ -150,6 +159,60 @@ up) · `dev/verify-features.mjs` green with a check added for the new behaviour 
 `/vN/` with `N` bumped.
 
 ---
+
+### N6 · Action economy — what exists, and what an "extra action" would need
+
+Asked on 2026-11-26. Both answers are short, and neither needs a build yet.
+
+**Q2 first, because it is already done: a class's points live in YAML, not the
+engine.** `sorcery_points` and `rage` are `resources:` blocks at the top of
+`class_sorcerer.yaml` and `class_barbarian.yaml`:
+
+```yaml
+resources:
+  - id: rage
+    name: Rage
+    max: { 1: 2, 3: 3, 6: 4, 12: 5, 17: 6 }
+    reset: long_rest
+```
+
+`grep -r 'sorcery\|rage' engine/ app/` returns nothing that is not a comment, so
+there is no engine-side special case to remove — the pool, its cap by level, its
+rest reset, the click-to-spend row and the long-rest refill are all generic. The
+only unit the engine treats specially is `unit: 'slot'`, which is what makes a
+homebrew pool pay for spells.
+
+What is *not* YAML yet, and is worth doing when a table asks for it: the **costs**.
+Metamagic's point prices and Rage's damage bonus are prose. `costs: { quickened: 2 }`
+on the pool would let the sheet spend the right number instead of the player
+subtracting by hand — a small addition to `resources`, no new shape.
+
+**Q1: no. There is no action-economy model, so there is nothing for an extra action
+to attach to.** What exists is three narrower things:
+
+| exists | what it is | what it is not |
+|---|---|---|
+| `sheet.attackCount` | attacks *inside* the Attack action (Extra Attack, Fighting Style) | a count of actions |
+| `sheet.resources` | spendable counters — Action Surge, Rage, Bardic Inspiration, Focus Points | a grant of anything |
+| `character.pools` | author-supplied pools (`unit: use` or `slot`) for a house rule | a budget, a turn, or an order |
+
+Action Surge is the tell: the *use* is a counter you can click, and the *action it
+grants* has no representation at all, because the sheet has no turn to put it in.
+That is the tracker's job and it is already the first line of NB2 ("accounting on
+the click — action / bonus / reaction"). Two ways to fake it before then, if a table
+needs it sooner: prose on the feature (today's answer), or a `grants: action` marker
+on a resource that the sheet only *prints* — a label, never arithmetic, the same
+discipline `advantage` entries follow.
+
+---
+
+## Tomorrow's reminder
+
+> **Magic items and the item work** — asked for on 2026-11-26, first thing next
+> session. Nothing here is decided: the catalogue size, whether attunement's cap of
+> three stays hard, whether charges and the `ritual` tag ride along with it, and
+> whether the 5.1 starting-magic-items column is ignored on purpose. See the parked
+> row below and the §6 gaps in `docs/DATA-MODEL.md`.
 
 ## Then — the notebook (blocked)
 
