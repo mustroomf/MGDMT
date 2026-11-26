@@ -15,7 +15,7 @@ export async function createStore() {
     characters: [],
     sessions: [],
     characterDocs: [],
-    ui: { sheetTab: 'skills', sheetKey: null, buildNode: null },
+    ui: { sheetTab: 'skills', sheetKey: null, buildNode: null, hpAmount: 1 },
     draft: null,
     flash: null,
     working: null,

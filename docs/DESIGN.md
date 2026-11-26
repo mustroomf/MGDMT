@@ -77,6 +77,7 @@ doc (localStorage)               the character: choices only — classes, picks,
         ▼
 engine/derive.js                 → Sheet: abilities, saves, skills, AC, HP, attacks, features,
    engine/magic.js                resources, masteries, spellcasting, warnings
+   engine/vitals.js               the remainders: HP left, temp, spent pools, spent Hit Dice
    engine/equipment.js
         ▼
 app/screens/*.js                 render the Sheet; push inspector entries on hover
@@ -107,6 +108,7 @@ A number that appears on screen and is not on the Sheet is a bug.
 | `engine/derive.js` | the sheet: abilities → saves/skills → HP → AC → attacks → features → resources → casting |
 | `engine/modifiers.js` | reading the roll registry: `entriesFor`, `totalOf`, `rowsFor`, `inlineSum`, `markersFor` |
 | `engine/magic.js` | prepared pools, multiclass slots, pact pool, casting |
+| `engine/vitals.js` | what is *left*: damage, healing, temp HP, pool spending, Hit Dice, the two rests |
 | `engine/equipment.js` | slots, weapon properties from data, encumbrance |
 | `engine/actions.js` | the action list (generic + species + class) for the spellbook's read-only column |
 | `app/shell.js` | top bar, screen switch, inspector mount, overlay, tooltip |
@@ -417,7 +419,11 @@ the combatant list, or the round structure until that arrives.
 
 ## 10. If you are picking this up cold
 
-Read in this order: `BUILD.txt` → `docs/ROADMAP.md` → this file → `docs/DATA-MODEL.md`
+If you are a fresh agent on the operator's server, read `docs/HANDOFF.md` first —
+it has the absolute path, the commands, and the traps (the apostrophe in the
+directory name, `pkill`, the exe rule) that nothing below covers.
+
+Then read in this order: `BUILD.txt` → `docs/ROADMAP.md` → this file → `docs/DATA-MODEL.md`
 → `docs/COLOURS.md` → `engine/derive.js` → the screen you are touching → the tests
 for it. If what you are doing is **content** rather than code, `docs/IMPORTING.md`
 is the whole pack format and needs none of the above. The tests are the contract; the printed arrays in
@@ -427,7 +433,7 @@ the rules.
 Then run, before touching anything:
 
 ```
-node --test                          # expect 417 pass / 0 fail
+node --test                          # expect 430 pass / 0 fail
 node dev/verify-features.mjs         # expect 46/46
 node dev/check-content.mjs --sample  # every pack loads, every class derives
 ```

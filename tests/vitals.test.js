@@ -1,0 +1,258 @@
+/**
+ * Vitals and rests — the difference between a character that exists and a
+ * character you can play.
+ *
+ * Everything derived is a *maximum*. What changes during a session is the
+ * remainder, and the remainder is the only thing worth storing:
+ *
+ *   hp.current        hit points left
+ *   hp.temp           temporary hit points, eaten before `current`
+ *   slotsSpent        { spellLevel: n }      (already stored, see engine/magic.js)
+ *   pactSpent         n                      (already stored, same file)
+ *   resourcesSpent    { resourceId: n }      pool uses spent
+ *   hitDiceSpent      { classId: n }         dice spent to heal on a short rest
+ *
+ * `hitDiceSpent` is keyed the same way `sheet.hitDice` is — the class's own
+ * bare id — because that is the object being spent down. Handlers that take a
+ * class id accept the namespaced form too and normalise it.
+ *
+ * The rest rules these pin (SRD 5.2.1, "Resting"):
+ *
+ *   Short Rest  1 hour. Spend Hit Dice to regain HP. Pact Magic slots and every
+ *               feature that recharges on a short rest come back. Spellcasting
+ *               slots, HP and Hit Dice do not come back on their own.
+ *   Long Rest   8 hours. All HP back, all slots and uses back, and you regain
+ *               **half your total Hit Dice** (minimum one). Temp HP is gone.
+ *
+ * Nothing here touches conditions, concentration or the session tracker: those
+ * are the overlay's business, and this module only ever edits the document.
+ */
+
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { join } from 'node:path'
+import { loadContent } from '../dev/load.js'
+import { blankCharacter, fillChoices } from '../app/create.js'
+import { derive } from '../engine/derive.js'
+import { validateCharacter } from '../engine/schema.js'
+import {
+  damage, heal, setHp, setTempHp, spendResource, refundResource,
+  hitDiceLeft, spendHitDie, shortRest, longRest,
+} from '../engine/vitals.js'
+
+const content = loadContent(join(import.meta.dirname, '..', 'packs'))
+
+function character(classes, extra = {}) {
+  const doc = fillChoices(blankCharacter(content, {
+    name: 'Test',
+    classes: classes.map(([bare, level]) => ({ classId: `srd-5.2.1:${bare}`, level })),
+    abilities: { str: 10, dex: 12, con: 14, int: 16, wis: 12, cha: 10 },
+  }), content)
+  return { ...doc, ...extra }
+}
+
+const wizard = (level = 5, extra = {}) => character([['wizard', level]], extra)
+
+/** The top face of a die, so a d6 reads 6 and the arithmetic is checkable. */
+const rollMax = (die) => Number(die.replace(/^.*d/, ''))
+
+test('vitals: damage comes off the current total and stops at zero', () => {
+  const doc = wizard()
+  const sheet = derive(doc, content)
+  assert.equal(doc.hp.current, sheet.hpMax, 'a fresh character starts full')
+
+  const hit = damage(doc, sheet, 4)
+  assert.equal(hit.doc.hp.current, sheet.hpMax - 4)
+  assert.equal(hit.applied, 4)
+
+  const dead = damage(hit.doc, sheet, 999)
+  assert.equal(dead.doc.hp.current, 0, 'damage floors at zero, it does not go negative')
+  assert.equal(dead.applied, sheet.hpMax - 4, 'only what was left was applied')
+})
+
+test('vitals: temporary hit points absorb damage first and do not stack', () => {
+  const doc = wizard()
+  const sheet = derive(doc, content)
+  const withTemp = setTempHp(doc, sheet, 5).doc
+  assert.equal(withTemp.hp.temp, 5)
+
+  const hit = damage(withTemp, sheet, 3)
+  assert.equal(hit.doc.hp.temp, 2, 'temp takes it, not the real pool')
+  assert.equal(hit.doc.hp.current, sheet.hpMax)
+
+  const through = damage(hit.doc, sheet, 4)
+  assert.equal(through.doc.hp.temp ?? 0, 0, 'spent down to nothing')
+  assert.equal(through.doc.hp.current, sheet.hpMax - 2, 'the overflow reaches HP')
+
+  // Temporary hit points never add: a second source replaces, it does not sum.
+  assert.equal(setTempHp(withTemp, sheet, 3).doc.hp.temp, 3)
+  assert.equal(setTempHp(withTemp, sheet, 0).doc.hp.temp ?? 0, 0, 'and zero clears them')
+})
+
+test('vitals: healing stops at the maximum and reports what it actually gave', () => {
+  const doc = wizard()
+  const sheet = derive(doc, content)
+  const hurt = damage(doc, sheet, 10)
+  const back = heal(hurt.doc, sheet, 4)
+  assert.equal(back.doc.hp.current, sheet.hpMax - 6)
+  assert.equal(back.healed, 4)
+
+  const over = heal(back.doc, sheet, 999)
+  assert.equal(over.doc.hp.current, sheet.hpMax)
+  assert.equal(over.healed, 6, 'the report is the HP gained, not the number asked for')
+})
+
+test('vitals: a resource cannot be spent past its maximum', () => {
+  // Fighter 5 — Second Wind, a long-rest pool, and the only class pool that is
+  // plainly a counter rather than a spell-slot ladder.
+  const doc = character([['fighter', 5]])
+  const sheet = derive(doc, content)
+  const pool = sheet.resources.find((entry) => entry.id === 'second_wind')
+  assert.ok(pool, 'the fixture has a pool to spend')
+
+  const once = spendResource(doc, sheet, 'second_wind')
+  assert.equal(once.doc.resourcesSpent.second_wind, 1)
+
+  const exhausted = { ...once.doc, resourcesSpent: { second_wind: pool.max } }
+  assert.equal(spendResource(exhausted, sheet, 'second_wind').error, `no ${pool.name} left`)
+
+  const back = refundResource(once.doc, sheet, 'second_wind')
+  assert.equal(back.doc.resourcesSpent.second_wind ?? 0, 0, 'a zero is pruned, not stored')
+
+  assert.equal(spendResource(doc, sheet, 'nope').error, 'no such resource')
+})
+
+test('vitals: a hit die heals its own size plus the Constitution modifier', () => {
+  const doc = wizard()
+  const sheet = derive(doc, content)
+  const con = sheet.abilities.con.mod
+  assert.equal(con, 2, 'CON 14')
+
+  const spent = spendHitDie(doc, sheet, content, 'wizard', { roll: rollMax })
+  assert.equal(spent.healed, 6 + con, 'd6 wizard die plus CON')
+  assert.equal(spent.doc.hitDiceSpent.wizard, 1)
+  assert.equal(spent.doc.hp.current, sheet.hpMax, 'already full, so nothing is gained')
+
+  const hurt = damage(doc, sheet, 20)
+  const healed = spendHitDie(hurt.doc, sheet, content, 'wizard', { roll: rollMax })
+  assert.equal(healed.doc.hp.current, sheet.hpMax - 20 + 6 + con)
+})
+
+test('vitals: a hit die can be named either way and heals at least one', () => {
+  const doc = wizard()
+  const sheet = derive(doc, content)
+  const namespaced = spendHitDie(doc, sheet, content, 'srd-5.2.1:wizard', { roll: rollMax })
+  assert.equal(namespaced.doc.hitDiceSpent.wizard, 1, 'normalised to the sheet key')
+
+  // A CON penalty must not turn healing negative.
+  const frail = {
+    ...character([['wizard', 5]], { abilities: { str: 10, dex: 12, con: 3, int: 16, wis: 12, cha: 10 } }),
+  }
+  const frailSheet = derive(frail, content)
+  const hurt = damage(frail, frailSheet, 20)
+  const healed = spendHitDie(hurt.doc, frailSheet, content, 'wizard', { roll: () => 1 })
+  assert.equal(healed.healed, 1, '1 on the die and a −4 CON still returns 1')
+})
+
+test('vitals: a hit die cannot be spent when none are left', () => {
+  const doc = wizard(1)
+  const sheet = derive(doc, content)
+  const used = spendHitDie(doc, sheet, content, 'wizard', { roll: rollMax })
+  assert.equal(hitDiceLeft(used.doc, sheet, 'wizard'), 0)
+
+  assert.equal(spendHitDie(used.doc, sheet, content, 'wizard', { roll: rollMax }).error, 'no Hit Dice left')
+  assert.equal(hitDiceLeft(doc, sheet, 'sorcerer'), 0, 'a class you do not have has no dice')
+})
+
+test('vitals: a short rest returns pact slots and short-rest uses, and nothing else', () => {
+  // A Warlock is the case that matters: Pact Magic is *the* short-rest pool.
+  const doc = character([['warlock', 5]], {
+    pools: [
+      { id: 'grit', name: 'Grit', max: 2, reset: 'short_rest' },
+      { id: 'luck', name: 'Luck', max: 1, reset: 'long_rest' },
+    ],
+  })
+  const sheet = derive(doc, content)
+  assert.ok(sheet.spellcasting.pact, 'warlock has a pact pool')
+
+  const battered = {
+    ...doc,
+    hp: { current: 3 },
+    slotsSpent: { 1: 1 },
+    pactSpent: 2,
+    resourcesSpent: { grit: 2, luck: 1 },
+  }
+  const rested = shortRest(battered, sheet).doc
+  assert.equal(rested.pactSpent, 0, 'pact slots are a short-rest pool')
+  assert.equal(rested.slotsSpent[1], 1, 'ordinary slots are not')
+  assert.equal(rested.hp.current, 3, 'a short rest without spending dice heals nothing')
+  assert.equal(rested.resourcesSpent.grit ?? 0, 0, 'a short-rest use comes back')
+  assert.equal(rested.resourcesSpent.luck, 1, 'a long-rest one does not')
+})
+
+test('vitals: a long rest restores everything, including half the hit dice', () => {
+  const doc = wizard(6)
+  const sheet = derive(doc, content)
+  const battered = {
+    ...doc,
+    hp: { current: 1, temp: 4 },
+    slotsSpent: { 1: 2, 2: 1 },
+    resourcesSpent: { arcane_recovery: 1 },
+    hitDiceSpent: { wizard: 6 },
+  }
+  const rested = longRest(battered, sheet).doc
+  assert.equal(rested.hp.current, sheet.hpMax)
+  assert.equal(rested.hp.temp ?? 0, 0, 'temporary HP does not survive a rest')
+  assert.deepEqual(rested.slotsSpent, {})
+  assert.equal(rested.pactSpent ?? 0, 0)
+  assert.deepEqual(rested.resourcesSpent, {})
+  assert.equal(rested.hitDiceSpent.wizard, 3, 'half of six dice come back')
+})
+
+test('vitals: a long rest always returns at least one hit die', () => {
+  const doc = wizard(1)
+  const sheet = derive(doc, content)
+  const battered = { ...doc, hitDiceSpent: { wizard: 1 } }
+  assert.equal(longRest(battered, sheet).doc.hitDiceSpent.wizard ?? 0, 0, 'one die, one back')
+})
+
+test('vitals: an exact total can be typed in, clamped, and leaves temp alone', () => {
+  const doc = wizard()
+  const sheet = derive(doc, content)
+  // The DM reads a monster's hit off the dice and wants to type the result — not
+  // to compute the difference first. That is a set, not a damage.
+  const set = setHp(doc, sheet, 10)
+  assert.equal(set.doc.hp.current, 10)
+
+  const kept = setHp({ ...doc, hp: { current: 5, temp: 3 } }, sheet, 9)
+  assert.equal(kept.doc.hp.current, 9)
+  assert.equal(kept.doc.hp.temp, 3, 'typing a total is not damage, so temp is untouched')
+
+  assert.equal(setHp(doc, sheet, 999).doc.hp.current, sheet.hpMax, 'clamped up to the maximum')
+  assert.equal(setHp(doc, sheet, -5).doc.hp.current, 0, 'and floored at zero')
+  assert.equal(setHp(doc, sheet, 10).doc.log.at(-1).kind, 'hp')
+})
+
+test('vitals: every mutation is logged with what it replaced', () => {
+  const doc = wizard()
+  const sheet = derive(doc, content)
+  const hit = damage(doc, sheet, 7)
+  const entry = hit.doc.log.at(-1)
+  assert.equal(entry.kind, 'damage')
+  assert.equal(entry.revert.hp, sheet.hpMax, 'the log carries the HP it replaced')
+
+  assert.equal(longRest(hit.doc, sheet).doc.log.at(-1).kind, 'rest')
+})
+
+test('vitals: the new fields survive validation and reject nonsense', () => {
+  const doc = wizard()
+  assert.doesNotThrow(() => validateCharacter(
+    { ...doc, hp: { ...doc.hp, temp: 3 }, resourcesSpent: { x: 1 }, hitDiceSpent: { wizard: 2 } },
+    content))
+
+  assert.throws(() => validateCharacter({ ...doc, hp: { ...doc.hp, temp: -1 } }, content), /hp\.temp/)
+  assert.throws(() => validateCharacter({ ...doc, resourcesSpent: { x: -2 } }, content), /resourcesSpent/)
+  assert.throws(
+    () => validateCharacter({ ...doc, hitDiceSpent: { wizard: 99 } }, content),
+    /hitDiceSpent/)
+})

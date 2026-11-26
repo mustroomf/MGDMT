@@ -278,7 +278,11 @@ sheet.spellcasting = {
 }
 ```
 
-State is spent from two counters, never one: `slotsSpent[level]` and `pactSpent`.
+State is spent from counters, never from totals: `slotsSpent[level]`, `pactSpent`,
+`resourcesSpent[id]` and `hitDiceSpent[classId]`. All four are written by `engine/vitals.js`
+and all four prune a zero rather than store it, so `{}` is the only spelling of "nothing spent".
+`hp.current` and `hp.temp` are the fifth and sixth remainder; `hp.max` is an optional override of
+the derived maximum, not a balance.
 `castSpell(doc, id, content, sheet, { pool })` takes `'slot'` or `'pact'`; with no preference it
 pays from the ordinary slot when one is big enough and falls back to Pact Magic.
 

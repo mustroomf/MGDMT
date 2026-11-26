@@ -232,8 +232,54 @@ export function validateCharacter(c, content, opts = {}) {
         throw new CharacterError('character.hp.max must be an integer 1..9999')
       }
     }
+    // Temporary hit points are a separate pool: they are spent before the real
+    // total and they do not stack, so they cannot live in `hp.current`.
+    if (c.hp.temp !== undefined) {
+      if (!Number.isInteger(c.hp.temp) || c.hp.temp < 0 || c.hp.temp > 9999) {
+        throw new CharacterError('character.hp.temp must be an integer 0..9999')
+      }
+    }
   }
   if (c.log !== undefined && !Array.isArray(c.log)) throw new CharacterError('character.log must be an array')
+
+  // What has been spent out of the derived maxima. Same discipline as
+  // `slotsSpent`: a counter, never a total, so a level-up or a new item cannot
+  // leave a stale remainder behind.
+  if (c.resourcesSpent !== undefined) {
+    if (typeof c.resourcesSpent !== 'object' || c.resourcesSpent === null) {
+      throw new CharacterError('character.resourcesSpent must be an object')
+    }
+    for (const [id, used] of Object.entries(c.resourcesSpent)) {
+      if (!Number.isInteger(used) || used < 0) {
+        throw new CharacterError(`resourcesSpent.${id} must be an integer >= 0`)
+      }
+    }
+  }
+  if (c.hitDiceSpent !== undefined) {
+    if (typeof c.hitDiceSpent !== 'object' || c.hitDiceSpent === null) {
+      throw new CharacterError('character.hitDiceSpent must be an object')
+    }
+    // Keyed like `sheet.hitDice` — the class's bare id — but the namespaced
+    // form is accepted here because both spellings appear elsewhere in the app.
+    const dice = new Map()
+    for (const entry of c.classes ?? []) {
+      dice.set(entry.classId, entry.level)
+      dice.set(String(entry.classId).replace(/^[^:]+:/, ''), entry.level)
+    }
+    for (const [classId, used] of Object.entries(c.hitDiceSpent)) {
+      if (!Number.isInteger(used) || used < 0) {
+        throw new CharacterError(`hitDiceSpent.${classId} must be an integer >= 0`)
+      }
+      if (!dice.has(classId)) {
+        throw new CharacterError(`hitDiceSpent names '${classId}', which is not one of its classes`)
+      }
+      const cap = dice.get(classId)
+      if (used > cap) {
+        throw new CharacterError(
+          `hitDiceSpent.${classId} is ${used}, more than the ${cap} dice that class gives`)
+      }
+    }
+  }
 
   // Prepared spells are per class (SRD 5.2.1, Multiclassing → Spellcasting):
   // `{ classId: [spellId] }`. A flat array is the pre-5.1 shape and still loads —

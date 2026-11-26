@@ -8,6 +8,9 @@ import { createInspector } from '../ui.js'
 import { renderLeveling, LEVELING_TABS, initials } from './leveling.js'
 import { renderInventory } from './inventory.js'
 import { renderSpellbook } from './spellbook.js'
+import {
+  damage, heal, setHp, setTempHp, shortRest, longRest, spendResource,
+} from '../../engine/vitals.js'
 
 const TABS = [
   { id: 'leveling', label: 'Leveling' },
@@ -58,7 +61,8 @@ export function renderCharacter(store) {
             onClick: () => store.go({ name: 'character', id: doc.id, tab: t.id }),
           }, t.label))),
       h('div', { style: { justifySelf: 'end', display: 'flex', alignItems: 'center', gap: '12px' } },
-        h('span', { class: 'docbar__meta' }, `HP ${sheet.hpMax} · AC ${sheet.ac}`),
+        h('span', { class: 'docbar__meta' },
+          `HP ${currentHp(doc, sheet)}/${sheet.hpMax} · AC ${sheet.ac}`),
         h('button', {
           class: 'btn btn--quiet btn--tiny',
           type: 'button',
@@ -115,21 +119,129 @@ function hpBlock(store, doc, sheet) {
   )
 }
 
+/** The live remainder. Until b60 the sheet only ever showed the maximum. */
+const currentHp = (doc, sheet) =>
+  Number.isInteger(doc.hp?.current) ? doc.hp.current : sheet.hpMax
+
+function hpMeter(doc, sheet) {
+  const current = currentHp(doc, sheet)
+  const temp = Number(doc.hp?.temp) || 0
+  const pct = sheet.hpMax > 0 ? Math.max(0, Math.min(100, (current / sheet.hpMax) * 100)) : 0
+  return h('span', { class: 'portrait__hp' },
+    h('span', { class: 'hp-fill', style: { width: `${pct}%` } }),
+    h('span', { class: 'hp-text' }, String(current), h('i', {}, `/${sheet.hpMax}`)),
+    temp ? h('span', { class: 'hp-temp' }, `+${temp}`) : null)
+}
+
+/**
+ * The live half of the sheet: what is *left*. Every number here is a document
+ * transform from `engine/vitals.js` — the screen reads an amount out of a field
+ * and hands it over, so no rule lives in this file.
+ *
+ * The amount field deliberately does not re-render on keystroke: it only matters
+ * when a button is pressed, and re-rendering mid-word would take the caret.
+ */
+function vitalsBlock(store, doc, sheet) {
+  const apply = (result) => {
+    if (result && !result.error) store.saveCharacter(result.doc)
+  }
+  const amount = () => Number(store.ui.hpAmount ?? 1)
+
+  return h('div', { class: 'vitals' },
+    hpBlock(store, doc, sheet),
+    h('div', { class: 'vitals__row' },
+      h('label', { class: 'vitals__field' },
+        h('span', { class: 'hpblock__label' }, 'HP'),
+        h('input', {
+          class: 'hpblock__input',
+          type: 'number', min: '0', max: String(sheet.hpMax),
+          value: String(currentHp(doc, sheet)),
+          'aria-label': 'Current hit points',
+          onChange: (event) => apply(setHp(doc, sheet, event.target.value)),
+        })),
+      h('label', { class: 'vitals__field' },
+        h('span', { class: 'hpblock__label' }, 'Temp'),
+        h('input', {
+          class: 'hpblock__input',
+          type: 'number', min: '0', max: '9999',
+          value: String(Number(doc.hp?.temp) || 0),
+          'aria-label': 'Temporary hit points',
+          onChange: (event) => apply(setTempHp(doc, sheet, event.target.value)),
+        }))),
+    h('div', { class: 'vitals__row' },
+      h('input', {
+        class: 'hpblock__input hpblock__input--amount',
+        type: 'number', min: '0', max: '9999',
+        value: String(amount()),
+        'aria-label': 'Amount',
+        onChange: (event) => { store.ui.hpAmount = event.target.value },
+      }),
+      h('button', {
+        class: 'btn btn--quiet btn--tiny', type: 'button',
+        onClick: () => apply(damage(doc, sheet, amount())),
+      }, 'Damage'),
+      h('button', {
+        class: 'btn btn--quiet btn--tiny', type: 'button',
+        onClick: () => apply(heal(doc, sheet, amount())),
+      }, 'Heal')),
+    h('div', { class: 'vitals__row' },
+      h('button', {
+        class: 'btn btn--quiet btn--tiny', type: 'button',
+        title: 'Short rest: spend Hit Dice by hand, then this returns pact slots and short-rest uses',
+        onClick: () => apply(shortRest(doc, sheet)),
+      }, 'Short rest'),
+      h('button', {
+        class: 'btn btn--quiet btn--tiny', type: 'button',
+        title: 'Long rest: all HP, all slots, all uses, and half your Hit Dice back',
+        onClick: () => apply(longRest(doc, sheet)),
+      }, 'Long rest')))
+}
+
+/**
+ * Pool counters — the uses a class, species or the save itself hands out.
+ *
+ * They live here rather than in the action index on purpose: `actions.js` calls
+ * that list "a listing, not a control panel", and a row you can click is a
+ * control. One click spends one use; a pool at zero says so instead of hiding.
+ */
+function poolsBlock(store, doc, sheet) {
+  const pools = sheet.resources ?? []
+  if (!pools.length) return null
+
+  return h('div', { style: { marginTop: '13px' } },
+    section('Uses', pools.length),
+    h('div', { class: 'status' },
+      h('div', { class: 'status__grid status__grid--wide' },
+        ...pools.map((pool) => {
+          const spent = Number(doc.resourcesSpent?.[pool.id]) || 0
+          const left = Math.max(0, pool.max - spent)
+          const empty = left === 0
+          return h('div', {
+            class: `status__row status__row--count status__row--hover${empty ? ' status__row--off' : ''}`,
+            title: `${pool.name} — ${left} of ${pool.max} left, back on a ${
+              pool.reset === 'short_rest' ? 'short' : 'long'} rest`,
+            onClick: empty
+              ? null
+              : () => {
+                  const result = spendResource(doc, sheet, pool.id)
+                  if (!result.error) store.saveCharacter(result.doc)
+                },
+          },
+            h('span', { class: 'status__icon status__icon--empty' }, ''),
+            h('span', { class: 'status__name' }, pool.name),
+            h('span', { class: 'status__meta' }, `${left}/${pool.max}`))
+        }))))
+}
+
 function leftPanel(store, doc, sheet) {
   return panel(
     h('div', { class: 'stack', style: { gap: '5px' } },
       h('div', { class: 'portrait-wrap' },
-        doc.portrait
-          ? h('div', { class: 'portrait portrait--panel' },
-              h('img', { class: 'portrait__img', src: doc.portrait, alt: '' }),
-              h('span', { class: 'portrait__hp' },
-                h('span', { class: 'hp-fill', style: { width: '100%' } }),
-                h('span', { class: 'hp-text' }, String(sheet.hpMax), h('i', {}, `/${sheet.hpMax}`))))
-          : h('div', { class: 'portrait portrait--panel' },
-              h('span', { class: 'portrait__mark' }, initials(doc.name)),
-              h('span', { class: 'portrait__hp' },
-                h('span', { class: 'hp-fill', style: { width: '100%' } }),
-                h('span', { class: 'hp-text' }, String(sheet.hpMax), h('i', {}, `/${sheet.hpMax}`)))),
+        h('div', { class: 'portrait portrait--panel' },
+          doc.portrait
+            ? h('img', { class: 'portrait__img', src: doc.portrait, alt: '' })
+            : h('span', { class: 'portrait__mark' }, initials(doc.name)),
+          hpMeter(doc, sheet)),
         h('span', {
           class: 'portrait__ac',
           onMouseEnter: (event) =>
@@ -139,7 +251,8 @@ function leftPanel(store, doc, sheet) {
       h('div', { class: 'whoami' },
         h('span', { class: 'whoami__name' }, doc.name),
         h('span', { class: 'whoami__class' }, subtitle(store, doc))),
-      hpBlock(store, doc, sheet)),
+      vitalsBlock(store, doc, sheet)),
+    poolsBlock(store, doc, sheet),
 
     h('div', { style: { marginTop: '13px' } },
       section('Traits', sheet.features.length),

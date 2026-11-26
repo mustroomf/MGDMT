@@ -14,8 +14,8 @@ modules and one stylesheet.
 | `engine/` | pure derivation. `derive(character, content) -> Sheet`; nothing derived is stored |
 | `app/` | the browser: shell, screens, storage, the right-hand inspector |
 | `packs/srd-5.2.1/` | all content as YAML — 12 classes, 14 subclasses, 339 spells, 53 items, 19 feats … |
-| `tests/` | 417 tests, `node --test`, no test framework |
-| `docs/` | `DESIGN.md` (the whole design), `ROADMAP.md` (what is done, what is next), `DATA-MODEL.md`, `COLOURS.md`, `DESKTOP.md` (how the exe is built), **`IMPORTING.md`** (the pack format — how to add a book's content) |
+| `tests/` | 430 tests, `node --test`, no test framework |
+| `docs/` | **`HANDOFF.md`** (a fresh agent's start: where this lives on the server, what to read, the traps), `DESIGN.md` (the whole design), `ROADMAP.md` (what is done, what is next), `DATA-MODEL.md`, `COLOURS.md`, `DESKTOP.md` (how the exe is built), **`IMPORTING.md`** (the pack format — how to add a book's content) |
 | `dev/` | dev server, screenshots, `verify-features.mjs`, and `check-content.mjs` (loads every pack; `--sample` derives a character from every class) |
 | `desktop/` | `stage.mjs` (build the folder that gets handed over) and `README-dist.txt` (the note that ships *inside* it) |
 | `src-tauri/` | the window: ~200 lines of Rust that serve the folder the exe sits in. No app code |

@@ -1,0 +1,320 @@
+/**
+ * Vitals and rests: the part of the sheet that changes during play.
+ *
+ * `engine/derive.js` answers "what is your maximum". Everything here answers
+ * "how much of it is left", and it does so by editing the document, not the
+ * sheet — because a remainder is a fact about the character, not a fact about
+ * the rules. One consequence worth stating: **every function is a document
+ * transform**. Give it a doc and a sheet, get a new doc back. No hidden state,
+ * no clock, no storage — which is what lets the same code serve the sheet now
+ * and a session overlay later without being rewritten.
+ *
+ * The five stored remainders:
+ *
+ *   hp.current        hit points left
+ *   hp.temp           temporary hit points, spent before `current`
+ *   slotsSpent        { spellLevel: n }   (engine/magic.js owns this one)
+ *   pactSpent         n                   (same file)
+ *   resourcesSpent    { resourceId: n }
+ *   hitDiceSpent      { classId: n }
+ *
+ * A zero is pruned rather than stored: `{}` and `{ second_wind: 0 }` must not
+ * become two spellings of the same thing, because then every reader has to know
+ * both and one of them will forget.
+ *
+ * What is deliberately absent: conditions, exhaustion, concentration, death
+ * saves. Those belong to the session overlay (docs/DESIGN.md §6), and putting a
+ * second copy here would give the table two places to look and one to forget.
+ */
+
+import { rollDice } from './magic.js'
+
+/** The log is the undo stack; every mutation writes one entry. */
+function logged(doc, kind, text, revert) {
+  return {
+    ...doc,
+    log: [...(doc.log ?? []), { at: new Date().toISOString(), kind, text, revert }],
+  }
+}
+
+/** The current total, defaulting to full for a document saved before this existed. */
+function currentOf(doc, sheet) {
+  const value = doc.hp?.current
+  return Number.isInteger(value) ? value : sheet.hpMax
+}
+
+function withHp(doc, current, temp) {
+  const next = { ...(doc.hp ?? {}) }
+  delete next.max
+  if (Number.isInteger(doc.hp?.max)) next.max = doc.hp.max
+  next.current = current
+  if (temp) next.temp = temp
+  else delete next.temp
+  return next
+}
+
+/**
+ * Reduce the pool of spent counters, dropping the ones that reach zero.
+ * One helper for `resourcesSpent` and `hitDiceSpent` so the pruning rule has
+ * exactly one implementation.
+ */
+function prune(map = {}) {
+  const out = {}
+  for (const [key, value] of Object.entries(map)) if (Number(value) > 0) out[key] = Number(value)
+  return out
+}
+
+// --- damage, healing, temporary hit points --------------------------------
+
+/**
+ * Damage is spent on temporary hit points first, then on the total. It floors
+ * at zero: a character at 0 is dying, not at −12, and the overflow is reported
+ * so the table can see how much of the hit was wasted.
+ */
+export function damage(doc, sheet, amount) {
+  const n = Math.max(0, Math.floor(Number(amount) || 0))
+  const before = currentOf(doc, sheet)
+  const tempBefore = Number(doc.hp?.temp) || 0
+  const absorbed = Math.min(tempBefore, n)
+  const temp = tempBefore - absorbed
+  const applied = Math.min(before, n - absorbed)
+  const current = before - applied
+
+  const parts = []
+  if (absorbed) parts.push(`${absorbed} to temporary HP`)
+  if (applied) parts.push(`${applied} damage`)
+  if (n > absorbed + applied) parts.push(`${n - absorbed - applied} wasted`)
+  const next = logged(
+    { ...doc, hp: withHp(doc, current, temp) },
+    'damage',
+    `${n} damage${parts.length ? ` — ${parts.join(', ')}` : ''}`,
+    { hp: before, temp: tempBefore },
+  )
+  return { doc: next, applied, absorbed }
+}
+
+/** Healing stops at the maximum and reports the HP actually gained. */
+export function heal(doc, sheet, amount) {
+  const n = Math.max(0, Math.floor(Number(amount) || 0))
+  const before = currentOf(doc, sheet)
+  const current = Math.min(sheet.hpMax, before + n)
+  const gained = current - before
+  const next = logged(
+    { ...doc, hp: withHp(doc, current, Number(doc.hp?.temp) || 0) },
+    'heal',
+    `healed ${gained}${gained < n ? ` of ${n} (at maximum)` : ''}`,
+    { hp: before },
+  )
+  return { doc: next, healed: gained }
+}
+
+/**
+ * Set the total outright, clamped to `0..hpMax`.
+ *
+ * This is not a shortcut around `damage`: a damage roll and a typed total are
+ * two different intents. Typing 10 means "my HP is 10", so it must not be eaten
+ * by temporary hit points on the way in, and it must not floor at 0 mid-way.
+ */
+export function setHp(doc, sheet, amount) {
+  const before = currentOf(doc, sheet)
+  const n = Math.floor(Number(amount) || 0)
+  const current = Math.max(0, Math.min(sheet.hpMax, n))
+  const next = logged(
+    { ...doc, hp: withHp(doc, current, Number(doc.hp?.temp) || 0) },
+    'hp',
+    `HP set to ${current}${current < n ? ' (at maximum)' : ''}`,
+    { hp: before },
+  )
+  return { doc: next }
+}
+
+/**
+ * Temporary hit points replace, they never add — that is the whole rule, and a
+ * second source setting a lower number is supposed to lower it.
+ */
+export function setTempHp(doc, sheet, amount) {
+  const n = Math.max(0, Math.floor(Number(amount) || 0))
+  const before = Number(doc.hp?.temp) || 0
+  const next = logged(
+    { ...doc, hp: withHp(doc, currentOf(doc, sheet), n) },
+    'temp',
+    n ? `${n} temporary HP` : 'temporary HP cleared',
+    { temp: before },
+  )
+  return { doc: next }
+}
+
+// --- resource pools --------------------------------------------------------
+
+function poolOf(sheet, id) {
+  return (sheet.resources ?? []).find((entry) => entry.id === id) ?? null
+}
+
+const spentOf = (doc, id) => Number(doc.resourcesSpent?.[id]) || 0
+
+export function spendResource(doc, sheet, id, count = 1) {
+  const pool = poolOf(sheet, id)
+  if (!pool) return { error: 'no such resource' }
+  const n = Math.max(1, Math.floor(Number(count) || 1))
+  const used = spentOf(doc, id)
+  if (used + n > pool.max) return { error: `no ${pool.name} left` }
+  const next = logged(
+    { ...doc, resourcesSpent: prune({ ...doc.resourcesSpent, [id]: used + n }) },
+    'spend',
+    `${pool.name} ${used + n}/${pool.max}`,
+    { resourcesSpent: { ...(doc.resourcesSpent ?? {}) } },
+  )
+  return { doc: next }
+}
+
+export function refundResource(doc, sheet, id, count = 1) {
+  const pool = poolOf(sheet, id)
+  if (!pool) return { error: 'no such resource' }
+  const n = Math.max(1, Math.floor(Number(count) || 1))
+  const used = spentOf(doc, id)
+  const next = logged(
+    { ...doc, resourcesSpent: prune({ ...doc.resourcesSpent, [id]: Math.max(0, used - n) }) },
+    'refund',
+    `${pool.name} ${Math.max(0, used - n)}/${pool.max}`,
+    { resourcesSpent: { ...(doc.resourcesSpent ?? {}) } },
+  )
+  return { doc: next }
+}
+
+// --- hit dice --------------------------------------------------------------
+
+/**
+ * `sheet.hitDice` is keyed by the class's own bare id, so that is the key this
+ * module stores. A caller naming the namespaced form (`srd-5.2.1:wizard`) is
+ * normalised, because both spellings are in use elsewhere in the app and a
+ * silent mismatch would read as "you have no dice".
+ */
+function hitDieKey(sheet, classId) {
+  const table = sheet.hitDice ?? {}
+  if (classId in table) return classId
+  const bare = String(classId).replace(/^[^:]+:/, '')
+  return bare in table ? bare : null
+}
+
+export function hitDiceLeft(doc, sheet, classId) {
+  const key = hitDieKey(sheet, classId)
+  if (!key) return 0
+  return Math.max(0, (sheet.hitDice[key] ?? 0) - (Number(doc.hitDiceSpent?.[key]) || 0))
+}
+
+/**
+ * Spend one Hit Die: roll the class's die, add the Constitution modifier, heal
+ * at least 1. A character already at full still spends the die — that is the
+ * player's mistake to make, and silently refusing would hide it.
+ */
+export function spendHitDie(doc, sheet, content, classId, { roll = rollDice } = {}) {
+  const key = hitDieKey(sheet, classId)
+  if (!key || hitDiceLeft(doc, sheet, key) <= 0) return { error: 'no Hit Dice left' }
+  const def = content.get(classId) ?? content.get(key)
+  const die = Number(def?.hitDie)
+  if (!Number.isInteger(die)) return { error: `class '${key}' has no numeric hitDie` }
+
+  const rolled = roll(`1d${die}`)
+  const healed = Math.max(1, rolled + sheet.abilities.con.mod)
+  const gained = Math.min(sheet.hpMax, currentOf(doc, sheet) + healed) - currentOf(doc, sheet)
+  const used = (Number(doc.hitDiceSpent?.[key]) || 0) + 1
+
+  const next = logged(
+    {
+      ...doc,
+      hp: withHp(doc, currentOf(doc, sheet) + gained, Number(doc.hp?.temp) || 0),
+      hitDiceSpent: prune({ ...doc.hitDiceSpent, [key]: used }),
+    },
+    'hit_die',
+    `spent a d${die} (${rolled}) → ${gained} HP`,
+    { hp: currentOf(doc, sheet), hitDiceSpent: { ...(doc.hitDiceSpent ?? {}) } },
+  )
+  return { doc: next, healed, gained }
+}
+
+// --- rests -----------------------------------------------------------------
+
+/**
+ * Short rest, one hour. Only what the content says comes back on a short rest
+ * comes back: `reset: 'short_rest'` pools, and Pact Magic. Hit Dice are spent
+ * separately — a short rest is the *opportunity* to spend them, not the spend.
+ */
+export function shortRest(doc, sheet) {
+  const resourcesSpent = { ...(doc.resourcesSpent ?? {}) }
+  const refunded = []
+  for (const pool of sheet.resources ?? []) {
+    if (pool.reset !== 'short_rest') continue
+    if (Number(resourcesSpent[pool.id]) > 0) refunded.push(pool.name)
+    delete resourcesSpent[pool.id]
+  }
+  const pact = Number(doc.pactSpent) || 0
+
+  const text = ['short rest', refunded.length ? refunded.join(', ') : null, pact ? 'pact slots' : null]
+    .filter(Boolean).join(' · ')
+  const next = logged(
+    {
+      ...doc,
+      hp: withHp(doc, currentOf(doc, sheet), Number(doc.hp?.temp) || 0),
+      pactSpent: 0,
+      resourcesSpent: prune(resourcesSpent),
+    },
+    'rest',
+    text,
+    {
+      hp: currentOf(doc, sheet),
+      pactSpent: pact,
+      resourcesSpent: { ...(doc.resourcesSpent ?? {}) },
+    },
+  )
+  return { doc: next }
+}
+
+/**
+ * Long rest, eight hours. Everything comes back and you regain **half your total
+ * Hit Dice, minimum one** — half of the character's whole dice pool, not half of
+ * what was spent, which is why the number is read off the sheet.
+ *
+ * With two classes the dice regained are handed out in class order until the
+ * budget is gone. The SRD does not say which class's die you get back; picking
+ * an order and saying so is better than an arbitrary split nobody can predict.
+ */
+export function longRest(doc, sheet) {
+  const revert = {
+    hp: currentOf(doc, sheet),
+    temp: Number(doc.hp?.temp) || 0,
+    slotsSpent: { ...(doc.slotsSpent ?? {}) },
+    pactSpent: Number(doc.pactSpent) || 0,
+    resourcesSpent: { ...(doc.resourcesSpent ?? {}) },
+    hitDiceSpent: { ...(doc.hitDiceSpent ?? {}) },
+  }
+
+  const hitDiceSpent = { ...(doc.hitDiceSpent ?? {}) }
+  const total = Object.values(sheet.hitDice ?? {}).reduce((n, v) => n + v, 0)
+  let budget = Math.max(1, Math.floor(total / 2))
+  for (const [
+    classId, _total,
+  ] of Object.entries(sheet.hitDice ?? {})) {
+    if (budget <= 0) break
+    const spent = Number(hitDiceSpent[classId]) || 0
+    const back = Math.min(spent, budget)
+    if (back > 0) {
+      hitDiceSpent[classId] = spent - back
+      budget -= back
+    }
+  }
+
+  const next = logged(
+    {
+      ...doc,
+      hp: withHp(doc, sheet.hpMax, 0),
+      slotsSpent: {},
+      pactSpent: 0,
+      resourcesSpent: {},
+      hitDiceSpent: prune(hitDiceSpent),
+    },
+    'rest',
+    `long rest · ${Math.max(1, Math.floor(total / 2))} Hit Dice regained`,
+    revert,
+  )
+  return { doc: next }
+}
