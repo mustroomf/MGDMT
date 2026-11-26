@@ -34,6 +34,14 @@ type Character = {
   equipped: Record<string, string> // slot -> item id
 
   picks: Record<string, string[]>  // choiceNodeId -> selected option ids
+
+  // --- added (5) ---
+  alignment: string | null         // one of the nine, or nothing decided
+  // --- added (6) ---
+  concentration: string | null     // the spell id being concentrated on, and no
+                                   // more than that: the name is read from the
+                                   // pack each time, so a rename cannot strand it
+  bio?: string                     // freeform, never validated
   config: { feats: boolean; multiclassing: boolean; hpMode: 'average' | 'rolled' }
   hpRolls?: Record<string, number[]>   // added (4): per class, per level, when hpMode is 'rolled'
   xp?: number
@@ -574,17 +582,23 @@ silently breaks after a save/reload cycle if it is not pinned down before the tr
 
 | Gap | Why it is acceptable now | When it must be fixed |
 |---|---|---|
-| Eldritch Knight has no `casting` block | spell component is V1, not Step 0 | three-mode spell component |
-| `hpMode: 'rolled'` has no entry UI | `derive` already honours `hpRolls` | character creator |
-| Multiclass armour/weapon/tool proficiencies | 5.1 grants a reduced list; only *saves* are handled (starting class only) | first multiclass character |
-| `speed` is a single number | no per-mode speeds (fly, swim, climb) | first species that needs them |
+| Eldritch Knight has no `casting` block | it is a `deprecated` 5.1 subclass, never offered for a new pick | three-mode spell component |
+| A multiclass dip's free skill is a note, not a pick | the sheet prints "one skill of your choice — write it in"; there is no node to hang a conditional pick on | a `requires: multiclass` node, or a pick store that accepts free choices |
+| `Elemental Affinity` / `Fiendish Resilience` resistances | they depend on a chosen damage type, and the vocabulary has no "choose a damage type" option category | a third builtin category beside `ability` and `skill` |
+| Ritual spells | no spell in the pack is tagged `ritual`, and nothing reads the tag | tagging the generated spell file, then a cast-as-ritual control |
+| Item charges | no item in the pack declares charges; the key exists and is read by nothing | the first charged item |
 | Undo/log absent | session not built | V1 tracker |
+
+Closed in b63 and no longer gaps: multiclass proficiencies (the reduced list is
+read per class), per-mode speeds (`sheet.speeds` with `walk` resolution),
+carrying capacity by size with Powerful Build, resistance/immunity/vulnerability,
+concentration, alignment, and the higher-level starting-gold row.
 
 ---
 
 ## 7. Invariants the test suite now holds
 
-`node --test` — 306 tests, zero dependencies.
+`node --test` — 509 tests, zero dependencies.
 
 - feature nodes are never pending
 - counted choices stay pending until satisfied

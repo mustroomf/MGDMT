@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status: b62 · 2026-11-26** — 445 tests green, `dev/verify-features.mjs` 46/46,
+**Status: b63 · 2026-11-26** — 509 tests green, `dev/verify-features.mjs` 46/46,
 `dev/check-content.mjs --sample` clean on 778 entities / 449 choice nodes.
 Design rationale for everything below lives in `docs/DESIGN.md`; shapes live in
 `docs/DATA-MODEL.md`. This file only decides **order** and **what "done" means**.
@@ -20,6 +20,12 @@ Design rationale for everything below lives in `docs/DESIGN.md`; shapes live in
 | 1f | **Import docs** | `docs/IMPORTING.md` — the pack format as an API doc: entity kinds, the five node kinds and the save keys they derive, the five `from` filters, the four `apply` targets, eight `effects` keys, the modifier vocabulary, the accepted YAML subset, and two catalogues (loud errors / silent omissions). Plus `dev/check-content.mjs`, which loads every pack and derives a level-3 character from every class so a misspelled effect key has somewhere to fail — writing it found the bare-id/`extends` bug | `tests/check-content`, `tests/bare-lookup` |
 | 1g | **Live sheet** | What is *left*, not just what the maximum is: `engine/vitals.js` — damage (temp HP first, floored at zero), healing, a typed total, temporary HP that replaces instead of stacking, pool spending, Hit Dice (`d6 + CON`, at least 1), and the two rests. A short rest returns `reset: short_rest` pools and Pact Magic; a long rest returns HP, slots, pact slots, every use and **half your total Hit Dice**. `hp.current` had been stored since the first schema and no screen had ever read it | `tests/vitals` (13), `dev/shots/b60-vitals.png` |
 | 1h | **Proficiencies** | Weapon, armour, tool and language training as data: `proficiencies:` on a class, `effects: { proficiencies: }` everywhere else, one merge. `martial:<property>` entries so a Rogue's Finesse-or-Light sentence stays one rule. The attack bonus now needs training (it used to be added to every weapon), an untrained shield gives no AC, and untrained armour warns with the rule it breaks. All 12 classes entered from the SRD rows | `tests/proficiencies` (8), `screens-render`, `dev/shots/b62-proficiencies.png` |
+
+| 1i | **Defences and damage types** | Resistance, Immunity and Vulnerability as data: three `effects` keys over the thirteen types, sets so two instances are one instance (SRD, "No Stacking"), and a type menu on the Damage control that applies the printed order — resistance halves and rounds down, then vulnerability doubles, immunity is nothing. `all` covers every type. Dwarves, dragonborn ancestries and tiefling legacies entered from their table rows; a test keeps each ancestry's `damageType` and its `resistance` in step | `tests/defences` (12), `screens-render` |
+| 1j | **Movement** | Four speed modes: `sheet.speeds` with `walk` resolved against the final walking total, so the Thief's "Climb Speed equal to your Speed" is a number. Speed bonuses that carry a condition finally carry it — Fast Movement and Roving need not-Heavy armour, and the Monk's table needs no armour and no Shield (it had been added in chain mail). The species is the base speed, not a bonus on 30: a Goliath walked 30 for three builds | `tests/movement` (14) |
+| 1k | **Carrying capacity** | The Carrying Capacity table by size, drag at double, `overCapacity`, and Powerful Build's "one size larger". Printed on the inventory screen, where the only weight before it was per item | `tests/movement`, `screens-render` |
+| 1l | **The rest of the sheet** | Saving throws, Initiative, passive Perception and the Hit Dice pool — all four derived since Step 0 and displayed nowhere. Plus alignment (Step 4), the higher-level starting-gold row, the multiclass prerequisite (13 in the primary ability, `primaryAny` for "or"), and the reduced multiclass proficiency list | `tests/documents` (7), `tests/multiclass-proficiencies` (8) |
+| 1m | **Two subclasses that stopped at 3** | Life Domain gained 6 and 17, Thief gained 9, 13 and 17 — before this a level-17 Cleric read exactly what a level-3 Cleric read. Steady Aim moved from the Thief to the Rogue, where the printed table puts it | `tests/subclass-levels` (5) |
 
 **Content at b43:** 339 spell · 53 item · 19 feat · 10 species · 4 background ·
 12 class · 14 subclass · 8 mastery · 11 prose template · 9 action · 1 rules
@@ -130,10 +136,10 @@ there would be a lie. It needs either the notebook's rest step or a dedicated
 
 | item | acceptance |
 |---|---|
-| Multiclass armour/weapon/tool proficiencies | 5.1 reduced list applied for classes after the first; saves stay starting-class-only |
+| ~~Multiclass armour/weapon/tool proficiencies~~ **done in b63** | the reduced "As a Multiclass Character" list is read for every class after the first; saves stay starting-class-only; the free skill is printed as owed rather than picked |
 | ~~`hpMode: 'rolled'` entry UI~~ **done in b46** | fixed points stay the default; the sheet's maximum is editable, so a table that rolled types its own total (`doc.hp.max`, derived value still shown, one click to clear) |
 | Eldritch Knight `casting` block | EK is a third-caster; its slots and prepared pool come from the multiclass table like any other |
-| Per-mode speeds | `speed` becomes `{ walk, fly, swim, climb }` with a single-number fallback |
+| ~~Per-mode speeds~~ **done in b63** | `sheet.speeds` has all four, `walk` in an effect resolves against the final total, and conditional bonuses (`speedWhen`) are honoured |
 | Armour and gear prose | same `kind: prose` treatment weapons got — one family template, per-item overrides |
 
 **Definition of done for any row above:** `node --test` green (count only goes

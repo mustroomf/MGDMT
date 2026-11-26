@@ -435,7 +435,7 @@ stored on the character:
   kind: class
   name: Lanternbearer
   hitDie: 8
-  primaryAbility: [wis]         # printed metadata
+  primaryAbility: [wis]         # printed metadata; `primaryAny: true` for "X or Y"
   saves: [wis, cha]
   # Training, from the class table's Weapon/Tool/Armor-Proficiency rows. A bare
   # word is a category; `martial:<property>` means "martial weapons that have
@@ -444,8 +444,16 @@ stored on the character:
     weapons: [simple, martial]
     armour: [light, medium, shield]
     tools: ["Herbalism Kit"]
+  # "As a Multiclass Character": the short list a class hands over when it is
+  # NOT the class you started in (see below). `skills: 1` means "one skill of
+  # your choice", which the sheet prints as owed rather than picking for you.
+  multiclassProficiencies:
+    weapons: [martial]
+    armour: [light, medium, shield]
+    skills: 1
   attackCount: { 1: 1, 5: 2 }   # extra attacks, by class level
   speedBonus: { 2: 10 }         # a class that moves faster
+  speedBonusWhen: unarmoured    # ...only while unarmoured (the Monk's table)
   unarmoredDefense: { ability: wis, shield: false }
   resources:
     - id: lantern_charge
@@ -504,6 +512,15 @@ stored on the character:
 
 A class that is **not** the SRD classes appears on the create screen
 automatically — `content.list('class')` is not filtered by pack.
+
+**Multiclassing, and the list nobody reads until it matters.** SRD 5.2.1:
+"When you gain your first level in a class other than your initial class, you
+gain only some of the new class's starting proficiencies." That shorter list is
+`multiclassProficiencies`, and it is read for every class after `classes[0]` —
+so a one-level Fighter dip is light/medium/shield and Martial weapons, not Heavy
+armour. Saving throws never come from a dip. The prerequisite ("a score of at
+least 13 in the primary ability of the new class and your current classes") is
+checked too, with `primaryAny: true` for the classes whose row prints "or".
 
 ### 5.7 `subclass`
 
@@ -799,7 +816,7 @@ effects:
     - { scope: damage, kind: dice, dice: 1d6, label: Sneak Attack }
 ```
 
-Nine keys. **Any other key is a warning and does nothing**:
+Thirteen keys. **Any other key is a warning and does nothing**:
 `declares an effect key 'armorClass' this version does not understand`.
 
 | key | stacking |
@@ -808,12 +825,21 @@ Nine keys. **Any other key is a warning and does nothing**:
 | `abilityCap` | the lowest cap wins |
 | `ac` | adds, and is kept as labelled parts so the number can be explained |
 | `speed` | adds |
+| `speedWhen: { amount, unless }` | adds **only when** the condition holds; `unless` is `heavy_armour` or `armoured` (which includes a Shield) |
+| `speeds: { fly, swim, climb }` | **highest wins**; a number is feet, the word `walk` means "equal to your Speed" and is resolved once every bonus is in |
 | `hpPerLevel` | adds |
 | `skills` | set union |
 | `proficiencies` | set union per kind — see §9.2 |
+| `resistances` / `immunities` / `vulnerabilities` | set union, one instance per type however many sources say it — see §9.3 |
 | `senses.darkvision` / `senses.truesight` | **highest wins** — 120 feet replaces 60, it does not become 180 |
 | `senses.darkvisionBonus` | adds, for "increases your darkvision by 30 feet" |
+| `carrySizeUp` | adds; counts you one size larger on the Carrying Capacity table |
 | `modifiers` | see below |
+
+A `kind: feature` node absorbs the effects of the feature it `ref:`s, so a
+feature can grant something once and both the class and any subclass that points
+at it get it. `multiclassProficiencies` (see §5.6) is the reduced list a class
+hands over when it is *not* the starting class.
 
 ### 9.1 `modifiers` — the roll registry
 
@@ -884,6 +910,37 @@ special case.
 Armour items need one field for this to work: `armorCategory: light|medium|heavy`.
 An armour item without it is never "untrained", which is the right default for
 homebrew gear.
+
+### 9.3 `resistances`, `immunities`, `vulnerabilities` — the thirteen types
+
+Damage is typed. The vocabulary is closed:
+
+```
+acid bludgeoning cold fire force lightning necrotic
+piercing poison psychic radiant slashing thunder
+```
+
+...plus `all`, which several features use to mean every one of them. Anything
+else is a warning and is dropped (`declares resistances 'sonic', which is not a
+damage type`) rather than silently halving nothing.
+
+```yaml
+effects:
+  resistances: [poison]        # Dwarven Resilience
+  immunities: [fire]           # a Red Dragonborn's cousin
+  vulnerabilities: [cold]      # nothing in the SRD has one; the shape exists
+```
+
+Two sources of the same resistance is **one** resistance (SRD 5.2.1, "No
+Stacking"), so sets are used throughout. Where it lands: the sheet's Defences
+block, and the Damage control's type menu, which applies the SRD's order —
+resistance halves and rounds down, then vulnerability doubles, immunity is
+nothing at all.
+
+A feature whose resistance depends on a choice (`Elemental Affinity`, `Fiendish
+Resilience`) still has it in prose: the vocabulary has no "choose a damage type"
+option category yet, and inventing one for two features would be a shape with no
+second user.
 
 ## 10. Overriding, extending, and the one sharp edge
 
