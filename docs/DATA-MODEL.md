@@ -598,7 +598,7 @@ concentration, alignment, and the higher-level starting-gold row.
 
 ## 7. Invariants the test suite now holds
 
-`node --test` — 509 tests, zero dependencies.
+`node --test` — 511 tests, zero dependencies.
 
 - feature nodes are never pending
 - counted choices stay pending until satisfied

@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status: b63 · 2026-11-26** — 509 tests green, `dev/verify-features.mjs` 46/46,
+**Status: b63 · 2026-11-26** — 511 tests green, `dev/verify-features.mjs` 46/46,
 `dev/check-content.mjs --sample` clean on 778 entities / 456 choice nodes.
 Design rationale for everything below lives in `docs/DESIGN.md`; shapes live in
 `docs/DATA-MODEL.md`. This file only decides **order** and **what "done" means**.
