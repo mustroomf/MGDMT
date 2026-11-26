@@ -63,5 +63,3 @@ running 501. That is the fifth instance of the same drift class (a number pinned
 in prose, going stale within a build). Not worth a commit on its own; worth
 fixing the moment someone is in that file anyway — or better, worth replacing the
 pinned count with "see the command that prints it".
-
-<!-- append smoke test: this line was added with >> and proves the rule works. Remove never; it is evidence. -->

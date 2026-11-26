@@ -27,7 +27,10 @@ attackCount: { 1: 1, 5: 2 }
 
 # The "Unarmored Movement" column, in feet. Read per class level and added to the
 # base speed; it is not an effect on the character.
+# "while you aren't wearing armor or wielding a Shield" — the condition is part
+# of the table, not a note next to it.
 speedBonus: { 2: 10, 6: 15, 10: 20, 14: 25, 18: 30 }
+speedBonusWhen: unarmoured
 
 resources:
   - id: focus

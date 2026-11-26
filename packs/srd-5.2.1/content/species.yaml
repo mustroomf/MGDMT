@@ -141,7 +141,11 @@
   license: CC-BY-4.0
   size: medium
   speed: 35
-  effects: {}
+  effects:
+    # Powerful Build: "you count as one size larger when determining your
+    # carrying capacity". Large Form and the ancestry boon are conditional, so
+    # they stay in the trait text.
+    carrySizeUp: 1
   traits:
     - name: Giant Ancestry
       text: Choose one supernatural boon from your ancestry. You can use it a number of times equal to your Proficiency Bonus, regaining all uses on a Long Rest.

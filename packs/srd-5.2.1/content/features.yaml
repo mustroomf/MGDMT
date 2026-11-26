@@ -484,6 +484,7 @@
   source: srd-5.2.1
   license: CC-BY-4.0
   activation: passive
+  effects: { speedWhen: { amount: 10, unless: heavy_armour } }
   description: Your speed increases by 10 feet while you are not wearing Heavy armour.
 
 - id: feral_instinct
@@ -492,6 +493,9 @@
   source: srd-5.2.1
   license: CC-BY-4.0
   activation: passive
+  # A mark, not a number: the registry can say advantage applies without
+  # pretending to roll it (docs/DESIGN.md §5).
+  effects: { modifiers: [{ scope: initiative, kind: advantage }] }
   description: |
     You have Advantage on Initiative rolls. If you are surprised at the start of a
     combat, you can enter your Rage as normal, and you act first if you are the
@@ -1310,7 +1314,10 @@
   source: srd-5.2.1
   license: CC-BY-4.0
   activation: passive
-  description: Your speed increases by 10 feet, and you gain Climb and Swim speeds equal to your speed.
+  # Two halves with different conditions: the 10 feet needs not-Heavy armour,
+  # the modes do not (SRD 5.2.1, Ranger level 6).
+  effects: { speeds: { climb: walk, swim: walk }, speedWhen: { amount: 10, unless: heavy_armour } }
+  description: Your speed increases by 10 feet while you are not wearing Heavy armour, and you gain Climb and Swim speeds equal to your speed.
 
 - id: tireless
   kind: feature
@@ -1345,6 +1352,7 @@
   source: srd-5.2.1
   license: CC-BY-4.0
   activation: passive
+  effects: { modifiers: [{ scope: attack, kind: advantage, condition: "against the creature marked by Hunter's Mark" }] }
   description: You have Advantage on attack rolls against the creature currently marked by Hunter's Mark.
 
 - id: feral_senses

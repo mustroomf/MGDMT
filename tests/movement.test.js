@@ -141,3 +141,74 @@ test('speeds: the species is the base, not a bonus on top of 30', () => {
   const monk = derive(character({ species: 'goliath', klass: 'monk', level: 10 }), content)
   assert.equal(monk.speeds.walk, 55, '35 + 20 at Monk 10')
 })
+
+// ---------------------------------------------- conditional speed bonuses
+
+/**
+ * Three classes move faster, and every one of them has a condition.
+ *
+ *   Barbarian, Fast Movement (5)  "Your speed increases by 10 feet while you
+ *                                  aren't wearing Heavy armor."
+ *   Ranger, Roving (6)            the same 10 feet, on the same condition, plus
+ *                                  "a Climb Speed and a Swim Speed equal to your
+ *                                  Speed" — which has no condition at all.
+ *   Monk, Unarmored Movement      the class table's bonus, which the sheet was
+ *                                  adding even in chain mail.
+ */
+test('conditional speed: a Barbarian in heavy armour does not move faster', () => {
+  const doc = character({ klass: 'barbarian', level: 5 })
+  assert.equal(derive(doc, content).speeds.walk, 40, 'unarmoured: 30 + 10')
+
+  const mail = { uid: 'mail', itemId: `${PACK}:chain_mail`, qty: 1 }
+  const heavy = derive({ ...doc, items: [...doc.items, mail], equipped: { ...doc.equipped, torso: 'mail' } }, content)
+  assert.equal(heavy.speeds.walk, 30, 'in Heavy armour the 10 feet are gone')
+})
+
+test('conditional speed: Roving adds the modes unconditionally', () => {
+  const doc = character({ klass: 'ranger', level: 6 })
+  const sheet = derive(doc, content)
+  assert.equal(sheet.speeds.walk, 40, '30 + 10')
+  assert.equal(sheet.speeds.climb, 40, 'climb and swim equal Speed')
+  assert.equal(sheet.speeds.swim, 40)
+
+  const mail = { uid: 'mail', itemId: `${PACK}:chain_mail`, qty: 1 }
+  const heavy = derive({ ...doc, items: [...doc.items, mail], equipped: { ...doc.equipped, torso: 'mail' } }, content)
+  assert.equal(heavy.speeds.walk, 30, 'the 10 feet need not-Heavy')
+  assert.equal(heavy.speeds.climb, 30, 'but the modes follow whatever Speed is')
+})
+
+test('conditional speed: a Monk in armour loses Unarmored Movement', () => {
+  const doc = character({ klass: 'monk', level: 10 })
+  assert.equal(derive(doc, content).speeds.walk, 50, '30 + 20 unarmoured')
+
+  const mail = { uid: 'mail', itemId: `${PACK}:chain_mail`, qty: 1 }
+  const armoured = derive({ ...doc, items: [...doc.items, mail], equipped: { ...doc.equipped, torso: 'mail' } }, content)
+  assert.equal(armoured.speeds.walk, 30, 'armour ends it')
+})
+
+// --------------------------------------------- the registry's advantage marks
+
+test('advantage: Feral Instinct is a registry entry on Initiative', () => {
+  const sheet = derive(character({ klass: 'barbarian', level: 7 }), content)
+  const marks = sheet.modifiers.filter((m) => m.scope === 'initiative' && m.kind === 'advantage')
+  assert.equal(marks.length, 1, 'one entry, not zero')
+  assert.match(marks[0].label, /Feral Instinct/)
+  assert.equal(sheet.initiative, derive(character({ klass: 'barbarian', level: 6 }), content).initiative,
+    'and it changes no number — advantage is marked, never added')
+})
+
+test('advantage: Precise Hunter names its condition', () => {
+  const sheet = derive(character({ klass: 'ranger', level: 17 }), content)
+  const mark = sheet.modifiers.find((m) => m.kind === 'advantage' && /Precise Hunter/i.test(m.label))
+  assert.ok(mark, 'the entry exists')
+  assert.equal(mark.scope, 'attack')
+  assert.match(mark.condition ?? '', /Hunter’s Mark|Hunter's Mark/i)
+})
+
+test('capacity: Powerful Build counts one size larger', () => {
+  // A Goliath is Medium, so its Strength × 15 becomes the Large row: × 30.
+  const sheet = derive(character({ species: 'goliath', klass: 'fighter', level: 5 }), content)
+  assert.equal(sheet.size, 'medium', 'still Medium for everything else')
+  assert.equal(sheet.capacity, 14 * 30)
+  assert.equal(sheet.dragCapacity, 14 * 60)
+})

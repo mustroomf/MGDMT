@@ -47,7 +47,8 @@ const ABILITY_LABELS = {
 /** The keys an entity's `effects` block may use. Anything else is a typo. */
 const EFFECT_KEYS = new Set([
   'abilityBonus', 'abilityCap', 'ac', 'speed', 'hpPerLevel', 'skills', 'senses', 'modifiers',
-  'proficiencies', 'resistances', 'immunities', 'vulnerabilities', 'speeds',
+  'proficiencies', 'resistances', 'immunities', 'vulnerabilities', 'speeds', 'speedWhen',
+  'carrySizeUp',
 ])
 
 /** Everything the pipeline accumulates, in one shape so stages stay uniform. */
@@ -74,6 +75,14 @@ function emptyEffects() {
     // the string `walk` means "equal to the walking speed", which is only known
     // once every bonus is in, so it is resolved at the end.
     speeds: { fly: 0, swim: 0, climb: 0, walk: 0 },
+    // Speed that only counts under a condition. Two conditions exist in the
+    // SRD and they are both about armour, so they are spelled as words rather
+    // than as an expression language.
+    speedWhen: [],
+    // "you count as one size larger when determining your carrying capacity"
+    // (Goliath, Powerful Build). A count, not a multiplier, because the table is
+    // read a row at a time.
+    carrySizeUp: 0,
     skills: new Set(),
     // Damage defences. Sets, because the SRD is explicit that two instances of
     // the same resistance are one instance ("No Stacking"), so a species and a
@@ -213,6 +222,22 @@ function absorb(into, source, warnings, where, meta) {
       out.dice = entry.dice
     }
     into.modifiers.push(out)
+  }
+
+  if (typeof source.carrySizeUp === 'number') into.carrySizeUp += source.carrySizeUp
+
+  // Conditional movement: "your speed increases by 10 feet while you aren't
+  // wearing Heavy armor". Kept as a list so several can stack and each can be
+  // explained on its own.
+  if (source.speedWhen && typeof source.speedWhen === 'object') {
+    const { amount, unless } = source.speedWhen
+    if (typeof amount !== 'number') {
+      warnings.push(`${where} declares speedWhen without a numeric amount`)
+    } else if (!['heavy_armour', 'armoured'].includes(unless)) {
+      warnings.push(`${where} declares speedWhen unless '${unless}', which is not a known condition`)
+    } else {
+      into.speedWhen.push({ amount, unless, label, source: sourceId })
+    }
   }
 
   // Movement modes. Same rule as senses: a grant replaces, it does not add.
@@ -702,19 +727,29 @@ export function derive(character, content) {
   }
 
   // Some classes move faster at set levels (Monk). It is a class table like
-  // attackCount, so it is read per class and never stored.
-  let classSpeed = 0
-  for (const entry of character.classes) {
-    const def = content.get(entry.classId)
-    if (!def?.speedBonus) continue
-    classSpeed += maxAtLevel(def.speedBonus, entry.level)
-  }
+  // attackCount, so it is read per class and never stored — but the Monk's table
+  // only applies while unarmoured, which is why it is computed below with the
+  // worn equipment in hand rather than here.
 
   // Speeds. The species prints its own base ("Speed: 25 feet"), so it is the
   // floor rather than a bonus: `effects.speed` and a class's `speedBonus` add to
   // it. It was hardcoded to 30 until a 25-foot species was checked.
   const size = String(speciesDef?.size ?? 'medium').toLowerCase()
-  const walk = Number(speciesDef?.speed ?? 30) + effects.speed + classSpeed
+
+  // What is worn decides which of the conditional speed bonuses count. Two
+  // facts, both read from the item defs: any armour at all, and Heavy armour.
+  const wearingArmour = worn.some((w) => Boolean(w.def.armorCategory))
+  const wearingHeavy = worn.some((w) => w.def.armorCategory === 'heavy')
+  const wearingShield = worn.some((w) => typeof w.def.shieldBonus === 'number')
+  const holds = (unless) => (unless === 'heavy_armour' ? !wearingHeavy : !(wearingArmour || wearingShield))
+
+  const conditionalSpeed = effects.speedWhen
+    .filter((entry) => holds(entry.unless))
+    .reduce((total, entry) => total + entry.amount, 0)
+  // A class table's own bonus can be conditional too: the Monk's only applies
+  // while unarmoured, which is what `speedBonusWhen` says.
+  const monkSpeed = classSpeedFor(character, content, { wearingArmour, wearingShield })
+  const walk = Number(speciesDef?.speed ?? 30) + effects.speed + conditionalSpeed + monkSpeed
 
   const darkvision = effects.darkvision + effects.darkvisionBonus
   const attacks = deriveAttacks(worn, mods, prof, mastered, effects.proficiencies)
@@ -764,9 +799,9 @@ export function derive(character, content) {
     attacks,
     equipment: worn.map((w) => ({ slot: w.slot, uid: w.uid, itemId: w.inst.itemId, name: w.def.name ?? w.inst.itemId })),
     weight,
-    capacity: scores.str * carryMultiplier(size),
-    dragCapacity: scores.str * carryMultiplier(size) * 2,
-    overCapacity: weight > scores.str * carryMultiplier(size),
+    capacity: scores.str * carryMultiplier(carrySize(size, effects.carrySizeUp)),
+    dragCapacity: scores.str * carryMultiplier(carrySize(size, effects.carrySizeUp)) * 2,
+    overCapacity: weight > scores.str * carryMultiplier(carrySize(size, effects.carrySizeUp)),
     size,
     speed: walk,
     // The four modes, resolved: a grant of `walk` becomes the walking number,
@@ -818,8 +853,35 @@ function concentrationOf(character, content, warnings) {
  * figure is exactly double, so only the carry column is transcribed here.
  * Small and Medium share a row, which is why the default is 15 and not 10.
  */
+/**
+ * A class's own speed table, when its condition holds.
+ *
+ * `speedBonusWhen: 'unarmoured'` is the Monk's Unarmored Movement: the table is
+ * printed against Monk level, but the feature says "while you aren't wearing
+ * armor or wielding a Shield". Before this it was added unconditionally, so a
+ * Monk in chain mail moved 20 feet faster than a Fighter in the same mail.
+ */
+function classSpeedFor(character, content, { wearingArmour, wearingShield }) {
+  let total = 0
+  for (const entry of character.classes) {
+    const def = content.get(entry.classId)
+    if (!def?.speedBonus) continue
+    if (def.speedBonusWhen === 'unarmoured' && (wearingArmour || wearingShield)) continue
+    total += maxAtLevel(def.speedBonus, entry.level)
+  }
+  return total
+}
+
 const CARRY = { tiny: 7.5, small: 15, medium: 15, large: 30, huge: 60, gargantuan: 120 }
 const carryMultiplier = (size) => CARRY[size] ?? 15
+
+/** One size larger for capacity: "you count as one size larger when …" */
+const SIZE_ORDER = ['tiny', 'small', 'medium', 'large', 'huge', 'gargantuan']
+function carrySize(size, up) {
+  const index = SIZE_ORDER.indexOf(size)
+  if (index < 0) return size
+  return SIZE_ORDER[Math.min(SIZE_ORDER.length - 1, index + (Number(up) || 0))]
+}
 
 /** A speed entry is feet, `walk` (meaning "the same"), or nothing. */
 const mode = {
