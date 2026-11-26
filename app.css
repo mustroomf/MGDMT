@@ -2038,3 +2038,20 @@ select.field { appearance: none; cursor: pointer; padding-right: 26px; backgroun
   text-transform: uppercase;
   color: var(--accent);
 }
+
+/* A rest-time choice, edited in the spellbook on the list it rewrites. */
+.slot--rest { align-items: center; }
+.field--rest {
+  width: auto;
+  min-width: 116px;
+  padding: 3px 20px 4px 7px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+.slot__restnote {
+  margin-left: 8px;
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
