@@ -309,6 +309,40 @@ Get-ChildItem .\MGDMT.exe, .\desktop\dist\MGDMT.exe, .\src-tauri\target\release\
 
 Same length and an old timestamp on the root copy means it is not a build.
 
+### When the cache is the whole problem
+
+Measured, not guessed, after an hour of chasing a "stubborn" icon:
+
+- **A reboot does not clear it.** Windows 11 keeps the icon cache in
+  `%LOCALAPPDATA%\Microsoft\Windows\Explorer\iconcache_*.db`, not in the old
+  `IconCache.db`, and it survives restarts.
+- **Two views can disagree, and that is the diagnostic.** The content peek on a
+  Desktop folder is a *thumbnail* render (thumbcache); the icon you see after
+  opening the folder is the *file icon* (iconcache, keyed by **path**). New mark
+  in the peek and the old one inside the folder means the binary is already
+  correct and only the path's cached icon is stale.
+- **Overwriting a file keeps its cache entry.** Pasting a rebuilt exe over the
+  old one is the operation the cache handles worst: same path, new bytes.
+
+What actually cleared it, in this order:
+
+```bat
+ie4uinit.exe -ClearIconCache
+taskkill /f /im explorer.exe
+del /a "%LOCALAPPDATA%\IconCache.db"
+del /a "%LOCALAPPDATA%\Microsoft\Windows\Explorer\iconcache*"
+del /a "%LOCALAPPDATA%\Microsoft\Windows\Explorer\thumbcache*"
+start explorer.exe
+```
+
+Or, without surgery, because the cache is keyed by path: `ren MGDMT.exe a.exe`
+then `ren a.exe MGDMT.exe`.
+
+The shortcut that wastes the most time: judging the build by Explorer's file
+icon. `ExtractAssociatedIcon` reads the PE resource directly and cannot lie —
+but note it must be run in **PowerShell**, not `cmd`; in `cmd` `Add-Type`,
+`$env:TEMP` and `[Type]::Method` are all just "not recognized as a program".
+
 ### Why the old mark survives a rebuild
 
 The icon reaches Windows by **two routes, rebuilt by two different tools** — and
