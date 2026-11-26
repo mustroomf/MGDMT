@@ -10,7 +10,9 @@ import { renderInventory } from './inventory.js'
 import { renderSpellbook } from './spellbook.js'
 import {
   damage, heal, setHp, setTempHp, shortRest, longRest, spendResource,
+  setConcentration, clearConcentration,
 } from '../../engine/vitals.js'
+import { concentrationSpells } from '../../engine/magic.js'
 
 const TABS = [
   { id: 'leveling', label: 'Leveling' },
@@ -233,6 +235,86 @@ function poolsBlock(store, doc, sheet) {
         }))))
 }
 
+/**
+ * How far the character can see — the other half of a trait name.
+ *
+ * "Darkvision" was already in the traits list as a word, with no range, which is
+ * the sentence the rules never print: the number is the whole feature ("you can
+ * see in dim light within 120 feet of you"). Derived in `engine/derive.js` since
+ * b44 and never rendered until now.
+ */
+const SENSES = [
+  { key: 'darkvision', label: 'Darkvision' },
+  { key: 'truesight', label: 'Truesight' },
+]
+
+function sensesBlock(sheet) {
+  const rows = SENSES
+    .map((sense) => ({ ...sense, feet: sheet.senses?.[sense.key] }))
+    .filter((sense) => Number(sense.feet) > 0)
+  if (!rows.length) return null
+
+  return h('div', { style: { marginTop: '13px' } },
+    section('Senses', rows.length),
+    h('div', { class: 'status' },
+      h('div', { class: 'status__grid status__grid--wide' },
+        ...rows.map((sense) => h('div', {
+          class: 'status__row status__row--count',
+          title: `${sense.label} ${sense.feet} ft`,
+        },
+          h('span', { class: 'status__icon status__icon--empty' }, ''),
+          h('span', { class: 'status__name' }, sense.label),
+          h('span', { class: 'status__meta' }, `${sense.feet} ft`))))))
+}
+
+/**
+ * What is being concentrated on, and the one control that changes it.
+ *
+ * A select rather than a button per spell row: the spellbook is a listing, and
+ * the state column is where live state belongs (the same reason the pool
+ * counters are here and not in the action index). Setting a second spell
+ * replaces the first, because that is what the rule says — no confirmation, no
+ * "are you sure", the old one simply ends.
+ */
+function concentrationBlock(store, doc, sheet) {
+  const options = concentrationSpells(doc, store.content)
+  const held = sheet.concentration
+  if (!options.length && !held) return null
+
+  const choose = (value) => {
+    const result = value
+      ? setConcentration(doc, value)
+      : clearConcentration(doc)
+    if (result && !result.error) store.saveCharacter(result.doc)
+  }
+
+  return h('div', { style: { marginTop: '13px' } },
+    section('Concentrating', held ? 1 : 0),
+    h('div', { class: 'vitals__row' },
+      h('select', {
+        class: 'field',
+        'aria-label': 'Concentrating on',
+        onChange: (event) => choose(event.target.value),
+      },
+        h('option', { value: '' }, '—'),
+        ...(held && !options.some((spell) => (spell.$id ?? spell.id) === held.id)
+          ? [h('option', { value: held.id, selected: true }, held.name)]
+          : []),
+        ...options.map((spell) => {
+          const id = spell.$id ?? spell.id
+          return h('option', { value: id, selected: held?.id === id ? true : null }, spell.name)
+        })),
+      held
+        ? h('button', {
+            class: 'btn btn--quiet btn--tiny',
+            type: 'button',
+            'aria-label': 'Stop concentrating',
+            title: `Stop concentrating on ${held.name}`,
+            onClick: () => choose(''),
+          }, 'Stop')
+        : null))
+}
+
 function leftPanel(store, doc, sheet) {
   return panel(
     h('div', { class: 'stack', style: { gap: '5px' } },
@@ -253,6 +335,7 @@ function leftPanel(store, doc, sheet) {
         h('span', { class: 'whoami__class' }, subtitle(store, doc))),
       vitalsBlock(store, doc, sheet)),
     poolsBlock(store, doc, sheet),
+    concentrationBlock(store, doc, sheet),
 
     h('div', { style: { marginTop: '13px' } },
       section('Traits', sheet.features.length),
@@ -267,6 +350,7 @@ function leftPanel(store, doc, sheet) {
       skillList(store, sheet)),
 
     proficienciesBlock(sheet),
+    sensesBlock(sheet),
   )
 }
 

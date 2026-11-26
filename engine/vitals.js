@@ -9,7 +9,7 @@
  * no clock, no storage — which is what lets the same code serve the sheet now
  * and a session overlay later without being rewritten.
  *
- * The five stored remainders:
+ * The six stored remainders:
  *
  *   hp.current        hit points left
  *   hp.temp           temporary hit points, spent before `current`
@@ -17,14 +17,17 @@
  *   pactSpent         n                   (same file)
  *   resourcesSpent    { resourceId: n }
  *   hitDiceSpent      { classId: n }
+ *   concentration     spell id            (one name, held until replaced)
  *
  * A zero is pruned rather than stored: `{}` and `{ second_wind: 0 }` must not
  * become two spellings of the same thing, because then every reader has to know
  * both and one of them will forget.
  *
- * What is deliberately absent: conditions, exhaustion, concentration, death
- * saves. Those belong to the session overlay (docs/DESIGN.md §6), and putting a
- * second copy here would give the table two places to look and one to forget.
+ * What is deliberately absent: conditions, exhaustion, death saves. Those belong
+ * to the session overlay (docs/DESIGN.md §6), and putting a second copy here
+ * would give the table two places to look and one to forget. Concentration is
+ * the exception, and it is the exception because it needs no round structure at
+ * all — it is one name that the next concentrating spell replaces.
  */
 
 import { rollDice } from './magic.js'
@@ -317,4 +320,43 @@ export function longRest(doc, sheet) {
     revert,
   )
   return { doc: next }
+}
+
+// --- concentration ---------------------------------------------------------
+
+/**
+ * Concentration, held as a spell id.
+ *
+ * It needs no round structure — that is why it is here and conditions are not —
+ * but it does need a real transform rather than a UI-level field write, because
+ * the log is the undo stack and a state the sheet shows must be a state the
+ * table can take back. Setting a spell is not additive: casting a second
+ * concentrating spell *ends* the first, so this replaces.
+ */
+export function setConcentration(doc, spellId) {
+  const next = String(spellId ?? '').trim()
+  if (!next) return { error: 'a spell is needed' }
+  if (doc.concentration === next) return { doc }
+  return {
+    doc: logged(
+      { ...doc, concentration: next },
+      'concentrate',
+      `concentrating: ${next}`,
+      { concentration: doc.concentration },
+    ),
+  }
+}
+
+export function clearConcentration(doc) {
+  if (!doc.concentration) return { doc }
+  const cleared = { ...doc }
+  delete cleared.concentration
+  return {
+    doc: logged(
+      cleared,
+      'concentrate',
+      'concentration ends',
+      { concentration: doc.concentration },
+    ),
+  }
 }

@@ -324,6 +324,17 @@ export function preparedSpells(doc, content) {
 }
 
 /**
+ * What this character can be concentrating on right now.
+ *
+ * Prepared, not "known": a spell you cannot cast today cannot be the thing you
+ * are holding, and offering it in the picker would let the sheet claim a state
+ * the rules cannot produce. Cantrips are included — several of them concentrate.
+ */
+export function concentrationSpells(doc, content) {
+  return preparedSpells(doc, content).filter((spell) => spell.concentration === true)
+}
+
+/**
  * The prepared list, split per class: what each class counts against its cap,
  * what spills over it, and the always-prepared spells that sit beside all of it.
  */

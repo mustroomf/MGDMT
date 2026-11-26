@@ -656,6 +656,10 @@ export function derive(character, content) {
       darkvision: darkvision > 0 ? darkvision : null,
       truesight: effects.truesight > 0 ? effects.truesight : null,
     },
+    // What is being concentrated on, resolved to a name so the screen does not
+    // need the content to print it. A save that names a spell the pack no longer
+    // has is a warning here, not a crash: the character still plays.
+    concentration: concentrationOf(character, content, warnings),
     features,
     masteries,
     resources,
@@ -663,6 +667,23 @@ export function derive(character, content) {
     modifiers,
     warnings,
   }
+}
+
+/**
+ * `doc.concentration` -> `{ id, name, level }`, or null.
+ *
+ * The stored value is the id and nothing else — the name is read from the pack
+ * every time, so a rename cannot leave the sheet printing yesterday's spelling.
+ */
+function concentrationOf(character, content, warnings) {
+  const id = character.concentration
+  if (!id) return null
+  const spell = content.get(id)
+  if (!spell || spell.kind !== 'spell') {
+    warnings.push(`concentration names '${id}', which is not a spell in this pack`)
+    return null
+  }
+  return { id: spell.$id ?? spell.id, name: spell.name, level: spell.level ?? 0 }
 }
 
 /**

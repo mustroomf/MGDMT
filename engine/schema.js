@@ -240,6 +240,15 @@ export function validateCharacter(c, content, opts = {}) {
       }
     }
   }
+  // Concentration is one spell id. The id is *not* checked against the pack:
+  // a pack that drops a spell would otherwise make every character holding it
+  // unloadable. `derive` resolves the name and warns when it cannot, which is a
+  // sheet that still plays.
+  if (c.concentration !== undefined && c.concentration !== null) {
+    if (typeof c.concentration !== 'string' || !c.concentration) {
+      throw new CharacterError('character.concentration must be a spell id or null')
+    }
+  }
   if (c.log !== undefined && !Array.isArray(c.log)) throw new CharacterError('character.log must be an array')
 
   // What has been spent out of the derived maxima. Same discipline as

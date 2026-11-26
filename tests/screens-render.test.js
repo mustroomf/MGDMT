@@ -258,6 +258,45 @@ test('screens: cantrips cannot be removed, prepared non-cantrips can', () => {
   assert.equal(store.saved.length, 1, 'unpreparing writes the document')
 })
 
+test('screens: the sheet prints its senses and what it is concentrating on', async () => {
+  const { setConcentration } = await import('../engine/vitals.js')
+
+  // A species with darkvision, so the block has something true to print.
+  const species = content.list('species').find((entry) =>
+    (entry.effects?.senses?.darkvision ?? 0) > 0)
+  assert.ok(species, 'the pack has a species that can see in the dark')
+  const doc = fillChoices(blankCharacter(content, {
+    name: 'Sable',
+    classes: [{ classId: 'srd-5.2.1:cleric', level: 5 }],
+    speciesId: species.$id,
+    backgroundId: content.list('background')[0]?.$id,
+    abilities: { str: 8, dex: 12, con: 12, int: 12, wis: 16, cha: 10 },
+  }), content)
+
+  const plain = derive(doc, content)
+  const text = frameOf(renderCharacter(sheetStore(doc))).textContent
+  // The label and the range are separate spans (flex row), so assert both halves.
+  assert.match(text, /Senses/, 'there is a senses block')
+  assert.ok(text.includes(`${plain.senses.darkvision} ft`),
+    `the sheet says how far it can see (${plain.senses.darkvision} ft)`)
+  assert.match(text, /Concentrating/, 'the control is on the sheet even when empty')
+
+  // ...and holding a spell prints its name, which the sheet had no way to say.
+  const holding = setConcentration(doc, 'bless').doc
+  const held = derive(holding, content)
+  const heldText = frameOf(renderCharacter(sheetStore(holding))).textContent
+  assert.match(heldText, /Bless/, 'the held spell is named')
+  assert.ok(held.concentration, 'and the sheet carries it, not just the DOM')
+
+  // The clear control ends it through the same transform everything else uses.
+  const store = sheetStore(holding)
+  const root = frameOf(renderCharacter(store))
+  const clear = root.findAll((el) => el.attrs['aria-label'] === 'Stop concentrating')[0]
+  assert.ok(clear, 'there is a way to stop')
+  clear.click()
+  assert.equal(store.saved.at(-1).concentration, undefined, 'the saved document is cleared')
+})
+
 test('screens: a fighter sees actions, not spells', () => {
   const doc = created()
   const sheet = derive(doc, content)
