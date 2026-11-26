@@ -12,7 +12,7 @@ import {
   ABILITIES, BUILTIN_CATEGORIES, SKILLS, SLOTS, MULTI_SLOTS,
   CharacterError, isDamageType, normalizeEquipped, validateCharacter,
 } from './schema.js'
-import { allNodes, picksOf, selectedSubclass } from './choices.js'
+import { allNodes, castingFor, picksOf, selectedSubclass } from './choices.js'
 
 const SKILL_ABILITY = {
   acrobatics: 'dex', animal_handling: 'wis', arcana: 'int', athletics: 'str',
@@ -1213,18 +1213,40 @@ export function maxAtLevel(spec, level) {
  * with the most levels, which is the one a player reads first; the per-class
  * numbers are in `casters` and are what a spell of that class actually uses.
  */
+/**
+ * What one casting class adds to the multiclass caster level.
+ *
+ * SRD 5.1, "Multiclassing → Spellcasting": full casters add every level, half
+ * casters "half your levels (rounded up)", and the subclasses that cast add "one
+ * third of your levels (rounded down)". The two roundings are deliberately
+ * different, which is the whole reason this is a function and not a ternary.
+ */
+function contribution(caster) {
+  if (caster.progression === 'pact') return 0
+  if (caster.progression === 'half') return Math.ceil(caster.level / 2)
+  if (caster.progression === 'third') return Math.floor(caster.level / 3)
+  return caster.level
+}
+
 function deriveCasting(character, content, mods, prof) {
   const casters = []
   for (const entry of character.classes) {
     const def = content.get(entry.classId)
-    if (!def?.casting) continue
-    const ability = def.casting.ability
-    if (!ABILITIES.includes(ability)) continue
+    const casting = castingFor(character, entry, content)
+    if (!casting) continue
+    const block = casting.block
+    const ability = block.ability
+    if (!ABILITIES.includes(ability)) {
+      warnings.push(`casting block for '${def?.id ?? entry.classId}' names ability '${ability}', which is not one`)
+      continue
+    }
     casters.push({
       classId: def.$id ?? def.id,
       name: def.name,
       level: entry.level,
-      progression: def.casting.progression ?? 'full',
+      progression: block.progression ?? 'full',
+      casting: block,
+      fromSubclass: casting.fromSubclass,
       def,
     })
   }
@@ -1234,8 +1256,11 @@ function deriveCasting(character, content, mods, prof) {
   const pactCaster = casters.find((c) => c.progression === 'pact') ?? null
 
   // Half casters round up (Ranger 1 counts as 1). Pact Magic is not in the sum.
-  const casterLevel = spellcasters.reduce(
-    (n, c) => n + (c.progression === 'half' ? Math.ceil(c.level / 2) : c.level), 0)
+  // `half` rounds up (Paladin, Ranger), `third` rounds down (Eldritch Knight and
+  // any subclass caster) — the SRD writes both, and they are not symmetric.
+  // Anything else counts every level. An unknown progression never reaches here:
+  // `engine/packs.js` refuses it at load.
+  const casterLevel = spellcasters.reduce((n, c) => n + contribution(c), 0)
 
   const toNumbers = (table) =>
     Object.fromEntries(Object.entries(table ?? {}).map(([level, count]) => [Number(level), count]))
@@ -1246,40 +1271,48 @@ function deriveCasting(character, content, mods, prof) {
     const table = multiclassSlots(content)
     pools = toNumbers(maxAtLevel(table ?? {}, casterLevel))
   } else if (spellcasters.length === 1) {
-    pools = toNumbers(maxAtLevel(spellcasters[0].def.casting.slots ?? {}, spellcasters[0].level))
+    const only = spellcasters[0]
+    if (only.casting.slots) {
+      pools = toNumbers(maxAtLevel(only.casting.slots, only.level))
+    } else {
+      // A third-caster that writes no table still casts: the rule itself says how
+      // much — "one third of your levels (rounded down)" read against the
+      // Multiclass Spellcaster table. A table, when written, always wins.
+      pools = toNumbers(maxAtLevel(multiclassSlots(content) ?? {}, contribution(only)))
+    }
   }
   const slots = pools
 
   // The pact pool: the Warlock table gives one level and one count per level.
   let pact = null
   if (pactCaster) {
-    const own = maxAtLevel(pactCaster.def.casting.slots ?? {}, pactCaster.level) ?? {}
+    const own = maxAtLevel(pactCaster.casting.slots ?? {}, pactCaster.level) ?? {}
     const [level, count] = Object.entries(own)
       .map(([l, c]) => [Number(l), c])
       .sort((a, b) => b[0] - a[0])[0] ?? []
     if (count > 0) {
-      pact = { level, count, reset: pactCaster.def.casting.slotReset ?? 'short_rest' }
+      pact = { level, count, reset: pactCaster.casting.slotReset ?? 'short_rest' }
     }
   }
 
   const header = [...casters].sort((a, b) => b.level - a.level || a.classId.localeCompare(b.classId))[0]
-  const ability = header.def.casting.ability
+  const ability = header.casting.ability
 
   const perClass = casters.map((c) => ({
     classId: c.classId,
     name: c.name,
     level: c.level,
     progression: c.progression,
-    ability: c.def.casting.ability,
-    mod: mods[c.def.casting.ability],
-    saveDC: 8 + prof + mods[c.def.casting.ability],
-    attackBonus: prof + mods[c.def.casting.ability],
+    ability: c.casting.ability,
+    mod: mods[c.casting.ability],
+    saveDC: 8 + prof + mods[c.casting.ability],
+    attackBonus: prof + mods[c.casting.ability],
     // `rest` — re-choose after a Long Rest; `level` — only when a level is
     // gained; absent — spellbook, also re-chosen after a rest.
-    prepares: c.def.casting.prepares ?? 'book',
-    cantripsKnown: maxAtLevel(c.def.casting.cantripsKnown ?? 0, c.level),
+    prepares: c.casting.prepares ?? 'book',
+    cantripsKnown: maxAtLevel(c.casting.cantripsKnown ?? 0, c.level),
     // one total, straight from the table — no ability modifier (SRD 5.2.1)
-    preparedCount: Math.max(1, maxAtLevel(c.def.casting.prepared ?? 0, c.level)),
+    preparedCount: Math.max(1, maxAtLevel(c.casting.prepared ?? 0, c.level)),
   }))
 
   return {
@@ -1295,7 +1328,7 @@ function deriveCasting(character, content, mods, prof) {
     // Rest. The session layer reads these instead of guessing from the class.
     slotReset: slots && Object.keys(slots).length ? 'long_rest' : pact?.reset ?? 'long_rest',
     pactReset: pact?.reset ?? null,
-    prepares: header.def.casting.prepares ?? 'book',
+    prepares: header.casting.prepares ?? 'book',
     casterLevel,
     multiclass: spellcasters.length >= 2,
     slots,

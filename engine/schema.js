@@ -39,6 +39,17 @@ export const ALIGNMENTS = [
   'Lawful Evil', 'Neutral Evil', 'Chaotic Evil',
 ]
 
+/**
+ * How a casting block contributes to the multiclass caster level.
+ *
+ * `full`   every level counts (Bard, Cleric, Druid, Sorcerer, Wizard)
+ * `half`   "half your levels (rounded **up**)" — Paladin, Ranger
+ * `third`  "one third of your levels (rounded **down**)" — Eldritch Knight and
+ *          other subclass casters, and deliberately not symmetric with `half`
+ * `pact`   its own pool, outside the sum entirely — Warlock
+ */
+export const CASTING_PROGRESSIONS = ['full', 'half', 'third', 'pact']
+
 export const RULESETS = ['5.1', '5.2.1', '5.5']
 
 export const NODE_KINDS = ['feature', 'subclass', 'either', 'choice', 'grant']

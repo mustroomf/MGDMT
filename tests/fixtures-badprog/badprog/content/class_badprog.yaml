@@ -1,0 +1,15 @@
+# The only thing this pack exists for: a casting block whose `progression` is not
+# one of full | half | third | pact. Loading it must fail, loudly, at load.
+- id: badprog
+  kind: class
+  name: Bad Prog
+  hitDie: 8
+  saves: [int]
+  source: fixture
+  license: CC0-1.0
+  casting:
+    progression: 3rd
+    ability: int
+  levels:
+    - level: 1
+      nodes: []

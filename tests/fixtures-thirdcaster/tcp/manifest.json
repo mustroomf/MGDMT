@@ -1,0 +1,9 @@
+{
+  "id": "tcp",
+  "name": "Third Caster Probe",
+  "version": "0.0.1",
+  "ruleset": "5.1",
+  "license": "CC0-1.0",
+  "requires": [],
+  "loadPriority": 0
+}

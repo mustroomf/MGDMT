@@ -1,0 +1,9 @@
+{
+  "id": "badprog",
+  "name": "Bad Progression",
+  "version": "0.0.1",
+  "ruleset": "5.1",
+  "license": "CC0-1.0",
+  "requires": [],
+  "loadPriority": 0
+}

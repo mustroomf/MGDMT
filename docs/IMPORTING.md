@@ -461,7 +461,7 @@ stored on the character:
       max: { 1: 1, 3: 2, 9: 3 } # OR { flat: 1 } OR { mod: cha } OR { perLevel: 1 }
       reset: long_rest          # short_rest | long_rest
   casting:
-    progression: full           # full | half | pact
+    progression: full           # full | half | third | pact  (see the table)
     ability: wis
     prepares: level             # rest | level | book
     slotReset: long_rest
@@ -504,7 +504,7 @@ stored on the character:
 | `saves` | the two abilities the class is proficient in |
 | `attackCount` | `{ classLevel: attacks }`, read at the character's level in the class |
 | `resources` | one spendable counter each. `max` takes `{ level: n }`, `{ flat }`, `{ mod: ability }`, `{ perLevel }`, or `{ min }`. `reset` is `short_rest` / `long_rest` |
-| `casting.progression` | `full` / `half` / `pact`. `pact` keeps its own pool and does not join multiclass slot maths |
+| `casting.progression` | `full` / `half` / `third` / `pact`. `half` rounds **up**, `third` rounds **down**, `pact` keeps its own pool and does not join multiclass slot maths. Any other value is refused at load |
 | `casting.prepares` | `rest` (prepare after a long rest), `level` (learn on level-up), `book` (a spellbook that may prepare a subset) |
 | `casting.slots`, `cantripsKnown`, `prepared` | printed tables keyed by class level. Leave them out for a non-caster |
 | `alwaysPrepared` | a list (every level) or a table (at or below the level). These are in the spellbook and are not offered again |
@@ -547,6 +547,42 @@ table (a printed table, `{ level: [ids] }`).
 
 A subclass is offered through the **class's** `subclass` node and its list —
 which is why §10 exists.
+
+#### A subclass that casts
+
+A subclass may carry `casting:`, at its top level, with the same keys a class uses
+plus `from:` — the class whose **spell list** the prepared picks come from, which a
+third-caster needs because its own class prints no list at all:
+
+```yaml
+- id: eldritch_knight
+  kind: subclass
+  of: fighter
+  casting:
+    progression: third        # floor(level / 3) toward the multiclass caster level
+    ability: int
+    prepares: level
+    from: wizard              # whose list
+    slots: { 3: { 1: 2 }, 5: { 1: 4, 2: 2 } }   # optional; the printed table
+    prepared: { 3: 3, 4: 4 }                    # optional; the printed table
+  levels: [ … ]
+```
+
+Three rules, all enforced:
+
+1. **It may add casting, never replace it.** A class that already casts (Wizard)
+   keeps its own block whatever archetype is chosen.
+2. **It applies from the level that grants the subclass**, not before. A pick on a
+   level-2 document is not a feature yet.
+3. **`slots:` wins when written.** Omit it and the engine uses the rule's own
+   arithmetic — the Multiclass Spellcaster row at `floor(level / 3)`. Write it when
+   the book prints one, because the two disagree above level 6: a table-less
+   third-caster at level 7 gets caster level 2 (three 1st-level slots), while a
+   printed table usually says 4 first + 2 second.
+
+Spells a subclass grants (`alwaysPrepared`, or a `feature` whose `ref:` carries
+`effects`) belong to the **owning class's** bucket, not to the class the list was
+borrowed from.
 
 ### 5.8 `list`
 
@@ -1050,6 +1086,7 @@ entity 'x' extends unknown template 'nope'
 pack 'p' has no manifest.json
 pack 'p' manifest declares id 'q'; the directory name is the id
 pack 'p' ruleset must be one of 5.1, 5.2.1, 5.5; got '5.0'
+casting.progression on 'eldritch_knight' must be one of full, half, third, pact; got '3rd'
 pack 'p' requires missing pack 'nope'
 pack cycle: a -> b -> a
 YAML p/a.yaml:12: tabs are not allowed for indentation

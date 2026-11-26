@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status: b63 · 2026-11-26** — 511 tests green, `dev/verify-features.mjs` 46/46,
+**Status: b64 · 2026-11-26** — 523 tests green, `dev/verify-features.mjs` 46/46,
 `dev/check-content.mjs --sample` clean on 778 entities / 456 choice nodes.
 Design rationale for everything below lives in `docs/DESIGN.md`; shapes live in
 `docs/DATA-MODEL.md`. This file only decides **order** and **what "done" means**.
@@ -25,6 +25,7 @@ Design rationale for everything below lives in `docs/DESIGN.md`; shapes live in
 | 1j | **Movement** | Four speed modes: `sheet.speeds` with `walk` resolved against the final walking total, so the Thief's "Climb Speed equal to your Speed" is a number. Speed bonuses that carry a condition finally carry it — Fast Movement and Roving need not-Heavy armour, and the Monk's table needs no armour and no Shield (it had been added in chain mail). The species is the base speed, not a bonus on 30: a Goliath walked 30 for three builds | `tests/movement` (14) |
 | 1k | **Carrying capacity** | The Carrying Capacity table by size, drag at double, `overCapacity`, and Powerful Build's "one size larger". Printed on the inventory screen, where the only weight before it was per item | `tests/movement`, `screens-render` |
 | 1l | **The rest of the sheet** | Saving throws, Initiative, passive Perception and the Hit Dice pool — all four derived since Step 0 and displayed nowhere. Plus alignment (Step 4), the higher-level starting-gold row, the multiclass prerequisite (13 in the primary ability, `primaryAny` for "or"), and the reduced multiclass proficiency list | `tests/documents` (7), `tests/multiclass-proficiencies` (8) |
+| 1n | **Subclass casting** | A subclass may declare `casting:`, which was previously read by nothing; `progression` gains `third` at `floor(level/3)`, and an unknown value is now refused **at load** instead of being read as `full`. `from:` names whose spell list applies, so a spell prepared by a Fighter is attributed to the Fighter. Eldritch Knight is the first user, table-less on purpose | `tests/third-caster` (12) |
 | 1m | **Two subclasses that stopped at 3** | Life Domain gained 6 and 17, Thief gained 9, 13 and 17 — before this a level-17 Cleric read exactly what a level-3 Cleric read. Steady Aim moved from the Thief to the Rogue, where the printed table puts it | `tests/subclass-levels` (5) |
 
 **Content at b43:** 339 spell · 53 item · 19 feat · 10 species · 4 background ·

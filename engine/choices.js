@@ -269,6 +269,46 @@ export function grantedSpellIds(character, content) {
   return ids
 }
 
+/**
+ * The casting block that applies to one class entry.
+ *
+ * A class states its own (`casting:` at the top of the class file); a subclass may
+ * state one too, which is how Eldritch Knight and every other third-caster works.
+ * The rule between them is the one the operator set on 2026-11-26: a subclass may
+ * **add** casting to a class that has none, and may **not** replace a class's own
+ * block — a Wizard is a Wizard whatever archetype it picks.
+ *
+ * Returns `{ block, fromSubclass }`, or null when nothing casts.
+ */
+/** The class level whose node chose the subclass, or Infinity when there is none. */
+function subclassLevel(character, classDef) {
+  for (const [level, nodes] of classDef.$levelMap) {
+    for (const node of nodes) {
+      if (node.kind !== 'subclass') continue
+      if (!picksOf(character, node.id).length) continue
+      return Number(level)
+    }
+  }
+  return Infinity
+}
+
+export function castingFor(character, entry, content) {
+  const def = content.get(entry.classId)
+  if (!def) return null
+  const own = def.casting ?? null
+  // `selectedSubclass` needs the level map, which a bare class entity does not
+  // carry until the loader has indexed it; the caller passes a resolved def.
+  const subclass = def.$levelMap ? selectedSubclass(character, def, content) : null
+  // ...and only once the class has reached the level whose node grants it. A
+  // pick that exists on a document but sits above the character's level is not a
+  // feature yet — the same rule `allNodes` applies to every other node.
+  const reachable = subclass && subclassLevel(character, def) <= entry.level
+  const sub = reachable ? subclass.casting ?? null : null
+  if (own) return { block: own, fromSubclass: false }
+  if (sub) return { block: sub, fromSubclass: true }
+  return null
+}
+
 export function selectedSubclass(character, classDef, content) {
   for (const nodes of classDef.$levelMap.values()) {
     for (const node of nodes) {

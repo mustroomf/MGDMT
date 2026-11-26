@@ -6,7 +6,7 @@
  * player makes each day*, which is state and lives on the document.
  */
 
-import { allNodes, expandAlways, grantedSpellIds, levelFor, picksOf } from './choices.js'
+import { allNodes, castingFor, expandAlways, grantedSpellIds, levelFor, picksOf } from './choices.js'
 import { LEGACY_PACK } from './migrate.js'
 import { maxAtLevel } from './derive.js'
 
@@ -82,7 +82,7 @@ export function classPreparedPool(doc, content, classId) {
     const ids = content.optionsFor({
       id: `${caster.bare}.spellpool`,
       $pack: def?.$pack,
-      from: { category: 'spell', class: caster.bare, level: { min: 1 } },
+      from: { category: 'spell', class: caster.list ?? caster.bare, level: { min: 1 } },
     })
     for (const id of ids) {
       const spell = content.optionEntity(id)
@@ -164,7 +164,7 @@ function maxSlotOf(table, level) {
 }
 
 /** Is this spell printed on the class's list? */
-const onList = (spell, caster) => (spell?.classes ?? []).includes(caster.bare)
+const onList = (spell, caster) => (spell?.classes ?? []).includes(caster.list ?? caster.bare)
 
 /**
  * The character's casting classes, in document order, each with its own printed
@@ -174,22 +174,31 @@ export function castingClasses(doc, content) {
   const out = []
   for (const entry of doc.classes ?? []) {
     const def = content.get(entry.classId)
-    if (!def?.casting) continue
+    // The block may come from the class (Wizard) or from the chosen subclass
+    // (Eldritch Knight on a Fighter). `castingFor` owns that rule.
+    const casting = castingFor(doc, entry, content)
+    if (!casting) continue
+    const block = casting.block
     out.push({
       classId: def.$id ?? def.id,
       bare: def.id,
       name: def.name ?? def.id,
       level: entry.level,
+      // Whose spell list the picks come from. A third-caster's own class prints
+      // no list at all, so the block names one (`from: wizard`).
+      list: block.from ?? def.id,
+      fromSubclass: casting.fromSubclass,
+      progression: block.progression ?? 'full',
       // `rest` — re-choose after a Long Rest; `level` — only when a level is
       // gained; absent — spellbook, also re-chosen after a rest.
-      prepares: def.casting.prepares ?? 'book',
+      prepares: block.prepares ?? 'book',
       // one total, straight from the table — no ability modifier (SRD 5.2.1)
-      cap: Math.max(1, maxAtLevel(def.casting.prepared ?? 0, entry.level)),
+      cap: Math.max(1, maxAtLevel(block.prepared ?? 0, entry.level)),
       // The highest spell level *this class* could reach at its own level. Not
       // the combined ladder: "This table might give you spell slots of a higher
       // level than the spells you prepare … if you are a level 4 Ranger / level 3
       // Sorcerer … you can't prepare any level 2 Ranger spells."
-      maxSpellLevel: maxSlotOf(def.casting.slots, entry.level),
+      maxSpellLevel: maxSlotOf(block.slots, entry.level),
     })
   }
   return out

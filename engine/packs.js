@@ -18,7 +18,9 @@
  */
 
 import { parse as parseYaml } from './yaml.js'
-import { BUILTIN_CATEGORIES, ContentError, NODE_KINDS, SOURCE_ALLOWLIST, RULESETS } from './schema.js'
+import {
+  BUILTIN_CATEGORIES, CASTING_PROGRESSIONS, ContentError, NODE_KINDS, SOURCE_ALLOWLIST, RULESETS,
+} from './schema.js'
 
 /**
  * Entity ids that were renamed, and what a save holding the old one resolves to.
@@ -224,6 +226,23 @@ function validateEntity(raw, packId, where) {
         `but source '${raw.source}' only allows ${allowedLicenses.join(', ')}`,
       where,
     )
+  }
+
+  // A `casting` block is read by the spell pipeline, and every unknown value in it
+  // used to be read as `full` — so a typo bought full-caster slots instead of an
+  // error. It is refused here, at load, where a pack author is still watching.
+  if (raw.casting !== undefined) {
+    if (!raw.casting || typeof raw.casting !== 'object' || Array.isArray(raw.casting)) {
+      throw new ContentError(`casting on '${raw.id}' must be a mapping`, where)
+    }
+    const progression = raw.casting.progression ?? 'full'
+    if (!CASTING_PROGRESSIONS.includes(progression)) {
+      throw new ContentError(
+        `casting.progression on '${raw.id}' must be one of ${CASTING_PROGRESSIONS.join(', ')}; ` +
+          `got '${progression}'`,
+        where,
+      )
+    }
   }
 
   // Unknown fields are preserved (§3.10): spread the raw object, add bookkeeping.

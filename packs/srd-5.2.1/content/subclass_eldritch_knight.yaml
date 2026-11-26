@@ -9,9 +9,25 @@ license: CC-BY-4.0
 edition: '5.1'
 deprecated: true
 
-# Spellcasting for this subclass lands with the three-mode spell component
-# (§8). The subclass is authored now so the choice list is complete; the
-# `casting` block appears when the spell picker ships.
+# Spellcasting. Eldritch Knight is a *third* caster: "one third of your levels
+# (rounded down)" for the multiclass caster level, Intelligence as the ability,
+# and spells drawn from the Wizard list — which is why `from:` is needed at all,
+# since a Fighter prints no spell list of its own.
+#
+# What is deliberately absent: `slots:`, `prepared:` and `cantripsKnown:`. Those
+# are three printed tables, and this repository's reference is the 5.2.1 SRD —
+# which prints one subclass per class and therefore has no Eldritch Knight table
+# to transcribe from. Rather than invent them, the block omits them and the engine
+# uses the rule's own arithmetic: the Multiclass Spellcaster row at
+# floor(level / 3). At Fighter 7 that is caster level 2 (three 1st-level slots),
+# where the 5.1 printed table is remembered to say 4 first + 2 second — so a
+# hand-entered `slots:` table, once someone has the 5.1 SRD open, silently wins
+# and this note can go.
+casting:
+  progression: third
+  ability: int
+  prepares: level
+  from: wizard
 levels:
   - level: 3
     nodes:

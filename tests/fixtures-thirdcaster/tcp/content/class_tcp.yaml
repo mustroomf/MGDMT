@@ -1,0 +1,19 @@
+# A Fighter-shaped class with no casting of its own, so the subclass is the only
+# possible source. Two subclasses: one writes its slot table, one does not.
+- id: tcp
+  kind: class
+  name: Probe Fighter
+  hitDie: 10
+  saves: [str, con]
+  source: fixture
+  license: CC0-1.0
+  levels:
+    - level: 1
+      nodes: []
+    - level: 3
+      nodes:
+        - id: tcp.l3.subclass
+          kind: subclass
+          from: tcp_subclasses
+          count: 1
+          label: Probe Archetype

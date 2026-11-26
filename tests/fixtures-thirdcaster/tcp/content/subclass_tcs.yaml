@@ -1,0 +1,20 @@
+# Casts, and writes the table: the printed table must win over the fallback.
+- id: tcs
+  kind: subclass
+  of: tcp
+  name: Probe Caster With Table
+  source: fixture
+  license: CC0-1.0
+  casting:
+    progression: third
+    ability: int
+    prepares: level
+    from: tcp
+    cantripsKnown: { 3: 2 }
+    prepared: { 3: 3, 4: 4 }
+    slots:
+      3: { 1: 2 }
+      5: { 1: 4, 2: 2 }
+  levels:
+    - level: 3
+      nodes: []

@@ -1,0 +1,6 @@
+- id: tcp_subclasses
+  kind: list
+  name: Probe Archetypes
+  source: fixture
+  license: CC0-1.0
+  items: [tcs, tcn]

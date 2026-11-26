@@ -1,0 +1,13 @@
+# Casts, and writes no table: the multiclass row at floor(level / 3) decides.
+- id: tcn
+  kind: subclass
+  of: tcp
+  name: Probe Caster No Table
+  source: fixture
+  license: CC0-1.0
+  casting:
+    progression: third
+    ability: int
+  levels:
+    - level: 3
+      nodes: []
