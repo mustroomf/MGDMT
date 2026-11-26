@@ -284,3 +284,55 @@ because they were chosen by eye at 32 px, which is the size that decides:
 16 px is still the weakest size: the mark's thin accent stroke and its counter do
 not survive it. If that matters, the fix is a hand-drawn two-shape variant for
 `icon-16.png`, not a bigger glyph.
+
+### Why the old mark survives a rebuild
+
+The icon reaches Windows by **two routes, rebuilt by two different tools** — and
+a mismatch between them is the most useful clue you will get:
+
+| where you see it | comes from | compiled by |
+|---|---|---|
+| File Explorer, the file's icon | `icons/icon.ico` → PE resource | `tauri_build`, from `build.rs` |
+| title bar and taskbar | `icons/128x128.png` → the window's default icon | `generate_context!`, when `main.rs` compiles |
+
+So: Explorer shows the new mark but the title bar shows the old one means the
+`.ico` landed and the crate did not recompile. Both old means neither landed.
+
+Four things can hide a new icon, and only the last is the exe:
+
+1. **You are looking at the wrong file.** The `MGDMT.exe` at the repo root is the
+   *renamed old binary* — `git mv` rebuilds nothing. A build is
+   `src-tauri\target\release\mgdmt.exe`, and whatever `release.ps1` copied into
+   `desktop\dist\`.
+2. **The tree never got the artwork.** A rename of a tracked binary is exactly the
+   kind of thing a `git pull` refuses half way through.
+3. **Explorer's per-file icon cache.** It will happily show a cached icon for a
+   path it has seen before; a *new* filename is usually enough to break it, a
+   re-copied file is not.
+4. **Cargo built nothing**, because no `.rs` file changed — see `build.rs`, which
+   now declares `icons`, `tauri.conf.json` and `capabilities`, and `main.rs`,
+   which `include_bytes!`s both icons so replacing them recompiles the crate.
+
+Prove which one it is, in PowerShell, without trusting the shell:
+
+```powershell
+# 1. does this checkout have the artwork at all?
+git hash-object src-tauri/icons/icon.ico
+git rev-parse origin/main:src-tauri/icons/icon.ico      # the two must match
+
+# 2. what is actually inside the binary? reads the PE resource, no cache involved
+Add-Type -AssemblyName System.Drawing
+[System.Drawing.Icon]::ExtractAssociatedIcon(
+  "$PWD\src-tauri\target\release\mgdmt.exe").ToBitmap().Save("$env:TEMP\exe-icon.png")
+start $env:TEMP\exe-icon.png
+```
+
+If that PNG is the mark, the exe is correct and anything still showing "G." is a
+cache — move the file, or reboot, or test on a copy with a different name. If it
+is still "G.", the resource is stale and the build did not happen:
+
+```powershell
+cd src-tauri
+cargo clean -p mgdmt
+cargo build --release
+```

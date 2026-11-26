@@ -19,13 +19,32 @@
 
 mod serve;
 
+// The icon reaches Windows by two different routes, and they are rebuilt by two
+// different parts of the toolchain:
+//
+//   icons/icon.ico      → the PE resource Explorer and the taskbar read, compiled
+//                         by `tauri_build` from build.rs;
+//   icons/128x128.png   → the window's default icon, baked in by
+//                         `generate_context!` when THIS crate compiles.
+//
+// Neither is tracked by rustc: re-running the build script does not recompile
+// this file, so replacing the artwork can leave a freshly built exe showing the
+// previous mark. These two constants exist only to make rustc depend on the
+// files — nothing reads them, and if the compiler ever elides them they have
+// still done their job.
+#[allow(dead_code)]
+const ICONS_COMPILED_IN: (&[u8], &[u8]) = (
+    include_bytes!("../icons/icon.ico"),
+    include_bytes!("../icons/128x128.png"),
+);
+
 use std::path::PathBuf;
 use tauri::http::{header, Response, StatusCode};
 
 /// The folder the exe sits in *is* the app.
 ///
 /// Not the working directory: a shortcut's "start in", a double-click from
-/// Explorer and a `.\Goobable.exe` from a terminal all disagree about that,
+/// Explorer and a `.\MGDMT.exe` from a terminal all disagree about that,
 /// while `current_exe()` is the same in all three.
 fn app_dir() -> PathBuf {
     std::env::current_exe()
