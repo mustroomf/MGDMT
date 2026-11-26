@@ -209,6 +209,51 @@
     If you have not moved this turn, give yourself Advantage on your next attack
     roll this turn. Your Speed becomes 0 until the end of the turn.
 
+- id: second_story_work
+  kind: feature
+  name: Second-Story Work
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    Climber: you have a Climb Speed equal to your Speed. Jumper: you determine
+    your jump distance using Dexterity rather than Strength.
+
+- id: supreme_sneak
+  kind: feature
+  name: Supreme Sneak
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    Cunning Strike option — Stealth Attack (Cost 1d6): if you have the Hide
+    action's Invisible condition, this attack does not end it on you when you end
+    your turn behind Three-Quarters Cover or Total Cover.
+
+- id: use_magic_device
+  kind: feature
+  name: Use Magic Device
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    Attunement: you can attune to up to four magic items at once. Charges:
+    whenever you use a magic item property that expends charges, roll 1d6 — on a
+    6 the property costs no charges. Scrolls: you can use any Spell Scroll, with
+    Intelligence as your spellcasting ability. A cantrip or level 1 spell works
+    reliably; a higher-level spell needs an Intelligence (Arcana) check against
+    DC 10 + the spell's level, and the scroll disintegrates on a failure.
+
+- id: thiefs_reflexes
+  kind: feature
+  name: Thief's Reflexes
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    You can take two turns during the first round of any combat: your first at
+    your normal Initiative, your second at your Initiative minus 10.
+
 # ── cleric ─────────────────────────────────────────────────────────────────
 - id: divine_order
   kind: feature
@@ -257,6 +302,27 @@
     Channel Divinity: restore hit points equal to five times your Cleric level,
     split among Bloodied creatures within 30 feet. No creature may go above half
     its hit point maximum this way.
+
+- id: blessed_healer
+  kind: feature
+  name: Blessed Healer
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    Immediately after you cast a spell with a spell slot that restores hit points
+    to one or more creatures other than yourself, you regain hit points equal to
+    2 plus the spell slot's level.
+
+- id: supreme_healing
+  kind: feature
+  name: Supreme Healing
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  activation: passive
+  description: |
+    When you would roll dice to restore hit points with a spell or Channel
+    Divinity, use the highest number possible for each die instead of rolling.
 
 # ── species ────────────────────────────────────────────────────────────────
 - id: adrenaline_rush

@@ -20,3 +20,13 @@ levels:
       - id: life.l3.preserve_life
         kind: feature
         ref: preserve_life
+  - level: 6
+    nodes:
+      - id: life.l6.blessed_healer
+        kind: feature
+        ref: blessed_healer
+  - level: 17
+    nodes:
+      - id: life.l17.supreme_healing
+        kind: feature
+        ref: supreme_healing

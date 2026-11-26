@@ -11,7 +11,7 @@ marked *decided, not built yet*.
 | build | `b59` (see `BUILD.txt` for the changelog, `app/build.js` for the stamp) |
 | tests | 417, `node --test`, zero dependencies |
 | feature checks | 46, `node dev/verify-features.mjs` |
-| content | 772 entities, 449 choice nodes, in `packs/` — format: `docs/IMPORTING.md` |
+| content | 778 entities, 449 choice nodes, in `packs/` — format: `docs/IMPORTING.md` |
 | spec authority | `refs/SRD_CC_v5.2.1.pdf`, read through `refs/srd.txt` / `refs/srd-columns.txt` |
 | companions | `docs/DATA-MODEL.md` (shapes), `docs/COLOURS.md` (colour intent), `docs/ROADMAP.md` (order of work), `docs/IMPORTING.md` (authoring content) |
 

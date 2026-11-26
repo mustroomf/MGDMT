@@ -45,7 +45,7 @@ test('check: the shipped packs load and every class derives without a warning', 
 
   // The numbers the README quotes. If content is added, this is the line to
   // update — and it is here so the README cannot drift away from the pack.
-  assert.equal(report.entityCount, 772)
+  assert.equal(report.entityCount, 778)
   assert.equal(report.byKind.class, 12)
   assert.equal(report.byKind.spell, 339)
 

@@ -56,7 +56,7 @@ cd "/root/Mustroomf's DnD"        # quote it: there is an apostrophe in the path
 
 node --test                          # expect: tests 417 / pass 417 / fail 0
 node dev/verify-features.mjs         # expect: 46/46 checks passed
-node dev/check-content.mjs --sample  # expect: 772 entities, 12/12 classes, "clean: …"
+node dev/check-content.mjs --sample  # expect: 778 entities, 12/12 classes, "clean: …"
 ```
 
 Those three are the baseline. **Verified on b59.** If you get different numbers

@@ -60,6 +60,11 @@ levels:
         from: rogue_subclasses
         count: 1
         label: Roguish Archetype
+      # SRD 5.2.1, Rogue table level 3: "Rogue Subclass, Steady Aim". The feature
+      # belongs to the class, so it must not vanish if the archetype list grows.
+      - id: rogue.l3.steady_aim
+        kind: feature
+        ref: steady_aim
 
   - level: 4
     nodes:
