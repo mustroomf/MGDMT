@@ -111,6 +111,8 @@
   name: Abyssal
   source: srd-5.2.1
   license: CC-BY-4.0
+  # SRD 5.2.1, Tiefling Legacies table: "You have Resistance to Poison damage."
+  effects: { resistances: [poison] }
   description: |
     Resistance to Poison damage, and you know the Poison Spray cantrip. At levels
     3 and 5 you learn Ray of Sickness and Hold Person, always prepared.
@@ -120,6 +122,8 @@
   name: Chthonic
   source: srd-5.2.1
   license: CC-BY-4.0
+  # SRD 5.2.1, Tiefling Legacies table: "You have Resistance to Necrotic damage."
+  effects: { resistances: [necrotic] }
   description: |
     Resistance to Necrotic damage, and you know the Chill Touch cantrip. At levels
     3 and 5 you learn False Life and Ray of Enfeeblement, always prepared.
@@ -129,6 +133,8 @@
   name: Infernal
   source: srd-5.2.1
   license: CC-BY-4.0
+  # SRD 5.2.1, Tiefling Legacies table: "You have Resistance to Fire damage."
+  effects: { resistances: [fire] }
   alwaysPrepared: [fire_bolt]
   description: |
     Resistance to Fire damage, and you know the Fire Bolt cantrip. At levels 3 and

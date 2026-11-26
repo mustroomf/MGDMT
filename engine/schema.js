@@ -8,6 +8,19 @@
 
 export const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha']
 
+/**
+ * The thirteen damage types (SRD 5.2.1, "Damage Types"). No rules of their own —
+ * they exist so Resistance, Immunity and Vulnerability have something to name.
+ * `all` is not a type: it is what some content says when it means every one.
+ */
+export const DAMAGE_TYPES = [
+  'acid', 'bludgeoning', 'cold', 'fire', 'force', 'lightning', 'necrotic',
+  'piercing', 'poison', 'psychic', 'radiant', 'slashing', 'thunder',
+]
+
+/** A defence may name a type or `all`. */
+export const isDamageType = (value) => value === 'all' || DAMAGE_TYPES.includes(value)
+
 export const SKILLS = [
   'acrobatics', 'animal_handling', 'arcana', 'athletics', 'deception', 'history',
   'insight', 'intimidation', 'investigation', 'medicine', 'nature', 'perception',

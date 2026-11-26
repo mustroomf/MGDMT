@@ -74,8 +74,9 @@ function prune(map = {}) {
  * at zero: a character at 0 is dying, not at −12, and the overflow is reported
  * so the table can see how much of the hit was wasted.
  */
-export function damage(doc, sheet, amount) {
-  const n = Math.max(0, Math.floor(Number(amount) || 0))
+export function damage(doc, sheet, amount, { type = null } = {}) {
+  const raw = Math.max(0, Math.floor(Number(amount) || 0))
+  const { n, note } = mitigate(raw, sheet.defences, type)
   const before = currentOf(doc, sheet)
   const tempBefore = Number(doc.hp?.temp) || 0
   const absorbed = Math.min(tempBefore, n)
@@ -90,10 +91,42 @@ export function damage(doc, sheet, amount) {
   const next = logged(
     { ...doc, hp: withHp(doc, current, temp) },
     'damage',
-    `${n} damage${parts.length ? ` — ${parts.join(', ')}` : ''}`,
+    `${n}${type ? ` ${type}` : ''} damage${note ? ` (${note})` : ''}${
+      parts.length ? ` — ${parts.join(', ')}` : ''}`,
     { hp: before, temp: tempBefore },
   )
-  return { doc: next, applied, absorbed }
+  return { doc: next, applied, absorbed, dealt: n, type }
+}
+
+/**
+ * What a damage type does to the number before it is spent.
+ *
+ * Order is the SRD's, and the order matters: "adjustments … first; Resistance is
+ * applied second; and Vulnerability is applied third" (5.2.1, "Order of
+ * Application"). The only adjustment this app makes is none — an untyped hit is
+ * the caller's total, already adjusted — so resistance then vulnerability is the
+ * whole pipeline. Immunity is not a halving to zero: it is no damage at all, and
+ * says so.
+ *
+ * `all` is accepted in place of a type, because several 5.2.1 features grant
+ * resistance to everything and one list is cheaper than a special case.
+ */
+function mitigate(amount, defences, type) {
+  if (!type || !amount) return { n: amount, note: null }
+  const names = (list) => (list ?? []).includes(type) || (list ?? []).includes('all')
+
+  if (names(defences?.immunities)) return { n: 0, note: `immune to ${type}` }
+  let n = amount
+  const notes = []
+  if (names(defences?.resistances)) {
+    n = Math.floor(n / 2)
+    notes.push(`resistance to ${type}`)
+  }
+  if (names(defences?.vulnerabilities)) {
+    n *= 2
+    notes.push(`vulnerable to ${type}`)
+  }
+  return { n, note: notes.length ? notes.join(', ') : null }
 }
 
 /** Healing stops at the maximum and reports the HP actually gained. */

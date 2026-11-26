@@ -1,11 +1,16 @@
 # Draconic ancestries. `damageType` feeds the breath weapon's colour and its
-# damage line; `breath` is the shape the save uses.
+# damage line; `breath` is the shape the save uses; `effects.resistances` is the
+# Damage Resistance trait ("You have Resistance to the damage type determined by
+# your Draconic Ancestry trait"). It is the same type twice on purpose — the
+# breath weapon reads one field and the sheet reads the other — and a test in
+# tests/defences.test.js fails if the two ever disagree.
 - id: black
   kind: ancestry
   name: Black
   source: srd-5.2.1
   license: CC-BY-4.0
   damageType: acid
+  effects: { resistances: [acid] }
   breath: { shape: '5 by 30 ft line', save: dex }
 
 - id: blue
@@ -14,6 +19,7 @@
   source: srd-5.2.1
   license: CC-BY-4.0
   damageType: lightning
+  effects: { resistances: [lightning] }
   breath: { shape: '5 by 30 ft line', save: dex }
 
 - id: brass
@@ -22,6 +28,7 @@
   source: srd-5.2.1
   license: CC-BY-4.0
   damageType: fire
+  effects: { resistances: [fire] }
   breath: { shape: '5 by 30 ft line', save: dex }
 
 - id: bronze
@@ -30,6 +37,7 @@
   source: srd-5.2.1
   license: CC-BY-4.0
   damageType: lightning
+  effects: { resistances: [lightning] }
   breath: { shape: '5 by 30 ft line', save: dex }
 
 - id: copper
@@ -38,6 +46,7 @@
   source: srd-5.2.1
   license: CC-BY-4.0
   damageType: acid
+  effects: { resistances: [acid] }
   breath: { shape: '5 by 30 ft line', save: dex }
 
 - id: gold
@@ -46,6 +55,7 @@
   source: srd-5.2.1
   license: CC-BY-4.0
   damageType: fire
+  effects: { resistances: [fire] }
   breath: { shape: '15 ft cone', save: dex }
 
 - id: green
@@ -54,6 +64,7 @@
   source: srd-5.2.1
   license: CC-BY-4.0
   damageType: poison
+  effects: { resistances: [poison] }
   breath: { shape: '15 ft cone', save: con }
 
 - id: red
@@ -62,6 +73,7 @@
   source: srd-5.2.1
   license: CC-BY-4.0
   damageType: fire
+  effects: { resistances: [fire] }
   breath: { shape: '15 ft cone', save: dex }
 
 - id: silver
@@ -70,6 +82,7 @@
   source: srd-5.2.1
   license: CC-BY-4.0
   damageType: cold
+  effects: { resistances: [cold] }
   breath: { shape: '15 ft cone', save: con }
 
 - id: white
@@ -78,4 +91,5 @@
   source: srd-5.2.1
   license: CC-BY-4.0
   damageType: cold
+  effects: { resistances: [cold] }
   breath: { shape: '15 ft cone', save: con }

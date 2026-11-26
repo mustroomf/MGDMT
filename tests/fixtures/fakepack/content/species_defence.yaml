@@ -1,0 +1,9 @@
+id: defence_probe
+kind: species
+name: Defence Probe
+source: fixture
+license: CC0-1.0
+# One real type, one type that is not in the vocabulary at all, so the "unknown
+# damage type is a warning" rule has somewhere to fail.
+effects: { resistances: [poison, sonic], immunities: [fire] }
+description: A test species that resists poison and phonons.

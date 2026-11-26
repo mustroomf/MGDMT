@@ -56,6 +56,9 @@
   effects:
     hpPerLevel: 1
     senses: { darkvision: 120 }
+    # Dwarven Resilience's first sentence; the Advantage half is a condition,
+    # which is the tracker's vocabulary, so it stays in the trait text.
+    resistances: [poison]
   traits:
     - name: Darkvision
       text: You have Darkvision with a range of 120 feet.

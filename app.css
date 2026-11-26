@@ -1910,6 +1910,13 @@ select.field { appearance: none; cursor: pointer; padding-right: 26px; backgroun
   margin-top: 7px;
 }
 .vitals__row .btn:last-child { margin-left: 0; }
+/* The damage-type picker shares the row with the amount and the button. */
+.vitals__row select.field {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 5px 20px 6px 7px;
+  font-size: 10.5px;
+}
 .vitals__field {
   display: flex;
   align-items: baseline;

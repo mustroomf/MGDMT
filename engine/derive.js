@@ -10,7 +10,7 @@
 
 import {
   ABILITIES, BUILTIN_CATEGORIES, SKILLS, SLOTS, MULTI_SLOTS,
-  CharacterError, normalizeEquipped, validateCharacter,
+  CharacterError, isDamageType, normalizeEquipped, validateCharacter,
 } from './schema.js'
 import { allNodes, picksOf, selectedSubclass } from './choices.js'
 
@@ -47,7 +47,7 @@ const ABILITY_LABELS = {
 /** The keys an entity's `effects` block may use. Anything else is a typo. */
 const EFFECT_KEYS = new Set([
   'abilityBonus', 'abilityCap', 'ac', 'speed', 'hpPerLevel', 'skills', 'senses', 'modifiers',
-  'proficiencies',
+  'proficiencies', 'resistances', 'immunities', 'vulnerabilities',
 ])
 
 /** Everything the pipeline accumulates, in one shape so stages stay uniform. */
@@ -69,6 +69,12 @@ function emptyEffects() {
     //   species/feat/node  `effects: { proficiencies: { ... } }`
     proficiencies: { weapons: new Set(), armour: new Set(), tools: new Set(), languages: new Set() },
     skills: new Set(),
+    // Damage defences. Sets, because the SRD is explicit that two instances of
+    // the same resistance are one instance ("No Stacking"), so a species and a
+    // feat granting fire resistance must not become two halvings.
+    resistances: new Set(),
+    immunities: new Set(),
+    vulnerabilities: new Set(),
     // Expertise is a *doubling of a proficiency that already exists*, never a
     // proficiency on its own, so it lives apart from `skills`.
     expertise: new Set(),
@@ -82,6 +88,16 @@ function emptyEffects() {
     modifiers: [],
   }
 }
+
+/**
+ * The three ways damage can meet a character, keyed by the effects key that
+ * grants it. One table so `absorb` has one loop and the sheet has one shape.
+ */
+const DEFENCE_KEYS = [
+  ['resistances', (into) => into.resistances],
+  ['immunities', (into) => into.immunities],
+  ['vulnerabilities', (into) => into.vulnerabilities],
+]
 
 const PROFICIENCY_KINDS = ['weapons', 'armour', 'tools', 'languages']
 
@@ -139,6 +155,20 @@ function absorb(into, source, warnings, where, meta) {
   if (typeof source.hpPerLevel === 'number') into.hpPerLevel += source.hpPerLevel
   for (const skill of source.skills ?? []) into.skills.add(skill)
   addProficiencies(into.proficiencies, source.proficiencies, warnings, where)
+
+  // Damage defences. `all` is legal and means every type; anything else has to
+  // be one of the thirteen, and a typo is a warning rather than a resistance
+  // nobody can point at.
+  for (const [key, bucket] of DEFENCE_KEYS) {
+    for (const type of source[key] ?? []) {
+      const name = String(type).toLowerCase()
+      if (!isDamageType(name)) {
+        warnings.push(`${where} declares ${key} '${type}', which is not a damage type`)
+        continue
+      }
+      bucket(into).add(name)
+    }
+  }
 
   // The channel feats will use: a bonus that is not an ability score, a die that
   // is rolled rather than added, or a marker saying "advantage applies here".
@@ -639,6 +669,12 @@ export function derive(character, content) {
     // classes or a species can name the same training twice.
     proficiencies: Object.fromEntries(
       PROFICIENCY_KINDS.map((kind) => [kind, [...effects.proficiencies[kind]]])),
+    // Sorted so the sheet does not reorder itself when content is re-ordered.
+    defences: {
+      resistances: [...effects.resistances].sort(),
+      immunities: [...effects.immunities].sort(),
+      vulnerabilities: [...effects.vulnerabilities].sort(),
+    },
     ac,
     hpMax,
     hpMaxDerived,

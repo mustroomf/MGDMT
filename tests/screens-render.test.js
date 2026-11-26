@@ -297,6 +297,37 @@ test('screens: the sheet prints its senses and what it is concentrating on', asy
   assert.equal(store.saved.at(-1).concentration, undefined, 'the saved document is cleared')
 })
 
+test('screens: defences are printed, and typed damage is arithmetic', async () => {
+  const { derive: deriveSheet } = await import('../engine/derive.js')
+  const dwarf = fillChoices(blankCharacter(content, {
+    name: 'Brok',
+    classes: [{ classId: 'srd-5.2.1:fighter', level: 5 }],
+    speciesId: 'srd-5.2.1:dwarf',
+    backgroundId: content.list('background')[0]?.$id,
+    abilities: { str: 16, dex: 10, con: 14, int: 8, wis: 12, cha: 10 },
+  }), content)
+  const sheet = deriveSheet(dwarf, content)
+  const text = frameOf(renderCharacter(sheetStore(dwarf))).textContent
+  assert.match(text, /Resistance/, 'the sheet has a defences line')
+  assert.match(text, /Poison/, 'and names the type')
+
+  // The Damage row can be told what kind of damage it is; a Dwarf halves poison.
+  const store = sheetStore({ ...dwarf, hp: { current: 30 } })
+  const root = frameOf(renderCharacter(store))
+  const typePicker = root.findAll((el) => el.attrs['aria-label'] === 'Damage type')[0]
+  assert.ok(typePicker, 'the damage control asks for a type')
+  assert.ok(typePicker.childNodes.some((opt) => opt.attrs?.value === 'poison'), 'poison is offered')
+
+  store.ui.hpAmount = '7'
+  store.ui.damageType = 'poison'
+  const field = root.findAll((el) => el.attrs['aria-label'] === 'Amount')[0]
+  field.listeners.change?.forEach((fn) => fn({ target: { value: '7' } }))
+  const damageButton = root.findAll((el) => el.textContent === 'Damage')[0]
+  damageButton.click()
+  assert.equal(store.saved.at(-1).hp.current, 27, '7 poison halved and rounded down is 3')
+  assert.equal(sheet.defences.resistances.join(), 'poison')
+})
+
 test('screens: a fighter sees actions, not spells', () => {
   const doc = created()
   const sheet = derive(doc, content)

@@ -13,6 +13,7 @@ import {
   setConcentration, clearConcentration,
 } from '../../engine/vitals.js'
 import { concentrationSpells } from '../../engine/magic.js'
+import { DAMAGE_TYPES } from '../../engine/schema.js'
 
 const TABS = [
   { id: 'leveling', label: 'Leveling' },
@@ -178,9 +179,23 @@ function vitalsBlock(store, doc, sheet) {
         'aria-label': 'Amount',
         onChange: (event) => { store.ui.hpAmount = event.target.value },
       }),
+      // The type is what turns resistance from a sentence into arithmetic. An
+      // empty value means "untyped", which is the correct default: most damage
+      // at a table arrives already adjusted, and guessing a type would halve
+      // numbers nobody asked to halve.
+      h('select', {
+        class: 'field',
+        'aria-label': 'Damage type',
+        onChange: (event) => { store.ui.damageType = event.target.value },
+      },
+        h('option', { value: '' }, 'type'),
+        ...DAMAGE_TYPES.map((type) => h('option', {
+          value: type,
+          selected: store.ui.damageType === type ? true : null,
+        }, titleCase(type)))),
       h('button', {
         class: 'btn btn--quiet btn--tiny', type: 'button',
-        onClick: () => apply(damage(doc, sheet, amount())),
+        onClick: () => apply(damage(doc, sheet, amount(), { type: store.ui.damageType || null })),
       }, 'Damage'),
       h('button', {
         class: 'btn btn--quiet btn--tiny', type: 'button',
@@ -315,6 +330,37 @@ function concentrationBlock(store, doc, sheet) {
         : null))
 }
 
+/**
+ * The three ways damage meets this character, printed as types.
+ *
+ * A resistance that stays in a trait's sentence is a rule the table has to
+ * remember; a line that says "Resistance · Poison" is one it can check against
+ * the Damage row beside it, which is the point of the typed control there.
+ */
+const DEFENCE_ROWS = [
+  { key: 'resistances', label: 'Resistance' },
+  { key: 'immunities', label: 'Immunity' },
+  { key: 'vulnerabilities', label: 'Vulnerable' },
+]
+
+function defencesBlock(sheet) {
+  const rows = DEFENCE_ROWS.flatMap((row) =>
+    (sheet.defences?.[row.key] ?? []).map((type) => ({ label: row.label, type })))
+  if (!rows.length) return null
+
+  return h('div', { style: { marginTop: '13px' } },
+    section('Defences', rows.length),
+    h('div', { class: 'status' },
+      h('div', { class: 'status__grid status__grid--wide' },
+        ...rows.map((row) => h('div', {
+          class: 'status__row status__row--count',
+          title: `${row.label}: ${row.type} damage`,
+        },
+          h('span', { class: 'status__icon status__icon--empty' }, ''),
+          h('span', { class: 'status__name' }, row.label),
+          h('span', { class: 'status__meta' }, titleCase(row.type)))))))
+}
+
 function leftPanel(store, doc, sheet) {
   return panel(
     h('div', { class: 'stack', style: { gap: '5px' } },
@@ -350,6 +396,7 @@ function leftPanel(store, doc, sheet) {
       skillList(store, sheet)),
 
     proficienciesBlock(sheet),
+    defencesBlock(sheet),
     sensesBlock(sheet),
   )
 }
