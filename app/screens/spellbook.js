@@ -21,6 +21,7 @@ import {
   alwaysPreparedSpells, castingClasses, classPreparedPool, isAlwaysPrepared, pactRemaining,
   preparedLevelled, preparedSpells, prepareSpell, slotsRemaining, unprepareSpell,
 } from '../../engine/magic.js'
+import { allNodes, applyPick, availableOptions, picksOf } from '../../engine/choices.js'
 import { commit } from './leveling.js'
 import { spellCard } from '../spells.js'
 
@@ -85,6 +86,48 @@ function numbersLine(casting, pools, pact) {
  * 2 in any combination". The per-level table on this page is spell *slots*,
  * which are fuel and nothing else.
  */
+/**
+ * Choices a rest can change, edited where their consequences are.
+ *
+ * A node marked `restEditable: spellbook` in content is one whose pick decides a
+ * spell table — the Druid's "whenever you finish a Long Rest, choose one type of
+ * land" is the first. Putting the control on the leveling tab, where a build-time
+ * subclass pick lives, would say the choice is permanent; putting it here says
+ * what the rules say, next to the list it rewrites.
+ *
+ * Generic on purpose: one flag in content, no node id in the screen.
+ */
+function restChoiceLines(store, doc, sheet, inspector) {
+  const content = store.content
+  const nodes = allNodes(doc, content).filter((node) => node.restEditable === 'spellbook')
+  if (!nodes.length) return []
+
+  return nodes.map((node) => {
+    const picks = picksOf(doc, node.id)
+    const options = availableOptions(doc, node, content)
+    const current = picks[0] ?? ''
+    return h('div', { class: 'slot slot--rest' },
+      h('span', { class: 'slot__name' }, node.label ?? node.id),
+      h('div', { class: 'slot__value' },
+        h('select', {
+          class: 'field field--rest',
+          'aria-label': `${node.label ?? node.id} (editable on a long rest)`,
+          onChange: (event) => {
+            const next = applyPick(doc, node.id, [event.target.value], content)
+            store.saveCharacter(next)
+          },
+        },
+          ...options.map((id) => {
+            const entity = content.get(id, node.$pack)
+            return h('option', {
+              value: id,
+              selected: id === current ? true : null,
+            }, entity?.name ?? id)
+          })),
+        h('span', { class: 'slot__restnote' }, 'editable on a long rest')))
+  })
+}
+
 function bookFrame(store, doc, sheet, inspector) {
   const content = store.content
   const casting = sheet.spellcasting
@@ -113,6 +156,7 @@ function bookFrame(store, doc, sheet, inspector) {
           ? `${split.againstCap.length + beyond.length} prepared`
           : `${split.againstCap.length}/${split.cap} prepared${over ? ` · ${over} over` : ''}`)),
     h('div', { class: 'spell__slots' }, numbersLine(casting, pools, pact)),
+    ...restChoiceLines(store, doc, sheet, inspector),
 
     ...split.byClass.map((entry) => preparedLine(store, doc, sheet, inspector, {
       classId: entry.classId,

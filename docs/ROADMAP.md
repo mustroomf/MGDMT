@@ -1,7 +1,7 @@
 # Roadmap
 
 **Status: b64 · 2026-11-26** — 523 tests green, `dev/verify-features.mjs` 46/46,
-`dev/check-content.mjs --sample` clean on 778 entities / 456 choice nodes.
+`dev/check-content.mjs --sample` clean on 783 entities / 456 choice nodes.
 Design rationale for everything below lives in `docs/DESIGN.md`; shapes live in
 `docs/DATA-MODEL.md`. This file only decides **order** and **what "done" means**.
 
@@ -121,26 +121,33 @@ subclass file at a time, numbers read from `refs/srd.txt`:
 | `life` (Cleric) | Domain Spells from Cleric level 3 | **done b52** |
 | `devotion` (Paladin) | Oath Spells from Paladin level 3 | **done b52** |
 | `draconic` (Sorcerer) | Draconic Spells from Sorcerer level 3 | **done b52** |
-| `land` (Druid) | Circle Spells, by land choice (four lists) | **unblocked 2026-11-26** — content only, see below |
+| `land` (Druid) | Circle Spells, by land choice (four lists) | **done b65** — four `land` entities, picker in the spellbook |
 
 `fiend` (b47) was the template; the three above follow it exactly.
 
-**How the rest-time choice is handled — decided 2026-11-26, and it needs no
-picker.** The land is an ordinary subclass choice and stays one; the DM re-picks it
-on the Leveling tab when the table rests, and the *sheet* says so. The SRD's wording
-is "whenever you finish a **Long Rest**, choose one type of land", so the reminder
-text says long rest, not short:
+**How the rest-time choice is handled — decided 2026-11-26, shipped in b65.** The
+control lives **in the spellbook**, on the list it rewrites, not on the leveling tab
+where a build-time subclass pick lives:
 
-> `Circle of the Land — editable on a long rest`  · on the always-prepared line of
-> the spellbook, next to the count that already reads "N always prepared".
+> `Circle of the Land — land type   [ Temperate ▾ ]   editable on a long rest`
 
-One convention, and it covers the other rest-time choice in the pack: Warlock
-**Fiendish Resilience** ("choose a damage type after a short or long rest") gets the
-same suffix on the Defences line it feeds. That is two SRD features unblocked for
-one sentence of UI, no rest-time picker, and no lie about where the choice lives.
+Content says where the control goes, with one flag on the node —
+`restEditable: spellbook` — and the screen renders a select for **any** node that
+carries it. No node id in the UI, and the next rest-time choice costs one line of
+YAML. The land itself is a `kind: land` entity carrying `alwaysPrepared` and
+`of: druid`, so "the spells listed for your Druid level and lower" is the ordinary
+table reader rather than a special case; the four tables are transcribed from
+`refs/srd.txt:2788`.
 
-So `land` is **content only** now: four `alwaysPrepared` tables from
-`refs/srd.txt:2788` keyed by the land choice, which is already a `choice` node.
+Warlock **Fiendish Resilience** ("choose a damage type after a short or long rest")
+is the same shape and can use the same flag — but its consequences land on the
+Defences block, so it wants `restEditable: defences` and a second small reader.
+Not built, and not needed yet.
+
+Still prose, and honestly so: **Nature's Ward** (level 10) grants Resistance to a
+type depending on the current land. That is a *level-gated effect on a picked
+entity*, which `effects` has no shape for — a level gate would be a new key on the
+effect pipeline, and one feature is not enough to justify it yet.
 
 ### N5 · Loose ends (small, each independent)
 
@@ -151,6 +158,7 @@ So `land` is **content only** now: four `alwaysPrepared` tables from
 | ~~Eldritch Knight `casting` block~~ **done in b64, tables owed** | `casting:` is live (`third`, `int`, `from: wizard`). Its `slots:` / `prepared:` / `cantripsKnown:` are 5.1 printed tables and `refs/` holds only the 5.2.1 SRD, so the multiclass fallback is in force and EK stays `deprecated` until they are transcribed |
 | ~~Per-mode speeds~~ **done in b63** | `sheet.speeds` has all four, `walk` in an effect resolves against the final total, and conditional bonuses (`speedWhen`) are honoured |
 | Armour and gear prose | same `kind: prose` treatment weapons got — one family template, per-item overrides |
+| ~~Background `+1 / +1 / +1` auto-fill~~ **done in b65** | a choice whose eligible options exactly fill its count is not a question: `fillChoices` fills it instead of leaving three boxes that can only be ticked one way. `+2 / +1` over the same three abilities stays open, because it still is one |
 
 **Definition of done for any row above:** `node --test` green (count only goes
 up) · `dev/verify-features.mjs` green with a check added for the new behaviour ·

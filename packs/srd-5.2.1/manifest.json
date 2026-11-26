@@ -69,6 +69,8 @@
     "content/metamagic.yaml",
     "content/invocations.yaml",
     "content/list_epic_boons.yaml",
-    "content/masteries.yaml"
+    "content/masteries.yaml",
+    "content/lands.yaml",
+    "content/list_land_types.yaml"
   ]
 }

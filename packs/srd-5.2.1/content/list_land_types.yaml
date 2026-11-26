@@ -1,0 +1,8 @@
+# The four land types, in the order the SRD's own level-3 sentence lists them:
+# "arid, polar, temperate, or tropical".
+- id: land_types
+  kind: list
+  name: Land Types
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  items: [arid, polar, temperate, tropical]

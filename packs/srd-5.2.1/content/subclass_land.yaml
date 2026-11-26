@@ -10,6 +10,16 @@ levels:
       - id: land.l3.circle_spells
         kind: feature
         ref: circle_spells
+      # The rest-time choice itself. `restEditable: spellbook` is content saying
+      # where the control belongs — the operator's call, 2026-11-26: the land is
+      # changed in the spellbook, on the list it changes, not on the leveling tab
+      # where a build-time subclass pick lives.
+      - id: land.l3.land
+        kind: choice
+        label: Circle of the Land — land type
+        from: land_types
+        count: 1
+        restEditable: spellbook
       - id: land.l3.lands_aid
         kind: feature
         ref: lands_aid

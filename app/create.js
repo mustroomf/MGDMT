@@ -6,7 +6,7 @@
  * hand out, so a character made here is the same shape as one imported.
  */
 
-import { availableOptions, applyPick, pendingNodes, prunePicks } from '../engine/choices.js'
+import { availableOptions, applyPick, pendingNodes, prunePicks, requiredCount } from '../engine/choices.js'
 import { ABILITIES, MULTI_SLOTS, defaultEquipped } from '../engine/schema.js'
 import { derive } from '../engine/derive.js'
 
@@ -291,13 +291,18 @@ export function fillChoices(character, content, defaults = DEFAULTS) {
       if (pending.length === 0) break
       const node = pending[0]
 
-      // An ability score increase moves the numbers the player is looking at.
-      // Filling it in silently would change their scores after they set them, so
-      // it is left outstanding — yellow in Build — and the player answers it.
-      if (node.apply?.to === 'ability') { stuck.add(node.id); continue }
-
       const options = availableOptions(doc, node, content)
       if (options.length === 0) { stuck.add(node.id); continue }
+
+      // An ability score increase moves the numbers the player is looking at, so
+      // filling it in silently would change their scores after they set them —
+      // *unless* there is no decision to make. "+1 / +1 / +1" over the three
+      // abilities a background names has exactly one answer: all three. Asking
+      // for it is three boxes that can only be ticked one way.
+      if (node.apply?.to === 'ability' && options.length > requiredCount(node)) {
+        stuck.add(node.id)
+        continue
+      }
 
       const want = defaults[node.id] ?? defaults[pickKey(node)]
       const ordered = options.includes(want) ? [want, ...options.filter((o) => o !== want)] : options

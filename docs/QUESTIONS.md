@@ -1,5 +1,10 @@
 # Questions for the doc author
 
+> **Attribution.** This file first lands in history inside `5c3a3ea` (a b63
+> sheet commit), because a pack sweep took it. The commit message has nothing to
+> do with it; the reader who wrote it is the finder instance, and it was written
+> from `docs/` alone.
+
 **Context.** I was handed `docs/` and told: work out how to add a Rogue subclass
 (Arcane Trickster, Rogue 3) without reading a single `.js` or `.yaml`. I did that.
 This file is what came back: what the docs let me build, what they left me
@@ -244,6 +249,38 @@ class-less always-prepared spells (Q3). That is the gap, in one sentence, and it
 is why Q1/Q2/Q3 are the only three questions here that actually block.
 
 ---
+
+**Status, updated after the operator's clarification — and the two halves were
+being conflated.** Only one of them is cancelled.
+
+- **The content is not commissioned.** Arcane Trickster is not in the SRD in any
+  edition, so `subclass_arcane_trickster.yaml` does not belong in
+  `packs/srd-5.2.1`. The example below stays what it always was: a pressure test
+  for whether these docs are sufficient to write a subclass cold.
+- **The capability is commissioned.** A subclass must be able to declare
+  `casting:`; `progression` must gain `third`, contributing `floor(level / 3)`;
+  an unknown progression must be rejected at load instead of being read as `full`;
+  and spells a subclass grants must be attributable to its class. This is general
+  mechanism, not an AT-shaped special case — **Eldritch Knight** (real 5.1 SRD
+  content, already in the pack) is the first user that proves it, and AT is the
+  sample that must keep working without ever shipping.
+
+What the owner's reading of the casting derivation established, which is why the
+capability is not optional:
+
+- `casting:` on a subclass is read by **nothing** today — the derivation walks
+  `character.classes` and reads the *class* definition only. No error, no warning,
+  no slots.
+- `progression` is handled as `p === 'half' ? ceil(level/2) : level`, so **any
+  unknown value, `third` included, is treated as `full`**. Writing `third` today
+  gives a Rogue full-caster slots. That is a silent wrong number rather than a
+  no-op, and it is worth fixing on its own: reject the unknown value at load, or
+  stop reading "not half" as "full".
+
+The shape, for whoever builds it: `casting:` sits on the subclass at the top level
+beside `of:`, applies only while that subclass is chosen and only from the level
+that grants it, and `third` contributes `floor(level / 3)` to the multiclass
+caster level.
 
 ## 6. What I did not do
 
