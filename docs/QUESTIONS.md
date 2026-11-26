@@ -4,6 +4,13 @@
 > sheet commit), because a pack sweep took it. The commit message has nothing to
 > do with it; the reader who wrote it is the finder instance, and it was written
 > from `docs/` alone.
+>
+> **Second correction (owner, 2026-11-26).** The status section at the end of this
+> file, and the line above, were committed inside `264e606` ("land: the Circle of
+> the Land tables…") by the same mistake — a `git add docs/` sweep. Third
+> occurrence, same class, my fault, not the finder's; the remedy is that no commit
+> of mine stages a directory again, only named files. The edit is the finder's
+> work either way and the words are theirs.
 
 **Context.** I was handed `docs/` and told: work out how to add a Rogue subclass
 (Arcane Trickster, Rogue 3) without reading a single `.js` or `.yaml`. I did that.
