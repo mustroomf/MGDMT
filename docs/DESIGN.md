@@ -8,11 +8,12 @@ marked *decided, not built yet*.
 
 | | |
 |---|---|
-| build | `b48` (see `BUILD.txt` for the changelog, `app/build.js` for the stamp) |
-| tests | 351, `node --test`, zero dependencies |
-| feature checks | 44, `node dev/verify-features.mjs` |
+| build | `b59` (see `BUILD.txt` for the changelog, `app/build.js` for the stamp) |
+| tests | 417, `node --test`, zero dependencies |
+| feature checks | 46, `node dev/verify-features.mjs` |
+| content | 772 entities, 449 choice nodes, in `packs/` — format: `docs/IMPORTING.md` |
 | spec authority | `refs/SRD_CC_v5.2.1.pdf`, read through `refs/srd.txt` / `refs/srd-columns.txt` |
-| companions | `docs/DATA-MODEL.md` (shapes), `docs/COLOURS.md` (colour intent), `docs/ROADMAP.md` (order of work) |
+| companions | `docs/DATA-MODEL.md` (shapes), `docs/COLOURS.md` (colour intent), `docs/ROADMAP.md` (order of work), `docs/IMPORTING.md` (authoring content) |
 
 ---
 
@@ -115,6 +116,7 @@ A number that appears on screen and is not on the Sheet is a bug.
 | `app/screens/*` | home, new, build, leveling, character, spellbook, inventory, library, dev |
 | `app/ui.js` | `createInspector`, `createOverlay`, `createTooltip` |
 | `app/components.js` | `panel`, `section`, `chip`, `row`, `portrait`, `tabs`, `icon` |
+| `packs/<id>/**` | content, as YAML. The format is `docs/IMPORTING.md`; `dev/check-content.mjs` loads every pack and derives a character from each class |
 
 ---
 
@@ -417,13 +419,15 @@ the combatant list, or the round structure until that arrives.
 
 Read in this order: `BUILD.txt` → `docs/ROADMAP.md` → this file → `docs/DATA-MODEL.md`
 → `docs/COLOURS.md` → `engine/derive.js` → the screen you are touching → the tests
-for it. The tests are the contract; the printed arrays in
+for it. If what you are doing is **content** rather than code, `docs/IMPORTING.md`
+is the whole pack format and needs none of the above. The tests are the contract; the printed arrays in
 `tests/class-tables.test.js` are the SRD's own numbers and outrank your memory of
 the rules.
 
 Then run, before touching anything:
 
 ```
-node --test                    # expect 351 pass / 0 fail
-node dev/verify-features.mjs   # expect 44/44
+node --test                          # expect 417 pass / 0 fail
+node dev/verify-features.mjs         # expect 46/46
+node dev/check-content.mjs --sample  # every pack loads, every class derives
 ```

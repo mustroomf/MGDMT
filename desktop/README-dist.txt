@@ -24,6 +24,10 @@ EDITING THE CONTENT
   that changed on both sides — for a home rule that is usually worth keeping, so
   take a copy of the file before you pull.
 
+  Adding a whole book is a different job: docs/IMPORTING.md is the file format,
+  field by field, including what the loader refuses and what it silently ignores.
+  After writing YAML, run:   node dev/check-content.mjs --sample
+
 YOUR CHARACTERS
   Characters live in the app's own store on this machine (not in this folder,
   not on a server). Nothing is uploaded anywhere.

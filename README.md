@@ -4,8 +4,8 @@ A D&D 5.2.1 character builder and sheet — and, later, a DM's notebook for runn
 a table. No framework, no build step, no dependencies: a static folder of ES
 modules and one stylesheet.
 
-**Live:** `http://108.165.65.211:8931/v54/` (the `/vN/` prefix is a cache-buster;
-`dev/serve.mjs` strips it).
+**Live:** `http://108.165.65.211:8931/v59/` (the `/vN/` prefix is a cache-buster;
+`dev/serve.mjs` strips it, so any number serves the current build).
 
 ## What is here
 
@@ -14,8 +14,9 @@ modules and one stylesheet.
 | `engine/` | pure derivation. `derive(character, content) -> Sheet`; nothing derived is stored |
 | `app/` | the browser: shell, screens, storage, the right-hand inspector |
 | `packs/srd-5.2.1/` | all content as YAML — 12 classes, 14 subclasses, 339 spells, 53 items, 19 feats … |
-| `tests/` | 351 tests, `node --test`, no test framework |
-| `docs/` | `DESIGN.md` (the whole design), `ROADMAP.md` (what is done, what is next), `DATA-MODEL.md`, `COLOURS.md`, `DESKTOP.md` (how the exe is built) |
+| `tests/` | 417 tests, `node --test`, no test framework |
+| `docs/` | `DESIGN.md` (the whole design), `ROADMAP.md` (what is done, what is next), `DATA-MODEL.md`, `COLOURS.md`, `DESKTOP.md` (how the exe is built), **`IMPORTING.md`** (the pack format — how to add a book's content) |
+| `dev/` | dev server, screenshots, `verify-features.mjs`, and `check-content.mjs` (loads every pack; `--sample` derives a character from every class) |
 | `desktop/` | `stage.mjs` (build the folder that gets handed over) and `README-dist.txt` (the note that ships *inside* it) |
 | `src-tauri/` | the window: ~200 lines of Rust that serve the folder the exe sits in. No app code |
 | `refs/` | the SRD itself: the CC-BY-4.0 PDF and text extractions. The authority for every number |
@@ -79,12 +80,17 @@ build needs (`ALLOW` in that file) plus a read-only text browser at `/files`.
 ## Test it
 
 ```
-node --test                    # expect 351 pass / 0 fail
-node dev/verify-features.mjs   # expect 44/44 — walks every feature the app claims
+node --test                      # expect 417 pass / 0 fail
+node dev/verify-features.mjs     # expect 46/46 — walks every feature the app claims
+node dev/check-content.mjs --sample  # every pack loads, every class derives
 ```
 
 ## Where to change things
 
+- **You want to add a book** → `docs/IMPORTING.md`. It is the whole pack format:
+  every entity kind, the choice nodes, the filters, the effects vocabulary, and
+  the two catalogues of mistakes (the loud ones and the silent ones). Write the
+  YAML, then `node dev/check-content.mjs --sample`.
 - **A number is wrong** → `packs/srd-5.2.1/content/*.yaml`, and check it against
   `refs/srd.txt`. The printed tables transcribed in `tests/class-tables.test.js`
   are the contract.

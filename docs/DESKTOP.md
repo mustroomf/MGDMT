@@ -14,9 +14,10 @@ does not want a dev server.
   stay editable on disk.
 - **Design and decisions:** `docs/superpowers/specs/2026-11-26-desktop-exe-design.md`.
 
-There are **five Rust files** and they are all shell: `src-tauri/src/serve.rs`
-(the file server), `src-tauri/src/main.rs` (the scheme + the window),
-`Cargo.toml`, `build.rs`, `tauri.conf.json`, plus `capabilities/default.json`.
+There are two files of Rust and they are both shell: `src-tauri/src/serve.rs`
+(the file server) and `src-tauri/src/main.rs` (the scheme + the window).
+Everything else in `src-tauri/` is configuration: `Cargo.toml`, `build.rs`,
+`tauri.conf.json`, `capabilities/default.json`, `icons/`.
 
 ## Two frozen strings
 

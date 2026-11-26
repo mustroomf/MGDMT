@@ -6,6 +6,9 @@ model is the one thing every later step is built on.
 Code of record: `engine/schema.js` (shape + validation), `engine/packs.js` (content registry),
 `engine/choices.js` (the runner), `engine/derive.js` (pure derivation).
 
+**Authoring content?** This file explains *why* the shapes are what they are.
+`docs/IMPORTING.md` is the field-by-field reference for writing the YAML.
+
 ---
 
 ## 1. The Character document
@@ -527,6 +530,9 @@ is the book the numbers come from. Two consequences worth knowing:
 - Unknown entity fields are preserved (spread), never stripped (§3.10).
 - Every authoring pointer is resolved at load: `ref`, `from` list existence, `from` category
   non-emptiness, `requires` target. There is no agent in the loop later (§10.6).
+- **Bare ids are published** (b59). `content.get('club')` answers with the entity *after* `extends`
+  is merged. The bare-id index is rebuilt post-merge, because an index built before it answered
+  with the pre-merge stub — every field the entity declared, none it inherited.
 
 The loader takes `[{ path, text }]`, so the same code runs in Node and in the browser. It never
 touches `fs`.

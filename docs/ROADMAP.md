@@ -1,6 +1,7 @@
 # Roadmap
 
-**Status: b58 · 2026-11-26** — 408 tests green, `dev/verify-features.mjs` 46/46.
+**Status: b59 · 2026-11-26** — 417 tests green, `dev/verify-features.mjs` 46/46,
+`dev/check-content.mjs --sample` clean on 772 entities / 449 choice nodes.
 Design rationale for everything below lives in `docs/DESIGN.md`; shapes live in
 `docs/DATA-MODEL.md`. This file only decides **order** and **what "done" means**.
 
@@ -16,6 +17,7 @@ Design rationale for everything below lives in `docs/DESIGN.md`; shapes live in
 | 1c | **Spells** | 339 spells; `full/half/pact` progression; Multiclass Spellcaster table read from `rules.yaml`; pact as a second pool (`pactSpent`); prepared spells per class (`doc.prepared` map, legacy array migrated on read); `prepares: rest|level|book`; Mystic Arcanum beside the pact list; `character.pools` for homebrew action economy | `multiclass`, `pools`, `prepared-per-class`, `magic`, verify 25–29 |
 | 1d | **Items** | 39 printed weapons + armour/gear; `kind: prose` templates with `extends` so one edit fixes a family; property rule text **generated** from data (`weaponProperties`); mastery line that admits when it is not unlocked; `describeItem` prose → properties → mastery → numbers → weight | `items-prose`, `inventory-screen`, `mastery`, verify 38 |
 | 1e | **Desktop exe** | `desktop/stage.mjs` decides what travels (the app, and nothing else); `src-tauri/` is the window — a `goobable` URI scheme answered by reading the folder the exe sits in, `no-store` on every response, no IPC, no fs, no shell. The app grew the three things a chrome-less window needs: reload keys, a boot failure that names the file and line, and one download path that cannot cancel itself | `stage`, `shell-keys`, `failure`, `download`, `serve.rs` (9 rust tests), `docs/DESKTOP.md`'s checklist — the last two only on Windows |
+| 1f | **Import docs** | `docs/IMPORTING.md` — the pack format as an API doc: entity kinds, the five node kinds and the save keys they derive, the five `from` filters, the four `apply` targets, eight `effects` keys, the modifier vocabulary, the accepted YAML subset, and two catalogues (loud errors / silent omissions). Plus `dev/check-content.mjs`, which loads every pack and derives a level-3 character from every class so a misspelled effect key has somewhere to fail — writing it found the bare-id/`extends` bug | `tests/check-content`, `tests/bare-lookup` |
 
 **Content at b43:** 339 spell · 53 item · 19 feat · 10 species · 4 background ·
 12 class · 14 subclass · 8 mastery · 11 prose template · 9 action · 1 rules

@@ -56,13 +56,19 @@ export function buildContent(files) {
   }
 
   const packs = order.map((id, index) => ({ ...manifests.get(id), $order: index }))
-  const byBareId = indexByBareId(registry, manifests, order)
 
   // A magic sword is a mundane sword plus a difference, so an entity may be
   // declared as `extends: longsword`. Merge once, here, so nothing downstream
   // ever sees a half-entity — and so a template's `mastery` is inherited rather
   // than restated on every variant.
-  resolveInheritance(registry, byBareId)
+  resolveInheritance(registry, indexByBareId(registry, manifests, order))
+
+  // Indexed again *after* the merge: the merge replaces every entity with a new
+  // object, so an index built before it would answer `get('club')` with the
+  // pre-merge stub — every field the club declares, and not one it inherits.
+  // Namespaced lookups read the registry directly and were correct all along,
+  // which is what hid this.
+  const byBareId = indexByBareId(registry, manifests, order)
 
   for (const entity of registry.values()) {
     if (entity.kind !== 'class' && entity.kind !== 'subclass') continue

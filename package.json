@@ -5,7 +5,7 @@
   "description": "Local offline character builder + table-side tracker. No dependencies, no build step.",
   "scripts": {
     "test": "node --test",
-    "start": "python3 -m http.server 8931",
+    "start": "node dev/serve.mjs",
     "dump": "node dev/dump.js"
   }
 }
