@@ -33,18 +33,54 @@ Only `build` and `url` are required. `build` is the integer from
 `BUILD.txt`/`app/build.js` (`b68` → `68`). `url` must be `http(s)`; it is opened
 in the real browser, never fetched into this window.
 
-## Configuring the endpoint
+## The endpoint (live)
 
-`index.html` carries the endpoint:
+`index.html` carries it:
 
 ```html
-<meta name="goobable-update-url" content="https://example.com/mgdmt/update.json">
+<meta name="goobable-update-url" content="https://opa2.xyz/mgdmt/update.json">
 ```
 
-It ships **empty**, which disables the check. That is deliberate: a URL that is
+Served by the `opa2.xyz` site in `/etc/caddy/Caddyfile` — the one host with a real
+Let's Encrypt certificate, which the client insists on:
+
+```caddyfile
+route /mgdmt* {
+	header Access-Control-Allow-Origin "*"
+	header Access-Control-Allow-Methods "GET, HEAD, OPTIONS"
+	uri strip_prefix /mgdmt
+	root * /srv/mgdmt
+	file_server
+}
+```
+
+Public and unauthenticated, unlike the sibling `/dl*` route, because the app has no
+credentials and never will; `/srv/mgdmt` therefore holds nothing but the archive and
+the manifest. `admin off` is set globally, so a Caddyfile edit needs
+`caddy validate --config /etc/caddy/Caddyfile` then `systemctl restart caddy` — there
+is no admin API to reload through.
+
+### Publishing
+
+```sh
+node dev/publish.mjs            # stage -> zip -> manifest, into /srv/mgdmt
+node dev/publish.mjs --out DIR  # somewhere else
+```
+
+It stages `desktop/dist`, zips it to `MGDMT-bNN.zip`, hashes it, and rewrites
+`update.json` with the build number from `app/build.js` and the first sentence of the
+newest `BUILD.txt` entry. Nothing restarts: the folder is served statically, so a
+published build is live the moment the files land.
+
+Verify from outside the machine before believing it:
+
+```sh
+curl -sS https://opa2.xyz/mgdmt/update.json | head
+```
+
+An empty `content=""` disables the check entirely. That is deliberate: a URL that is
 not actually public is worse than no URL, because the app looks broken by
-silence. Set it only once the manifest is reachable from a machine that is not
-yours.
+silence.
 
 Requirements for that host:
 
