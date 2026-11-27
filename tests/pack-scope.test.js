@@ -157,3 +157,30 @@ test('pack scope: a document may not name a pack that is not installed', () => {
   assert.doesNotThrow(() => validateCharacter(doc, content))
   assert.throws(() => validateCharacter({ ...doc, pack: 'nope' }, content), /pack/)
 })
+
+// -------------------------------------------------------- finding the packs at all
+
+test('packs are found by looking, not by a hand-written list', async () => {
+  const { mkdtemp, mkdir, writeFile, rm } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { scanPackIds, scanPackIdsSync, packsIndexText } = await import('../dev/packs-dir.mjs')
+
+  const root = await mkdtemp(join(tmpdir(), 'packs-'))
+  try {
+    await mkdir(join(root, 'one'), { recursive: true })
+    await writeFile(join(root, 'one', 'manifest.json'), '{"id":"one"}')
+    await mkdir(join(root, 'two'), { recursive: true })
+    await writeFile(join(root, 'two', 'manifest.json'), '{"id":"two"}')
+    // A directory without a manifest is not a pack — and must not break the scan.
+    await mkdir(join(root, 'not-a-pack'), { recursive: true })
+    await writeFile(join(root, 'index.json'), '{"packs":[]}')
+
+    assert.deepEqual(await scanPackIds(root), ['one', 'two'])
+    assert.deepEqual(scanPackIdsSync(root), ['one', 'two'], 'sync and async agree')
+    assert.match(packsIndexText(['one', 'two']), /"packs": \[\s*"one",\s*"two"\s*\]/)
+    assert.deepEqual(await scanPackIds(join(root, 'missing')), [], 'a missing root is empty, not a throw')
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
