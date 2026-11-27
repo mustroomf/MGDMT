@@ -1,0 +1,49 @@
+# The three gates, in the order a person would run them.
+#
+# There is nothing to install: the repo has no dependencies and no build step, so
+# this is plain `node` against a checkout. That is also why there is no cache step —
+# caching an empty node_modules is a ritual, not a speed-up.
+#
+#   node --test                      every test file
+#   node dev/verify-features.mjs      a walk through the capabilities the tool claims
+#   node dev/check-content.mjs --sample   load every pack, derive one character per class
+#
+# The gates are the same three `docs/ROADMAP.md` quotes as its status line, so a red
+# check means the roadmap's own claim is false.
+
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# One run per branch: a second push cancels the first, because only the tip matters.
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          # The dev machine runs 24; pinning the major keeps CI honest about it.
+          node-version: '24'
+
+      - name: Node version
+        run: node --version
+
+      - name: Unit tests
+        run: node --test
+
+      - name: Feature walkthrough
+        run: node dev/verify-features.mjs
+
+      - name: Content check
+        run: node dev/check-content.mjs --sample

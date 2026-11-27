@@ -1,5 +1,7 @@
 # Goobable Dungeon Tool
 
+[![checks](https://github.com/mustroomf/MGDMT/actions/workflows/checks.yml/badge.svg)](https://github.com/mustroomf/MGDMT/actions/workflows/checks.yml)
+
 A D&D 5.2.1 character builder and sheet — and, later, a DM's notebook for running
 a table. No framework, no build step, no dependencies: a static folder of ES
 modules and one stylesheet.
