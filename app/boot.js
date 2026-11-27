@@ -4,6 +4,7 @@ import { mount } from './dom.js'
 import { createHoverCard, createOverlay, createTooltip } from './ui.js'
 import { installReloadKey } from './shell-keys.js'
 import { renderFailure } from './failure.js'
+import { installUpdateCheck } from './update.js'
 
 // First, before anything can fail: the desktop window has no browser chrome, so
 // reloading after a pack edit or a git pull is the app's job.
@@ -27,6 +28,10 @@ try {
 
   await store.refresh()
   store.syncFromHash()
+
+  // After the sheet is on screen, never before it: a slow update server must not
+  // delay a session. The check is silent when offline or unconfigured.
+  void installUpdateCheck()
 } catch (err) {
   // The message a pack parser produces already names the file and the line, so
   // it is the whole report. The stack goes to the console for whoever wants it.

@@ -1,0 +1,147 @@
+/**
+ * Launch-time update check.
+ *
+ * The shape is Simple Mod Framework's `updateCheck`: one static JSON document
+ * says what the newest build is and where its archive lives. No API, no auth,
+ * no polling — a single GET on boot, silent when offline or unconfigured.
+ *
+ * The manifest is `{ build, version, notes, url, sha256 }`. Only `build` and
+ * `url` are required; `url` must be http(s) and is opened in the real browser
+ * rather than fetched here, because this window must never replace its own
+ * files while it is running.
+ */
+import { h } from './dom.js'
+import { BUILD } from './build.js'
+
+const DISMISS_KEY = 'goobable/update/dismissed'
+const DEFAULT_TIMEOUT = 3000
+
+/** `b68 · 2026-11-27` -> 68. Anything else -> null. */
+export function buildNumber(text) {
+  const match = /(?:^|[^a-z0-9])b(\d+)\b/i.exec(String(text ?? ''))
+  return match ? Number(match[1]) : null
+}
+
+/** The endpoint named by `<meta name="goobable-update-url">`, or null. */
+export function manifestUrl(doc = globalThis.document) {
+  const meta = doc?.querySelector?.('meta[name="goobable-update-url"]')
+  const url = meta?.getAttribute?.('content')?.trim()
+  return url || null
+}
+
+function isHttpUrl(value) {
+  try {
+    const url = new URL(String(value))
+    return url.protocol === 'http:' || url.protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Fetch and validate the manifest. Never throws: the result is a small state
+ * object so boot can ignore every failure quietly.
+ *
+ *   { state: 'unconfigured' }
+ *   { state: 'unavailable', reason }
+ *   { state: 'current', build }
+ *   { state: 'update', build, version, notes, url, sha256 }
+ */
+export async function checkForUpdate({
+  url = manifestUrl(),
+  fetchImpl = globalThis.fetch,
+  timeoutMs = DEFAULT_TIMEOUT,
+  localBuild = buildNumber(BUILD),
+  now = () => Date.now(),
+} = {}) {
+  if (!url) return { state: 'unconfigured' }
+  if (typeof fetchImpl !== 'function') return { state: 'unavailable', reason: 'no fetch' }
+
+  const controller = typeof AbortController === 'function' ? new AbortController() : null
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null
+  try {
+    const response = await fetchImpl(`${url}${url.includes('?') ? '&' : '?'}t=${now()}`, {
+      cache: 'no-store',
+      signal: controller?.signal,
+      headers: { accept: 'application/json' },
+    })
+    if (!response?.ok) return { state: 'unavailable', reason: `http ${response?.status ?? '?'}` }
+    const doc = await response.json()
+    const remote = Number.isInteger(doc?.build) ? doc.build : buildNumber(doc?.build)
+    if (!remote) return { state: 'unavailable', reason: 'no build number' }
+    if (!isHttpUrl(doc?.url)) return { state: 'unavailable', reason: 'bad url' }
+    if (localBuild != null && remote <= localBuild) {
+      return { state: 'current', build: remote }
+    }
+    return {
+      state: 'update',
+      build: remote,
+      version: typeof doc.version === 'string' ? doc.version : null,
+      notes: typeof doc.notes === 'string' ? doc.notes : null,
+      url: String(doc.url),
+      sha256: typeof doc.sha256 === 'string' ? doc.sha256 : null,
+    }
+  } catch (err) {
+    return { state: 'unavailable', reason: err?.name === 'AbortError' ? 'timeout' : 'offline' }
+  } finally {
+    if (timer) clearTimeout(timer)
+  }
+}
+
+/** Dismissal is per offered build, so a later build still announces itself. */
+function isDismissed(build, storage = globalThis.sessionStorage) {
+  try {
+    return storage?.getItem(`${DISMISS_KEY}/${build}`) === '1'
+  } catch {
+    return false
+  }
+}
+
+function dismiss(build, storage = globalThis.sessionStorage) {
+  try {
+    storage?.setItem(`${DISMISS_KEY}/${build}`, '1')
+  } catch {
+    // private mode / quota: the banner simply comes back next launch
+  }
+}
+
+/**
+ * A single unobtrusive strip above the app. It only links to the archive; the
+ * actual replacement stays a deliberate, user-run step (git pull or unzip).
+ */
+export function updateBanner(info, { doc = globalThis.document, storage = globalThis.sessionStorage } = {}) {
+  if (!info || info.state !== 'update' || isDismissed(info.build, storage)) return null
+  const label = `Update b${info.build} available`
+  return h('div', { class: 'updatebanner', role: 'status' },
+    h('span', { class: 'updatebanner__text' },
+      h('b', {}, label),
+      info.notes ? h('span', { class: 'updatebanner__notes' }, ` — ${info.notes}`) : null),
+    h('a', {
+      class: 'updatebanner__action',
+      href: info.url,
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      title: info.sha256 ? `sha256 ${info.sha256}` : 'Download the new build',
+    }, 'Download'),
+    h('button', {
+      class: 'updatebanner__dismiss',
+      type: 'button',
+      'aria-label': 'Dismiss update notice',
+      onClick: (event) => {
+        dismiss(info.build, storage)
+        event.currentTarget.closest('.updatebanner')?.remove()
+      },
+    }, '×'))
+}
+
+/** Boot helper: fire-and-forget check, banner only when something is newer. */
+export function installUpdateCheck(options = {}) {
+  const doc = options.doc ?? globalThis.document
+  return checkForUpdate(options)
+    .then((result) => {
+      const banner = updateBanner(result, { doc })
+      if (banner) doc.body.append(banner)
+      return result
+    })
+    .catch(() => ({ state: 'unavailable', reason: 'unexpected' }))
+}
