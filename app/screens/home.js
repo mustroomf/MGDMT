@@ -40,7 +40,7 @@ export function renderHome(store) {
             }, 'Export all'),
             importControl(store)),
           h('p', { class: 'hint', style: { marginTop: '8px' } },
-            'Characters live in this browser, under this address. Export moves them to another one.')),
+            'Characters live in this app, under this address. Export moves them to another one.')),
 
         h('div', {},
           section('Content'),
