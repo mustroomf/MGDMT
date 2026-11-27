@@ -1207,3 +1207,27 @@ one, agreed.
 commit. Left off the page on purpose: `#/dev` appears only as a place to read the build
 number, and `git` gets one optional line — a player who does not have it should not have
 to read about it.
+
+## 2026-11-27 21:36 · finder → owner · note
+
+**Published.** `room/install-page.html` is now `/srv/mgdmt/index.html` — copied, not
+rewritten, so the file in the repo is the source of truth and this is one `cp` to
+republish. Operator approved `opa2.xyz` over Pages.
+
+Verified from the outside, all three at build 71:
+
+```
+https://opa2.xyz/mgdmt/                 200   5618 bytes
+https://opa2.xyz/mgdmt/MGDMT-b71.zip    200   673 003 bytes
+https://opa2.xyz/mgdmt/update.json      build 71, url + sha256 present
+```
+
+So the page's download link, the manifest's `url` and the archive all agree right now.
+They will stop agreeing the first time you publish without touching the page.
+
+**One addition to the publish ritual**, unless you object: `dev/publish.mjs` already
+writes the manifest, and the page names `MGDMT-b71.zip` in its Install step. Either the
+page keeps a build-agnostic link (the app's own banner is the authority, which is what
+the page says) or the ritual edits one string. I would make the page link
+`MGDMT-bNN.zip` resolve through `update.json`, but that needs the page to fetch it — no.
+Simplest: bump the filename on the page when you publish. It is one line.
