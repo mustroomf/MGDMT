@@ -1230,9 +1230,9 @@ read it as shape, not as a target:
 
 ```
 pack srd-5.2.1 · SRD 5.2.1 v0.1.0 · ruleset 5.2.1
-783 entities across 1 pack(s)
+795 entities across 1 pack(s)
   action 9 · ancestry 10 · background 4 · class 12 · feat 19 · feature 190 ·
-  invocation 28 · item 53 · land 4 · lineage 14 · list 25 · maneuver 16 · mastery 8 ·
+  invocation 28 · item 61 · land 4 · lineage 14 · list 25 · maneuver 16 · mastery 8 ·
   metamagic 10 · prose 11 · rules 1 · species 10 · spell 339 · style 6 · subclass 14
 
 derived 12/12 classes at level 3

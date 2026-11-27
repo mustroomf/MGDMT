@@ -791,6 +791,54 @@
   weight: 3
   value: { gp: 5000 }
 
+# Armour speaks in four voices, not thirteen: the family is the thing a player
+# recognises ("that is plate") and the row in the table is the number. This is the
+# same discipline the weapons above follow — one voice per family, never per item.
+#
+# Nothing here states a rule. AC, the Dexterity cap, the Stealth column and being
+# untrained are data (`armorBase`, `dexCap`, `effects.modifiers`) so the sentences
+# cannot drift away from the numbers the sheet computes.
+
+- id: prose_armour_light
+  kind: prose
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Light armour prose
+  description: >-
+    Quilted, studded, or simply a good hide tanned stiff. A layer that turns a knife
+    and follows the shoulder, worn by people who intend to be somewhere else before
+    the second blow lands.
+
+- id: prose_armour_medium
+  kind: prose
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Medium armour prose
+  description: >-
+    Mail, scales, or worked plates over padding. Heavy enough that you know you are
+    wearing it and light enough to run in, which is the trade every soldier makes
+    once and then stops arguing about.
+
+- id: prose_armour_heavy
+  kind: prose
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Heavy armour prose
+  description: >-
+    Interlocking iron built for a line that holds. Straps, buckles and a weight that
+    settles on the hips rather than the shoulders; the good harnesses are plain
+    because ornament is where a hammer finds a purchase.
+
+- id: prose_shield
+  kind: prose
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Shield prose
+  description: >-
+    A board, a boss, and a strap across the forearm. Painted with whatever the
+    bearer wants the other side to read, and scorched along one edge from the time
+    it was used as a lid.
+
 # --- Armour, gear, consumables -------------------------------------------
 
 - id: shield
@@ -798,6 +846,7 @@
   source: srd-5.2.1
   license: CC-BY-4.0
   name: Shield
+  extends: prose_shield
   type: armour
   slot: off_hand
   shieldBonus: 2
@@ -809,6 +858,7 @@
   source: srd-5.2.1
   license: CC-BY-4.0
   name: Chain Mail
+  extends: prose_armour_heavy
   type: armour
   armorCategory: heavy
   slot: torso
@@ -829,6 +879,7 @@
   source: srd-5.2.1
   license: CC-BY-4.0
   name: Studded Leather
+  extends: prose_armour_light
   type: armour
   armorCategory: light
   slot: torso
@@ -843,6 +894,7 @@
   source: srd-5.2.1
   license: CC-BY-4.0
   name: Leather Armor
+  extends: prose_armour_light
   type: armour
   armorCategory: light
   slot: torso
@@ -857,6 +909,7 @@
   source: srd-5.2.1
   license: CC-BY-4.0
   name: Chain Shirt
+  extends: prose_armour_medium
   type: armour
   armorCategory: medium
   slot: torso
@@ -865,6 +918,150 @@
   weight: 20
   value: { gp: 50 }
   properties: [medium]
+
+- id: padded_armor
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Padded Armor
+  extends: prose_armour_light
+  type: armour
+  armorCategory: light
+  slot: torso
+  armorBase: 11
+  dexCap: 99
+  weight: 8
+  value: { gp: 5 }
+  properties: [light]
+  # SRD 5.2.1, Armor table: the Stealth column says "Disadvantage" for this row.
+  effects:
+    modifiers:
+      - { scope: check:stealth, kind: disadvantage, label: Padded Armor }
+
+- id: hide_armor
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Hide Armor
+  extends: prose_armour_medium
+  type: armour
+  armorCategory: medium
+  slot: torso
+  armorBase: 12
+  dexCap: 2
+  weight: 12
+  value: { gp: 10 }
+  properties: [medium]
+
+- id: scale_mail
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Scale Mail
+  extends: prose_armour_medium
+  type: armour
+  armorCategory: medium
+  slot: torso
+  armorBase: 14
+  dexCap: 2
+  weight: 45
+  value: { gp: 50 }
+  properties: [medium]
+  # SRD 5.2.1, Armor table: the Stealth column says "Disadvantage" for this row.
+  effects:
+    modifiers:
+      - { scope: check:stealth, kind: disadvantage, label: Scale Mail }
+
+- id: breastplate
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Breastplate
+  extends: prose_armour_medium
+  type: armour
+  armorCategory: medium
+  slot: torso
+  armorBase: 14
+  dexCap: 2
+  weight: 20
+  value: { gp: 400 }
+  properties: [medium]
+
+- id: half_plate
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Half Plate Armor
+  extends: prose_armour_medium
+  type: armour
+  armorCategory: medium
+  slot: torso
+  armorBase: 15
+  dexCap: 2
+  weight: 40
+  value: { gp: 750 }
+  properties: [medium]
+  # SRD 5.2.1, Armor table: the Stealth column says "Disadvantage" for this row.
+  effects:
+    modifiers:
+      - { scope: check:stealth, kind: disadvantage, label: Half Plate Armor }
+
+- id: ring_mail
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Ring Mail
+  extends: prose_armour_heavy
+  type: armour
+  armorCategory: heavy
+  slot: torso
+  armorBase: 14
+  dexCap: 0
+  weight: 40
+  value: { gp: 30 }
+  properties: [heavy]
+  # SRD 5.2.1, Armor table: the Stealth column says "Disadvantage" for this row.
+  effects:
+    modifiers:
+      - { scope: check:stealth, kind: disadvantage, label: Ring Mail }
+
+- id: splint_armor
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Splint Armor
+  extends: prose_armour_heavy
+  type: armour
+  armorCategory: heavy
+  slot: torso
+  armorBase: 17
+  dexCap: 0
+  weight: 60
+  value: { gp: 200 }
+  properties: [heavy]
+  # SRD 5.2.1, Armor table: the Stealth column says "Disadvantage" for this row.
+  effects:
+    modifiers:
+      - { scope: check:stealth, kind: disadvantage, label: Splint Armor }
+
+- id: plate_armor
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Plate Armor
+  extends: prose_armour_heavy
+  type: armour
+  armorCategory: heavy
+  slot: torso
+  armorBase: 18
+  dexCap: 0
+  weight: 65
+  value: { gp: 1500 }
+  properties: [heavy]
+  # SRD 5.2.1, Armor table: the Stealth column says "Disadvantage" for this row.
+  effects:
+    modifiers:
+      - { scope: check:stealth, kind: disadvantage, label: Plate Armor }
 
 - id: ring_of_protection
   kind: item
@@ -895,6 +1092,10 @@
   source: srd-5.2.1
   license: CC-BY-4.0
   name: Torch
+  description: >-
+    A Torch burns for 1 hour, casting Bright Light in a 20-foot radius and Dim Light
+    for an additional 20 feet. When you take the Attack action, you can attack with
+    the Torch instead, and a hit deals 1 Fire damage.
   type: gear
   slot: illumination
   use:
@@ -909,6 +1110,10 @@
   source: srd-5.2.1
   license: CC-BY-4.0
   name: Rope (50 ft)
+  description: >-
+    As a Utilize action, you can tie a knot with Rope if you succeed on a DC 10
+    Dexterity (Sleight of Hand) check. The Rope can be burst with a successful DC 20
+    Strength (Athletics) check, and you can bind an unwilling creature with it.
   type: gear
   slot: null
   weight: 10
@@ -919,6 +1124,9 @@
   source: srd-5.2.1
   license: CC-BY-4.0
   name: Backpack
+  description: >-
+    A Backpack holds up to 30 pounds within 1 cubic foot. It can also serve as a
+    saddlebag.
   type: gear
   slot: misc
   weight: 5
@@ -929,6 +1137,9 @@
   source: srd-5.2.1
   license: CC-BY-4.0
   name: Arrows
+  description: >-
+    Shafts of ash or pine, fletched true and sold by the score. A quiver carries
+    twenty and weighs about a pound.
   type: ammunition
   slot: null
   weight: 0.05
