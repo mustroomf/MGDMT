@@ -15,6 +15,18 @@ UPDATING
   Then press F5 in the window. The next page you load is the new one.
   Your characters are not in this folder and a pull does not touch them.
 
+ADDING A PACK
+  A pack is a folder in packs/ that has a manifest.json. Drop it in, then add its
+  folder name to packs/index.json — this window serves plain files, so that list is
+  the only way it can know a new folder exists:
+
+      { "packs": ["srd-5.2.1", "my-book"] }
+
+  Press F5. The create screen then offers the pack in a list above the class grid,
+  and a character built under a pack inherits only what that pack contains.
+  Working from the repository instead? `node dev/serve.mjs` needs no edit — it
+  generates that list from the directory.
+
 EDITING THE CONTENT
   packs/srd-5.2.1/content/*.yaml is text. Open it in Notepad, change a number,
   save, press F5. If a file is broken the window shows one line naming the file

@@ -15,8 +15,10 @@
  * `src-tauri/` and `.git` stay home: none of them are read at runtime.
  */
 
-import { cp, mkdir, readdir, rm, stat } from 'node:fs/promises'
+import { cp, mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { join, relative, resolve, sep } from 'node:path'
+
+import { packsIndexText, scanPackIdsSync } from '../dev/packs-dir.mjs'
 
 const ROOT = resolve(import.meta.dirname, '..')
 
@@ -66,6 +68,14 @@ export async function stage({ root = ROOT, out = join(ROOT, 'desktop', 'dist') }
     await cp(join(base, entry), join(dest, entry), { recursive: true })
   }
   await cp(README_SOURCE, join(dest, 'README.txt'))
+
+  // The one file a browser needs and a filesystem can generate: which packs are
+  // installed. It is scanned here rather than committed, because the recipient's
+  // folder is the last place a stale hand-written list should survive — a pack they
+  // add themselves needs no index edit, but the *shipped* list still has to exist
+  // for the moment the window opens.
+  const packIds = scanPackIdsSync(join(dest, 'packs'))
+  await writeFile(join(dest, 'packs', 'index.json'), packsIndexText(packIds))
 
   const staged = await walk(dest)
   return {

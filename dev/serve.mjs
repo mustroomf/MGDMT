@@ -18,6 +18,7 @@ import { createReadStream } from 'node:fs'
 import { readdir, readFile, stat } from 'node:fs/promises'
 import { extname, join, normalize, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { packsIndexText, scanPackIds } from './packs-dir.mjs'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const PORT = Number(process.env.PORT ?? 8931)
@@ -174,6 +175,20 @@ createServer(async (req, res) => {
   // `/download` — the whole checkout as a tarball, built on the fly so it can
   // never be a stale copy. `?shots=1` adds the screenshots, `?git=1` the history.
   if (rel === 'download') return downloadArchive(res, url)
+
+  // `/packs/index.json` is generated from the directory, never committed: a pack is
+  // a folder with a manifest, and the browser cannot list an HTTP directory. Drop
+  // one in and reload — that is the whole install step for a homebrew pack.
+  if (rel === 'packs/index.json') {
+    const body = packsIndexText(await scanPackIds(join(ROOT, 'packs')))
+    res.writeHead(200, {
+      'content-type': 'application/json; charset=utf-8',
+      'content-length': Buffer.byteLength(body),
+      'cache-control': 'no-store',
+      'x-content-type-options': 'nosniff',
+    })
+    return res.end(body)
+  }
 
   if (rel === 'files/api/tree') return apiTree(res, url)
   if (rel === 'files/api/raw') return apiRaw(res, url)

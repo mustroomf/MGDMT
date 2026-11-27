@@ -109,38 +109,35 @@ export function renderNew(store) {
     // the character exists. Same rows, same expander, same options as Origin.
     originChoices(store, draft, inspector),
 
+    // Which pack the character belongs to, above the grid it decides. A one-item
+    // list is not a question, so the control only exists when there is a second
+    // pack installed — and it is the same list box as Alignment, not a chip row:
+    // it is one choice out of N, and N is going to grow.
+    all.packs.length > 1
+      ? field('Pack', select({
+        options: all.packs.map((pack) => ({ value: pack.id, label: pack.name })),
+        value: packId,
+        onChange: (value) => {
+          // Everything the draft holds is named by a pack-scoped id, so a switch
+          // clears it rather than carrying a stranger's class over. The name and the
+          // six scores are the player's, not the pack's, so they stay.
+          const next = all.scoped(value)
+          store.draft = {
+            ...initialDraft(next.list('class'), next.list('species'), next.list('background'), value),
+            name: draft.name,
+            abilities: { ...draft.abilities },
+          }
+          store.emit()
+        },
+      }))
+      : null,
+
     h('div', { style: { marginTop: '18px' } },
       section('Class', classes.length),
       classGrid(classes, {
         selectedId: draft.classId,
         onPick: (def) => { draft.classId = def.$id; store.emit() },
       })),
-
-    // One pack has no choice to make, so the row only exists when there are two.
-    all.packs.length > 1
-      ? h('div', { style: { marginTop: '6px' } },
-        section('Pack', all.packs.length),
-        h('div', { class: 'chiprow' },
-          ...all.packs.map((pack) => h('button', {
-            class: `chip${pack.id === packId ? ' chip--on' : ''}`,
-            type: 'button',
-            title: `${pack.name} — ${pack.ruleset}, load priority ${pack.loadPriority}`,
-            onClick: () => {
-              // Everything the draft holds is named by a pack-scoped id, so a
-              // switch has to clear it rather than carry a stranger's class over.
-              const next = all.scoped(pack.id)
-              const nextClasses = next.list('class')
-              const nextSpecies = next.list('species')
-              const nextBackgrounds = next.list('background')
-              store.draft = {
-                ...initialDraft(nextClasses, nextSpecies, nextBackgrounds, pack.id),
-                name: draft.name,
-                abilities: { ...draft.abilities },
-              }
-              store.emit()
-            },
-          }, pack.name))))
-      : null,
 
     h('div', { style: { marginTop: '6px' } },
       section('Ability scores', null),

@@ -38,7 +38,6 @@ Three rules that decide most questions:
 
 ```
 packs/
-  index.json                       ← every installed pack, by directory name
   srd-5.2.1/                       ← the SRD; the numbers authority
   my-book/
     manifest.json
@@ -48,11 +47,12 @@ packs/
       …
 ```
 
-`packs/index.json` is the only list of what exists:
-
-```json
-{ "packs": ["srd-5.2.1", "my-book"] }
-```
+**A pack is a directory with a `manifest.json`. That is the whole registration.** No
+list to add it to: `dev/load.js` scans the directory, `dev/serve.mjs` synthesises
+`packs/index.json` when the browser asks for it, and `desktop/stage.mjs` writes that
+file into a staged folder (a browser cannot list an HTTP directory, so the file still
+has to exist *at the moment the window opens* — it is generated, never edited). Drop
+the folder in and reload.
 
 `packs/my-book/manifest.json` — every key below is read; the first six are
 **required** or the load fails:
@@ -1380,8 +1380,7 @@ four shapes most imports need.
   value: { gp: 400 }
 ```
 
-Add `"book-of-the-pale-lantern"` to `packs/index.json`, run the checker, and the
-two spells are offered to a Wizard or Sorcerer, the feat sits in the general feat
+Run the checker, and the two spells are offered to a Wizard or Sorcerer, the feat sits in the general feat
 pool, the background appears on the create screen, and the sword's damage and
 mastery come from the longsword it extends.
 
@@ -1393,8 +1392,8 @@ Work in this order; each step catches the previous one's mistakes.
 
 1. **Decide the kind for every printed thing.** A "monster" has no kind — see §15.
    A "class feature" is usually a `feature` entity plus a `feature` node.
-2. **Create the directory, `manifest.json`, and add the pack id to
-   `packs/index.json`.**
+2. **Create the directory and its `manifest.json`.** Nothing else registers it —
+   a directory with a manifest *is* a pack.
 3. **One file per subject**, and every file listed in `manifest.files`.
 4. **Every entity gets `id`, `kind`, `name`, `source`, `license`.**
 5. **Every `ref`, `from` list and `requires` target exists** — the loader will
