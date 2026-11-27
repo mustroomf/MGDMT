@@ -56,40 +56,41 @@
 
 <h2>Install</h2>
 <ol>
-  <li>Download <a href="https://opa2.xyz/mgdmt/MGDMT-b71.zip">MGDMT-b71.zip</a>.
-      The newest build is always the one the app itself names when it tells you an
-      update exists, so a link that is one build old is not a problem — see
-      <em>Update</em>.</li>
-  <li>Unzip it anywhere you like — your desktop, a folder on <code>D:\</code>, a USB
-      stick. It does not need administrator rights and it does not install anything.</li>
-  <li>Put <code>MGDMT.exe</code> in that same folder, next to <code>index.html</code>.</li>
+  <li>Download two files:
+      <a href="https://opa2.xyz/mgdmt/MGDMT-latest.zip">MGDMT-latest.zip</a> and
+      <a href="https://opa2.xyz/mgdmt/MGDMT.exe">MGDMT.exe</a>.</li>
+  <li>Unzip the archive anywhere you like — your desktop, a folder on <code>D:\</code>, a
+      USB stick. It installs nothing and needs no administrator rights.</li>
+  <li>Put <code>MGDMT.exe</code> in that same folder, beside <code>index.html</code>.</li>
   <li>Double-click <code>MGDMT.exe</code>. A window opens with the app in it.</li>
 </ol>
 <div class="box">
   <p><strong>Do not open <code>index.html</code> by double-clicking it.</strong> It will
-  load a blank page — the app needs to be served, and the exe is what serves it. The exe
-  and the folder need each other; keep them together.</p>
+  load a blank page — the app has to be served, and the exe is what serves it. The exe and
+  the folder need each other; keep them together.</p>
 </div>
+<p>The exe is the same file every time, and it is <strong>not</strong> inside the archive —
+that is why it is a second download. You need it once; updates never ask for it again. It
+changes only when the window itself does.</p>
 
 <h2>Update</h2>
 <ol>
-  <li>Download the new <code>MGDMT-bNN.zip</code>.</li>
+  <li>Download <a href="https://opa2.xyz/mgdmt/MGDMT-latest.zip">MGDMT-latest.zip</a>.</li>
   <li>Unzip it <strong>over</strong> your existing folder, replacing files when asked.</li>
-  <li>Leave <code>MGDMT.exe</code> exactly where it is. It only changes when the window
-      itself changes.</li>
+  <li>Leave <code>MGDMT.exe</code> exactly where it is.</li>
   <li>Close and reopen the app. Nothing else to do.</li>
 </ol>
 <div class="box">
   <p><strong>If you have edited anything in <code>packs/</code>, take a copy
-  first.</strong> The archive contains <code>packs/</code>, so unzipping over your
-  folder overwrites your own content silently — homebrew classes, house rules, a
-  corrected spell. That is the one thing in this folder worth backing up.</p>
+  first.</strong> The archive contains <code>packs/</code>, so unzipping over your folder
+  overwrites your own content silently — homebrew classes, house rules, a corrected spell.
+  That is the one thing in this folder worth backing up.</p>
 </div>
-<p>The app also tells you when a newer build exists, on launch, with a link. It only
-tells you — it never installs anything by itself, and it never touches your folder.</p>
+<p>The app also tells you when a newer build exists, on launch, with a link. It only tells
+you — it never installs anything by itself, and it never touches your folder.</p>
 <p>If you keep this on a computer with git, <code>git pull</code> and reload the page
-instead of unzipping. That path keeps <code>packs/</code> under version control, so
-your edits are merged rather than overwritten.</p>
+instead of unzipping. That path keeps <code>packs/</code> under version control, so your
+edits are merged rather than overwritten.</p>
 
 <h2>Your characters</h2>
 <p>Characters live in the app's own storage on this PC — a WebView2 profile, not files
