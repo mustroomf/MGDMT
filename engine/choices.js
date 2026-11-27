@@ -41,6 +41,10 @@ export function isPending(character, node) {
  * Includes synthesized `either` children for options already chosen.
  */
 export function allNodes(character, content) {
+  // A character's pack decides what it is offered, so the view is applied here too:
+  // every screen calls this with (doc, store.content), and a pack may extend a
+  // class's option lists without owning the class.
+  content = content.scoped?.(character.pack) ?? content
   const out = []
   const seen = new Set()
 
@@ -333,6 +337,7 @@ export function selectedSubclass(character, classDef, content) {
  * UI layer, so every caller gets the same rules (§10.5, choice validation).
  */
 export function applyPick(character, nodeId, optionIds, content) {
+  content = content.scoped?.(character.pack) ?? content
   if (!Array.isArray(optionIds)) {
     throw new CharacterError(`picks for '${nodeId}' must be an array`)
   }
@@ -463,6 +468,7 @@ function excludedPicks(character, node) {
 }
 
 export function optionStates(character, node, content) {
+  content = content.scoped?.(character.pack) ?? content
   const excluded = excludedPicks(character, node)
   const options = optionIdsAllowed(node, content).filter((id) => !excluded.has(id))
   const group = effectiveGroup(node)

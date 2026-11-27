@@ -712,6 +712,29 @@ function makeContent({ registry, nodeIndex, packs, byBareId, resolveRef }) {
           }
           return view.get(optionId)
         },
+        /**
+         * Which options a node offers, asked from inside the character's pack.
+         *
+         * This is what lets a pack **extend** a class's choices without touching the
+         * pack that owns the class: declare a list with the same bare id
+         * (`wizard_subclasses`) whose `extends:` names the SRD list and whose `items`
+         * add one, and a character built under that pack is offered the union. The
+         * node lives in the SRD pack, so its own pack is asked second, as the base.
+         */
+        optionsFor(node) {
+          const from = node.from
+          if (typeof from === 'string') {
+            const listEntity = view.get(from) ?? resolveRef(from, node.$pack)
+            if (!listEntity) {
+              throw new ContentError(`node '${node.id}' references unknown list '${from}'`, node.$def)
+            }
+            if (!Array.isArray(listEntity.items)) {
+              throw new ContentError(`list '${listEntity.$id}' has no items array`, listEntity.$where)
+            }
+            return listEntity.items.map(String)
+          }
+          return content.optionsFor(node)
+        },
         scoped: (other) => (other === packId ? view : content.scoped(other)),
       }
       return view

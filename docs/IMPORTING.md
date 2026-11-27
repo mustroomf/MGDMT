@@ -1102,9 +1102,27 @@ Three patterns that work, in order of preference:
      label: Fighting Style
    ```
 
-What does not work: declaring `id: wizard_subclasses` in your own pack and
-expecting the Wizard to see it. And copying the **class** to redirect it fails on
-node ids — see §10.3.
+**4. Redeclare the list, from your pack.** Declare `id: wizard_subclasses` in your own
+pack, `extends:` the SRD one, and add your entry:
+
+```yaml
+- id: wizard_subclasses
+  kind: list
+  source: private            # see §1 — yours, never staged
+  license: LicenseRef-Proprietary
+  name: Wizard Subclasses
+  extends: srd-5.2.1:wizard_subclasses
+  items: [evoker, lamp_guild]
+```
+
+A **character built under your pack** is then offered the union, because the pack is
+asked first for the list a node names (`content.scoped(pack).optionsFor`). A character
+built under the SRD pack still sees only the SRD's entry — which is the point of
+scoping, not a bug. This pattern needs no edit to a pack you do not own, which is why
+it beats 1–3 for a private shelf.
+
+What still does not work: copying the **class** to redirect it — node ids are global,
+§10.3.
 
 ### 10.3 A class cannot be replaced
 
@@ -1130,7 +1148,7 @@ bites.
 |---|---|---|
 | a spell, feat, item, species, background, feature, lineage | nothing but the fields you want | same bare `id` + a higher `loadPriority` replaces the SRD entity, whole; the file stays yours, so a `git pull` never touches it |
 | a **class** | its `id` **and every node id** (`fighter.l1.skills` → `myfighter.l1.skills`) | node ids are global (§10.3); a verbatim copy fails on load, which is the loader refusing to have two answers to one question |
-| a **subclass** | its `id`, and it stays invisible until the owning class's `list_*` names it (§10.2) | the class asks its own pack first |
+| a **subclass** | its `id`, plus a list of the same bare id that `extends:` the owning class's list and names yours (§10.2 pattern 4) | a character built under your pack is asked first for that list |
 
 **A character inherits only from its own pack** — the pack it was created under, plus
 whatever that pack `requires`. So an override reaches exactly the characters that

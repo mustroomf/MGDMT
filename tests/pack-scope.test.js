@@ -229,3 +229,66 @@ test('a private pack loads with any licence, and cannot be staged', async () => 
     await rm(dir, { recursive: true, force: true })
   }
 })
+
+test('pack scope: a pack extends a class\'s option list without touching the class', async () => {
+  const { mkdtemp, mkdir, writeFile, rm } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { loadContent } = await import('../dev/load.js')
+  const { availableOptions, allNodes } = await import('../engine/choices.js')
+
+  // The real thing: the SRD's Wizard offers its own subclasses through
+  // `from: wizard_subclasses`, a list that lives in the SRD pack. A private pack
+  // declares a list with the same bare id, extends the SRD one, and adds one entry —
+  // no edit to a pack it does not own.
+  const root = await mkdtemp(join(tmpdir(), 'shelf-'))
+  try {
+    await mkdir(join(root, 'shelf/content'), { recursive: true })
+    await writeFile(join(root, 'shelf/manifest.json'), JSON.stringify({
+      id: 'shelf', name: 'Shelf', version: '1', ruleset: '5.2.1',
+      license: 'LicenseRef-Proprietary', requires: ['srd-5.2.1'], loadPriority: 20,
+      files: ['content/subclass.yaml', 'content/list.yaml'],
+    }))
+    await writeFile(join(root, 'shelf/content/subclass.yaml'), `
+- id: lamp_guild
+  kind: subclass
+  source: private
+  license: LicenseRef-Proprietary
+  name: School of the Lamp
+  of: wizard
+  levels:
+    - level: 3
+      nodes: []
+`)
+    await writeFile(join(root, 'shelf/content/list.yaml'), `
+- id: wizard_subclasses
+  kind: list
+  source: private
+  license: LicenseRef-Proprietary
+  name: Wizard Subclasses
+  extends: srd-5.2.1:wizard_subclasses
+  items: [evoker, lamp_guild]
+`)
+
+    process.env.PACKS_EXTRA = root
+    const content = loadContent(join(import.meta.dirname, '..', 'packs'))
+    try {
+      const doc = {
+        id: 'x', name: 'X', level: 3, pack: 'shelf',
+        classes: [{ classId: 'srd-5.2.1:wizard', level: 3 }], picks: {},
+      }
+      const node = allNodes(doc, content).find((n) => n.kind === 'subclass')
+      assert.deepEqual(availableOptions(doc, node, content), ['evoker', 'lamp_guild'],
+        'the pack\'s list wins for its own characters')
+
+      const srd = { ...doc, pack: 'srd-5.2.1' }
+      const srdNode = allNodes(srd, content).find((n) => n.kind === 'subclass')
+      assert.deepEqual(availableOptions(srd, srdNode, content), ['evoker'],
+        'and an SRD character is not handed somebody else\'s subclass')
+    } finally {
+      delete process.env.PACKS_EXTRA
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
