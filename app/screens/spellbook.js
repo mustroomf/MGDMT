@@ -97,54 +97,58 @@ function sumNumber(store, text, rows, title) {
   }, text)
 }
 
-function numbersLine(store, sheet, casting, pools, pact) {
-  const perClass = casting.casters ?? []
-  const header = perClass.find((entry) => entry.classId === casting.source) ?? perClass[0] ?? null
-  const distinct = new Set(perClass.map((entry) => entry.saveDC))
-  // One DC covers the character only when every casting class agrees on it — which
-  // happens when they share an ability and a proficiency bonus. Otherwise each
-  // class labels its own, because a Cleric's spell uses the Cleric's number.
-  const spread = perClass.length > 1 && distinct.size > 1
-
-  const head = spread
-    // Each class gets both of its own numbers: a DC with no attack beside it would
-    // make the reader hunt for the attack on another class's line.
-    ? interleave(perClass.map((entry) =>
-        h('span', {},
-          sumNumber(store, `${entry.ability.toUpperCase()} DC ${entry.saveDC}`,
-            dcRows(entry, sheet), `Save DC ${entry.saveDC}`),
-          '  ',
-          sumNumber(store, `attack ${fmtSigned(entry.attackBonus)}`,
-            attackRows(entry, sheet), `Spell attack ${fmtSigned(entry.attackBonus)}`))))
-    : [header
-        ? sumNumber(store, `save DC ${casting.saveDC}`, dcRows(header, sheet), `Save DC ${casting.saveDC}`)
-        : `save DC ${casting.saveDC}`,
-      '   ·   ',
-      header
-        ? sumNumber(store, `attack ${fmtSigned(casting.attackBonus)}`,
-          attackRows(header, sheet), `Spell attack ${fmtSigned(casting.attackBonus)}`)
-        : `attack ${fmtSigned(casting.attackBonus)}`]
-
-  const slots = pools.length
-    ? `slots ${pools.map((p) => `${p.level}: ${p.left}/${p.max}`).join('   ')}`
-    : ''
-  const pactText = pact
-    ? `pact ${pact.level}: ${pact.left}/${pact.max} · short rest`
-    : ''
-  return h('div', { class: 'spell__numbers' },
-    ...head,
-    slots ? h('span', {}, `   ·   ${slots}`) : null,
-    pactText ? h('span', {}, `   ·   ${pactText}`) : null)
+function numbersFor(casting, classId) {
+  return (casting.casters ?? []).find((entry) => entry.classId === classId) ?? casting
 }
 
-/** `[a, b]` -> `[a, '   ·   ', b]`, so the separator is a text node like the rest. */
-function interleave(parts) {
-  const out = []
-  parts.forEach((part, index) => {
-    if (index) out.push('   ·   ')
-    out.push(part)
-  })
-  return out
+/**
+ * One casting class's numbers, sitting at the top of that class's own list.
+ *
+ * The line used to be printed once, above every class, and for a multiclass caster
+ * that was the wrong shape: SRD 5.2.1, "Multiclassing → Spellcasting" — "Each spell
+ * you prepare is associated with one of your classes, and you use the spellcasting
+ * ability of that class when you cast the spell." The number belongs to the class,
+ * so it belongs where that class's spells are.
+ *
+ * The slot ladder is repeated in each line on purpose, and that is not per-class
+ * accounting: the slots really are shared ("you can use the spell slots you gain
+ * from Pact Magic to cast spells you have prepared from classes with the
+ * Spellcasting feature"), and a list of spells with no idea how many of them you
+ * can pay for is the thing being fixed. Same pool, printed where the spells are.
+ */
+function classNumbers(store, sheet, name, numbers, pools, pact) {
+  const ability = String(numbers.ability).toUpperCase()
+  // One `nowrap` span per pool, because a line that breaks inside `1: 4/4`
+  // reads as two numbers: "slots 1:" then "4/4". It may break between pools.
+  const pairs = pools.map((p, index) => [
+    index ? ' ' : null,
+    h('span', { class: 'spell__pair' }, `${index ? '' : 'slots '}${p.level}: ${p.left}/${p.max}`),
+  ]).flat().filter((part) => part !== null)
+  // A `.slot` row, so the heading sits in the same name column as `Prepared`
+  // below it and the numbers start where the spells start. The third column is
+  // the drop button's, and a heading has no button.
+  return h('div', { class: 'slot slot--numbers spell__numbers' },
+    h('span', { class: 'slot__name' }, name),
+    h('span', { class: 'slot__value slot__value--numbers' },
+      // The pair reads as one phrase — "WIS DC 11 attack +3" — because it is one
+      // class's two numbers, not two facts.
+      sumNumber(store, `${ability} DC ${numbers.saveDC}`,
+        dcRows(numbers, sheet), `Save DC ${numbers.saveDC}`),
+      ' ',
+      sumNumber(store, `attack ${fmtSigned(numbers.attackBonus)}`,
+        attackRows(numbers, sheet), `Spell attack ${fmtSigned(numbers.attackBonus)}`),
+      // The pools get their own line under the pair. Inline, they wrapped at the
+      // panel's width and left the separator stranded at the end of line one
+      // ("attack +6 ·" / "slots 1: 4/4 …"); this is the same two lines, on purpose.
+      pairs.length || pact
+        ? h('span', { class: 'spell__pools' },
+          ...pairs,
+          pact
+            ? h('span', { class: 'spell__pair' },
+              `${pairs.length ? ' · ' : ''}pact ${pact.level}: ${pact.left}/${pact.max} · short rest`)
+            : null)
+        : null),
+    h('span', {}))
 }
 
 
@@ -210,7 +214,6 @@ function bookFrame(store, doc, sheet, inspector) {
   const { beyond } = split
   const pools = slotsRemaining(sheet, doc)
   const pact = pactRemaining(sheet, doc)
-  const single = split.byClass.length === 1
   // `level` casters (Bard, Sorcerer, Warlock) "can replace one spell whenever you
   // gain a level" — between levels the list is fixed, so there is nothing to
   // prepare here and pretending otherwise would offer an illegal edit. The row
@@ -228,21 +231,22 @@ function bookFrame(store, doc, sheet, inspector) {
         allLocked
           ? `${split.againstCap.length + beyond.length} prepared`
           : `${split.againstCap.length}/${split.cap} prepared${over ? ` · ${over} over` : ''}`)),
-    h('div', { class: 'spell__slots' }, numbersLine(store, sheet, casting, pools, pact)),
     ...restChoiceLines(store, doc, sheet, inspector),
 
-    ...split.byClass.map((entry) => preparedLine(store, doc, sheet, inspector, {
-      classId: entry.classId,
-      label: single ? 'Prepared' : entry.name,
-      capacity: entry.cap,
-      prepared: entry.spells,
-      open,
-      locked: entry.prepares === 'level',
-    })),
+    ...split.byClass.map((entry) => h('div', { class: 'spell__class' },
+      classNumbers(store, sheet, entry.name, numbersFor(casting, entry.classId), pools, pact),
+      preparedLine(store, doc, sheet, inspector, {
+        classId: entry.classId,
+        label: 'Prepared',
+        capacity: entry.cap,
+        prepared: entry.spells,
+        open,
+        locked: entry.prepares === 'level',
+      }))),
 
     cantripLine(cantrips, sheet, inspector),
     beyond.length
-      ? h('div', { class: 'slot' },
+      ? h('div', { class: 'slot slot--list' },
         h('span', { class: 'slot__name' }, 'Always'),
         h('span', { class: 'slot__value' },
           ...beyond.map((spell) =>
@@ -269,7 +273,7 @@ function preparedLine(store, doc, sheet, inspector, {
       : emptySlot(store, i + 1, open))
   }
 
-  return h('div', { class: `slot${open ? ' slot--open' : ''}` },
+  return h('div', { class: `slot slot--list${open ? ' slot--open' : ''}` },
     h('span', { class: 'slot__name' }, label),
     h('span', { class: 'slot__value' }, slots.length ? slots : h('span', { class: 'slot__empty' }, '—')),
     locked ? h('span', { class: 'slot__drop slot__drop--none', title: 'This list changes only when you gain a level — one spell may be replaced.' }, '·') : h('button', {
@@ -325,7 +329,7 @@ function emptySlot(store, index, open) {
 /** Cantrips are known, not prepared: listed, never editable. */
 function cantripLine(cantrips, sheet, inspector) {
   const fixed = cantrips
-  return h('div', { class: 'slot slot--fixed' },
+  return h('div', { class: 'slot slot--list slot--fixed' },
     h('span', { class: 'slot__name' }, 'Cantrips'),
     h('span', { class: 'slot__value' },
       fixed.length

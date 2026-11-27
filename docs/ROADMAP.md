@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status: b69 · 2026-11-27** — 553 tests green, `dev/verify-features.mjs` 46/46,
+**Status: b71 · 2026-11-27** — 557 tests green, `dev/verify-features.mjs` 46/46,
 `dev/check-content.mjs --sample` clean on 783 entities / 456 choice nodes.
 Design rationale for everything below lives in `docs/DESIGN.md`; shapes live in
 `docs/DATA-MODEL.md`. This file only decides **order** and **what "done" means**.
@@ -257,6 +257,25 @@ and always will.
 | The hover card flips above the row when the row is near the bottom | it was being drawn over the thing it describes |
 | "Add existing item" is a list with a search box | fifty items is a wall; a table knows the word it wants |
 | Buttons: 3px radius | 0 read as a table cell, 999px as a chip |
+
+---
+
+### N10 · One numbers line per casting class — **shipped in b71**
+
+The DC and the attack bonus were printed once, above every class, which for a
+multiclass caster is a wrong number rather than a simplification: "you use the
+spellcasting ability of *that* class when you cast the spell"
+(`refs/srd-columns.txt:2760–2812`). Each class now owns a section — its name in the
+label column, `WIS DC 14 attack +6` under it, the shared slot ladder beneath that —
+because the ladder really is shared and a list of spells with no idea how many of
+them you can pay for is the thing being fixed. Subclass casters (Eldritch Knight)
+get a section the same way: the numbers come from the subclass's block, through
+`castingFor`, so nothing is special-cased.
+
+Deliberately **not** done here, from `docs/SPELLBOOK-FRAMES.md` §2b: cantrips and
+`Always` stay page-wide lines. Giving them a class is an engine change
+(`knownSpells` / `alwaysPreparedSpells` would return `{ spell, classId }`), and this
+one was app-only.
 
 ---
 

@@ -1622,11 +1622,23 @@ select.field { appearance: none; cursor: pointer; padding-right: 26px; backgroun
   padding: 8px 12px 10px;
   background: var(--panel-2);
 }
-.spell__slots {
+/* One section per casting class: its numbers as the heading, then its spells. */
+.spell__class + .spell__class {
+  border-top: 1px solid var(--line);
+  margin-top: 6px;
+  padding-top: 4px;
+}
+.slot--numbers { border-bottom: 1px solid var(--line-2); }
+/* A label beside a list of chips belongs at the top of the list, not halfway
+   down it: "Prepared" centred against seven slots points at slot four. */
+.slot--list { align-items: start; padding-top: 5px; }
+.spell__pair { white-space: nowrap; }
+.spell__pools { display: block; }
+.slot__value--numbers {
+  display: block;
   font-family: var(--mono);
   font-size: 11px;
   color: var(--ink-dim);
-  padding: 2px 0 8px;
   letter-spacing: 0.04em;
 }
 .spell__group { display: grid; gap: 1px; padding-bottom: 6px; }

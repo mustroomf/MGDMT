@@ -572,6 +572,59 @@ test('screens: a multiclass caster prints one DC per class, not one for the char
   assert.doesNotMatch(text, /save DC/, 'no single DC pretends to cover both')
 })
 
+test('screens: each casting class carries its own numbers line, at the top of its own list', () => {
+  const doc = fillChoices(blankCharacter(content, {
+    name: 'Split',
+    classes: [{ classId: 'srd-5.2.1:cleric', level: 3 }, { classId: 'srd-5.2.1:wizard', level: 3 }],
+    abilities: { str: 8, dex: 12, con: 12, int: 12, wis: 16, cha: 10 },
+  }), content)
+  const sheet = derive(doc, content)
+  const root = rootOf(renderSpellbook(makeStore(), doc, sheet, inspector))
+
+  const sections = root.findAll((el) => el.has?.('spell__class'))
+  assert.equal(sections.length, 2, 'one section per casting class')
+
+  const lines = root.findAll((el) => el.has?.('spell__numbers'))
+  assert.equal(lines.length, sections.length,
+    'exactly one numbers line per class — nothing left over at the top of the page')
+
+  for (const section of sections) {
+    assert.ok(section.childNodes[0]?.has?.('spell__numbers'),
+      'the numbers line is the first thing in the section, above the slots it pays for')
+  }
+
+  const [cleric, wizard] = sections
+  assert.match(cleric.textContent, /WIS DC \d+ attack \+-?\d+/, 'the Cleric states its own pair')
+  assert.match(wizard.textContent, /INT DC \d+ attack \+-?\d+/, 'and so does the Wizard')
+  assert.doesNotMatch(cleric.textContent, /INT DC/, 'a class never borrows the other one\'s number')
+  assert.doesNotMatch(wizard.textContent, /WIS DC/)
+  assert.match(cleric.textContent, /slots 1: \d+\/\d+/, 'the shared ladder sits with the spells')
+  assert.match(wizard.textContent, /slots 1: \d+\/\d+/)
+})
+
+test('screens: a subclass caster gets a numbers line of its own, not the class table', () => {
+  // Eldritch Knight: the Fighter has no casting block, so every number here — the
+  // ability, the DC, the attack — comes from the subclass. It still owns a section.
+  const base = fillChoices(blankCharacter(content, {
+    name: 'Knight',
+    classes: [{ classId: 'srd-5.2.1:fighter', level: 7 }],
+    abilities: { str: 14, dex: 12, con: 14, int: 16, wis: 10, cha: 8 },
+  }), content)
+  const doc = {
+    ...base,
+    ruleset: '5.1',
+    picks: { ...base.picks, 'fighter.l3.subclass': ['eldritch_knight'] },
+  }
+  const sheet = derive(doc, content)
+  const root = rootOf(renderSpellbook(makeStore(), doc, sheet, inspector))
+
+  const sections = root.findAll((el) => el.has?.('spell__class'))
+  assert.equal(sections.length, 1, 'the subclass caster is a casting class of its own')
+  assert.match(sections[0].textContent, /INT DC 14 attack \+6/,
+    'the numbers are the subclass block\'s: INT 16, proficiency +3')
+  assert.match(sections[0].textContent, /slots 1: 3\/3/, 'and its third-caster ladder is printed with it')
+})
+
 test('screens: a warlock 5 / sorcerer 2 spellbook shows both pools at once', () => {
   const doc = fillChoices(blankCharacter(content, {
     name: 'Both',

@@ -17,18 +17,27 @@ const { setConcentration } = await import('/engine/vitals.js')
 
 const content = await loadContent('/packs')
 const P = 'srd-5.2.1'
-const twoClass = params.get('pair') === '1'
-let doc = fillChoices(blankCharacter(content, twoClass
+// `pair=1` is a 5/5 caster pair, `pair=2` is the 3/3 pair whose ladder is
+// 1: 4  2: 3  3: 3 — the shape the spellbook numbers line is read against.
+const pair = params.get('pair')
+const seed = pair === '2'
   ? {
-      name: 'Split', classes: [{ classId: `${P}:wizard`, level: 5 }, { classId: `${P}:cleric`, level: 5 }],
+      name: 'Split', classes: [{ classId: `${P}:cleric`, level: 3 }, { classId: `${P}:wizard`, level: 3 }],
       speciesId: `${P}:dwarf`, backgroundId: `${P}:acolyte`,
-      abilities: { str: 8, dex: 12, con: 14, int: 16, wis: 13, cha: 10 },
+      abilities: { str: 8, dex: 12, con: 12, int: 12, wis: 16, cha: 10 },
     }
-  : {
-  name: 'Vesna', classes: [{ classId: `${P}:druid`, level: 9 }],
-  speciesId: `${P}:dwarf`, backgroundId: `${P}:acolyte`,
-  abilities: { str: 14, dex: 8, con: 14, int: 10, wis: 18, cha: 12 }, alignment: 'Neutral Good',
-}), content)
+  : pair === '1'
+    ? {
+        name: 'Split', classes: [{ classId: `${P}:wizard`, level: 5 }, { classId: `${P}:cleric`, level: 5 }],
+        speciesId: `${P}:dwarf`, backgroundId: `${P}:acolyte`,
+        abilities: { str: 8, dex: 12, con: 14, int: 16, wis: 13, cha: 10 },
+      }
+    : {
+        name: 'Vesna', classes: [{ classId: `${P}:druid`, level: 9 }],
+        speciesId: `${P}:dwarf`, backgroundId: `${P}:acolyte`,
+        abilities: { str: 14, dex: 8, con: 14, int: 10, wis: 18, cha: 12 }, alignment: 'Neutral Good',
+      }
+let doc = fillChoices(blankCharacter(content, seed), content)
 doc = setConcentration(doc, 'bless').doc
 doc.hp = { current: 61, temp: 8 }
 doc.customItems = [{
@@ -40,8 +49,8 @@ localStorage.setItem('goobable/v1/meta', JSON.stringify({ version: 4, at: new Da
 localStorage.setItem(`goobable/v1/character/${doc.id}`, JSON.stringify(doc))
 
 frame.src = params.get('route') === 'new'
-  ? '/v70/#/new'
-  : `/v70/#/c/${doc.id}/${params.get('tab') ?? 'leveling'}`
+  ? '/v71/#/new'
+  : `/v71/#/c/${doc.id}/${params.get('tab') ?? 'leveling'}`
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const find = (pred, tries = 80) => new Promise((resolve) => {
