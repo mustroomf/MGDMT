@@ -18,7 +18,9 @@ import { join } from 'node:path'
 import { readTree } from '../dev/fs-tree.js'
 import { buildContent } from '../engine/packs.js'
 import { loadContent } from '../dev/load.js'
-import { derive } from '../engine/derive.js'
+import { derive, MODIFIER_SCOPES } from '../engine/derive.js'
+import { rowsFor, totalOf } from '../engine/modifiers.js'
+import { blankCharacter } from '../app/create.js'
 
 const FIXTURE = join(import.meta.dirname, 'fixtures')
 const PACKS = join(import.meta.dirname, '..', 'packs')
@@ -87,7 +89,8 @@ test('every registry entry is well formed, with the scope in the closed vocabula
   for (const entry of sheet.modifiers) {
     const where = `${entry.scope} / ${entry.label}`
     assert.ok(SCOPES.has(entry.scope) || isSkillScope(entry.scope), `unknown scope in ${where}`)
-    assert.ok(['flat', 'dice', 'advantage'].includes(entry.kind), `unknown kind in ${where}`)
+    assert.ok(['flat', 'dice', 'advantage', 'disadvantage'].includes(entry.kind),
+      `unknown kind in ${where}`)
     assert.equal(typeof entry.label, 'string', `missing label in ${where}`)
     assert.ok(entry.label.length > 0, `empty label in ${where}`)
     // "leave their mark": every entry names where it came from, or a card cannot
@@ -283,4 +286,92 @@ test('an unknown key inside effects warns instead of vanishing', () => {
     sheet.warnings.some((w) => /attackBonus/.test(w)),
     `expected a warning naming the unknown effect key, got: ${JSON.stringify(sheet.warnings)}`,
   )
+})
+
+// ------------------------------------------------- disadvantage, which was missing
+
+/**
+ * `MODIFIER_KINDS` was `flat | dice | advantage` — so a rule that *imposes*
+ * disadvantage could only be prose. Untrained armour said so in a code comment and
+ * pushed a warning; the marks it should have written had no word to write.
+ */
+test('disadvantage is a word the registry knows, and it says so', () => {
+  const sheet = {
+    modifiers: [
+      { scope: 'check:stealth', kind: 'disadvantage', label: 'Chain Mail', source: 'armour:chain_mail' },
+    ],
+  }
+  const rows = rowsFor(sheet, 'check:stealth', {})
+  assert.deepEqual(rows.at(-1), { label: 'Chain Mail', value: 'disadvantage' })
+  assert.equal(totalOf(sheet, 'check:stealth'), 0, 'a mark is never a number')
+
+  const conditional = {
+    modifiers: [{ scope: 'attack', kind: 'disadvantage', label: 'Heavy load', condition: 'while encumbered' }],
+  }
+  assert.equal(rowsFor(conditional, 'attack', {}).at(-1).value, 'disadvantage — while encumbered')
+})
+
+test('advantage and disadvantage on one scope cancel, and the row says so', () => {
+  // SRD 5.2.1, "Advantage": "If circumstances cause a roll to have both Advantage
+  // and Disadvantage, you are considered to have neither." Printed, never computed.
+  const sheet = {
+    modifiers: [
+      { scope: 'attack', kind: 'advantage', label: 'Hidden' },
+      { scope: 'attack', kind: 'disadvantage', label: 'Untrained armour' },
+    ],
+  }
+  const rows = rowsFor(sheet, 'attack', {})
+  assert.equal(rows.length, 1, 'one row, not two that contradict each other')
+  assert.match(rows[0].label, /advantage and disadvantage/i)
+  assert.match(rows[0].value, /cancel/i)
+})
+
+test('untrained armour marks the checks and saves it can name, and says the rest', () => {
+  // A Bard is trained in Light armour only (SRD 5.2.1, Bard table), so chain mail is
+  // worn untrained — its rule is "Disadvantage on any D20 Test that involves Strength
+  // or Dexterity, and you can't cast spells".
+  const doc = blankCharacter(real, {
+    name: 'Untrained',
+    classes: [{ classId: 'srd-5.2.1:bard', level: 1 }],
+    abilities: { str: 14, dex: 12, con: 14, int: 8, wis: 10, cha: 8 },
+  })
+  const doc2 = {
+    ...doc,
+    items: [{ uid: 'i_mail', itemId: 'srd-5.2.1:chain_mail', qty: 1 }],
+    equipped: { torso: 'i_mail' },
+  }
+  const sheet = derive(doc2, real)
+  // Chain mail also carries its own Stealth mark (the armour table's column), so
+  // Stealth can arrive twice with two different reasons. Unique scopes is the claim.
+  const marked = [...new Set(sheet.modifiers
+    .filter((m) => m.kind === 'disadvantage')
+    .map((m) => m.scope))].sort()
+  assert.deepEqual(marked, [
+    'check:acrobatics', 'check:athletics', 'check:sleight_of_hand', 'check:stealth',
+    'save:dex', 'save:str',
+  ], 'every Strength and Dexterity check and save the sheet can name')
+  // The parts the vocabulary cannot express stay a sentence, and it names them.
+  const warning = sheet.warnings.find((w) => /without training/.test(w))
+  assert.match(warning, /cast spells/)
+  assert.match(warning, /attack/i)
+})
+
+test('heavy armour marks Stealth, and a trained wearer gets only that mark', () => {
+  // The Stealth column belongs to the armour, not to being untrained: a Fighter is
+  // trained in Heavy armour and still clanks.
+  const doc = blankCharacter(real, {
+    name: 'Trained',
+    classes: [{ classId: FIGHTER, level: 1 }],
+    abilities: { str: 14, dex: 12, con: 14, int: 8, wis: 10, cha: 8 },
+  })
+  const sheet = derive({
+    ...doc,
+    items: [{ uid: 'i_mail', itemId: 'srd-5.2.1:chain_mail', qty: 1 }],
+    equipped: { torso: 'i_mail' },
+  }, real)
+  const marks = sheet.modifiers.filter((m) => m.kind === 'disadvantage')
+  assert.deepEqual(marks.map((m) => m.scope), ['check:stealth'])
+  assert.match(marks[0].label, /Chain Mail/)
+  assert.equal(sheet.warnings.some((w) => /without training/.test(w)), false,
+    'trained in heavy, so no untrained warning')
 })

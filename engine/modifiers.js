@@ -45,8 +45,20 @@ export function rowsFor(sheet, scope, { slot = null, fmt = String, total } = {})
   for (const entry of entries.filter((item) => item.kind === 'dice')) {
     rows.push({ label: entry.label, value: entry.dice })
   }
-  for (const entry of entries.filter((item) => item.kind === 'advantage')) {
-    rows.push({ label: entry.label, value: entry.condition ? `advantage — ${entry.condition}` : 'advantage' })
+  // Marks, not numbers: advantage and disadvantage are printed where they apply and
+  // the total above is untouched. When a scope has both, the SRD resolves it for us —
+  // "you are considered to have neither" — so the rows collapse into that one line
+  // rather than telling the reader to roll two dice and keep both.
+  const marks = entries.filter((item) => item.kind === 'advantage' || item.kind === 'disadvantage')
+  if (marks.length && marks.some((m) => m.kind === 'advantage') && marks.some((m) => m.kind === 'disadvantage')) {
+    rows.push({ label: 'Advantage and Disadvantage', value: 'cancel — roll one d20' })
+  } else {
+    for (const entry of marks) {
+      rows.push({
+        label: entry.label,
+        value: entry.condition ? `${entry.kind} — ${entry.condition}` : entry.kind,
+      })
+    }
   }
   return rows
 }

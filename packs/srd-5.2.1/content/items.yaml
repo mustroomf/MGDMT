@@ -817,6 +817,12 @@
   weight: 55
   value: { gp: 75 }
   properties: [heavy]
+  # SRD 5.2.1, Armor table, Stealth column: "If the table shows 'Disadvantage' in
+  # the Stealth column for an armor type, the wearer has Disadvantage on Dexterity
+  # (Stealth) checks." It is a property of the armour, not of being untrained.
+  effects:
+    modifiers:
+      - { scope: check:stealth, kind: disadvantage, label: Chain Mail }
 
 - id: studded_leather
   kind: item

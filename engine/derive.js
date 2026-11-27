@@ -32,13 +32,28 @@ export const profBonus = (level) => 2 + Math.floor((level - 1) / 4)
  * save. Adding a scope is an engine decision — the alternative is three spellings
  * of `attack` in content written months apart.
  */
+/**
+ * `dc` used to be in this list. Nothing ever read it — `totalOf(sheet, 'dc')` was
+ * never called — so an item declaring "+1 spell save DC" loaded clean and did
+ * nothing at all. A scope that is silently ignored is worse than one that is
+ * refused, so it is gone: content that names it now gets the loud warning below.
+ */
 export const MODIFIER_SCOPES = [
-  'attack', 'damage', 'initiative', 'ac', 'dc', 'heal',
+  'attack', 'damage', 'initiative', 'ac', 'heal',
   ...ABILITIES.map((a) => `save:${a}`),
   ...SKILLS.map((s) => `check:${s}`),
 ]
 
-const MODIFIER_KINDS = ['flat', 'dice', 'advantage']
+/**
+ * What a modifier can *do*: move the number, name a die, or mark the roll.
+ *
+ * `disadvantage` was missing for four builds. The registry could say "you have
+ * advantage here" and had no way to say the opposite, so rules that impose it —
+ * untrained armour, heavy armour's Stealth penalty — could only be prose. A mark is
+ * not a number either way: both kinds are printed in the roll's explanation and the
+ * total never moves.
+ */
+const MODIFIER_KINDS = ['flat', 'dice', 'advantage', 'disadvantage']
 
 const ABILITY_LABELS = {
   str: 'Strength', dex: 'Dexterity', con: 'Constitution',
@@ -198,7 +213,7 @@ function absorb(into, source, warnings, where, meta) {
       continue
     }
     if (!MODIFIER_KINDS.includes(entry.kind)) {
-      warnings.push(`${where} declares modifier kind '${entry.kind}' outside flat/dice/advantage`)
+      warnings.push(`${where} declares modifier kind '${entry.kind}' outside flat/dice/advantage/disadvantage`)
       continue
     }
     const out = {
@@ -557,7 +572,7 @@ export function derive(character, content) {
       warnings, `subclass of '${def?.id ?? entry.classId}'`)
   }
 
-  const training = checkArmourTraining(worn, effects.proficiencies.armour, warnings)
+  const training = checkArmourTraining(worn, effects.proficiencies.armour, warnings, effects.modifiers)
   const { value: ac, parts: acParts } = computeAc(worn, mods, effects.acParts, unarmored, training)
 
   // --- hit points ----------------------------------------------------------
@@ -1080,7 +1095,16 @@ function deriveAttacks(worn, mods, prof, mastered = new Map(), profs = null) {
  * DM asking "why 19?" gets chain mail 16 / shield 2 / Defense 1, each naming the
  * entity it came from.
  */
-function checkArmourTraining(worn, trained, warnings) {
+/**
+ * The Strength and Dexterity D20 tests the registry can name. Strength has one skill
+ * and Dexterity three; attacks are excluded on purpose (see the caller's note).
+ */
+const UNTRAINED_ARMOUR_SCOPES = [
+  'check:athletics', 'check:acrobatics', 'check:sleight_of_hand', 'check:stealth',
+  'save:str', 'save:dex',
+]
+
+function checkArmourTraining(worn, trained, warnings, marks = []) {
   const out = { shieldAllowed: true, untrained: [] }
   for (const { def } of worn) {
     if (typeof def.shieldBonus === 'number') {
@@ -1095,12 +1119,19 @@ function checkArmourTraining(worn, trained, warnings) {
     const category = def.armorCategory
     if (!category || trained.has(category)) continue
     out.untrained.push(def)
-    // The other half of the rule — Disadvantage on Str/Dex D20 tests and no
-    // spellcasting — has no word in the modifier vocabulary yet (`advantage`
-    // exists, `disadvantage` does not), so it is a warning rather than a
-    // silently wrong number.
+    // SRD 5.2.1, "Armor Training": "you have Disadvantage on any D20 Test that
+    // involves Strength or Dexterity, and you can't cast spells." The six D20 tests
+    // the registry can name become marks, so the penalty appears on the roll it
+    // touches instead of only in a warning nobody opens. Attacks are not among
+    // them: `attack` does not carry which ability it uses, so marking it would also
+    // silence a bow or a spell. Those, and the spellcasting half, stay a sentence.
+    const label = `${def.name ?? def.$id} (untrained)`
+    for (const scope of UNTRAINED_ARMOUR_SCOPES) {
+      marks.push({ scope, kind: 'disadvantage', label, source: `armour:${def.id}` })
+    }
     warnings.push(`wearing ${def.name ?? def.$id} (${category} armour) without training: `
-      + 'Disadvantage on Strength and Dexterity D20 tests, and you cannot cast spells')
+      + 'Disadvantage on Strength and Dexterity attack rolls, and you cannot cast spells '
+      + '(the checks and saves are marked on the sheet)')
   }
   return out
 }

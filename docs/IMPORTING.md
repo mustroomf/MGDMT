@@ -891,27 +891,38 @@ hands over when it is *not* the starting class.
 
 ```js
 MODIFIER_SCOPES = [
-  'attack', 'damage', 'initiative', 'ac', 'dc', 'heal',
+  'attack', 'damage', 'initiative', 'ac', 'heal',
   'save:str', …, 'save:cha',
   'check:acrobatics', …, 'check:survival',
 ]
-MODIFIER_KINDS = ['flat', 'dice', 'advantage']
+MODIFIER_KINDS = ['flat', 'dice', 'advantage', 'disadvantage']
 ```
 
 | field | required for | meaning |
 |---|---|---|
 | `scope` | always | from the list above. Outside it ⇒ warning, ignored |
-| `kind` | always | `flat` (a number), `dice` (rolled, printed), `advantage` (a marker) |
+| `kind` | always | `flat` (a number), `dice` (rolled, printed), `advantage` / `disadvantage` (a marker) |
 | `value` | `flat` | a number |
 | `dice` | `dice` | a dice string (`1d6`) |
 | `label` | — | what the explanation reads; defaults to the entity's name |
 | `for` | — | a weapon slot, to make it weapon-specific |
 | `condition` | — | printed beside the marker ("against a grappled creature") |
 
+A **+1 to spell save DC is not expressible**: there is no `dc` scope, and an item
+that declares one is warned about and does nothing. It used to be in this list, which
+was worse than an omission — the entry loaded clean, so the modifier was accepted and
+then silently never read. The same is true of any roll the registry has no scope for:
+the sheet prints the label and not the number.
+
+`advantage` and `disadvantage` are **marks, not arithmetic**. The sheet prints them in
+the roll's explanation and the total never moves, because whether advantage applies is
+a fact about the table (a prone target, a hidden rogue) and not about the character
+sheet. When one roll has both, the row says so and the SRD resolves it — *"you are
+considered to have neither"* — rather than the sheet adding a bonus for one and a
+penalty for the other.
+
 Adding a scope is an engine decision, not a content one: seventeen spellings of
-`attack` written months apart is the failure this list prevents. If a book needs
-a roll the registry has no scope for, the honest answer is that the sheet will
-print the label and not the number.
+`attack` written months apart is the failure this list prevents.
 
 ---
 
@@ -945,11 +956,13 @@ special case.
 
 - **An untrained weapon gets no proficiency bonus.** It is still equipped, still
   rolls damage, and says `not proficient` in the action list.
-- **An untrained shield gives no AC**, and untrained body armour produces a
-  warning — *"Disadvantage on Strength and Dexterity D20 tests, and you cannot
-  cast spells"* (SRD 5.2.1, Armor Training). The disadvantage half is a warning
-  rather than a modifier because `disadvantage` is not in the roll vocabulary
-  yet; a silent half-rule would be worse than a loud one.
+- **An untrained shield gives no AC.** Untrained body armour marks every Strength
+  and Dexterity check and save with a `disadvantage` modifier (`check:athletics`,
+  `check:acrobatics`, `check:sleight_of_hand`, `check:stealth`, `save:str`,
+  `save:dex`) and keeps a warning for the halves no scope can carry — attack rolls
+  with those abilities, and the fact that you cannot cast spells (SRD 5.2.1, Armor
+  Training). Attacks are left out on purpose: `attack` does not record which ability
+  it uses, so marking it would also silence a bow or a spell.
 
 Armour items need one field for this to work: `armorCategory: light|medium|heavy`.
 An armour item without it is never "untrained", which is the right default for
