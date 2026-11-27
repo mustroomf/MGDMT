@@ -638,6 +638,39 @@ test('screens: a warlock 5 / sorcerer 2 spellbook shows both pools at once', () 
   assert.match(text, /pact 3: \d+\/\d+ · short rest/, 'Warlock 5 keeps its own level-3 pool')
 })
 
+test('screens: opening one class\'s prepared slots leaves the other class shut', () => {
+  const doc = fillChoices(blankCharacter(content, {
+    name: 'Split',
+    classes: [{ classId: 'srd-5.2.1:cleric', level: 3 }, { classId: 'srd-5.2.1:wizard', level: 3 }],
+    abilities: { str: 8, dex: 12, con: 12, int: 12, wis: 16, cha: 10 },
+  }), content)
+  const sheet = derive(doc, content)
+  const store = makeStore()
+
+  // Inside a class section the only `slot--list` row is `Prepared`; cantrips and
+  // `Always` are page-wide and sit outside every section.
+  const rows = () => rootOf(renderSpellbook(store, doc, sheet, inspector))
+    .findAll((el) => el.has?.('spell__class'))
+    .map((section) => section.findAll((el) => el.has?.('slot--list'))[0])
+  const before = rows()
+  assert.equal(before.length, 2)
+  assert.ok(before.every((row) => !row.has('slot--open')), 'nothing is open to begin with')
+
+  // The `+` on the Cleric's prepared row is the operator's gesture.
+  const plus = before[0].findAll((el) => el.has?.('slot__drop') && el.textContent === '+')[0]
+  assert.ok(plus, 'the row has a toggle')
+  plus.click()
+
+  assert.deepEqual(store.ui.preparedOpen, { 'srd-5.2.1:cleric': true },
+    'the state is keyed by class, not one flag for the page')
+
+  const after = rows()
+  assert.ok(after[0].has('slot--open'), 'the class that was clicked opens')
+  assert.equal(after[0].findAll((el) => el.has?.('slot__picker')).length, 1, 'and shows its picker')
+  assert.ok(!after[1].has('slot--open'), 'the other class is untouched')
+  assert.equal(after[1].findAll((el) => el.has?.('slot__picker')).length, 0)
+})
+
 test('screens: prepared spells are one row per class, each with its own cap', () => {
   const doc = fillChoices(blankCharacter(content, {
     name: 'Split',

@@ -220,7 +220,15 @@ function bookFrame(store, doc, sheet, inspector) {
   // still says *prepared*: that is the state of those spells, whatever the class
   // features that filled the list are called.
   const allLocked = split.byClass.every((entry) => entry.prepares === 'level')
-  const open = store.ui.preparedOpen === true && !allLocked
+  // Open is **per class**: the picker edits one list, and one flag for the page
+  // meant clicking the Cleric's `+` also opened the Wizard's — an action taken on a
+  // list you did not touch. Keyed by classId, missing means shut, because the
+  // picker is long enough that a class should never open itself.
+  const openFor = (classId) => !allLocked && store.ui.preparedOpen?.[classId] === true
+  const setOpen = (classId, value) => {
+    store.ui.preparedOpen = { ...(store.ui.preparedOpen ?? {}), [classId]: value }
+    store.emit()
+  }
   const over = split.over.length
 
   return h('section', { class: 'spell__frame' },
@@ -240,7 +248,8 @@ function bookFrame(store, doc, sheet, inspector) {
         label: 'Prepared',
         capacity: entry.cap,
         prepared: entry.spells,
-        open,
+        open: openFor(entry.classId),
+        onToggle: (value) => setOpen(entry.classId, value),
         locked: entry.prepares === 'level',
       }))),
 
@@ -263,14 +272,14 @@ function bookFrame(store, doc, sheet, inspector) {
  * added to — the player has to take something out first).
  */
 function preparedLine(store, doc, sheet, inspector, {
-  classId, label, capacity, prepared, open, locked = false,
+  classId, label, capacity, prepared, open, onToggle, locked = false,
 }) {
   const slots = []
   for (let i = 0; i < Math.max(capacity, prepared.length); i++) {
     const spell = prepared[i]
     slots.push(spell
       ? filledSlot(store, doc, sheet, inspector, spell, i + 1, locked, classId, i >= capacity)
-      : emptySlot(store, i + 1, open))
+      : emptySlot(store, i + 1, open, () => onToggle(!open)))
   }
 
   return h('div', { class: `slot slot--list${open ? ' slot--open' : ''}` },
@@ -280,12 +289,9 @@ function preparedLine(store, doc, sheet, inspector, {
       class: 'slot__drop',
       type: 'button',
       title: `${prepared.length}/${capacity} prepared — click to choose`,
-      onClick: () => {
-        store.ui.preparedOpen = !open
-        store.emit()
-      },
+      onClick: () => onToggle(!open),
     }, open ? '–' : '+'),
-    open ? spellPicker(store, doc, sheet, prepared, classId, capacity) : null)
+    open ? spellPicker(store, doc, sheet, prepared, classId, capacity, () => onToggle(false)) : null)
 }
 
 function filledSlot(store, doc, sheet, inspector, spell, index, locked = false, classId = null, overCap = false) {
@@ -314,15 +320,12 @@ function filledSlot(store, doc, sheet, inspector, spell, index, locked = false, 
         }, '×'))
 }
 
-function emptySlot(store, index, open) {
+function emptySlot(store, index, open, onClick) {
   return h('button', {
     class: `slot__empty-slot${open ? ' slot__empty-slot--open' : ''}`,
     type: 'button',
     title: `Prepared slot ${index} is empty — click to choose`,
-    onClick: () => {
-      store.ui.preparedOpen = !open
-      store.emit()
-    },
+    onClick,
   }, `Spell ${index}`)
 }
 
@@ -357,7 +360,7 @@ function cantripLine(cantrips, sheet, inspector) {
  * Anything in the spellbook you could prepare: any level you have a slot for,
  * in any combination, excluding what is already on the list.
  */
-function spellPicker(store, doc, sheet, prepared, classId, capacity) {
+function spellPicker(store, doc, sheet, prepared, classId, capacity, onClose) {
   const content = store.content
   const taken = new Set(prepared.map((s) => s.$id))
   // This class's own pool and this class's own reach: a list caster (Cleric,
@@ -393,7 +396,7 @@ function spellPicker(store, doc, sheet, prepared, classId, capacity) {
                 store.emit()
                 return
               }
-              store.ui.preparedOpen = false
+              onClose()
               commit(store, out.doc)
             },
           }, icon(spellIcon(spell)), h('span', {}, spell.name),

@@ -17,7 +17,9 @@ export async function createStore() {
     characterDocs: [],
     // `hpAmount` is the typed change, not a number: it starts empty so the field
     // shows its placeholder instead of pretending every character takes 1 damage.
-    ui: { sheetTab: 'skills', sheetKey: null, buildNode: null, hpAmount: '' },
+    // `preparedOpen` is keyed by casting class: the picker edits one list, so one
+    // flag for the page opened classes the player never touched.
+    ui: { sheetTab: 'skills', sheetKey: null, buildNode: null, hpAmount: '', preparedOpen: {} },
     draft: null,
     flash: null,
     working: null,

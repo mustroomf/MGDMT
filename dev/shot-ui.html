@@ -99,6 +99,16 @@ if (act) {
       await wait(300)
     }
   }
+  if (act === 'prepare') {
+    // Open one class's prepared slots: the first `+` on a prepared row.
+    const plus = [...frame.contentDocument.querySelectorAll('button.slot__drop')]
+      .find((el) => el.textContent.trim() === '+')
+    plus?.click()
+    await wait(500)
+    // Scroll the *other* class into view, so a screenshot shows it stayed shut.
+    frame.contentDocument.querySelectorAll('.spell__class')[1]?.scrollIntoView({ block: 'center' })
+    await wait(200)
+  }
   if (act === 'multiclass') {
     const add = await find((el) => el.textContent?.trim() === '+ add class')
     add?.click()

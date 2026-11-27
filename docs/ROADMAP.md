@@ -272,6 +272,12 @@ them you can pay for is the thing being fixed. Subclass casters (Eldritch Knight
 get a section the same way: the numbers come from the subclass's block, through
 `castingFor`, so nothing is special-cased.
 
+`store.ui.preparedOpen` became `Record<classId, boolean>` in the same round, missing
+→ shut: the picker edits one list, and the single flag opened a class the player had
+not clicked. Rules now sit at three boundaries only (header, class, end of the
+editable list) — cantrips and `Always` share a block because a rule marks a change in
+what you can *do*, not where a fact came from.
+
 Deliberately **not** done here, from `docs/SPELLBOOK-FRAMES.md` §2b: cantrips and
 `Always` stay page-wide lines. Giving them a class is an engine change
 (`knownSpells` / `alwaysPreparedSpells` would return `{ spell, classId }`), and this
