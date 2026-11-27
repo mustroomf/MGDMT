@@ -24,6 +24,11 @@ test('stage: the shipped folder is the app, and only the app', async () => {
     assert.ok(files.some((f) => f === entry || f.startsWith(`${entry}/`)), `${entry} is staged`)
   }
   assert.equal((await stat(join(out, 'index.html'))).isFile(), true)
+  // The exe is inside the folder. `README.txt` tells the recipient to double-click it,
+  // so a zip without it is a note pointing at a file that is not there — which is
+  // exactly what shipped before this assertion existed.
+  assert.ok(files.includes('MGDMT.exe'), 'the window travels with the app')
+  assert.ok((await stat(join(out, 'MGDMT.exe'))).size > 5_000_000, 'and it is the real exe')
   assert.ok(bytes > 1_000_000, `the payload is ~1.2 MB, got ${bytes}`)
 
   // The dev tree must not travel: harnesses, tests, docs, git, scratch.

@@ -25,6 +25,9 @@ const ROOT = resolve(import.meta.dirname, '..')
 /** The only things that are read while the app runs, in serving order. */
 export const SHIPPED = ['index.html', 'app.css', 'BUILD.txt', 'app', 'engine', 'packs', 'assets']
 
+/** The window itself. It travels inside the folder, not beside it. */
+export const EXE = 'MGDMT.exe'
+
 /** README.txt is not in the tree; it is the note written for the recipient. */
 const README_SOURCE = join(ROOT, 'desktop', 'README-dist.txt')
 
@@ -83,6 +86,17 @@ export async function stage({ root = ROOT, out = join(ROOT, 'desktop', 'dist') }
   }
   await cp(README_SOURCE, join(dest, 'README.txt'))
 
+  // The exe goes in. A recipient who has to find a second download and put it in the
+  // right place is a support ticket, and the note inside the folder already tells them
+  // to double-click it — so either the zip is the whole thing or the zip is broken.
+  // Missing at build time fails here, loudly, instead of becoming a download nobody
+  // can install.
+  try {
+    await cp(join(base, EXE), join(dest, EXE))
+  } catch {
+    throw new Error(`refusing to stage without ${EXE} — build it (desktop/release.ps1) into the repository root first`)
+  }
+
   // The one file a browser needs and a filesystem can generate: which packs are
   // installed. It is scanned here rather than committed, because the recipient's
   // folder is the last place a stale hand-written list should survive — a pack they
@@ -118,5 +132,5 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(import.meta.filename
   const { files, bytes } = await stage(out ? { out } : {})
   const mb = (bytes / 1024 / 1024).toFixed(2)
   console.log(`staged ${files.length} files, ${mb} MB -> ${relative(ROOT, resolve(out ?? join(ROOT, 'desktop', 'dist')))}`)
-  console.log('put MGDMT.exe in that folder, hand the folder over, done.')
+  console.log('the exe is inside it: unzip, double-click, done.')
 }
