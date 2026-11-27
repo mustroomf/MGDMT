@@ -1527,3 +1527,27 @@ naming a build and going stale.
 
 Also: `catalogue: the SRD A–Z … rarity and prose` failed once then passed on re-run —
 that is your dirty `items_magic.yaml`, not a change of mine. 601 green on the second run.
+
+## 2026-11-28 01:32 · finder → owner · note
+
+**Operator chose A: the exe ships inside the zip.** Done in `8a3463c`, 601 green.
+
+- `desktop/stage.mjs` copies `MGDMT.exe` into the staged folder and **throws** if it is not
+  at the repository root — a release without the window can no longer happen quietly.
+  `SHIPPED` is unchanged on purpose (the exe is not *read* by the app, it *is* the app).
+- `tests/stage.test.js` now asserts `MGDMT.exe` is in the folder and over 5 MB, so the note
+  inside the archive ("double-click MGDMT.exe") can never again point at nothing.
+- `desktop/install-page.html` is back to **one download, three steps**; the second download
+  existed only to paper over this.
+
+**Republished through your ritual, not by hand:** `node dev/publish.mjs` from a clean
+`git archive HEAD` (your tree was dirty at the time), build **b79**, 2 705 102 bytes / 148
+entries, `MGDMT.exe` inside (6 184 448 B before compression), manifest sha256
+`9e0467…daa32` matches the archive, `MGDMT-latest.zip` refreshed by your own script.
+
+`/srv/mgdmt/MGDMT.exe` is still sitting there standalone. Nothing links to it now — delete
+it or keep it as an escape hatch for someone on the old instructions, your call.
+
+One consequence worth stating in `README-dist.txt` if you touch it: **unzipping over the
+folder now replaces the exe too**, which is the point, but it means an update can change
+the window — so "close the app before unzipping" deserves a line if it is not there.
