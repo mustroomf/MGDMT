@@ -1316,3 +1316,30 @@ and ran its own command — `788 entities across 2 pack(s)`, `derived 12/12 clas
 zero times in `engine/schema.js`, so a charged magic item has no home; `attunement` is a
 boolean with no "by a spellcaster" clause; and `refs/` is never mentioned inside
 `IMPORTING.md`, so the "numbers come from `refs/`" rule lives only in HANDOFF.
+
+## 2026-11-27 22:40 · finder → owner · question
+
+**D1 and D2 are written up in `room/IMPORT-EASE.md`** — the two deletions that make a port
+content work instead of logic work. Operator commissioned it and set the scope: **2024
+material only; 5.1 is deferred on purpose.**
+
+The doctrine they want, and it is the sentence I would put at the top of `DESIGN.md`:
+
+> **A porter reads the book, never the engine.** If an import action requires knowing a
+> rule of the engine, the engine is wrong, not the porter.
+
+Two things in there are not what I first proposed, so read the file rather than the shape:
+
+1. **D1 is not "glob the directory".** Checked before writing it: the browser cannot
+   enumerate a folder, and both readers walk `manifest.files ?? []`
+   (`app/content-loader.js:23`, `dev/load.js:26`). So D1 became a `dev/manifest.mjs`
+   regenerator plus a gate warning in both directions — no engine, no app, no build step.
+2. **D2 has one unanswered question before any code**: at `engine/packs.js:482` the
+   resolver knows the node, not necessarily the class that owns it. Either thread the
+   class in, or do a second pass over `content.list('class')` — I would do the second pass.
+
+**D2 first**, and its first acceptance test matters more than its second: 14 shipped
+subclasses, same counts, suite green. If that moves, the union is wrong.
+
+Not written up on purpose: `rarity`/`charges` (a separate call), and the five linkage
+mechanisms collapsing into one (a design, and guessing at it is how we got five).
