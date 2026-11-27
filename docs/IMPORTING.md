@@ -47,6 +47,20 @@ packs/
       …
 ```
 
+**`manifest.files` is generated, not remembered.** The app reads exactly that list
+(there is no way to enumerate a folder over `fetch`), and a file nobody names simply
+does not exist — silently. So after adding or renaming a YAML:
+
+```sh
+node dev/manifest.mjs packs/my-book      # rewrites files: from the directory
+```
+
+Your order is kept, files that name nothing are dropped, new ones are appended
+alphabetically, and every other key in the manifest is untouched. `dev/check-content.mjs`
+reports both directions of drift — a YAML under `content/` that `files:` does not name,
+and a `files:` entry with no file behind it — so a forgotten file fails loudly instead of
+not existing.
+
 **A pack is a directory with a `manifest.json`. That is the whole registration.** No
 list to add it to: `dev/load.js` scans the directory, `dev/serve.mjs` synthesises
 `packs/index.json` when the browser asks for it, and `desktop/stage.mjs` writes that
@@ -1071,17 +1085,26 @@ mappings merge and lists/scalars are replaced (§5.3).
 |---|---|
 | add spells, feats, items, species, backgrounds, features, classes | ✅ a new pack; no other file needs touching |
 | override a spell, feat, item, species… from the SRD | ✅ same bare `id`, higher `loadPriority`, whole entity |
-| add a **subclass** to an existing class | ⚠️ §10.2 |
+| add a **subclass** to an existing class | ✅ declare `of: <class>` — §10.2 |
 | add an **invocation / manoeuvre / fighting style / metamagic / epic boon** | ⚠️ §10.2 |
 | add a **lineage / ancestry** to an existing species | ⚠️ §10.2 |
 | change one node in an existing class | ❌ §10.3 |
 
 ### 10.2 The list edge, and the one step that fixes it
 
-Lists are read from **the pack that owns the node that names them**. A new pack's
-`id: wizard_subclasses` creates `my-book:wizard_subclasses`, which the Wizard's
-node never looks at — it asks its own pack first. So a subclass written in a new
-pack exists, loads, and is offered to nobody.
+**A subclass says which class it belongs to, and that is enough.** `of: rogue` on a
+`kind: subclass` entity puts it on the Rogue's archetype picker, wherever the pack that
+writes it lives — the curated `list_rogue_subclasses` still comes first and still decides
+what a chosen character saw, and everything declaring that class follows it. Nothing in
+the SRD pack has to be edited, which is the point: a porter does content work, never a
+logic step in somebody else's file.
+
+`deprecated: true` still hides an archetype from new characters, list or no list.
+
+Lists in general are read from **the pack that owns the node that names them**. A new
+pack's `id: wizard_subclasses` creates `my-book:wizard_subclasses`, which the Wizard's
+node never looks at — it asks its own pack first. That still matters for every other
+kind, and for a pack that wants to *curate* rather than append.
 
 Three patterns that work, in order of preference:
 

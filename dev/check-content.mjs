@@ -17,6 +17,7 @@
 
 import { pathToFileURL } from 'node:url'
 import { loadContent } from './load.js'
+import { inspectManifest } from './manifest.mjs'
 import { derive } from '../engine/derive.js'
 import { ABILITIES } from '../engine/schema.js'
 
@@ -40,7 +41,7 @@ function sampleCharacter(classId, level) {
  * Returns a report instead of printing, so a test can assert on it. `load` is
  * injected: the CLI passes the real filesystem loader, tests pass a stub.
  */
-export function checkContent({ load = loadContent, sample = false, level = 3 } = {}) {
+export async function checkContent({ load = loadContent, sample = false, level = 3, root = null } = {}) {
   const report = { ok: true, error: null, packs: [], entityCount: 0, byKind: {}, samples: [], warnings: [] }
 
   let content
@@ -57,6 +58,37 @@ export function checkContent({ load = loadContent, sample = false, level = 3 } =
     report.byKind[kind] = list.length
     report.entityCount += list.length
   }
+
+  // D1, and it needs the filesystem rather than the loaded content: a YAML that
+  // `manifest.files` does not name **does not exist** as far as the app is
+  // concerned, so nothing downstream can notice it. Reported here because this is
+  // the only tool that reads both the directory and the manifest.
+  if (root) {
+    for (const dir of await packDirs(root)) {
+      const check = await inspectManifest(dir)
+      const id = dir.split('/').pop()
+      if (check.error) {
+        report.warnings.push(`${id}: ${check.error}`)
+        continue
+      }
+      for (const file of check.unlisted) {
+        report.warnings.push(
+          `${id}/${file} is not listed in manifest.files, so the app will not load it `
+          + `(run: node dev/manifest.mjs ${dir})`)
+      }
+      for (const file of check.missing) {
+        report.warnings.push(`${id}/${file} is listed in manifest.files but the file is missing`)
+      }
+      for (const file of check.duplicates) {
+        report.warnings.push(`${id}/${file} is listed twice in manifest.files`)
+      }
+    }
+  }
+
+  // A manifest warning is a warning: the file exists on disk and not in the app, or
+  // the app expects a file that is gone. Both stop content from working, which is what
+  // `ok` means here.
+  if (report.warnings.length) report.ok = false
 
   if (!sample) return report
 
@@ -79,6 +111,22 @@ export function checkContent({ load = loadContent, sample = false, level = 3 } =
   return report
 }
 
+/** One directory per pack under `root`. */
+async function packDirs(root) {
+  const { readdir } = await import('node:fs/promises')
+  const { join } = await import('node:path')
+  let entries
+  try {
+    entries = await readdir(root, { withFileTypes: true })
+  } catch {
+    return []
+  }
+  return entries
+    .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
+    .map((entry) => join(root, entry.name))
+    .sort()
+}
+
 /* ── CLI ─────────────────────────────────────────────────────────────────── */
 
 // Print only when run directly: `import { checkContent }` (the tests) must not
@@ -87,7 +135,7 @@ const viaCli = process.argv[1] && import.meta.url === pathToFileURL(process.argv
 
 if (viaCli) {
   const argv = process.argv.slice(2)
-  const report = checkContent({ sample: argv.includes('--sample'), level: 3 })
+  const report = await checkContent({ sample: argv.includes('--sample'), level: 3, root: 'packs' })
 
   if (argv.includes('--json')) {
     console.log(JSON.stringify(report, null, 2))

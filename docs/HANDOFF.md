@@ -132,7 +132,8 @@ Decision table:
 | you want to… | touch |
 |---|---|
 | add/fix a class, species, spell, feat, item, subclass | `packs/srd-5.2.1/content/*.yaml` only |
-| add a whole book | a new `packs/<id>/` with a `manifest.json` — nothing else registers it; `docs/IMPORTING.md` |
+| add a whole book | a new `packs/<id>/` with a `manifest.json` — nothing else registers it; then `node dev/manifest.mjs packs/<id>`; `docs/IMPORTING.md` |
+| add a subclass to an existing class | declare `of: <class>` in your own pack — no edit to the pack that owns the class |
 | play a pack you own without committing it | `PACKS_EXTRA=~/dnd-packs node dev/serve.mjs`, entities `source: private`; `stage.mjs` refuses to ship one — `docs/IMPORTING.md` §1 |
 | add a new number to the sheet | `engine/derive.js` (compute) + the screen that shows it |
 | add a new *kind* of bonus | `EFFECT_KEYS` or `MODIFIER_SCOPES` in the engine — an engine decision, argued in `DESIGN.md` |

@@ -566,6 +566,37 @@ function matchesFilter(entity, from) {
 function makeContent({ registry, nodeIndex, packs, byBareId, resolveRef }) {
   const byKind = byKindMap(registry)
 
+  /**
+   * A subclass is offered on its class **because it says so**.
+   *
+   * `subclass_thief.yaml` has carried `of: rogue` since it landed and no code read
+   * it: the only way in was the class's own `list_rogue_subclasses`, a file in the
+   * pack that owns the class. So a third-party archetype loaded, validated, and was
+   * offered to nobody — a content job turned into an edit in somebody else's pack
+   * (`room/IMPORT-EASE.md`, D2).
+   *
+   * The curated list still comes first and still decides what a chosen character
+   * saw; everything that declares this class follows it, in id order. `keep` is the
+   * caller's visibility rule, because a scoped view may only offer its own pack's
+   * subclasses and a union must never resurrect a `deprecated` one.
+   */
+  const withDeclared = (node, items, keep = isVisible) => {
+    if (node.kind !== 'subclass') return items
+    const owner = String(node.$def ?? '')          // the owning class, from annotateNode
+    if (!owner) return items
+    const bare = owner.includes(':') ? owner.slice(owner.indexOf(':') + 1) : owner
+    const declared = (byKind.get('subclass') ?? [])
+      .filter(keep)
+      .filter((entity) => {
+        const of = String(entity.of ?? '')
+        return of === bare || of === owner
+      })
+      .map((entity) => entity.id)
+    if (!declared.length) return items
+    const seen = new Set(items)
+    return [...items, ...declared.filter((id) => !seen.has(id))]
+  }
+
   const content = {
     packs,
     kinds: byKind,
@@ -614,7 +645,7 @@ function makeContent({ registry, nodeIndex, packs, byBareId, resolveRef }) {
         if (!Array.isArray(listEntity.items)) {
           throw new ContentError(`list '${listEntity.$id}' has no items array`, listEntity.$where)
         }
-        return listEntity.items.map(String)
+        return withDeclared(node, listEntity.items.map(String))
       }
       if (typeof from === 'object' && typeof from.category === 'string') {
         const builtin = BUILTIN_CATEGORIES[from.category]
@@ -731,7 +762,10 @@ function makeContent({ registry, nodeIndex, packs, byBareId, resolveRef }) {
             if (!Array.isArray(listEntity.items)) {
               throw new ContentError(`list '${listEntity.$id}' has no items array`, listEntity.$where)
             }
-            return listEntity.items.map(String)
+            // Same union as the unscoped view, restricted to what this pack (and what
+            // it requires) actually contains: a sibling pack's archetype is not ours.
+            return withDeclared(node, listEntity.items.map(String),
+              (entity) => isVisible(entity) && inScope(entity))
           }
           return content.optionsFor(node)
         },

@@ -292,3 +292,106 @@ test('pack scope: a pack extends a class\'s option list without touching the cla
     await rm(root, { recursive: true, force: true })
   }
 })
+
+// ---------------------------------------------------------------- D2 (room brief)
+
+/**
+ * `subclass_thief.yaml` has said `of: rogue` since the day it landed, and **no code
+ * read it**: the only way a subclass reached a player was the owning class's
+ * `list_rogue_subclasses`, a file in the pack that owns the class. So a third-party
+ * archetype loaded, validated, and was offered to nobody — a porter's job turned into
+ * logic work in a pack they do not own (`room/IMPORT-EASE.md`, D2).
+ *
+ * `of:` is a declaration now. A subclass is offered on its class's node whether or not
+ * the curated list names it, and the curated list still comes first.
+ */
+test('a subclass declares its class, and is offered without editing the pack that owns it', async () => {
+  const { mkdtemp, mkdir, writeFile, rm } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { loadContent } = await import('../dev/load.js')
+  const { availableOptions, allNodes } = await import('../engine/choices.js')
+
+  const root = await mkdtemp(join(tmpdir(), 'probe-'))
+  const packs = join(import.meta.dirname, '..', 'packs')
+  const rogueDoc = {
+    id: 'r', name: 'R', level: 3,
+    classes: [{ classId: 'srd-5.2.1:rogue', level: 3 }], picks: {},
+  }
+  const offered = (content) => {
+    const node = allNodes(rogueDoc, content).find((n) => n.id === 'rogue.l3.subclass')
+    return availableOptions(rogueDoc, node, content)
+  }
+
+  try {
+    // 1. without the probe pack, the picker is exactly what the pack curated
+    delete process.env.PACKS_EXTRA
+    assert.deepEqual(offered(loadContent(packs)), ['thief'], 'the SRD rogue offers its one archetype')
+
+    await mkdir(join(root, 'probe/content'), { recursive: true })
+    await writeFile(join(root, 'probe/manifest.json'), JSON.stringify({
+      id: 'probe', name: 'Probe', version: '0.1.0', ruleset: '5.2.1',
+      license: 'CC0-1.0', requires: ['srd-5.2.1'], loadPriority: 30,
+      files: ['content/subclass_probe.yaml'],
+    }))
+    await writeFile(join(root, 'probe/content/subclass_probe.yaml'), `
+- id: probe_sub
+  kind: subclass
+  source: original
+  license: CC0-1.0
+  name: Probe Archetype
+  of: rogue
+  levels:
+    - level: 3
+      nodes: []
+`)
+    // 2. the probe names the rogue and nothing in the SRD pack changed
+    process.env.PACKS_EXTRA = root
+    const withProbe = loadContent(packs)
+    assert.deepEqual(offered(withProbe), ['thief', 'probe_sub'],
+      'curated first, then everything that declares this class')
+
+    // 3. and it is offered on the rogue only — a Fighter does not inherit it
+    const fighterDoc = { ...rogueDoc, classes: [{ classId: 'srd-5.2.1:fighter', level: 3 }] }
+    const fighterNode = allNodes(fighterDoc, withProbe).find((n) => n.id === 'fighter.l3.subclass')
+    const fighterOptions = availableOptions(fighterDoc, fighterNode, withProbe)
+    assert.equal(fighterOptions.includes('probe_sub'), false, 'of: rogue is not of: fighter')
+    assert.ok(fighterOptions.length >= 1, 'and the fighter still has its own')
+  } finally {
+    delete process.env.PACKS_EXTRA
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+test('D2 does not resurrect a deprecated subclass, and offers each live one once', async () => {
+  const { loadContent } = await import('../dev/load.js')
+  const { availableOptions, allNodes } = await import('../engine/choices.js')
+  const { join } = await import('node:path')
+  const content = loadContent(join(import.meta.dirname, '..', 'packs'))
+
+  // 14 subclass files, 12 offered: Battle Master and Eldritch Knight are
+  // `deprecated: true` — kept so an old save still resolves its pick, deliberately not
+  // offered to new characters. A union by `of:` must not undo that, or the pack's two
+  // retired archetypes come back from the dead.
+  const all = content.list('subclass', { includeDeprecated: true })
+  const live = content.list('subclass')
+  assert.equal(all.length, 14)
+  assert.equal(live.length, 12)
+
+  const offered = []
+  for (const def of content.list('class')) {
+    const doc = { id: 'x', name: 'X', level: 20, classes: [{ classId: def.$id, level: 20 }], picks: {} }
+    const node = allNodes(doc, content).find((n) => n.kind === 'subclass')
+    if (!node) continue
+    const options = availableOptions(doc, node, content)
+    assert.equal(new Set(options).size, options.length, `${def.id} offers no duplicate`)
+    offered.push(...options)
+    for (const id of options) {
+      const sub = content.get(id)
+      assert.equal(sub?.kind, 'subclass', `${def.id}: '${id}' resolves to a subclass`)
+      assert.equal(sub.deprecated ?? false, false, `${def.id}: '${id}' is not offered while retired`)
+      assert.equal(String(sub.of), def.id, `${def.id}: '${id}' declares this class`)
+    }
+  }
+  assert.equal(offered.length, 12, 'every live subclass is offered, and once')
+})

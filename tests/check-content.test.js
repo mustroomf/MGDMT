@@ -36,8 +36,8 @@ const stub = (yaml, over) => () => buildContent([
 
 const provenance = 'source: original\nlicense: MIT\n'
 
-test('check: the shipped packs load and every class derives without a warning', () => {
-  const report = checkContent({ load: loadContent, sample: true })
+test('check: the shipped packs load and every class derives without a warning', async () => {
+  const report = await checkContent({ load: loadContent, sample: true })
 
   assert.equal(report.ok, true, report.warnings.join('; '))
   assert.equal(report.error, null)
@@ -56,8 +56,8 @@ test('check: the shipped packs load and every class derives without a warning', 
   assert.equal(report.warnings.length, 0)
 })
 
-test('check: a load error keeps the loader’s own message and the file it came from', () => {
-  const report = checkContent({
+test('check: a load error keeps the loader’s own message and the file it came from', async () => {
+  const report = await checkContent({
     load: stub(`id: c\nkind: class\n${provenance}levels:\n  - level: 1\n    nodes:\n      - id: c.l1\n        kind: pick\n`),
   })
 
@@ -68,15 +68,15 @@ test('check: a load error keeps the loader’s own message and the file it came 
   assert.equal(report.entityCount, 0, 'nothing is reported as loaded when the load failed')
 })
 
-test('check: a missing source is the first thing an importer hits', () => {
-  const report = checkContent({ load: stub('id: c\nkind: class\nname: C\n') })
+test('check: a missing source is the first thing an importer hits', async () => {
+  const report = await checkContent({ load: stub('id: c\nkind: class\nname: C\n') })
 
   assert.equal(report.ok, false)
   assert.match(report.error.message, /provenance rejected/)
   assert.match(report.error.message, /allowlist is srd-5\.2\.1, srd-5\.1, original, fixture/)
 })
 
-test('check: a misspelled effect key loads fine and only --sample finds it', () => {
+test('check: a misspelled effect key loads fine and only --sample finds it', async () => {
   const yaml = `id: impclass
 kind: class
 name: Imported
@@ -93,19 +93,19 @@ levels:
 `
   const load = stub(yaml)
 
-  const quiet = checkContent({ load })
+  const quiet = await checkContent({ load })
   assert.equal(quiet.ok, true, 'a load cannot see this mistake — that is the point')
 
-  const sampled = checkContent({ load, sample: true })
+  const sampled = await checkContent({ load, sample: true })
   assert.equal(sampled.ok, false)
   assert.match(sampled.warnings[0], /impclass @3: node 'imp\.l1' declares an effect key 'armorClass'/)
 })
 
-test('check: a typo in a `from` filter is silent at load and at derive', () => {
+test('check: a typo in a `from` filter is silent at load and at derive', async () => {
   // `school` is not a filter `matchesFilter` knows, so it is ignored: the picker
   // offers every skill instead of the three the book names. Nothing anywhere
   // reports it, which is why the doc lists the filters exhaustively.
-  const report = checkContent({
+  const report = await checkContent({
     load: stub(`id: impclass
 kind: class
 name: Imported
@@ -123,4 +123,78 @@ levels:
   })
 
   assert.equal(report.ok, true, 'this is the quietest failure in the format')
+})
+
+// ------------------------------------------------- D1: the manifest is generated
+
+/**
+ * `manifest.files` was a hand-kept list of a directory, and missing an entry meant
+ * the file **did not exist** while nothing said so (`docs/IMPORTING.md` §11.2). D1
+ * generates it instead — `dev/manifest.mjs <pack-dir>` — and teaches this checker to
+ * report both directions of the mismatch, because a silent omission is the whole
+ * problem (`room/IMPORT-EASE.md`, D1).
+ */
+test('check: a content file the manifest does not name is reported, not ignored', async () => {
+  const { mkdtemp, mkdir, writeFile, rm } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { inspectManifest } = await import('../dev/manifest.mjs')
+
+  const root = await mkdtemp(join(tmpdir(), 'manifest-'))
+  try {
+    await mkdir(join(root, 'book/content'), { recursive: true })
+    await writeFile(join(root, 'book/manifest.json'), JSON.stringify({
+      id: 'book', name: 'Book', version: '1', ruleset: '5.2.1', license: 'CC0-1.0',
+      requires: [], loadPriority: 0, files: ['content/a.yaml', 'content/gone.yaml'],
+    }))
+    await writeFile(join(root, 'book/content/a.yaml'), 'id: a\nkind: item\nname: A\n')
+    await writeFile(join(root, 'book/content/b.yaml'), 'id: b\nkind: item\nname: B\n')
+
+    const report = await inspectManifest(join(root, 'book'))
+    assert.deepEqual(report.unlisted, ['content/b.yaml'], 'b.yaml exists and nobody named it')
+    assert.deepEqual(report.missing, ['content/gone.yaml'], 'gone.yaml is listed and absent')
+    assert.equal(report.ok, false)
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+test('check: generating a manifest lists the directory, sorted, and is a no-op on the SRD', async () => {
+  const { mkdtemp, mkdir, writeFile, readFile, rm } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { writeManifest, manifestFiles } = await import('../dev/manifest.mjs')
+
+  const root = await mkdtemp(join(tmpdir(), 'manifest-'))
+  try {
+    await mkdir(join(root, 'book/content'), { recursive: true })
+    await writeFile(join(root, 'book/manifest.json'), JSON.stringify({
+      id: 'book', name: 'Book', version: '1', ruleset: '5.2.1', license: 'CC0-1.0',
+      requires: [], loadPriority: 0, files: [],
+    }, null, 2) + '\n')
+    await writeFile(join(root, 'book/content/z.yaml'), 'id: z\n')
+    await writeFile(join(root, 'book/content/a.yaml'), 'id: a\n')
+    await mkdir(join(root, 'book/content/nested'), { recursive: true })
+    await writeFile(join(root, 'book/content/nested/m.yaml'), 'id: m\n')
+
+    const files = await writeManifest(join(root, 'book'))
+    assert.deepEqual(files, ['content/a.yaml', 'content/nested/m.yaml', 'content/z.yaml'],
+      'sorted, recursive, and only YAML')
+    const manifest = JSON.parse(await readFile(join(root, 'book/manifest.json'), 'utf8'))
+    assert.deepEqual(manifest.files, files)
+    assert.equal(manifest.id, 'book', 'everything else in the manifest is left alone')
+
+    // The shipped pack is already correct: same set, and regenerating it changes no
+    // byte. Order is the author's, not the scanner's — a hand-curated grouping
+    // (classes, then lists, then spell tables) survives the tool.
+    const srd = join(import.meta.dirname, '..', 'packs', 'srd-5.2.1')
+    const before = await readFile(join(srd, 'manifest.json'), 'utf8')
+    const declared = JSON.parse(before).files
+    assert.deepEqual([...(await manifestFiles(srd))].sort(), [...declared].sort(),
+      'the list on disk is the list found, in whatever order the author chose')
+    await writeManifest(srd)
+    assert.equal(await readFile(join(srd, 'manifest.json'), 'utf8'), before, 'regenerating is a no-op')
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
 })
