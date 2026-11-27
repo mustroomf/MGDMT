@@ -375,3 +375,61 @@ test('heavy armour marks Stealth, and a trained wearer gets only that mark', () 
   assert.equal(sheet.warnings.some((w) => /without training/.test(w)), false,
     'trained in heavy, so no untrained warning')
 })
+
+// ---------------------------------- what a subclass may carry, which was half-true
+
+/**
+ * Where a subclass's `effects:` actually lands: the picks loop in stage 4 absorbs
+ * every picked entity's block, and a subclass is picked on a node. Worth a test
+ * because the class loop *also* reads the subclass — for `proficiencies` and
+ * `unarmoredDefense`, which are not effects keys — so the two paths sit one line
+ * apart and it would be easy to absorb the block twice and double every modifier.
+ */
+const PALE_WARDEN = `
+- id: pale_warden
+  kind: subclass
+  source: fixture
+  license: CC0-1.0
+  name: Pale Warden
+  of: tester
+  effects:
+    ac: 1
+    modifiers:
+      - { scope: check:stealth, kind: advantage, label: Lantern glow }
+  levels:
+    - level: 3
+      nodes: []
+`
+
+const wardenContent = buildContent([
+  ...readTree(FIXTURE),
+  { path: 'fakepack/content/item_odd.yaml', text: ODD_ITEM },
+  { path: 'fakepack/content/subclass_pale_warden.yaml', text: PALE_WARDEN },
+  // The class node offers its subclasses from a list, so a new one has to be in it
+  // or the pick resolves nowhere — the same trap P2's docs describe for real packs.
+  {
+    path: 'fakepack/content/list_subclasses.yaml',
+    text: 'id: tester_subclasses\nkind: list\nname: Tester Subclasses\nsource: fixture\n'
+      + 'license: CC0-1.0\nitems: [tsub, pale_warden]\n',
+  },
+])
+
+test('a subclass contributes effects exactly once, through the pick', () => {
+  const base = oddChar()
+  const doc = {
+    ...base,
+    // The subclass node sits at level 3, and a pick above the character's level is
+    // not a feature yet — so the character has to be level 3 for this to be a test
+    // of anything at all.
+    level: 3,
+    classes: [{ classId: 'fakepack:tester', level: 3 }],
+    picks: { ...base.picks, 'tester.l3.subclass': ['pale_warden'] },
+  }
+  const sheet = derive(doc, wardenContent)
+  assert.equal(sheet.ac, 12, 'the subclass ac: 1 landed on top of 11')
+  // `check:stealth` also carries its flat Dexterity modifier, so filter the marks.
+  const marks = sheet.modifiers.filter((m) => m.scope === 'check:stealth' && m.kind !== 'flat')
+  assert.equal(marks.length, 1)
+  assert.equal(marks[0].kind, 'advantage')
+  assert.match(marks[0].source, /pale_warden/)
+})

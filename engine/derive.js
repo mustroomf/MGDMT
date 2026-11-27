@@ -568,6 +568,10 @@ export function derive(character, content) {
       effects.proficiencyNotes.push(
         `${def.name ?? def.id} (multiclass) grants one skill of your choice — write it in`)
     }
+    // A subclass is picked, so its `effects` already arrive through the picks loop
+    // in stage 4 (`absorb(entity.effects)`); `proficiencies` and `unarmoredDefense`
+    // are read here because they are not effects keys. Absorbing the block again
+    // would double every modifier a subclass declares.
     addProficiencies(effects.proficiencies, selectedSubclass(character, def, content)?.proficiencies,
       warnings, `subclass of '${def?.id ?? entry.classId}'`)
   }

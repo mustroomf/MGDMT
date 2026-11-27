@@ -220,6 +220,15 @@ step, and §10 says exactly which.
 Only the keys the engine or the screens read are listed. `description`, `note`
 and `summary` are free prose; the rest are structured.
 
+**Two keys are read from a place you would not guess, and one is not read at all.**
+Written down because each of them costs an afternoon otherwise:
+
+| key | what happens |
+|---|---|
+| `subclass.effects` | **read**, but through the *pick*, not through the class: a subclass is a picked entity, and stage 4 absorbs every picked entity's `effects`. The class loop reads the subclass separately, for `proficiencies` and `unarmoredDefense` only. That is why the two look like one another in `engine/derive.js` and must not both absorb the block — a second `absorb` doubles every modifier the subclass declares. |
+| `species.alwaysPrepared` | **not read.** Class tables and *picked* entities are the only sources of always-prepared spells; a species is not picked, so a table on it is silent. Put the spell on the species' `traits` (prose) or on a feature node. |
+| `subclass.casting` | **read** — see §5.7. It was the key that did nothing for four builds, which is the reason that section exists. |
+
 ### 5.1 `spell`
 
 ```yaml
