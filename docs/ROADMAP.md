@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status: b71 · 2026-11-27** — 557 tests green, `dev/verify-features.mjs` 46/46,
+**Status: b71 · 2026-11-27** — 563 tests green, `dev/verify-features.mjs` 46/46,
 `dev/check-content.mjs --sample` clean on 783 entities / 456 choice nodes.
 Design rationale for everything below lives in `docs/DESIGN.md`; shapes live in
 `docs/DATA-MODEL.md`. This file only decides **order** and **what "done" means**.
@@ -271,6 +271,14 @@ because the ladder really is shared and a list of spells with no idea how many o
 them you can pay for is the thing being fixed. Subclass casters (Eldritch Knight)
 get a section the same way: the numbers come from the subclass's block, through
 `castingFor`, so nothing is special-cased.
+
+Two smaller things in the same round: **one character exports on its own** from a
+button beside Delete (`exportCharacter` writes the same `goobable/characters` payload
+with one entry, so the library's own Import reads it back — and it goes through
+`downloadText`, the single WebView-safe download path), and `store.flash` is finally
+**rendered**, as a self-dismissing line at the bottom of the frame. Seven call sites
+had been writing that field with nothing reading it, so "the picker is capped",
+"import skipped one" and the export confirmation were all silent.
 
 `store.ui.preparedOpen` became `Record<classId, boolean>` in the same round, missing
 → shut: the picker edits one list, and the single flag opened a class the player had

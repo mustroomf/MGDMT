@@ -35,6 +35,7 @@ class El {
     return out
   }
   click() { for (const fn of this.listeners.click ?? []) return fn() }
+  remove() { this.removed = true }
 }
 
 class TextNode { constructor(data) { this.data = data; this.nodeType = 3 } }
@@ -46,11 +47,18 @@ class Frag extends El {
 }
 
 globalThis.Node = El
+const body = new El()
 globalThis.document = {
+  body,
   createElement: () => new El(),
   createTextNode: (text) => new TextNode(String(text)),
   createDocumentFragment: () => new Frag(),
 }
+// The one download path (`downloadText`) is browser-only, so a screen that exports
+// needs these two to exist at all. Nothing here fakes the bytes: the test reads the
+// filename off the anchor that was appended, which is what the operator receives.
+globalThis.URL.createObjectURL = () => 'blob:stub'
+globalThis.URL.revokeObjectURL = () => {}
 globalThis.location = { hash: '#/home' }
 
 const { loadContent } = await import('../dev/load.js')
@@ -58,6 +66,7 @@ const { blankCharacter, fillChoices } = await import('../app/create.js')
 const { derive } = await import('../engine/derive.js')
 const { knownSpells } = await import('../engine/magic.js')
 const { renderNew } = await import('../app/screens/new.js')
+const { renderShell } = await import('../app/shell.js')
 const { renderLeveling } = await import('../app/screens/leveling.js')
 const { renderInventory } = await import('../app/screens/inventory.js')
 const { renderSpellbook } = await import('../app/screens/spellbook.js')
@@ -570,6 +579,50 @@ test('screens: a multiclass caster prints one DC per class, not one for the char
   assert.match(text, /WIS DC \d+/, 'the Cleric\'s DC is labelled with its ability')
   assert.match(text, /INT DC \d+/, 'so is the Wizard\'s')
   assert.doesNotMatch(text, /save DC/, 'no single DC pretends to cover both')
+})
+
+test('screens: a flash message is actually shown, and clears itself', async () => {
+  // Seven call sites set `store.flash = { tone, text }`; before this the only
+  // reader was the creator's inline warning, which handles a bare string.
+  const store = makeStore({ characters: [], characterDocs: [], route: { name: 'home' } })
+  assert.equal(renderShell(store).findAll((el) => el.has?.('flashbar')).length, 0,
+    'nothing to say, nothing on the page')
+
+  store.flash = { tone: 'good', text: 'Vess exported' }
+  const shown = renderShell(store).findAll((el) => el.has?.('flashbar'))
+  assert.equal(shown.length, 1)
+  assert.match(shown[0].textContent, /Vess exported/)
+  assert.ok(shown[0].has('flashbar--good'), 'the tone is on the element')
+
+  store.flash = { tone: 'bad', text: 'Cleric is capped at 6' }
+  assert.ok(renderShell(store).findAll((el) => el.has?.('flashbar'))[0].has('flashbar--bad'))
+
+  // A bare string is the creator's own inline warning; it must not double up.
+  store.flash = 'Give them a name first.'
+  assert.equal(renderShell(store).findAll((el) => el.has?.('flashbar')).length, 0)
+})
+
+test('screens: the sheet exports the character standing in it, beside Delete', async () => {
+  const doc = created(3)
+  const asked = []
+  const platform = {
+    async load(kind, id) { asked.push([kind, id]); return doc },
+  }
+  const store = makeStore({ platform, characterDocs: [doc], route: { id: doc.id } })
+  const [bar] = renderCharacter(store)
+
+  const tiny = bar.findAll((el) => el.has('btn--tiny'))
+  assert.deepEqual(tiny.map((el) => el.textContent), ['Export', 'Delete'],
+    'Export sits immediately left of Delete, so the destructive one stays last')
+
+  body.childNodes.length = 0
+  await tiny[0].click()
+
+  assert.deepEqual(asked, [['character', doc.id]], 'it exports the character on screen')
+  const anchor = body.childNodes.find((el) => el.download)
+  assert.ok(anchor, 'and hands over one file')
+  assert.match(anchor.download, /^goobable-vess-\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}\.json$/)
+  assert.equal(store.flash?.tone, 'good', 'and says so')
 })
 
 test('screens: each casting class carries its own numbers line, at the top of its own list', () => {

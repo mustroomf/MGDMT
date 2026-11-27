@@ -12,7 +12,9 @@ import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { loadContent } from '../dev/load.js'
 import { validateCharacter } from '../engine/schema.js'
-import { exportCharacters, importCharacters, transferFilename } from '../app/transfer.js'
+import {
+  characterFilename, exportCharacter, exportCharacters, importCharacters, transferFilename,
+} from '../app/transfer.js'
 
 const content = loadContent(join(import.meta.dirname, '..', 'packs'))
 
@@ -67,6 +69,38 @@ test('transfer: an export carries every character, and nothing else', async () =
 test('transfer: the filename sorts by date and has no spaces', () => {
   const name = transferFilename(Date.UTC(2026, 10, 26, 9, 4, 5))
   assert.equal(name, 'goobable-characters-2026-11-26-09-04-05.json')
+})
+
+test('transfer: one character exports alone, in the shape the library importer reads', async () => {
+  const platform = fakePlatform({ 'character/a': character('a'), 'character/b': character('b') })
+  const payload = await exportCharacter(platform, 'a', { at: Date.UTC(2026, 10, 26, 12, 0, 0) })
+  assert.equal(payload.kind, 'goobable/characters', 'the same kind, so the same importer')
+  assert.equal(payload.version, 1)
+  assert.deepEqual(payload.characters.map((doc) => doc.id), ['a'], 'only the one asked for')
+  assert.deepEqual(payload.characters[0], character('a'), 'and all of it')
+
+  // The file has to survive the library's own import path, or it is not an export.
+  const target = fakePlatform()
+  const result = await importCharacters(target, JSON.stringify(payload), {
+    validate: (doc) => validateCharacter(doc, content),
+  })
+  assert.deepEqual(result.added.map((entry) => entry.name), ['Char a'])
+})
+
+test('transfer: a character that is not there exports nothing, rather than an empty file', async () => {
+  const platform = fakePlatform({ 'character/a': character('a') })
+  assert.equal(await exportCharacter(platform, 'gone'), null)
+})
+
+test('transfer: a single-character filename carries the name', () => {
+  const at = Date.UTC(2026, 10, 26, 9, 4, 5)
+  assert.equal(characterFilename(character('a', { name: 'Vesna the Bold' }), at),
+    'goobable-vesna-the-bold-2026-11-26-09-04-05.json')
+  assert.equal(characterFilename(character('a', { name: '  ' }), at),
+    'goobable-character-2026-11-26-09-04-05.json', 'an unnamed character still gets a name')
+  assert.equal(characterFilename({ name: 'Sir Roderick, of the Vale!' }, at),
+    'goobable-sir-roderick-of-the-vale-2026-11-26-09-04-05.json',
+    'punctuation and runs of space collapse to one dash')
 })
 
 test('transfer: a round trip into an empty library is lossless', async () => {

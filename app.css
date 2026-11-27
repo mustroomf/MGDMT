@@ -76,7 +76,26 @@ body {
   grid-template-rows: auto minmax(0, 1fr);
   gap: var(--gap);
   min-height: 0;
+  position: relative;
 }
+
+/* The status line: floats, so a message never moves the page under the cursor. */
+.flashbar {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  max-width: min(480px, 90%);
+  padding: 6px 14px;
+  border: 1px solid var(--line-2);
+  background: var(--panel-3);
+  color: var(--ink);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  z-index: 30;
+}
+.flashbar--bad { border-color: var(--line-3); color: var(--ink-bright, var(--ink)); }
 
 /* one row per screen; a screen that also owns a bar declares it inline */
 .screen {

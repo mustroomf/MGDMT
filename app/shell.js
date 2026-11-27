@@ -43,5 +43,35 @@ export function renderShell(store) {
     h('div', {
       class: 'screen',
       style: screen.length > 1 ? { gridTemplateRows: 'auto minmax(0, 1fr)' } : null,
-    }, ...screen))
+    }, ...screen),
+    flashBar(store))
+}
+
+/**
+ * One line for things the app has to *say*: "2 character(s) exported", "Cleric is
+ * capped at 6 — unprepare one first", "Import failed: …".
+ *
+ * Seven places were already setting `store.flash = { tone, text }` and nothing was
+ * reading it, so every one of those messages was silent — the export button would
+ * have been the eighth. It floats over the frame instead of taking a grid row, so
+ * nothing shifts when a message appears, and it dismisses itself.
+ *
+ * Only the `{ tone, text }` shape is rendered here. A bare string is the creator's
+ * inline warning and its own frame already shows it.
+ */
+function flashBar(store) {
+  const flash = store.flash
+  if (!flash || typeof flash !== 'object') return null
+  if (store.flashShown !== flash) {
+    store.flashShown = flash
+    const timer = setTimeout(() => {
+      if (store.flash === flash) {
+        store.flash = null
+        store.emit()
+      }
+    }, 4000)
+    // In Node the toast must not hold the process open; in a browser this is a number.
+    timer?.unref?.()
+  }
+  return h('div', { class: `flashbar flashbar--${flash.tone ?? 'good'}` }, flash.text)
 }

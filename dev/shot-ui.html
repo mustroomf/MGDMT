@@ -109,6 +109,14 @@ if (act) {
     frame.contentDocument.querySelectorAll('.spell__class')[1]?.scrollIntoView({ block: 'center' })
     await wait(200)
   }
+  if (act === 'export') {
+    // The character sheet's Export button: the flash line is the visible half, the
+    // download itself is not something a screenshot can hold.
+    const exp = [...frame.contentDocument.querySelectorAll('button')]
+      .find((el) => el.textContent.trim() === 'Export')
+    exp?.click()
+    await wait(400)
+  }
   if (act === 'multiclass') {
     const add = await find((el) => el.textContent?.trim() === '+ add class')
     add?.click()

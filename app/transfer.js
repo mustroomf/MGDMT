@@ -27,10 +27,46 @@ export async function exportCharacters(platform, { at = Date.now() } = {}) {
   }
 }
 
+/**
+ * One character, in the *same* file shape as the library export.
+ *
+ * Same `kind`, same `characters` array — deliberately not a new format: the file
+ * that leaves here has to be a file the library's own Import button accepts, or
+ * "export one character" means "export something nothing can read back". Returns
+ * null when the id is not there, so the caller can say so instead of writing an
+ * empty file.
+ */
+export async function exportCharacter(platform, id, { at = Date.now() } = {}) {
+  const doc = await platform.load('character', id)
+  if (!doc) return null
+  return {
+    kind: TRANSFER_KIND,
+    version: TRANSFER_VERSION,
+    exportedAt: new Date(at).toISOString(),
+    characters: [doc],
+  }
+}
+
+const stampOf = (at) => new Date(at).toISOString().slice(0, 19).replace(/[:T]/g, '-')
+
 /** A stable, boring filename: no spaces, sorts by date. */
 export function transferFilename(at = Date.now()) {
-  const stamp = new Date(at).toISOString().slice(0, 19).replace(/[:T]/g, '-')
-  return `goobable-characters-${stamp}.json`
+  return `goobable-characters-${stampOf(at)}.json`
+}
+
+/**
+ * `goobable-vesna-the-bold-2026-11-26-09-04-05.json` — the name is in the file
+ * because a folder of `goobable-character-….json` is a folder you cannot search.
+ * Anything that is not a letter, a digit or a space becomes a dash, and runs and
+ * edges collapse, so the name survives a filesystem without being trusted by it.
+ */
+export function characterFilename(doc, at = Date.now()) {
+  const slug = String(doc?.name ?? '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, ' ')
+    .trim()
+    .replace(/[\s-]+/g, '-')
+  return `goobable-${slug || 'character'}-${stampOf(at)}.json`
 }
 
 const freshId = (taken, base) => {

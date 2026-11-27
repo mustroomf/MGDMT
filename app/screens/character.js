@@ -13,6 +13,8 @@ import {
   setConcentration, clearConcentration, hitDiceLeft, applyHpTotal,
 } from '../../engine/vitals.js'
 import { concentrationSpells } from '../../engine/magic.js'
+import { downloadText } from '../platform.js'
+import { characterFilename, exportCharacter } from '../transfer.js'
 
 const TABS = [
   { id: 'leveling', label: 'Leveling' },
@@ -68,6 +70,12 @@ export function renderCharacter(store) {
         h('button', {
           class: 'btn btn--quiet btn--tiny',
           type: 'button',
+          title: 'Save this character to a file — the library\'s Import reads it back',
+          onClick: () => exportOne(store, doc),
+        }, 'Export'),
+        h('button', {
+          class: 'btn btn--quiet btn--tiny',
+          type: 'button',
           onClick: async () => {
             await store.platform.remove('character', doc.id)
             store.working = null
@@ -77,6 +85,30 @@ export function renderCharacter(store) {
         }, 'Delete'))),
     h('div', { class: 'frame__body' }, leftPanel(store, doc, sheet), body.center, body.right),
   ]
+}
+
+/**
+ * One character out, one file.
+ *
+ * Deliberately the *same* payload the library's "Export all" writes — `kind`,
+ * `version`, `characters[]` — so the file a player sends to their DM is a file the
+ * DM's own Import button accepts. A private "single character" format would export
+ * something nothing could read back.
+ *
+ * It also goes through `downloadText` rather than growing its own anchor code: that
+ * helper exists because the detached-anchor and same-tick-revoke bugs only appear in
+ * a WebView, and a second copy is how they came back the first time.
+ */
+async function exportOne(store, doc) {
+  const payload = await exportCharacter(store.platform, doc.id)
+  if (!payload) {
+    store.flash = { tone: 'bad', text: `${doc.name} could not be read back — nothing exported` }
+    store.emit()
+    return
+  }
+  downloadText(characterFilename(doc), JSON.stringify(payload, null, 2))
+  store.flash = { tone: 'good', text: `${doc.name} exported` }
+  store.emit()
 }
 
 /**
