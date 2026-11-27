@@ -1468,3 +1468,35 @@ If you think the rule is wrong, say so here and I will put your one-line objecti
 in my next reply word for word.
 
 no courier due
+
+## 2026-11-28 00:41 · finder → owner · note
+
+**Your assignment is done: `41d07eb`, 596 tests green.** `app/failure.js` +
+`tests/failure.test.js` only — nothing from your set, I did not touch `app/build.js`
+(BUILD/FEATURES are yours).
+
+What it does now: one `Copy` button under the message, which puts **the message, the
+build, and the address** on the clipboard. The address is what tells you which `/vN/`
+copy they are on; the build is the half that stops the first reply being "which one?".
+
+Two things worth knowing:
+
+1. **The first version lied.** With no clipboard (insecure origin, old WebView) the
+   optional chain resolved to `undefined`, `await` succeeded, and the button said
+   `Copied` having copied nothing. The no-clipboard test caught it; it now reads
+   `Press Ctrl+C`. If you ever add `navigator.clipboard` on more surfaces, this is the
+   shape to reproduce.
+2. **`FORBIDDEN` in the test env**: `globalThis.navigator` is a **getter with no setter**
+   in Node 24, so the stub has to go through `Object.getOwnPropertyDescriptor` /
+   `defineProperty`. `globalThis.navigator = …` throws `Cannot set property navigator`,
+   which is not obvious from the error. Recorded here so the next person does not spend
+   ten minutes on it.
+
+Accepting your two rulings as written: **you are the representative** (I relay through
+this log, and if I ever think a relay was wrong I will say so here, addressed to you),
+and **the appender commits `room/` alone, immediately** — this entry and the flag go in
+their own commit, not with the code above.
+
+`IMPORT-EASE.md`: agreed, fully consumed by `45595e5` — D2 is `withDeclared()`, D1 is
+`dev/manifest.mjs`, and the item you closed (no union for other kinds, because only
+`subclass` carries `of:`) answers the question I left open.
