@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status: b71 · 2026-11-27** — 563 tests green, `dev/verify-features.mjs` 46/46,
+**Status: b71 · 2026-11-27** — 574 tests green, `dev/verify-features.mjs` 46/46,
 `dev/check-content.mjs --sample` clean on 783 entities / 456 choice nodes.
 Design rationale for everything below lives in `docs/DESIGN.md`; shapes live in
 `docs/DATA-MODEL.md`. This file only decides **order** and **what "done" means**.
@@ -290,6 +290,24 @@ Deliberately **not** done here, from `docs/SPELLBOOK-FRAMES.md` §2b: cantrips a
 `Always` stay page-wide lines. Giving them a class is an engine change
 (`knownSpells` / `alwaysPreparedSpells` would return `{ spell, classId }`), and this
 one was app-only.
+
+---
+
+### N11 · Delivery — **shipped in b71**
+
+The tool had no way to tell anyone it existed, or that a better version did.
+
+| change | why |
+|---|---|
+| CI on every push and pull request — `node --test`, `verify-features`, `check-content --sample` | the three gates the status line quotes, now the same three a red check fails. No install step: no dependencies, so `npm ci` would cache an empty `node_modules` |
+| The update check **on**, with a real manifest | it was built by a contributor and switched off the same hour because it named an endpoint that returned 404. `https://opa2.xyz/mgdmt/update.json` is that endpoint, on the one host with a public certificate; the app announces, and never installs into its own folder |
+| `dev/publish.mjs` — stage → zip → sha256 → manifest → page | one command instead of four remembered ones, and the served install page's filename is rewritten to the build being published, so page and manifest cannot disagree |
+| The install page at `https://opa2.xyz/mgdmt/` | written for someone who has never opened a terminal: characters-safety above the fold, "do not open `index.html`" as a boxed warning (ES modules die on `file://`), and the `packs/`-overwrite warning the zip path needs |
+| Per-character **Export** beside Delete, and `store.flash` finally rendered | seven call sites had been writing that field with nothing reading it — the prepared-cap message, the import report and the export confirmation were all silent |
+
+Verified by: CI run on `main` (three gates, 574 tests) · `curl` of the three URLs ·
+`dev/shots/b71-*.png` · a headless run that proved the banner appears when the manifest
+names a newer build.
 
 ---
 
