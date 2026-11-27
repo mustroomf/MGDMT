@@ -420,17 +420,19 @@ export function parseHpExpression(text) {
 }
 
 /**
- * Apply a typed expression to the document: positive damages, negative heals.
+ * The HP field takes arithmetic, and the answer is the **new total**.
  *
- * Returns `{ doc }` on success and `{ error }` on anything the parser refuses, so
- * the screen can leave the field alone and say why rather than zeroing somebody's
- * hit points.
+ * "The health is 100, you click it, type 100+15, and it is 115." So the string is
+ * evaluated as arithmetic and written as the current value — a delta is spelled
+ * `100+15` rather than `+15`, because the field already shows the 100 and retyping
+ * the whole thing is what the player would do on paper.
+ *
+ * Resistance, immunity and vulnerability are not consulted here: a number typed on
+ * the sheet is the number, and mitigation belongs with the tracker, which is where
+ * a damage type actually arrives.
  */
-export function applyHpExpression(doc, sheet, text, { type = null } = {}) {
-  const value = parseHpExpression(text)
-  if (value === null) return { error: 'that is not an amount — try 12+12 or -7' }
-  if (value === 0) return { doc }
-  // Healing has no type: resistance changes damage only (SRD, "Resistance and
-  // Vulnerability"), so a negative expression ignores the picker.
-  return value > 0 ? damage(doc, sheet, value, { type }) : heal(doc, sheet, -value)
+export function applyHpTotal(doc, sheet, text) {
+  const total = parseHpExpression(text)
+  if (total === null) return { error: 'that is not a number — try 100+15' }
+  return setHp(doc, sheet, total)
 }

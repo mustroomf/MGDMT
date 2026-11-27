@@ -6,6 +6,7 @@
  */
 
 import { h } from '../dom.js'
+import { classGrid } from '../class-grid.js'
 import { icon } from '../components.js'
 import { optionCard, optionIcon } from '../options.js'
 import { panel, section, chip, fmt } from '../components.js'
@@ -814,23 +815,31 @@ export function initials(name) {
 
 function openClassPicker(store, doc) {
   const classes = store.content.list('class')
+  const taken = (def) => (doc.classes ?? []).some((c) => c.classId === def.$id)
+
   store.overlay.open({
     title: 'Add a class',
-    body: 'A new class starts at level 1 and spends one unplaced level.',
-    actions: classes.map((def) => ({
-      label: def.name,
-      primary: doc.classes.every((c) => c.classId !== def.$id),
-      onClick: () => {
-        if (doc.classes.some((c) => c.classId === def.$id)) {
-          store.overlay.open({ title: 'Already taken', body: `${def.name} is already on this character.` })
-          return
-        }
+    body: 'A new class starts at level 1. It does not move the level dial down.',
+    // The same grid the creator uses, so the two places that ask "which class"
+    // look like the same question.
+    content: classGrid(classes, {
+      selectedId: null,
+      disabled: taken,
+      onPick: (def) => {
+        if (taken(def)) return
+        const placed = placedLevels(doc)
+        // The new class needs a level, so the total has to fit it — but the dial
+        // is the operator's and it never goes **down**. Adding a class while
+        // spare levels were in hand used to reset the total to `placed + 1`,
+        // which threw the spare ones away.
         commit(store, {
           ...doc,
           classes: [...doc.classes, { classId: def.$id, level: 1 }],
-          level: placedLevels(doc) + 1,
+          level: Math.max(doc.level ?? placed, placed + 1),
         })
+        store.overlay.close()
       },
-    })),
+    }),
+    actions: [{ label: 'Close' }],
   })
 }

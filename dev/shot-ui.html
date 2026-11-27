@@ -33,8 +33,8 @@ localStorage.setItem('goobable/v1/meta', JSON.stringify({ version: 4, at: new Da
 localStorage.setItem(`goobable/v1/character/${doc.id}`, JSON.stringify(doc))
 
 frame.src = params.get('route') === 'new'
-  ? '/v68/#/new'
-  : `/v68/#/c/${doc.id}/${params.get('tab') ?? 'leveling'}`
+  ? '/v69/#/new'
+  : `/v69/#/c/${doc.id}/${params.get('tab') ?? 'leveling'}`
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const find = (pred, tries = 80) => new Promise((resolve) => {
@@ -68,6 +68,25 @@ if (act) {
       opt.dispatchEvent(new frame.contentWindow.MouseEvent('mouseenter', { bubbles: false }))
       await wait(600)
     }
+  }
+  if (act === 'search') {
+    const add = await find((el) => el.classList?.contains('itemrow--add'))
+    add?.click()
+    await wait(300)
+    const existing = await find((el) => el.textContent?.trim() === 'Add existing item')
+    existing?.click()
+    await wait(300)
+    const box = [...frame.contentDocument.querySelectorAll('input')].find((el) => el.type === 'search')
+    if (box) {
+      box.value = 'rope'
+      box.dispatchEvent(new frame.contentWindow.Event('input', { bubbles: true }))
+      await wait(300)
+    }
+  }
+  if (act === 'multiclass') {
+    const add = await find((el) => el.textContent?.trim() === '+ add class')
+    add?.click()
+    await wait(400)
   }
   if (act === 'dialog' || act === 'create') {
     const add = await find((el) => el.classList?.contains('itemrow--add'))

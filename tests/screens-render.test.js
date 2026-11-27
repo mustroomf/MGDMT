@@ -345,20 +345,20 @@ test('screens: defences are printed, and typed damage is arithmetic', async () =
   assert.match(text, /Resistance/, 'the sheet has a defences line')
   assert.match(text, /Poison/, 'and names the type')
 
-  // The change field takes an expression and the sign is the intent: a Dwarf
-  // halves poison, so "-7" heals and "7" damages for 3.
+  // The HP field itself takes arithmetic: the total is what you type.
   const store = sheetStore({ ...dwarf, hp: { current: 30 } })
   const root = frameOf(renderCharacter(store))
-  const typePicker = root.findAll((el) => el.attrs['aria-label'] === 'Damage type')[0]
-  assert.ok(typePicker, 'the type picker is still there')
-  assert.ok(typePicker.childNodes.some((opt) => opt.attrs?.value === 'poison'), 'poison is offered')
+  const field = root.findAll((el) => el.attrs['aria-label'] === 'Current hit points')[0]
+  assert.ok(field, 'the HP field is there')
+  assert.equal(root.findAll((el) => el.attrs['aria-label'] === 'Hit point change').length, 0,
+    'and there is no separate amount field any more')
+  assert.equal(root.findAll((el) => el.attrs['aria-label'] === 'Damage type').length, 0,
+    'nor a damage type picker: mitigation waits for the tracker')
 
-  store.ui.damageType = 'poison'
-  const field = root.findAll((el) => el.attrs['aria-label'] === 'Hit point change')[0]
-  assert.ok(field, 'one field, not a number plus two buttons')
-  field.listeners.change.forEach((fn) => fn({ target: { value: '7' } }))
-  assert.equal(store.saved.at(-1).hp.current, 27, '7 poison halved and rounded down is 3')
-  assert.equal(sheet.defences.resistances.join(), 'poison')
+  field.listeners.change.forEach((fn) => fn({ target: { value: '30+7' } }))
+  assert.equal(store.saved.at(-1).hp.current, 37, '30 + 7 lands as the new total')
+
+  assert.equal(sheet.defences.resistances.join(), 'poison', 'the defence itself is still derived')
 })
 
 test('screens: a fighter sees actions, not spells', () => {
@@ -811,4 +811,34 @@ test('screens: a spell option in the leveling accordion gets a hover card too', 
 
   spellOption.listeners.mouseleave[0]()
   assert.equal(shown.at(-1), 'hide', 'leaving dismisses it')
+})
+
+test('screens: adding a class never lowers the level dial, and uses the grid', () => {
+  // Fighter 3 with a budget of 5: two levels are still unplaced. Adding a second
+  // class must not spend them — the old code wrote `placed + 1`, which reset the
+  // dial from 5 down to 4 and made the two spare levels vanish.
+  const doc = { ...created(3), level: 5 }
+  const store = makeStore()
+  const opened = []
+  store.overlay = { open: (payload) => opened.push(payload), close: () => {} }
+  const inspector = { element: new El(), show: () => {} }
+
+  const root = rootOf(renderLeveling(store, doc, derive(doc, content), inspector))
+  // The wrapper div has the same text; the button is the one with a click handler.
+  const add = root.findAll((el) => el.textContent.trim() === '+ add class'
+    && (el.listeners.click ?? []).length)[0]
+  assert.ok(add, 'the add-class control exists')
+  assert.notEqual(add.attrs.disabled, true, `spare levels: ${doc.level} - 3`)
+  add.click()
+
+  const grid = opened.at(-1).content
+  const tiles = grid.findAll((el) => el.has('classtile'))
+  assert.equal(tiles.length, content.list('class').length, 'the same grid as the creator')
+  const wizard = tiles.find((tile) => tile.textContent.includes('Wizard'))
+  wizard.click()
+
+  const written = store.saved.at(-1)
+  assert.equal(written.level, 5, 'the dial stays at 5')
+  assert.equal(written.classes.length, 2)
+  assert.equal(written.classes.at(-1).level, 1, 'and the new class starts at 1')
 })

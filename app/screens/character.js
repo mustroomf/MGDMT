@@ -10,10 +10,9 @@ import { renderInventory } from './inventory.js'
 import { renderSpellbook } from './spellbook.js'
 import {
   damage, heal, setHp, setTempHp, shortRest, longRest, spendResource,
-  setConcentration, clearConcentration, hitDiceLeft, applyHpExpression,
+  setConcentration, clearConcentration, hitDiceLeft, applyHpTotal,
 } from '../../engine/vitals.js'
 import { concentrationSpells } from '../../engine/magic.js'
-import { DAMAGE_TYPES } from '../../engine/schema.js'
 
 const TABS = [
   { id: 'leveling', label: 'Leveling' },
@@ -152,14 +151,33 @@ function vitalsBlock(store, doc, sheet) {
   return h('div', { class: 'vitals' },
     hpBlock(store, doc, sheet),
     h('div', { class: 'vitals__row' },
+      // The field *is* the control. It shows the current total and takes
+      // arithmetic, so "100, plus fifteen" is typed as `100+15` and lands as 115 —
+      // no amount box, no Damage/Heal buttons, nothing to read twice. A number on
+      // this sheet is the number; mitigation is the tracker's business, because
+      // that is where a damage type actually arrives.
       h('label', { class: 'vitals__field' },
         h('span', { class: 'hpblock__label' }, 'HP'),
         h('input', {
-          class: 'hpblock__input',
-          type: 'number', min: '0', max: String(sheet.hpMax),
+          class: 'hpblock__input hpblock__input--total',
+          type: 'text',
+          inputMode: 'text',
           value: String(currentHp(doc, sheet)),
           'aria-label': 'Current hit points',
-          onChange: (event) => apply(setHp(doc, sheet, event.target.value)),
+          title: 'Type a total, or an expression: 100+15',
+          onKeyDown: (event) => {
+            if (event.key === 'Enter') event.target.blur()
+          },
+          onChange: (event) => {
+            const result = applyHpTotal(doc, sheet, event.target.value)
+            if (result.error) {
+              store.flash = result.error
+              event.target.value = String(currentHp(doc, sheet))
+              store.emit()
+              return
+            }
+            apply(result)
+          },
         })),
       h('label', { class: 'vitals__field' },
         h('span', { class: 'hpblock__label' }, 'Temp'),
@@ -171,44 +189,6 @@ function vitalsBlock(store, doc, sheet) {
           onChange: (event) => apply(setTempHp(doc, sheet, event.target.value)),
         }))),
     h('div', { class: 'vitals__row' },
-      // One field, and the sign is the intent: positive damages, negative heals.
-      // "12+12" is how a table says two hits, and it saves a button that only
-      // existed to say which way the number went. Nothing applies until the field
-      // is left, so a half-typed "12+" never touches the character.
-      h('input', {
-        class: 'hpblock__input hpblock__input--amount',
-        type: 'text',
-        inputMode: 'text',
-        placeholder: '12+12',
-        'aria-label': 'Hit point change',
-        title: 'Type a change: 12+12 for damage, -7 to heal',
-        value: store.ui.hpAmount ?? '',
-        onChange: (event) => {
-          const text = event.target.value
-          if (!text) return
-          const result = applyHpExpression(doc, sheet, text, { type: store.ui.damageType || null })
-          if (result.error) {
-            store.flash = result.error
-            store.emit()
-            return
-          }
-          store.ui.hpAmount = ''
-          if (!result.error) store.saveCharacter(result.doc)
-        },
-      }),
-      // The type picker stays: it is what turns a resistance from a sentence into
-      // arithmetic, and it has nothing to do with how the amount is typed.
-      h('select', {
-        class: 'field',
-        'aria-label': 'Damage type',
-        onChange: (event) => { store.ui.damageType = event.target.value },
-      },
-        h('option', { value: '' }, 'type'),
-        ...DAMAGE_TYPES.map((type) => h('option', {
-          value: type,
-          selected: store.ui.damageType === type ? true : null,
-        }, titleCase(type))))),
-    h('div', { class: 'vitals__row' },
       h('button', {
         class: 'btn btn--quiet btn--tiny', type: 'button',
         title: 'Short rest: spend Hit Dice by hand, then this returns pact slots and short-rest uses',
@@ -219,7 +199,8 @@ function vitalsBlock(store, doc, sheet) {
         title: 'Long rest: all HP, all slots, all uses, and half your Hit Dice back',
         onClick: () => apply(longRest(doc, sheet)),
       }, 'Long rest')),
-    hitDiceLine(store, doc, sheet))
+    hitDiceLine(store, doc, sheet),
+    defencesBlock(sheet))
 }
 
 /**
@@ -505,7 +486,6 @@ function leftPanel(store, doc, sheet) {
       skillList(store, sheet)),
 
     proficienciesBlock(sheet),
-    defencesBlock(sheet),
     sensesBlock(sheet),
     speedsBlock(sheet),
   )

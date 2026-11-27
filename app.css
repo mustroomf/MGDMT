@@ -859,10 +859,10 @@ mark.dice {
   color: var(--ink-dim);
   background: var(--panel-2);
   border: 2px solid var(--edge);
-  /* Square. A pill says "this is a toggle or a chip"; these are buttons, and the
-     only rounds left in the tree are the ones that are circles on purpose (the
-     level dial, the AC badge, the portrait). */
-  border-radius: 0;
+  /* A hair of radius, not a pill and not a bare rectangle. Zero made the 2px
+     border look like a table cell; 999px made it look like a chip. 3px is the
+     "this is clickable" cue without either reading. */
+  border-radius: 3px;
   cursor: pointer;
 }
 .btn:hover { color: var(--ink); background: var(--panel-3); }
@@ -1917,19 +1917,11 @@ select.field { appearance: none; cursor: pointer; padding-right: 26px; backgroun
 .vitals__row {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 12px;
   margin-top: 7px;
 }
 .vitals__row .btn:last-child { margin-left: 0; }
-/* The damage-type picker shares the row with the amount and the button. */
-.vitals__row select.field {
-  flex: 1 1 auto;
-  min-width: 0;
-  padding: 5px 20px 6px 7px;
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-}
-/* The amount is a number; the type gets whatever is left. */
+/* The value gets a fixed width so the label after it never crowds the number. */
 .vitals__field {
   display: flex;
   align-items: baseline;
@@ -1940,7 +1932,9 @@ select.field { appearance: none; cursor: pointer; padding-right: 26px; backgroun
 .vitals__field .hpblock__input { margin-left: auto; width: 40px; }
 /* The change field sits in a row with the type picker, and needs room for an
    expression — after the rule above, or that width wins on order. */
-.vitals__row .hpblock__input--amount { flex: 0 0 96px; width: 96px; }
+.vitals__row .hpblock__input--total { flex: 0 0 72px; width: 72px; }
+/* The label of the next field must not sit against the value of the last one. */
+.vitals__row { gap: 12px; }
 .hpblock__input--amount {
   margin-left: 0;
   width: 44px;
@@ -2075,7 +2069,7 @@ select.field { appearance: none; cursor: pointer; padding-right: 26px; backgroun
   padding: 10px 6px 8px;
   background: var(--panel-2);
   border: 2px solid var(--edge);
-  border-radius: 0;
+  border-radius: 3px;
   color: var(--ink-dim);
   font: inherit;
   cursor: pointer;
@@ -2127,6 +2121,7 @@ select.field { appearance: none; cursor: pointer; padding-right: 26px; backgroun
   gap: 2px;
   flex: 0 0 auto;
 }
+/* small controls take the same hair of radius as a button */
 .itemrow__step {
   width: 20px;
   height: 20px;
@@ -2135,7 +2130,7 @@ select.field { appearance: none; cursor: pointer; padding-right: 26px; backgroun
   padding: 0;
   background: var(--panel-2);
   border: 1px solid var(--line);
-  border-radius: 0;
+  border-radius: 3px;
   color: var(--ink-dim);
   font: inherit;
   font-size: 12px;
@@ -2156,7 +2151,7 @@ select.field { appearance: none; cursor: pointer; padding-right: 26px; backgroun
   width: 100%;
   background: var(--panel-2);
   border: 1px dashed var(--line-2);
-  border-radius: 0;
+  border-radius: 3px;
   text-align: left;
   cursor: pointer;
 }
@@ -2169,6 +2164,7 @@ select.field { appearance: none; cursor: pointer; padding-right: 26px; backgroun
   display: grid;
   place-items: center;
   border: 1px solid var(--line-2);
+  border-radius: 3px;
   color: var(--ink-faint);
   font-size: 13px;
   line-height: 1;
@@ -2182,3 +2178,35 @@ select.field { appearance: none; cursor: pointer; padding-right: 26px; backgroun
 
 /* a long "add existing item" list scrolls inside the dialog rather than off it */
 .overlay__card { max-height: 82vh; overflow: auto; }
+
+/* ── the add-existing item list ─────────────────────────────────────────── */
+.itemsearch { display: grid; gap: 8px; margin: 10px 0 4px; }
+.itemsearch__input { width: 100%; }
+.itemlist {
+  display: grid;
+  gap: 2px;
+  max-height: 46vh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  padding: 4px;
+}
+.itemlist__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 8px;
+  background: transparent;
+  border: 0;
+  border-radius: 3px;
+  color: var(--ink-dim);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.itemlist__row:hover { background: var(--panel-3); color: var(--ink); }
+.itemlist__name { font-size: 12px; }
+.itemlist__meta { font-family: var(--mono); font-size: 10px; color: var(--ink-faint); }
+
+/* a class already on the character: visible, not pickable */
+.classtile--taken { opacity: 0.35; cursor: default; }

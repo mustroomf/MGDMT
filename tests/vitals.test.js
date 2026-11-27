@@ -38,7 +38,7 @@ import { validateCharacter } from '../engine/schema.js'
 import {
   damage, heal, setHp, setTempHp, spendResource, refundResource,
   hitDiceLeft, spendHitDie, shortRest, longRest,
-  parseHpExpression, applyHpExpression,
+  parseHpExpression,
 } from '../engine/vitals.js'
 
 const content = loadContent(join(import.meta.dirname, '..', 'packs'))
@@ -287,18 +287,20 @@ test('expression: anything that is not arithmetic is refused, not guessed', asyn
   }
 })
 
-test('expression: positive damages, negative heals, zero does nothing', async () => {
-  const { applyHpExpression } = await import('../engine/vitals.js')
+test('expression: the typed sum becomes the current total', async () => {
+  const { applyHpTotal } = await import('../engine/vitals.js')
   const base = character([['fighter', 5]])
-  const doc = setHp(base, derive(base, content), 40).doc
+  const doc = setHp(base, derive(base, content), 20).doc
   const sheet = derive(doc, content)
 
-  const hit = applyHpExpression(doc, sheet, '12+12')
-  assert.equal(doc.hp.current - hit.doc.hp.current, 24, '24 damage from two sources')
-
-  const healed = applyHpExpression(hit.doc, sheet, '-7')
-  assert.equal(healed.doc.hp.current - hit.doc.hp.current, 7, '7 points back')
-
-  assert.equal(applyHpExpression(doc, sheet, '0').doc.hp.current, doc.hp.current, 'zero changes nothing')
-  assert.equal(applyHpExpression(doc, sheet, 'nope').error !== undefined, true, 'a typo says so')
+  // "The health is 100, you click it, type 100+15, and it is 115."
+  assert.equal(applyHpTotal(doc, sheet, '20+10').doc.hp.current, 30)
+  assert.equal(applyHpTotal(doc, sheet, '20-10').doc.hp.current, 10)
+  assert.equal(applyHpTotal(doc, sheet, '20+10+5').doc.hp.current, 35)
+  // No arithmetic at all is just a value, which is how it is usually typed.
+  assert.equal(applyHpTotal(doc, sheet, '33').doc.hp.current, 33)
+  // A typo says so and leaves the character alone.
+  assert.match(applyHpTotal(doc, sheet, 'lots').error, /not a number/)
+  // And the maximum is the ceiling, as with any other write.
+  assert.equal(applyHpTotal(doc, sheet, '500').doc.hp.current, sheet.hpMax)
 })

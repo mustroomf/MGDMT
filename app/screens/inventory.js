@@ -387,26 +387,66 @@ function openAddItem(store, doc) {
       {
         label: 'Add existing item',
         primary: true,
-        onClick: () => {
-          const items = content.list('item')
-          store.overlay.open({
-            title: 'Add existing item',
-            body: `${items.length} items installed.`,
-            actions: [
-              ...items.map((def) => ({
-                label: def.name ?? def.id,
-                onClick: () => {
-                  const result = addToInventory(doc, def.$id ?? def.id)
-                  if (result.doc) commit(store, result.doc)
-                  store.overlay.close()
-                },
-              })),
-              { label: 'Back', onClick: () => openAddItem(store, doc) },
-            ],
-          })
-        },
+        onClick: () => openExistingItem(store, doc),
       },
       { label: 'Create new item', onClick: () => openCreateItem(store, doc) },
+    ],
+  })
+}
+
+/**
+ * The installed items, as a list with a search box.
+ *
+ * A pack has fifty-odd items and a homebrew pack can have hundreds, so a flat wall
+ * of buttons is the wrong shape: the table almost always knows the word it is
+ * looking for ("rope"). The list is filtered in place rather than by re-opening the
+ * dialog, because re-opening would drop the caret out of the field after one
+ * letter.
+ */
+function openExistingItem(store, doc) {
+  const items = store.content.list('item')
+  const list = h('div', { class: 'itemlist' })
+
+  const paint = (query) => {
+    const needle = String(query ?? '').trim().toLowerCase()
+    list.childNodes.length = 0
+    const matches = needle
+      ? items.filter((def) => String(def.name ?? def.id).toLowerCase().includes(needle))
+      : items
+    if (!matches.length) {
+      list.append(h('p', { class: 'detail__prose' }, `Nothing installed matches “${needle}”.`))
+      return
+    }
+    for (const def of matches) {
+      list.append(h('button', {
+        class: 'itemlist__row',
+        type: 'button',
+        onClick: () => {
+          const result = addToInventory(doc, def.$id ?? def.id)
+          if (result.doc) commit(store, result.doc)
+          store.overlay.close()
+        },
+      },
+        h('span', { class: 'itemlist__name' }, def.name ?? def.id),
+        h('span', { class: 'itemlist__meta' }, `${fmtWeight(priceOf(def))} gp`)))
+    }
+  }
+
+  paint('')
+  store.overlay.open({
+    title: 'Add existing item',
+    body: `${items.length} items installed.`,
+    content: h('div', { class: 'itemsearch' },
+      h('input', {
+        class: 'field itemsearch__input',
+        type: 'search',
+        placeholder: 'Search items…',
+        'aria-label': 'Search items',
+        onInput: (event) => paint(event.target.value),
+      }),
+      list),
+    actions: [
+      { label: 'Back', onClick: () => openAddItem(store, doc) },
     ],
   })
 }

@@ -169,18 +169,35 @@ export function createHoverCard({ delay = 200 } = {}) {
   el.hidden = true
   let timer = null
 
+  /**
+   * Anchor the card to the row, and keep it on screen.
+   *
+   * The first version clamped the *top* to a fixed guess at the card's height,
+   * which meant a row near the bottom of the window got a card drawn over it — the
+   * one place a hover card must never be, because it covers the thing you are
+   * reading. Now the card is measured after it is in the layout: below the row if
+   * it fits, above it if it does not, and the height capped so a long description
+   * scrolls inside the card instead of running off the screen.
+   */
   const place = (target) => {
     const rect = target?.getBoundingClientRect?.()
-    if (!rect) return
-    const width = 340
+    if (!rect || typeof window === 'undefined') return
     const gap = 10
-    // Right of the row when there is room, left of it when there is not, and
-    // never off the bottom of the window.
-    const left = rect.right + gap + width < window.innerWidth
+    const width = Math.min(340, window.innerWidth - gap * 2)
+
+    const below = window.innerHeight - rect.bottom - gap
+    const above = rect.top - gap
+    // Flip above when below is too tight and above is roomier; otherwise below.
+    const openUp = below < 220 && above > below
+    const maxHeight = Math.max(140, Math.min(openUp ? above : below, window.innerHeight * 0.7))
+    el.style.maxHeight = `${maxHeight}px`
+    el.style.width = `${width}px`
+
+    const left = rect.right + gap + width <= window.innerWidth
       ? rect.right + gap
-      : Math.max(gap, rect.left - width - gap)
+      : Math.max(gap, Math.min(rect.left - width - gap, window.innerWidth - width - gap))
     el.style.left = `${left}px`
-    el.style.top = `${Math.max(gap, Math.min(rect.top - 8, window.innerHeight - 240))}px`
+    el.style.top = openUp ? `${Math.max(gap, rect.top - gap - maxHeight)}px` : `${rect.bottom + gap}px`
   }
 
   const hide = () => {

@@ -227,10 +227,20 @@ test('inventory screen: adding an existing item puts it in the bag', () => {
   root.findAll((el) => el.has('itemrow--add'))[0].click()
   opened.at(-1).actions[0].onClick()          // Add existing item
   const picker = opened.at(-1)
-  assert.ok(picker.actions.length > 10, 'the installed items are the list')
-  const rope = picker.actions.find((a) => a.label.startsWith('Rope'))
-  assert.ok(rope, 'Rope is one of them')
-  rope.onClick()
+  assert.equal(picker.title, 'Add existing item')
+  const search = picker.content.findAll((el) => el.attrs?.['aria-label'] === 'Search items')[0]
+  assert.ok(search, 'there is a search box')
+  const list = picker.content.findAll((el) => el.has('itemlist'))[0]
+  const before = list.findAll((el) => el.has('itemlist__row')).length
+  assert.ok(before > 10, 'every installed item is listed')
+
+  // Typing filters in place, which keeps the caret where it was.
+  search.listeners.input[0]({ target: { value: 'rope' } })
+  const rows = list.findAll((el) => el.has('itemlist__row'))
+  assert.ok(rows.length < before, 'the list shrank')
+  const rope = rows.find((row) => row.textContent.toLowerCase().includes('rope'))
+  assert.ok(rope, 'Rope survived the filter')
+  rope.click()
 
   const written = saved.at(-1)
   assert.ok(written.items.some((inst) => inst.itemId === 'srd-5.2.1:rope'),

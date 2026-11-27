@@ -202,3 +202,4 @@ test('leveling: swapping background drops the old ability split', () => {
   assert.ok(pendingNodes(soldier, content).some((n) => n.id === 'soldier.l1.ability'),
     'the soldier’s own question is there to answer')
 })
+

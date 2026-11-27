@@ -1,4 +1,5 @@
 import { h } from '../dom.js'
+import { classGrid } from '../class-grid.js'
 import { panel, section, chip } from '../components.js'
 import { ABILITY_NAMES, titleCase } from '../labels.js'
 import { blankCharacter, fillChoices, kitFor, STANDARD_ARRAY, evenSpread } from '../create.js'
@@ -101,6 +102,13 @@ export function renderNew(store) {
     // the character exists. Same rows, same expander, same options as Origin.
     originChoices(store, draft, inspector),
 
+    h('div', { style: { marginTop: '18px' } },
+      section('Class', classes.length),
+      classGrid(classes, {
+        selectedId: draft.classId,
+        onPick: (def) => { draft.classId = def.$id; store.emit() },
+      })),
+
     h('div', { style: { marginTop: '6px' } },
       section('Ability scores', null),
       h('div', { class: 'btnrow', style: { marginBottom: '8px' } },
@@ -130,10 +138,6 @@ export function renderNew(store) {
       pointBuyBudget(store, draft),
       h('div', { class: 'ability-grid' },
         ...ABILITIES.map((key) => abilityCell(store, draft, preview, key)))),
-
-    h('div', { style: { marginTop: '18px' } },
-      section('Class', classes.length),
-      classGrid(store, draft, classes)),
 
     h('div', { class: 'btnrow', style: { marginTop: '16px' } },
       h('button', {
@@ -338,59 +342,6 @@ function pointBuyBudget(store, draft) {
  * placeholders is worse than a letter. When they exist the tile takes an `<img>`
  * in place of `classTile__mark` — nothing else changes.
  */
-function classGrid(store, draft, classes) {
-  const marks = classMarks(classes)
-  return h('div', { class: 'classgrid' },
-    ...classes.map((def, index) =>
-      h('button', {
-        type: 'button',
-        class: 'classtile',
-        'aria-selected': draft.classId === def.$id ? 'true' : null,
-        title: def.name,
-        onClick: () => {
-          draft.classId = def.$id
-          store.emit()
-        },
-      },
-        h('span', { class: 'classtile__mark' }, marks[index]),
-        h('span', { class: 'classtile__name' }, def.name))))
-}
-
-/**
- * A short mark per tile, distinct across the class list.
- *
- * Two letters off the front is the obvious rule and it collides three times in
- * twelve: Barbarian/Bard, Warlock/Wizard, Sorcerer/… A placeholder has to tell
- * the tiles apart before it has to be pretty, so the mark is **first letter and
- * last letter** — BR/BD, WK/WD, SR/SD — and if that still collides it takes a
- * third letter from the middle. When the class art exists the mark is replaced by
- * an `<img>`, and none of this matters.
- */
-function classMarks(classes) {
-  const used = new Set()
-  const marks = []
-  for (const def of classes) {
-    const word = String(def.name ?? '?').toUpperCase().replace(/[^A-Z]/g, '') || '?'
-    const candidates = [
-      word[0] + word[word.length - 1],
-      word[0] + word.slice(1, -1).replace(/[AEIOU]/g, '').slice(0, 2),
-      word.slice(0, 2),
-      word.slice(0, 3),
-    ]
-    let mark = candidates.find((candidate) => candidate && !used.has(candidate)) ?? word
-    if (used.has(mark)) {
-      // Last resort: number it. Never reached with the shipped pack, and a
-      // duplicate mark is worse than an ugly one.
-      let n = 2
-      while (used.has(`${mark[0]}${n}`)) n += 1
-      mark = `${mark[0]}${n}`
-    }
-    used.add(mark)
-    marks.push(mark)
-  }
-  return marks
-}
-
 function abilityCell(store, draft, preview, key) {
   const derived = preview?.abilities?.[key]
   const base = draft.abilities[key]

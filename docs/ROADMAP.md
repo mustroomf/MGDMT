@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status: b68 · 2026-11-27** — 551 tests green, `dev/verify-features.mjs` 46/46,
+**Status: b69 · 2026-11-27** — 553 tests green, `dev/verify-features.mjs` 46/46,
 `dev/check-content.mjs --sample` clean on 783 entities / 456 choice nodes.
 Design rationale for everything below lives in `docs/DESIGN.md`; shapes live in
 `docs/DATA-MODEL.md`. This file only decides **order** and **what "done" means**.
@@ -243,6 +243,20 @@ collides in the meantime.
 **Still owed, unchanged:** the class tiles want their drawn icons (`assets/classes/<id>.png`),
 and the pack's own items want their missing `value:` keys — the code reads 0 for those
 and always will.
+
+---
+
+### N9 · The sheet's controls — **shipped in b69**
+
+| change | why |
+|---|---|
+| The HP field takes arithmetic (`100+15`) and is the only HP control | two buttons plus an amount box were saying what one string says; resistance waits for the tracker, where a damage type arrives |
+| One class grid, used by the creator and the multiclass dialog | the same question deserves the same shape; the grid also knows which classes are taken |
+| The creator asks for the class **above** ability scores | the class is what the scores are for |
+| Multiclass no longer lowers the level dial | `placed + 1` threw away every unplaced level |
+| The hover card flips above the row when the row is near the bottom | it was being drawn over the thing it describes |
+| "Add existing item" is a list with a search box | fifty items is a wall; a table knows the word it wants |
+| Buttons: 3px radius | 0 read as a table cell, 999px as a chip |
 
 ---
 
