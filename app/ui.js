@@ -21,36 +21,7 @@ export function createInspector(mountPoint, home) {
     host.append(render(entry ?? defaultEntry))
   }
 
-  function render(entry) {
-    return h('div', { class: 'detail' },
-      entry.kicker ? h('span', { class: 'detail__kicker' }, entry.kicker) : null,
-      h('div', { class: 'detail__head' },
-        entry.icon ? h('span', { class: 'detail__icon' }, entry.icon) : null,
-        h('h2', { class: 'detail__title' }, entry.title ?? '')),
-      entry.chips?.length
-        ? h('div', { class: 'chiprow' }, ...entry.chips.map((text) => h('span', { class: 'chip chip--key' }, text)))
-        : null,
-      // A printed stat block is a list of labelled lines, not a boxed table:
-      // label left in faint mono, value right in ink, no frame between them.
-      entry.statline?.length
-        ? h('dl', { class: 'sblock' },
-            ...entry.statline.map((line) =>
-              h('div', { class: `sblock__row${line.wide ? ' sblock__row--wide' : ''}` },
-                h('dt', {}, line.label),
-                h('dd', {}, line.node ?? String(line.value ?? '')))))
-        : null,
-      // `body` entries are prose: a string becomes a paragraph, a node is taken
-      // as the paragraph itself so it can carry inline marks (dice, emphasis).
-      ...(entry.body ?? []).filter(Boolean).map((p) =>
-        p instanceof Node && p.tagName === 'P' ? p : h('p', { class: 'detail__prose' }, p)),
-      entry.stats?.length
-        ? h('dl', { class: 'detail__stats' },
-            ...entry.stats.map((s) =>
-              h('div', { class: `detail__stat${s.wide ? ' detail__stat--wide' : ''}` },
-                h('dt', {}, s.label), h('dd', {}, String(s.value)))))
-        : null,
-    )
-  }
+  const render = inspectorCard
 
   show(defaultEntry)
   return { host, show, element: host, reset: () => show(defaultEntry) }
@@ -65,13 +36,17 @@ export function createOverlay() {
     clear(layer)
   }
 
-  function open({ title, body, actions = [] }) {
+  function open({ title, body, content = null, actions = [] }) {
     clear(layer)
     layer.append(
       h('div', { class: 'overlay__scrim', onClick: close }),
       h('div', { class: 'overlay__card', role: 'dialog', 'aria-modal': 'true' },
         h('span', { class: 'overlay__kicker' }, title ?? 'Hold on'),
-        h('p', { class: 'overlay__body' }, body ?? ''),
+        body ? h('p', { class: 'overlay__body' }, body) : null,
+        // A dialog that needs an input is still a dialog: the form goes between the
+        // sentence and the buttons, and the buttons read the fields through their
+        // own closures.
+        content,
         h('div', { class: 'btnrow' },
           ...actions.map((a) =>
             h('button', {
@@ -138,5 +113,102 @@ export function createTooltip() {
     hide() {
       el.hidden = true
     },
+  }
+}
+
+/**
+ * One inspector card. Exported because the hover popover shows *the same card* the
+ * right-hand panel does — the panel is where the answer lives, and a long list
+ * scrolls it out of sight.
+ */
+export function inspectorCard(entry) {
+  return h('div', { class: 'detail' },
+    entry.kicker ? h('span', { class: 'detail__kicker' }, entry.kicker) : null,
+    h('div', { class: 'detail__head' },
+      entry.icon ? h('span', { class: 'detail__icon' }, entry.icon) : null,
+      h('h2', { class: 'detail__title' }, entry.title ?? '')),
+    entry.chips?.length
+      ? h('div', { class: 'chiprow' }, ...entry.chips.map((text) => h('span', { class: 'chip chip--key' }, text)))
+      : null,
+    // A printed stat block is a list of labelled lines, not a boxed table:
+    // label left in faint mono, value right in ink, no frame between them.
+    entry.statline?.length
+      ? h('dl', { class: 'sblock' },
+          ...entry.statline.map((line) =>
+            h('div', { class: `sblock__row${line.wide ? ' sblock__row--wide' : ''}` },
+              h('dt', {}, line.label),
+              h('dd', {}, line.node ?? String(line.value ?? '')))))
+      : null,
+    // `body` entries are prose: a string becomes a paragraph, a node is taken
+    // as the paragraph itself so it can carry inline marks (dice, emphasis).
+    ...(entry.body ?? []).filter(Boolean).map((p) =>
+      p instanceof Node && p.tagName === 'P' ? p : h('p', { class: 'detail__prose' }, p)),
+    entry.stats?.length
+      ? h('dl', { class: 'detail__stats' },
+          ...entry.stats.map((s) =>
+            h('div', { class: `detail__stat${s.wide ? ' detail__stat--wide' : ''}` },
+              h('dt', {}, s.label), h('dd', {}, String(s.value)))))
+      : null,
+  )
+}
+
+/**
+ * The card, where the cursor is.
+ *
+ * The inspector lives in a fixed panel, which is fine until the list it describes
+ * is taller than the screen: you hover row 40, the answer appears next to row 1,
+ * and reading it means scrolling away from what you were looking at. So a dwell of
+ * 200 ms shows *the same card* floating beside the row.
+ *
+ * Why a delay rather than instantly: a cursor crossing a list would otherwise fire
+ * a card per row, which reads as flicker. 200 ms is long enough that passing
+ * through is silent and short enough that stopping feels immediate.
+ */
+export function createHoverCard({ delay = 200 } = {}) {
+  const el = h('div', { class: 'hovercard' })
+  el.hidden = true
+  let timer = null
+
+  const place = (target) => {
+    const rect = target?.getBoundingClientRect?.()
+    if (!rect) return
+    const width = 340
+    const gap = 10
+    // Right of the row when there is room, left of it when there is not, and
+    // never off the bottom of the window.
+    const left = rect.right + gap + width < window.innerWidth
+      ? rect.right + gap
+      : Math.max(gap, rect.left - width - gap)
+    el.style.left = `${left}px`
+    el.style.top = `${Math.max(gap, Math.min(rect.top - 8, window.innerHeight - 240))}px`
+  }
+
+  const hide = () => {
+    if (timer) clearTimeout(timer)
+    timer = null
+    el.hidden = true
+    clear(el)
+  }
+
+  return {
+    element: el,
+    /**
+     * `target` is the row; `build` is called only when the delay has elapsed, so a
+     * screen never pays for forty cards it will not show.
+     */
+    show(target, build) {
+      if (timer) clearTimeout(timer)
+      timer = setTimeout(() => {
+        timer = null
+        const entry = typeof build === 'function' ? build() : build
+        if (!entry) return
+        clear(el)
+        el.append(inspectorCard(entry))
+        el.hidden = false
+        place(target)
+      }, delay)
+      if (typeof timer?.unref === 'function') timer.unref()
+    },
+    hide,
   }
 }

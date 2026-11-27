@@ -23,6 +23,7 @@ export async function createStore() {
     working: null,
     overlay: null,
     tooltip: null,
+    hoverCard: null,
     route: { name: 'home' },
     listeners: new Set(),
 

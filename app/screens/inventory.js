@@ -14,6 +14,9 @@ import { inlineSum, totalOf } from '../../engine/modifiers.js'
 import { section, fmt } from '../components.js'
 import { SLOTS, MULTI_SLOTS, normalizeEquipped } from '../../engine/schema.js'
 import { canEquip, equip, equippedList, unequip, useItem, weaponProperties } from '../../engine/equipment.js'
+import {
+  addToInventory, adjustQty, customItems, itemFor, makeCustomItem, priceOf,
+} from '../../engine/custom-items.js'
 import { COINS, gpEquivalent, normalizeCoins, parseAmount } from '../coins.js'
 import { commit } from './leveling.js'
 import { itemIcon } from '../icons.js'
@@ -38,9 +41,10 @@ const SLOT_LABEL = {
 const COIN_LABEL = { cp: 'cp', sp: 'sp', ep: 'ep', gp: 'gp', pp: 'pp' }
 const COIN_NAME = { cp: 'copper', sp: 'silver', ep: 'electrum', gp: 'gold', pp: 'platinum' }
 
-const nameOf = (content, inst) => content.get(inst.itemId)?.name ?? inst.itemId.split(':').pop()
-const weightOf = (content, inst) => {
-  const per = content.get(inst.itemId)?.weight
+const nameOf = (doc, content, inst) => itemFor(doc, content, inst.itemId)?.name
+  ?? inst.itemId.split(':').pop()
+const weightOf = (doc, content, inst) => {
+  const per = itemFor(doc, content, inst.itemId)?.weight
   return typeof per === 'number' ? per * inst.qty : 0
 }
 const fmtWeight = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(1))
@@ -66,9 +70,12 @@ export function renderInventory(store, doc, sheet, inspector) {
           sheet.overCapacity
             ? ' — over the limit: Speed 5 ft while dragging, lifting or pushing'
             : ''),
-        carried.length
-          ? h('div', { class: 'inv__list' }, ...carried.map((inst) => itemRow(store, doc, sheet, inspector, inst)))
-          : h('p', { class: 'detail__prose' }, 'Nothing carried.')),
+        h('div', { class: 'inv__list' },
+          addItemRow(store, doc),
+          carried.length
+            ? h('div', { class: 'inv__rows' },
+                ...carried.map((inst) => itemRow(store, doc, sheet, inspector, inst)))
+            : h('p', { class: 'detail__prose' }, 'Nothing carried.'))),
     ),
   )
 
@@ -90,7 +97,7 @@ function equipmentPanel(store, doc, sheet, inspector, equipped, openSlot) {
         h('span', { class: 'slot__value' },
           entries.length
             ? entries.map((inst) => h('span', { class: 'slot__chip' },
-                nameOf(content, inst),
+                nameOf(doc, content, inst),
                 h('button', {
                   class: 'slot__drop',
                   type: 'button',
@@ -112,7 +119,7 @@ function equipmentPanel(store, doc, sheet, inspector, equipped, openSlot) {
         class: 'slot__value slot__value--btn',
         type: 'button',
         onMouseEnter: () => {
-          const def = inst ? content.get(inst.itemId) : null
+          const def = inst ? itemFor(doc, content, inst.itemId) : null
           inspector.show({
             kicker: 'Slot',
             title: SLOT_LABEL[slot],
@@ -125,7 +132,7 @@ function equipmentPanel(store, doc, sheet, inspector, equipped, openSlot) {
           store.ui.invSlot = openSlot === slot ? null : slot
           store.emit()
         },
-      }, inst ? nameOf(content, inst) : '—'),
+      }, inst ? nameOf(doc, content, inst) : '—'),
       inst
         ? h('button', {
             class: 'slot__drop',
@@ -177,7 +184,7 @@ function picker(store, doc, sheet, slot) {
               store.ui.invSlot = null
               if (result.doc) commit(store, result.doc)
             },
-          }, nameOf(content, inst),
+          }, nameOf(doc, content, inst),
             h('span', { class: 'slot__optionmeta' }, `×${inst.qty}`)))
       : h('p', { class: 'slot__option slot__option--none' },
           slot === 'misc' ? 'Nothing else can be worn.' : 'Nothing carried fits this slot.'))
@@ -274,39 +281,182 @@ function coinsPanel(store, doc, inspector) {
 
 /* ── inventory list ─────────────────────────────────────────────────────── */
 
+/**
+ * One carried row.
+ *
+ * The two controls are `−` and `+`, on **every** item: the list is the player's
+ * record of what is in the sack, and a row you cannot change is a row you cannot
+ * correct. `−` on the last one removes it (and takes it off if it was worn), `+`
+ * adds another.
+ *
+ * `−` still *uses* a usable item rather than merely counting down when the item has
+ * a printed use cost, because "spend one potion" is what a player means and the
+ * healing has to happen somewhere. Anything else just counts.
+ */
 function itemRow(store, doc, sheet, inspector, inst) {
   const content = store.content
-  const def = content.get(inst.itemId)
+  const def = itemFor(doc, content, inst.itemId)
   const cost = def?.use?.cost ?? null
   const worn = SLOTS.filter((slot) => {
     const value = normalizeEquipped(doc.equipped)[slot]
     return MULTI_SLOTS.has(slot) ? value.includes(inst.uid) : value === inst.uid
   })
 
+  const card = () => ({
+    kicker: worn.length ? `Worn · ${SLOT_LABEL[worn[0]]}` : 'Carried',
+    title: def?.name ?? inst.itemId,
+    chips: [cost, `${fmtWeight(weightOf(doc, content, inst))} lb`, `${fmtWeight(priceOf(def) * inst.qty)} gp`]
+      .filter(Boolean),
+    body: def
+      ? describeItem(def, doc, sheet, content, { weightLine: false })
+      : ['This item is not installed in any pack.'],
+  })
+
+  const step = (delta) => {
+    // Spending the last charge of a usable thing applies its effect; every other
+    // case is arithmetic on the count.
+    if (delta < 0 && def?.use && inst.qty === 1) {
+      const result = useItem(doc, inst.uid, content, { hpMax: sheet.hpMax })
+      if (result.doc) commit(store, result.doc)
+      return
+    }
+    const result = adjustQty(doc, inst.uid, delta)
+    if (result.doc) commit(store, result.doc)
+  }
+
   return h('div', {
     class: 'itemrow',
-    onMouseEnter: () => inspector.show({
-      kicker: worn.length ? `Worn · ${SLOT_LABEL[worn[0]]}` : 'Carried',
-      title: def?.name ?? inst.itemId,
-      chips: [cost, typeof def?.weight === 'number' ? `${fmtWeight(def.weight)} lb` : null].filter(Boolean),
-      body: def
-        ? describeItem(def, doc, sheet, content, { weightLine: false })
-        : ['This item is not installed in any pack.'],
-    }),
+    onMouseEnter: (event) => {
+      inspector.show(card())
+      // `currentTarget` is the row; a caller without an event (a test, a keyboard
+      // pass) still gets the panel, just not the floating card.
+      store.hoverCard?.show(event?.currentTarget ?? null, card)
+    },
+    onMouseLeave: () => store.hoverCard?.hide(),
   },
     icon(itemIcon(def) ?? { glyph: 'item', tone: 'item' }),
     h('span', { class: 'itemrow__name' }, def?.name ?? inst.itemId),
-    h('span', { class: 'itemrow__meta' }, `×${inst.qty}`),
-    h('span', { class: 'itemrow__meta' }, `${fmtWeight(weightOf(content, inst))} lb`),
-    def?.use
-      ? h('button', {
-          class: 'itemrow__use',
-          type: 'button',
-          title: `${def.use.cost} to use`,
-          onClick: () => {
-            const result = useItem(doc, inst.uid, content, { hpMax: sheet.hpMax })
-            if (result.doc) commit(store, result.doc)
-          },
-        }, `use · ${cost}`)
-      : h('span', { class: 'itemrow__use itemrow__use--none' }))
+    h('span', { class: 'itemrow__meta' }, `${fmtWeight(priceOf(def) * inst.qty)} gp`),
+    h('span', { class: 'itemrow__meta' }, `${fmtWeight(weightOf(doc, content, inst))} lb`),
+    h('span', { class: 'itemrow__stepper' },
+      h('button', {
+        class: 'itemrow__step',
+        type: 'button',
+        title: def?.use ? `Use one (${cost})` : 'Remove one',
+        'aria-label': `Remove one ${def?.name ?? inst.itemId}`,
+        onClick: () => step(-1),
+      }, '−'),
+      h('span', { class: 'itemrow__qty' }, String(inst.qty)),
+      h('button', {
+        class: 'itemrow__step',
+        type: 'button',
+        title: 'Add one',
+        'aria-label': `Add one ${def?.name ?? inst.itemId}`,
+        onClick: () => step(1),
+      }, '+')))
+}
+
+/**
+ * The Add Item row: it looks like an item because that is where items come from,
+ * and its icon slot is a plus because it is not one yet.
+ */
+function addItemRow(store, doc) {
+  return h('button', {
+    class: 'itemrow itemrow--add',
+    type: 'button',
+    onClick: () => openAddItem(store, doc),
+  },
+    h('span', { class: 'itemrow__addmark' }, '+'),
+    h('span', { class: 'itemrow__name' }, 'Add Item'))
+}
+
+/**
+ * Add an item: pick one that exists, or write a new one down.
+ *
+ * Existing items come from the packs, so the list is whatever is installed; a
+ * created one lives on the document (`engine/custom-items.js`). Both paths end in
+ * `addToInventory`, so the row that appears is the same row either way.
+ */
+function openAddItem(store, doc) {
+  const content = store.content
+
+  store.overlay.open({
+    title: 'Add an item',
+    body: 'Take something that already exists, or write down something new.',
+    actions: [
+      {
+        label: 'Add existing item',
+        primary: true,
+        onClick: () => {
+          const items = content.list('item')
+          store.overlay.open({
+            title: 'Add existing item',
+            body: `${items.length} items installed.`,
+            actions: [
+              ...items.map((def) => ({
+                label: def.name ?? def.id,
+                onClick: () => {
+                  const result = addToInventory(doc, def.$id ?? def.id)
+                  if (result.doc) commit(store, result.doc)
+                  store.overlay.close()
+                },
+              })),
+              { label: 'Back', onClick: () => openAddItem(store, doc) },
+            ],
+          })
+        },
+      },
+      { label: 'Create new item', onClick: () => openCreateItem(store, doc) },
+    ],
+  })
+}
+
+/**
+ * The create form. Only the name is required — a table often knows what a thing is
+ * called long before it knows what it weighs.
+ */
+function openCreateItem(store, doc) {
+  const fields = { name: '', description: '', weight: '', price: '' }
+  const input = (key, label, extra = {}) => h('label', { class: 'fieldrow__field' },
+    h('span', { class: 'hpblock__label' }, label),
+    h('input', {
+      class: 'field',
+      type: 'text',
+      value: fields[key],
+      'aria-label': label,
+      onInput: (event) => { fields[key] = event.target.value },
+      ...extra,
+    }))
+
+  store.overlay.open({
+    title: 'Create new item',
+    body: 'A name is enough. Weight, price and description can wait.',
+    content: h('div', { class: 'itemform' },
+      input('name', 'Name'),
+      input('description', 'Description'),
+      h('div', { class: 'fieldrow' },
+        input('weight', 'Weight (lb)', { inputmode: 'decimal' }),
+        input('price', 'Price (gp)', { inputmode: 'decimal' }))),
+    actions: [
+      {
+        label: 'Create',
+        primary: true,
+        onClick: () => {
+          const made = makeCustomItem(doc, fields)
+          if (made.error) {
+            store.overlay.open({
+              title: 'Not yet',
+              body: made.error,
+              actions: [{ label: 'Back', onClick: () => openCreateItem(store, doc) }],
+            })
+            return
+          }
+          const added = addToInventory(made.doc, `custom:${made.item.id}`)
+          commit(store, added.doc)
+          store.overlay.close()
+        },
+      },
+      { label: 'Back', onClick: () => openAddItem(store, doc) },
+    ],
+  })
 }

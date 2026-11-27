@@ -1,11 +1,20 @@
 <!doctype html><meta charset="utf-8">
-<style>html,body{margin:0;background:#1b1b1b}iframe{width:1440px;height:1000px;border:0}</style>
+<style>html,body{margin:0;background:#1b1b1b}iframe{width:1440px;height:1100px;border:0}*{scrollbar-width:none}</style>
 <iframe id="app"></iframe>
 <script type="module">
+/**
+ * Screenshot harness. Seeds one character into storage and opens a route inside
+ * the app frame. `?do=hover|dialog|create` dispatches the events a player would,
+ * because headless Chromium has no mouse.
+ */
 const frame = document.getElementById('app')
+const params = new URLSearchParams(location.search)
+const act = params.get('do')
+
 const { loadContent } = await import('/app/content-loader.js')
 const { blankCharacter, fillChoices } = await import('/app/create.js')
 const { setConcentration } = await import('/engine/vitals.js')
+
 const content = await loadContent('/packs')
 const P = 'srd-5.2.1'
 let doc = fillChoices(blankCharacter(content, {
@@ -15,8 +24,47 @@ let doc = fillChoices(blankCharacter(content, {
 }), content)
 doc = setConcentration(doc, 'bless').doc
 doc.hp = { current: 61, temp: 8 }
+doc.customItems = [{
+  id: 'brass_key', name: 'Brass Key', description: 'Tarnished, and warm to the touch.',
+  weight: 0.5, value: { gp: 2 }, type: 'gear', slot: ['misc'],
+}]
+doc.items = [...doc.items, { uid: 'i_key', itemId: 'custom:brass_key', qty: 1 }]
 localStorage.setItem('goobable/v1/meta', JSON.stringify({ version: 4, at: new Date().toISOString() }))
 localStorage.setItem(`goobable/v1/character/${doc.id}`, JSON.stringify(doc))
-const params = new URLSearchParams(location.search)
-frame.src = params.get('route') === 'new' ? '/v66/#/new' : `/v66/#/c/${doc.id}/${params.get('tab') ?? 'leveling'}`
+
+frame.src = params.get('route') === 'new'
+  ? '/v68/#/new'
+  : `/v68/#/c/${doc.id}/${params.get('tab') ?? 'leveling'}`
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+const find = (pred, tries = 80) => new Promise((resolve) => {
+  const tick = () => {
+    if (!frame.contentDocument) { tries -= 1; setTimeout(tick, 100); return }
+    const hits = [...frame.contentDocument.querySelectorAll('div, button')].filter(pred)
+    if (hits.length || tries <= 0) resolve(hits[0] ?? null)
+    else { tries -= 1; setTimeout(tick, 100) }
+  }
+  tick()
+})
+
+if (act) {
+  await wait(1400)
+  if (act === 'hover') {
+    const row = await find((el) => el.classList?.contains('itemrow') && el.textContent.includes('Brass Key'))
+    if (row) {
+      row.dispatchEvent(new frame.contentWindow.MouseEvent('mouseenter', { bubbles: false }))
+      await wait(600)
+    }
+  }
+  if (act === 'dialog' || act === 'create') {
+    const add = await find((el) => el.classList?.contains('itemrow--add'))
+    add?.click()
+    await wait(300)
+    if (act === 'create') {
+      const create = await find((el) => el.textContent?.trim() === 'Create new item')
+      create?.click()
+      await wait(350)
+    }
+  }
+}
 </script>

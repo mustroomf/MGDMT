@@ -347,13 +347,14 @@ function actionRow(store, sheet, inspector, entry) {
 
   const unprepared = isSpell && entry.prepared === false
 
-  return h('div', {
-    class: `actionrow${unprepared ? ' actionrow--unprepared' : ''}`,
-    onMouseEnter: () => inspector.show(isSpell
-      ? spellCard(sheet, entry.spell, {
-          chips: [entry.prepared === false ? 'not prepared' : 'prepared', entry.slotHint].filter(Boolean),
-        })
-      : {
+  // One payload, two destinations: the panel updates at once and the card also
+  // follows the cursor after a dwell, because this list is long enough that the
+  // panel scrolls away from the row you are reading.
+  const card = () => (isSpell
+    ? spellCard(sheet, entry.spell, {
+        chips: [entry.prepared === false ? 'not prepared' : 'prepared', entry.slotHint].filter(Boolean),
+      })
+    : {
           // Every kind gets its own word: a species action labelled "Action"
           // tells the reader nothing about where it came from.
           kicker: entry.kind === 'attack' ? 'Attack'
@@ -369,7 +370,15 @@ function actionRow(store, sheet, inspector, entry) {
           stats: entry.parts?.length
             ? entry.parts.map((part) => ({ label: part.label, value: fmt(part.value) }))
             : null,
-        }),
+        })
+
+  return h('div', {
+    class: `actionrow${unprepared ? ' actionrow--unprepared' : ''}`,
+    onMouseEnter: (event) => {
+      inspector.show(card())
+      store.hoverCard?.show(event?.currentTarget ?? null, card)
+    },
+    onMouseLeave: () => store.hoverCard?.hide(),
   },
     icon(glyph),
     h('span', { class: 'actionrow__name' }, entry.name))

@@ -2104,3 +2104,81 @@ select.field { appearance: none; cursor: pointer; padding-right: 26px; backgroun
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* ── the hover card: the inspector, where the cursor is ─────────────────── */
+.hovercard {
+  position: fixed;
+  z-index: 40;
+  width: 340px;
+  max-height: 70vh;
+  overflow: hidden;
+  padding: 12px 14px;
+  background: var(--panel);
+  border: 2px solid var(--edge);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  pointer-events: none;   /* never steals the hover it was summoned by */
+}
+.hovercard[hidden] { display: none; }
+
+/* ── the item stepper ───────────────────────────────────────────────────── */
+.itemrow__stepper {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+.itemrow__step {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--ink-dim);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+.itemrow__step:hover { color: var(--ink); border-color: var(--hi); background: var(--panel-3); }
+.itemrow__qty {
+  min-width: 18px;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-dim);
+}
+
+/* the Add Item row wears the same clothes as an item, with a plus where the art goes */
+.itemrow--add {
+  width: 100%;
+  background: var(--panel-2);
+  border: 1px dashed var(--line-2);
+  border-radius: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.itemrow--add:hover { border-color: var(--hi); background: var(--panel-3); }
+.itemrow--add .itemrow__name { color: var(--ink-faint); }
+.itemrow--add:hover .itemrow__name { color: var(--ink); }
+.itemrow__addmark {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-2);
+  color: var(--ink-faint);
+  font-size: 13px;
+  line-height: 1;
+}
+
+/* ── the create-item form inside the overlay ────────────────────────────── */
+.itemform { display: grid; gap: 8px; margin: 10px 0 4px; }
+.itemform .field { width: 100%; }
+.itemform .fieldrow { display: flex; gap: 8px; }
+.itemform .fieldrow__field { flex: 1 1 0; display: grid; gap: 4px; }
+
+/* a long "add existing item" list scrolls inside the dialog rather than off it */
+.overlay__card { max-height: 82vh; overflow: auto; }

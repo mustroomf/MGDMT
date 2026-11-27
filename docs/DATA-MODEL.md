@@ -30,8 +30,10 @@ type Character = {
   // --- added (2) ---
   abilities: Record<Ability, number>   // BASE scores, before any modifier
   // --- added (3) ---
-  items: Item[]                    // user-authored; free text plus optional structured fields
-  equipped: Record<string, string> // slot -> item id
+  items: Item[]                    // instance: { uid, itemId, qty }
+  equipped: Record<string, string> // slot -> instance uid
+  // --- added (7) ---
+  customItems?: CustomItem[]       // items the table invented; see below
 
   picks: Record<string, string[]>  // choiceNodeId -> selected option ids
 
@@ -49,6 +51,22 @@ type Character = {
 ```
 
 ### Why each addition
+
+**(7) `customItems`.** An item reference is either a pack entity (`srd-5.2.1:rope`) or
+one the document owns (`custom:brass_key`). A pack is shipped data with a `source` and a
+license; a character document is neither, so invented gear cannot become an entity and
+lives beside the instance list instead. One resolver — `itemFor(doc, content, itemId)` in
+`engine/custom-items.js` — asks the document first and the pack second, and **every** def
+lookup goes through it (weight in `derive`, `canEquip`/`equip`/`useItem`, the inventory
+row, the validation that would otherwise call the id "unknown"). The shape is the pack's:
+`{ id, name, description?, weight?, value?, type, slot }`, with `id` a slug the loader
+never sees and `type: 'gear'` / `slot: ['misc']` because a custom item has no rules to
+invent a real slot from. Only `name` is required — a table knows what a thing is called
+long before it knows what it weighs.
+
+Prices are read through `priceOf(def)`, which understands the pack's `value: { sp: 5 }`,
+a bare number, and a missing `value` (0). Nothing in the UI is allowed to render a blank
+price cell, so an item with no printed price shows as 0 gp rather than nothing at all.
 
 **(1) `species` / `background`.** §4 has no field for them, and §8 lists them as creation steps.
 They are structural facts (one per character, chosen once), not in-class decisions, so they are

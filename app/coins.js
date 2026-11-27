@@ -9,6 +9,9 @@ export const COINS = ['cp', 'sp', 'ep', 'gp', 'pp']
 /** In gold pieces, for the read-only total. Display only. */
 const TO_GP = { cp: 0.01, sp: 0.1, ep: 0.5, gp: 1, pp: 10 }
 
+/** One denomination's worth, in gold. Exported so item prices convert the same way. */
+export const coinToGp = (unit, amount = 1) => (TO_GP[unit] ?? 0) * amount
+
 export const MAX_AMOUNT = 999999
 
 /**

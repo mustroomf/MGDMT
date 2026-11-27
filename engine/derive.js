@@ -8,6 +8,7 @@
  * leveling mid-session cannot desync a sheet (§4).
  */
 
+import { itemFor } from './custom-items.js'
 import {
   ABILITIES, BUILTIN_CATEGORIES, SKILLS, SLOTS, MULTI_SLOTS,
   CharacterError, isDamageType, normalizeEquipped, validateCharacter,
@@ -421,7 +422,7 @@ export function derive(character, content) {
         warnings.push(`equipped ${slot} refers to '${uid}', which is not carried`)
         continue
       }
-      const def = content.get(inst.itemId)
+      const def = itemFor(character, content, inst.itemId)
       if (!def) {
         warnings.push(`carried item '${inst.itemId}' is not installed`)
         continue
@@ -766,7 +767,7 @@ export function derive(character, content) {
   const darkvision = effects.darkvision + effects.darkvisionBonus
   const attacks = deriveAttacks(worn, mods, prof, mastered, effects.proficiencies)
   const weight = (character.items ?? []).reduce((total, inst) => {
-    const def = content.get(inst.itemId)
+    const def = itemFor(character, content, inst.itemId)
     return total + (typeof def?.weight === 'number' ? def.weight * inst.qty : 0)
   }, 0)
 

@@ -6,6 +6,7 @@
  * courtesy; this is what actually refuses.
  */
 
+import { itemFor } from './custom-items.js'
 import { MULTI_SLOTS, SLOTS, normalizeEquipped } from './schema.js'
 
 const PAIRED = {
@@ -28,7 +29,7 @@ export function equippedList(doc, content) {
       if (!uid) continue
       const inst = carried.get(uid)
       if (!inst) continue
-      const def = content.get(inst.itemId)
+      const def = itemFor(doc, content, inst.itemId)
       if (!def) continue
       out.push({ slot, uid, inst, def })
     }
@@ -50,7 +51,7 @@ export function canEquip(doc, uid, slot, content) {
   if (!SLOTS.includes(slot)) return `unknown slot '${slot}'`
   const inst = (doc.items ?? []).find((i) => i.uid === uid)
   if (!inst) return 'that item is not carried'
-  const def = content.get(inst.itemId)
+  const def = itemFor(doc, content, inst.itemId)
   if (!def) return `'${inst.itemId}' is not installed`
 
   const declared = def.slot == null ? [] : [].concat(def.slot)
@@ -78,7 +79,7 @@ export function equip(doc, uid, slot, content) {
 
   const equipped = normalizeEquipped(doc.equipped)
   const inst = (doc.items ?? []).find((i) => i.uid === uid)
-  const def = content.get(inst.itemId)
+  const def = itemFor(doc, content, inst.itemId)
 
   if (MULTI_SLOTS.has(slot)) {
     if (!equipped[slot].includes(uid)) equipped[slot] = [...equipped[slot], uid]
@@ -129,7 +130,7 @@ export function rollDice(spec, random = Math.random) {
 export function useItem(doc, uid, content, { roll = rollDice, hpMax = 9999 } = {}) {
   const inst = (doc.items ?? []).find((i) => i.uid === uid)
   if (!inst) return { error: 'that item is not carried' }
-  const def = content.get(inst.itemId)
+  const def = itemFor(doc, content, inst.itemId)
   if (!def) return { error: `'${inst.itemId}' is not installed` }
   if (!def.use) return { error: `${def.name ?? def.$id} is not usable` }
 

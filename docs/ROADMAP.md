@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status: b66 · 2026-11-27** — 534 tests green, `dev/verify-features.mjs` 46/46,
+**Status: b68 · 2026-11-27** — 551 tests green, `dev/verify-features.mjs` 46/46,
 `dev/check-content.mjs --sample` clean on 783 entities / 456 choice nodes.
 Design rationale for everything below lives in `docs/DESIGN.md`; shapes live in
 `docs/DATA-MODEL.md`. This file only decides **order** and **what "done" means**.
@@ -227,6 +227,22 @@ The tile already has the slot — replace `<span class="classtile__mark">` with 
 `<img>` pointing at `assets/classes/<id>.png` when the art exists. Marks are
 distinct per class today (`classMarks` in `app/screens/new.js`), so nothing
 collides in the meantime.
+
+---
+
+### N8 · Inventory and cards — **shipped in b68**
+
+| change | why |
+|---|---|
+| Hover card beside the row, after 200 ms | the inspector is a fixed panel, so a long list scrolls the answer away from the row |
+| `−` / `+` on every item row | `use · action` existed only on usable items, so every other row was write-only |
+| An **Add Item** row + dialog (existing / create) | the inventory is the table's record; it has to accept what the table invents |
+| `customItems[]` on the document, `custom:` ids, one resolver | a pack is licensed shipped data, so invented gear cannot be an entity — and without a resolver it would vanish from weight and equip |
+| A price on every item, `priceOf` with a 0 fallback | no blank price cells; the printed prices stay the docs pass's job |
+
+**Still owed, unchanged:** the class tiles want their drawn icons (`assets/classes/<id>.png`),
+and the pack's own items want their missing `value:` keys — the code reads 0 for those
+and always will.
 
 ---
 

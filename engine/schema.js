@@ -6,6 +6,8 @@
  * below and in docs/DATA-MODEL.md.
  */
 
+import { customItem } from './custom-items.js'
+
 export const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha']
 
 /**
@@ -227,8 +229,35 @@ export function validateCharacter(c, content, opts = {}) {
     if (!Number.isInteger(item.qty) || item.qty < 1) {
       throw new CharacterError(`item '${item.uid}' qty must be an integer >= 1`)
     }
-    if (content && !content.get(item.itemId)) {
+    // A custom item is the document's own: it has no pack entity, so the content
+    // check has to look at `customItems` too or every invented item is "unknown".
+    if (content && !content.get(item.itemId) && !customItem(c, item.itemId)) {
       throw new CharacterError(`unknown item '${item.itemId}'`)
+    }
+  }
+
+  // Items the table invented. The shape is the pack's, minus provenance: a
+  // document owns what it wrote down, and a license is a property of shipped data.
+  if (c.customItems !== undefined && !Array.isArray(c.customItems)) {
+    throw new CharacterError('character.customItems must be an array')
+  }
+  const customIds = new Set()
+  for (const item of c.customItems ?? []) {
+    if (!item || typeof item !== 'object') throw new CharacterError('every custom item must be an object')
+    if (typeof item.id !== 'string' || !item.id) throw new CharacterError('every custom item needs an id')
+    if (item.id.includes(':')) {
+      throw new CharacterError(`custom item id '${item.id}' must not be namespaced; the document adds the prefix`)
+    }
+    if (customIds.has(item.id)) throw new CharacterError(`duplicate custom item '${item.id}'`)
+    customIds.add(item.id)
+    if (typeof item.name !== 'string' || !item.name.trim()) {
+      throw new CharacterError(`custom item '${item.id}' needs a name`)
+    }
+    if (item.weight !== undefined && (typeof item.weight !== 'number' || item.weight < 0)) {
+      throw new CharacterError(`custom item '${item.id}' weight must be a number >= 0`)
+    }
+    if (item.value !== undefined && (typeof item.value !== 'object' || item.value === null)) {
+      throw new CharacterError(`custom item '${item.id}' value must be a coin object like { gp: 2 }`)
     }
   }
 

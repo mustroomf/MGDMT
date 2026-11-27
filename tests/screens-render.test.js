@@ -745,3 +745,34 @@ test('screens: a species action card says "Species" and prints the rule', async 
   assert.equal(actionGroups(withAncestry, sheet, content)
     .find((g) => g.key === 'species').entries[0].kind, 'species')
 })
+
+test('screens: a hover card appears only after the dwell, showing the same card', async () => {
+  const { createHoverCard, inspectorCard } = await import('../app/ui.js')
+  globalThis.document.body = new El()
+  const card = createHoverCard({ delay: 40 })
+
+  const target = new El()
+  target.getBoundingClientRect = () => ({ left: 100, right: 400, top: 200, bottom: 220 })
+  globalThis.window = { innerWidth: 1400, innerHeight: 900 }
+
+  let built = 0
+  card.show(target, () => { built += 1; return { kicker: 'Carried', title: 'Rope (50 ft)' } })
+  assert.equal(card.element.hidden, true, 'nothing yet')
+  assert.equal(built, 0, 'and the payload was not even built')
+
+  await new Promise((resolve) => setTimeout(resolve, 80))
+  assert.equal(card.element.hidden, false, 'after the dwell it is visible')
+  assert.equal(built, 1)
+  assert.match(card.element.textContent, /Rope \(50 ft\)/, 'the same card the panel shows')
+
+  card.hide()
+  assert.equal(card.element.hidden, true)
+
+  // Passing through a row must not build a card at all: hover, leave, wait.
+  built = 0
+  card.show(target, () => { built += 1; return { title: 'Unused' } })
+  card.hide()
+  await new Promise((resolve) => setTimeout(resolve, 80))
+  assert.equal(built, 0, 'the timer was cancelled before the dwell')
+  assert.equal(typeof inspectorCard, 'function', 'and it is the same renderer as the panel')
+})
