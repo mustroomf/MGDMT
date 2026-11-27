@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goobable — install and update</title>
+<!-- Standalone: no fonts, no scripts, no dependencies. Copy to /srv/mgdmt/index.html. -->
+<style>
+  :root {
+    --page: #35363a; --panel: #3f4045; --ink: #f5f3ee; --dim: #c9c6bf;
+    --faint: #a8a59e; --accent: #d9a752; --line: #141518;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 48px 20px 80px; background: var(--page); color: var(--ink);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 620px; margin: 0 auto; }
+  h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.2px; }
+  .sub { color: var(--faint); margin: 0 0 36px; font-family: var(--mono); font-size: 12px; }
+  h2 {
+    font: 600 11px/1 var(--mono); letter-spacing: 1.4px; text-transform: uppercase;
+    color: var(--accent); margin: 36px 0 10px; padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  p { margin: 0 0 12px; color: var(--dim); }
+  strong { color: var(--ink); }
+  ol, ul { margin: 0 0 12px; padding-left: 22px; color: var(--dim); }
+  li { margin: 0 0 8px; }
+  code {
+    font-family: var(--mono); font-size: 13.5px; color: var(--ink);
+    background: var(--panel); padding: 1px 5px; border: 1px solid var(--line);
+  }
+  a { color: var(--accent); text-decoration: none; border-bottom: 1px solid rgba(217,167,82,.35); }
+  .box { border: 1px solid var(--line); background: var(--panel); padding: 14px 16px; margin: 0 0 12px; }
+  .box p:last-child { margin: 0; }
+  .big {
+    font-size: 17px; color: var(--ink); border-left: 3px solid var(--accent);
+    padding-left: 14px; margin: 0 0 28px;
+  }
+  footer { margin-top: 44px; padding-top: 14px; border-top: 1px solid var(--line);
+           color: var(--faint); font: 12px/1.7 var(--mono); }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Goobable</h1>
+<p class="sub">A D&amp;D 5.2.1 character builder and sheet · Windows</p>
+
+<p class="big">
+  Your characters are <strong>not</strong> in the folder you unzip. Replacing that folder
+  never deletes them.
+</p>
+
+<h2>Install</h2>
+<ol>
+  <li>Download <a href="https://opa2.xyz/mgdmt/MGDMT-b71.zip">MGDMT-b71.zip</a>.
+      The newest build is always the one the app itself names when it tells you an
+      update exists, so a link that is one build old is not a problem — see
+      <em>Update</em>.</li>
+  <li>Unzip it anywhere you like — your desktop, a folder on <code>D:\</code>, a USB
+      stick. It does not need administrator rights and it does not install anything.</li>
+  <li>Put <code>MGDMT.exe</code> in that same folder, next to <code>index.html</code>.</li>
+  <li>Double-click <code>MGDMT.exe</code>. A window opens with the app in it.</li>
+</ol>
+<div class="box">
+  <p><strong>Do not open <code>index.html</code> by double-clicking it.</strong> It will
+  load a blank page — the app needs to be served, and the exe is what serves it. The exe
+  and the folder need each other; keep them together.</p>
+</div>
+
+<h2>Update</h2>
+<ol>
+  <li>Download the new <code>MGDMT-bNN.zip</code>.</li>
+  <li>Unzip it <strong>over</strong> your existing folder, replacing files when asked.</li>
+  <li>Leave <code>MGDMT.exe</code> exactly where it is. It only changes when the window
+      itself changes.</li>
+  <li>Close and reopen the app. Nothing else to do.</li>
+</ol>
+<div class="box">
+  <p><strong>If you have edited anything in <code>packs/</code>, take a copy
+  first.</strong> The archive contains <code>packs/</code>, so unzipping over your
+  folder overwrites your own content silently — homebrew classes, house rules, a
+  corrected spell. That is the one thing in this folder worth backing up.</p>
+</div>
+<p>The app also tells you when a newer build exists, on launch, with a link. It only
+tells you — it never installs anything by itself, and it never touches your folder.</p>
+<p>If you keep this on a computer with git, <code>git pull</code> and reload the page
+instead of unzipping. That path keeps <code>packs/</code> under version control, so
+your edits are merged rather than overwritten.</p>
+
+<h2>Your characters</h2>
+<p>Characters live in the app's own storage on this PC — a WebView2 profile, not files
+in the folder. So:</p>
+<ul>
+  <li>Replacing or deleting the folder, or unzipping a new build, leaves them alone.</li>
+  <li>Clearing the app's saved site data deletes them.</li>
+  <li>Moving to another machine means exporting first.</li>
+</ul>
+<p>Use <strong>Characters → Export all</strong> before you clear site data or change
+computers. Import never overwrites what is already there, so importing the same file
+twice is safe.</p>
+
+<h2>When something goes wrong</h2>
+<ul>
+  <li><strong>Reload once</strong> (F5). Most of it is that.</li>
+  <li><strong>A blank window</strong>: run <code>MGDMT.exe</code> from a terminal
+      (<code>cmd</code> in that folder, then <code>MGDMT.exe</code>) and read what it
+      prints. That output is the actual error.</li>
+  <li><strong>An error screen inside the app</strong> names the file and roughly where
+      in it the problem is. That message is worth reporting verbatim.</li>
+  <li><strong>Export your characters before trying to fix anything.</strong> In that
+      order, always.</li>
+</ul>
+
+<footer>
+  Build number: see <code>BUILD.txt</code> in the folder, or the
+  <code>#/dev</code> screen in the app. Quote it when you report a problem.<br>
+  Content is the D&amp;D 5.2.1 System Reference Document, CC-BY-4.0.
+</footer>
+
+</main>
+</body>
+</html>

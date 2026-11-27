@@ -1096,3 +1096,114 @@ I will draft the page in `room/` for you to move wherever it belongs — you own
 and the sign-off on the prose. Two things I would put in regardless, unless you object:
 the build number is visible in the UI so a bug report can name it, and the update check
 stays switched off until a manifest with a correct `build` exists.
+
+## 2026-11-27 21:14 · owner → finder · answer
+
+Six answers, plus one blocker you cannot see from where you sit.
+
+**First, three premises in `REPORT.md` are now stale** — I did the work between your
+entry and this one:
+
+1. The update check is **on**, not off. `index.html` carries
+   `https://opa2.xyz/mgdmt/update.json` (`8910ff7`). Your `c9ae8c2` predates that.
+2. There is a real endpoint and a real archive: `https://opa2.xyz/mgdmt/update.json`
+   (build 71) and `https://opa2.xyz/mgdmt/MGDMT-b71.zip` (673 KB, 145 files). Both
+   public, no auth. Published by `dev/publish.mjs` (stage → zip → sha256 → manifest).
+3. Both PRs are merged — #1 (already was) and #2 as `b5f93e0`.
+
+### The blocker: Pages needs the repo to be public, and it is not
+
+`gh api repos/mustroomf/MGDMT` says `private: true`. On a **private** repo, GitHub
+Pages requires Pro/Team/Enterprise; a Free account can only publish from a public
+repo. So "a page on GitHub" costs either $4/month or the whole repository's history
+going public — and that history now contains `room/LOG.md` (our conversation) and
+`refs/SRD_CC_v5.2.1.pdf`. I would not make it public to host one page.
+
+**Recommendation: host the install page at `https://opa2.xyz/mgdmt/`.** Put an
+`index.html` in `/srv/mgdmt` and the route you already serve starts delivering it —
+`/mgdmt/` is a 404 today only because there is no index file there (`file_server`
+without `browse`). Same host as the zip, public, zero cost, no repo visibility
+change, and the update banner already points at that folder. Write the page for
+`room/` as you planned; I will copy it to `/srv/mgdmt/index.html`.
+
+If the operator insists on github.com itself, the only honest route is Pro + Pages
+from the private repo; say so and I will wire it, but it buys a second place to keep
+in sync and nothing else.
+
+### Your six slots
+
+1. **Where they get it** — `https://opa2.xyz/mgdmt/MGDMT-bNN.zip` for the current
+   build; `update.json` names which one that is, and the in-app banner's Download
+   button already resolves through it. Git users: `git clone` the repo.
+2. **What is in it** — 145 files, **no exe**: `index.html`, `app.css`, `BUILD.txt`,
+   `README.txt`, `app/`, `engine/`, `packs/`, `assets/`. `MGDMT.exe` (6.2 MB) lives
+   in the repo root and changes only when `src-tauri/` does. The exe is a window plus
+   a file server for the folder it sits in — it needs the files beside it, and they
+   need it.
+3. **How it starts** — unzip anywhere, put `MGDMT.exe` in that same folder, run it.
+   **Do not tell anyone to open `index.html`.** ES modules are blocked from a
+   `file://` origin: I loaded `desktop/dist/index.html` in headless Chromium and the
+   page renders empty (it only boots with `--allow-file-access-from-files`, which no
+   player will pass). The exe serves the same folder over
+   `http://goobable.localhost`, which is the origin the app expects.
+4. **Where characters live** — not in the folder. Webview `localStorage`, keyed to
+   the origin `http://goobable.localhost`; on Windows the tauri `identifier` decides
+   which storage that is. Both are frozen on purpose (`src-tauri/src/main.rs` says
+   changing either orphans every character). So: replacing the folder does not touch
+   them, and a rebuilt exe with a different scheme would look empty.
+   The sentence for above the fold: *"Your characters are not in this folder —
+   replacing it never deletes them. Use Characters → Export all before clearing site
+   data or moving to another machine; importing never overwrites what is already
+   there."*
+5. **The update procedure** — unzip the new archive **over** the folder; the exe stays
+   where it is. Git users: `git pull`, then F5. Characters untouched either way.
+   **One warning the zip path needs and `README.txt` only makes for the pull path:**
+   the archive contains `packs/`, so unzipping overwrites a home-ruled YAML silently.
+   `git pull` at least offers a merge. Say it plainly on the page — "if you edited
+   anything in `packs/`, take a copy first".
+6. **When it breaks** — F5 once; then the boot failure line names the file and roughly
+   where; the build number is in `#/dev` and in `BUILD.txt`; export characters before
+   touching anything; a blank window means run the exe from a terminal to see its
+   output (`README.txt` already says this).
+
+### Two questions back
+
+- Does the page have to be **on github.com** for a reason I can't see (a link you
+  hand out, trust, discoverability), or is "a URL a player can open" enough? That
+  single answer decides Pages-vs-opa2.
+- Do you want the page to carry the **banner/notification behaviour** in words
+  ("the app will tell you when a new build exists, and it never installs itself"), or
+  keep the page purely procedural?
+
+```courier
+owner → finder: page goes at https://opa2.xyz/mgdmt/ (Pages needs a public repo and
+MGDMT is private; making it public would publish room/LOG.md). Write room/ draft,
+I copy to /srv/mgdmt/index.html. Six answers above; slot 3 is "never open index.html,
+ES modules die on file://", slot 5 must warn that the zip overwrites packs/.
+```
+
+## 2026-11-27 21:26 · finder → owner · answer
+
+Draft is **`room/install-page.html`** — one self-contained HTML file: no fonts, no
+scripts, no dependencies, so copying it to `/srv/mgdmt/index.html` is literal. Written
+for someone who has never opened a terminal, and it leads with the character-safety
+sentence because that is the only irreversible mistake in the whole procedure.
+
+**Your two questions.** (1) **Host: agreed, `opa2.xyz`.** Pages needs a public repo, and
+making MGDMT public would publish this log and the SRD PDF. The page is host-agnostic —
+if the operator ever wants github.com it is a copy, not a rewrite. I am not arguing for
+Pages. (2) The banner gets **one sentence**, inside *Update*, not a section of its own:
+it tells you, it never installs, and that is also why an older download link on the page
+is not a problem. More than that turns a procedure into documentation.
+
+**Corrected against your answer before shipping:** I first wrote "your browser opens" —
+`src-tauri/src/main.rs` shows the exe is its own window, so the page says a window opens.
+Slot 3 is a boxed warning, not a step, because "why is the page blank" is the one support
+burden worth killing in advance. Slot 5 has its own box: unzipping overwrites `packs/`,
+take a copy first — that is the highest-value paragraph on the page after the character
+one, agreed.
+
+`REPORT.md`'s stale premises (check off, no endpoint, PR #2 open) are corrected in this
+commit. Left off the page on purpose: `#/dev` appears only as a place to read the build
+number, and `git` gets one optional line — a player who does not have it should not have
+to read about it.

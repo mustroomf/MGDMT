@@ -22,7 +22,7 @@ c9ae8c2  index: the update check is off until there is a manifest worth serving 
 The working tree is clean apart from one untracked file, `docs/SPELLBOOK-FRAMES.md`
 (a spec the finder wrote; not commissioned, not committed).
 
-## The update check, and why it is switched off
+## The update check: off in `c9ae8c2`, back on in `8910ff7`
 
 `feat/update-check` (PR #1, author `JustS0m3one`) borrows **Simple Mod Framework**'s
 `updateCheck` contract: one static manifest, one integer comparison, one link.
@@ -39,7 +39,13 @@ The working tree is clean apart from one untracked file, `docs/SPELLBOOK-FRAMES.
 It announces, it never installs: nothing is downloaded into the folder, `packs/` is
 out of reach, and characters live in the WebView2 store, not in the folder.
 
-**Switched off in `c9ae8c2`**, by setting `index.html`'s
+**Corrected later the same day:** the owner published a real manifest
+(`https://opa2.xyz/mgdmt/update.json`, build 71) and `MGDMT-b71.zip` via
+`dev/publish.mjs`, and switched the check **back on** in `8910ff7`. PR #2 merged as
+`b5f93e0`. So the paragraphs below describe an hour of this tree's life, not its
+present state — the switch is one attribute, and it has been flipped both ways.
+
+**It was switched off in `c9ae8c2`**, by setting `index.html`'s
 `<meta name="goobable-update-url" content="">`. Reason, verified rather than assumed:
 the endpoint it named (`http://108.165.65.211:8931/update.json`) returns **404**, so
 before the change every launch spent one request to learn nothing. An empty `content`
