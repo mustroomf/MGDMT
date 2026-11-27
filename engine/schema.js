@@ -57,6 +57,19 @@ export const RULESETS = ['5.1', '5.2.1', '5.5']
 export const NODE_KINDS = ['feature', 'subclass', 'either', 'choice', 'grant']
 
 /** Provenance allowlist (§9). Anything outside this set is rejected at load. */
+/**
+ * What a `source` may claim, and the licences it may carry with it.
+ *
+ * The list exists so the repository's own content cannot launder its provenance:
+ * "srd-5.1" always means CC-BY-4.0, and "original" means a licence we are allowed to
+ * redistribute.
+ *
+ * `private` is the exception, and it exists for one case: a pack a person owns and
+ * plays on their own machine — a licensed subclass out of a book they bought. It may
+ * carry **any** licence string (or none we know), because it is never distributed;
+ * `desktop/stage.mjs` refuses to stage a pack that contains one, and `PACKS_EXTRA`
+ * keeps such a pack outside the repository in the first place (`dev/packs-dir.mjs`).
+ */
 export const SOURCE_ALLOWLIST = {
   'srd-5.2.1': ['CC-BY-4.0'],
   // entities imported from the 5.1 SRD keep saying so: the pack they sit in does
@@ -65,6 +78,9 @@ export const SOURCE_ALLOWLIST = {
   'original': ['CC0-1.0', 'MIT', 'CC-BY-4.0'],
   'fixture': ['CC0-1.0'],
 }
+
+/** Sources that are never distributable, whatever the licence string says. */
+export const PRIVATE_SOURCES = new Set(['private'])
 
 /** Built-in option categories that are not pack entities. */
 export const BUILTIN_CATEGORIES = {

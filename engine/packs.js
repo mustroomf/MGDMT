@@ -19,7 +19,7 @@
 
 import { parse as parseYaml } from './yaml.js'
 import {
-  BUILTIN_CATEGORIES, CASTING_PROGRESSIONS, ContentError, NODE_KINDS, SOURCE_ALLOWLIST, RULESETS,
+  BUILTIN_CATEGORIES, CASTING_PROGRESSIONS, ContentError, NODE_KINDS, PRIVATE_SOURCES, SOURCE_ALLOWLIST, RULESETS,
 } from './schema.js'
 
 /**
@@ -212,6 +212,12 @@ function validateEntity(raw, packId, where) {
   }
   if (typeof raw.kind !== 'string' || !raw.kind) throw new ContentError(`entity '${raw.id}' is missing kind`, where)
 
+  // `private` is a person's own shelf, not a distribution claim: any licence string
+  // (or none) is allowed, and nothing that carries it is ever staged.
+  if (PRIVATE_SOURCES.has(raw.source)) {
+    const entity = { ...raw, $pack: packId, $file: where }
+    return entity
+  }
   const allowedLicenses = SOURCE_ALLOWLIST[raw.source]
   if (!allowedLicenses) {
     throw new ContentError(

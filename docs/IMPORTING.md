@@ -54,6 +54,38 @@ file into a staged folder (a browser cannot list an HTTP directory, so the file 
 has to exist *at the moment the window opens* — it is generated, never edited). Drop
 the folder in and reload.
 
+### A pack you own, that must not enter the repository
+
+A licensed subclass out of a book you bought belongs on your machine, not in a commit
+and not in a release zip. Put it **outside the repository** and point the dev server at
+it:
+
+```sh
+mkdir -p ~/dnd-packs/my-guild/content     # the pack lives here, nowhere else
+# …write ~/dnd-packs/my-guild/manifest.json + content/…
+
+PACKS_EXTRA=~/dnd-packs node dev/serve.mjs
+```
+
+That is the whole setup. No `.gitignore` line, nothing untracked in the repo,
+`/packs/index.json` is generated from both roots, and the create screen lists the pack
+beside the SRD. The repository's own pack wins a name collision, so a local pack can
+never shadow the SRD.
+
+Entities in such a pack declare the one provenance that is not a distribution claim:
+
+```yaml
+source: private            # any licence string, or none: it is never distributed
+license: LicenseRef-Proprietary
+```
+
+**It cannot leak.** `desktop/stage.mjs` refuses to stage a folder containing
+`source: private`, so a pack dropped into `packs/` by mistake stops the publish with
+the file's name instead of shipping inside `MGDMT-bNN.zip`. `PACKS_EXTRA` is a dev
+affordance — the shipped window serves one folder and cannot read a second — so a
+character built under such a pack opens where the pack does, i.e. in the repository's
+dev server. Keep the variable in your shell profile.
+
 `packs/my-book/manifest.json` — every key below is read; the first six are
 **required** or the load fails:
 

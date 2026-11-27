@@ -18,7 +18,7 @@ import { createReadStream } from 'node:fs'
 import { readdir, readFile, stat } from 'node:fs/promises'
 import { extname, join, normalize, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { packsIndexText, scanPackIds } from './packs-dir.mjs'
+import { extraPackRoots, packsIndexText, scanPackSources } from './packs-dir.mjs'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const PORT = Number(process.env.PORT ?? 8931)
@@ -152,7 +152,52 @@ function notFound(res) {
   res.end('not found')
 }
 
+/**
+ * One file, or nothing. Returns false when it is not a regular file, so both callers
+ * answer the same way.
+ */
+async function streamFile(res, file) {
+  try {
+    const info = await stat(file)
+    if (!info.isFile()) return false
+    res.writeHead(200, {
+      'content-type': TYPES[extname(file)] ?? 'application/octet-stream',
+      'content-length': info.size,
+      'cache-control': 'no-store',
+      'x-content-type-options': 'nosniff',
+    })
+    createReadStream(file).pipe(res)
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** Scanned once per request-batch: `packs/` first, then `PACKS_EXTRA`. */
+let packCache = null
+let packCacheAt = 0
+const packSourcesFor = async () => {
+  const now = Date.now()
+  if (packCache && now - packCacheAt < 500) return packCache
+  packCache = await scanPackSources([join(ROOT, 'packs'), ...extraPackRoots()])
+  packCacheAt = now
+  return packCache
+}
+
+/** `/packs/<id>/<rest>` in an extra root, if that id lives there. */
+function packFromExtra(rel) {
+  const match = /^packs\/([^/]+)\/(.+)$/.exec(rel)
+  if (!match) return null
+  const [, id, rest] = match
+  const pack = packCache?.find((entry) => entry.id === id)
+  if (!pack) return null
+  // A pack that lives in the repository is served by the static path below.
+  if (pack.dir === ROOT || pack.dir.startsWith(ROOT.endsWith(sep) ? ROOT : ROOT + sep)) return null
+  return join(pack.dir, normalize(rest))
+}
+
 createServer(async (req, res) => {
+  await packSourcesFor()
   let rel = decodeURIComponent((req.url || '/').split('?')[0]).replace(/^\/+/, '')
   const url = new URL(req.url || '/', 'http://localhost')
 
@@ -180,7 +225,7 @@ createServer(async (req, res) => {
   // a folder with a manifest, and the browser cannot list an HTTP directory. Drop
   // one in and reload — that is the whole install step for a homebrew pack.
   if (rel === 'packs/index.json') {
-    const body = packsIndexText(await scanPackIds(join(ROOT, 'packs')))
+    const body = packsIndexText((await packSourcesFor()).map((pack) => pack.id))
     res.writeHead(200, {
       'content-type': 'application/json; charset=utf-8',
       'content-length': Buffer.byteLength(body),
@@ -198,20 +243,13 @@ createServer(async (req, res) => {
   if (rel.includes('..') || rel.includes('\0')) return notFound(res)
   if (!ALLOW.has(rel.split('/')[0])) return notFound(res)
 
-  const file = join(ROOT, normalize(rel))
-  try {
-    const info = await stat(file)
-    if (!info.isFile()) return notFound(res)
-    res.writeHead(200, {
-      'content-type': TYPES[extname(file)] ?? 'application/octet-stream',
-      'content-length': info.size,
-      'cache-control': 'no-store',
-      'x-content-type-options': 'nosniff',
-    })
-    createReadStream(file).pipe(res)
-  } catch {
-    notFound(res)
-  }
+  // A pack from `PACKS_EXTRA` is served under `packs/<id>/…` like any other, so the
+  // browser needs no second base URL: licensed content stays outside the repository
+  // and inside the app at the same time.
+  const fromExtra = packFromExtra(rel)
+  if (fromExtra) return streamFile(res, fromExtra)
+
+  if (!(await streamFile(res, join(ROOT, normalize(rel))))) notFound(res)
 }).listen(PORT, HOST, () => {
   console.log(`serving ${ROOT} on ${HOST}:${PORT} (allowlist: ${[...ALLOW].join(', ')}, plus /files)`)
 })

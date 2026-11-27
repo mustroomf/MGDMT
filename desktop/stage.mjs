@@ -15,7 +15,7 @@
  * `src-tauri/` and `.git` stay home: none of them are read at runtime.
  */
 
-import { cp, mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises'
+import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { join, relative, resolve, sep } from 'node:path'
 
 import { packsIndexText, scanPackIdsSync } from '../dev/packs-dir.mjs'
@@ -27,6 +27,20 @@ export const SHIPPED = ['index.html', 'app.css', 'BUILD.txt', 'app', 'engine', '
 
 /** README.txt is not in the tree; it is the note written for the recipient. */
 const README_SOURCE = join(ROOT, 'desktop', 'README-dist.txt')
+
+/**
+ * Staged files that declare a private provenance. A text scan on purpose: the point
+ * is to refuse loudly, not to parse YAML twice.
+ */
+export async function findPrivateSources(dir) {
+  const hits = []
+  for (const file of await walk(dir)) {
+    if (!/\.ya?ml$/.test(file.path)) continue
+    const text = await readFile(join(dir, file.path), 'utf8')
+    if (/^\s*source:\s*private\s*$/m.test(text)) hits.push(`packs/${file.path}`)
+  }
+  return hits
+}
 
 /** Every file under `dir`, as POSIX paths relative to `dir`, with sizes. */
 async function walk(dir, prefix = '', out = []) {
@@ -76,6 +90,19 @@ export async function stage({ root = ROOT, out = join(ROOT, 'desktop', 'dist') }
   // for the moment the window opens.
   const packIds = scanPackIdsSync(join(dest, 'packs'))
   await writeFile(join(dest, 'packs', 'index.json'), packsIndexText(packIds))
+
+  // Nothing a person cannot redistribute may leave in a staged folder. A pack that
+  // says `source: private` is somebody's own shelf (a licensed subclass out of a book
+  // they bought), and `PACKS_EXTRA` is how it stays outside the repository — but a
+  // folder copied into `packs/` by hand would otherwise ship with the zip.
+  const privateFiles = await findPrivateSources(join(dest, 'packs'))
+  if (privateFiles.length) {
+    throw new Error(
+      `refusing to stage: ${privateFiles.join(', ')} declare source: private.\n`
+      + 'Move that pack out of packs/ and point PACKS_EXTRA at it instead '
+      + '(see docs/IMPORTING.md §1).',
+    )
+  }
 
   const staged = await walk(dest)
   return {

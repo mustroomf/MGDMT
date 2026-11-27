@@ -64,5 +64,54 @@ export function scanPackIdsSync(root) {
   return out
 }
 
+/**
+ * Extra pack roots, from `PACKS_EXTRA` (`:` or `;` separated).
+ *
+ * This is how licensed or private content is played without entering the repository
+ * at all: put `packs/<id>/manifest.json` under your own directory, point the variable
+ * at it, and the dev server offers it beside the SRD. Nothing is staged — `stage.mjs`
+ * copies `packs/` and nothing else — so a paid subclass cannot end up inside a
+ * published zip by accident, and there is no `.gitignore` line to remember.
+ *
+ *   PACKS_EXTRA=~/dnd-packs node dev/serve.mjs
+ */
+export function extraPackRoots(env = process.env) {
+  return String(env.PACKS_EXTRA ?? '')
+    .split(/[:;]/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+}
+
+/**
+ * Every pack across several roots, in order, each with the directory it came from.
+ * A repeated id keeps the **first** root's copy: the repository's own pack outranks a
+ * local one of the same name, so `PACKS_EXTRA` can never shadow the SRD.
+ */
+export function scanPackSourcesSync(roots) {
+  const out = []
+  const seen = new Set()
+  for (const root of roots) {
+    for (const id of scanPackIdsSync(root)) {
+      if (seen.has(id)) continue
+      seen.add(id)
+      out.push({ id, dir: join(root, id) })
+    }
+  }
+  return out
+}
+
+export async function scanPackSources(roots) {
+  const out = []
+  const seen = new Set()
+  for (const root of roots) {
+    for (const id of await scanPackIds(root)) {
+      if (seen.has(id)) continue
+      seen.add(id)
+      out.push({ id, dir: join(root, id) })
+    }
+  }
+  return out
+}
+
 /** `{ packs: [...] }`, the shape `app/content-loader.js` fetches. */
 export const packsIndexText = (ids) => `${JSON.stringify({ packs: ids }, null, 2)}\n`

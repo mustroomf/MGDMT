@@ -11,17 +11,20 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { buildContent } from '../engine/packs.js'
-import { scanPackIdsSync } from './packs-dir.mjs'
+import { extraPackRoots, scanPackSourcesSync } from './packs-dir.mjs'
 
 export function loadContent(root = 'packs') {
   const files = []
 
-  for (const packId of scanPackIdsSync(root)) {
-    const manifestText = fs.readFileSync(path.join(root, packId, 'manifest.json'), 'utf8')
+  // `PACKS_EXTRA` adds roots outside the repository — see `dev/packs-dir.mjs`. The
+  // repository's own pack wins a name collision, so a local pack cannot shadow the
+  // SRD by accident.
+  for (const { id: packId, dir } of scanPackSourcesSync([root, ...extraPackRoots()])) {
+    const manifestText = fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8')
     const manifest = JSON.parse(manifestText)
     files.push({ path: `${packId}/manifest.json`, text: manifestText })
     for (const rel of manifest.files ?? []) {
-      files.push({ path: `${packId}/${rel}`, text: fs.readFileSync(path.join(root, packId, rel), 'utf8') })
+      files.push({ path: `${packId}/${rel}`, text: fs.readFileSync(path.join(dir, rel), 'utf8') })
     }
   }
 

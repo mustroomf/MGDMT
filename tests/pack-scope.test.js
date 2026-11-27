@@ -184,3 +184,48 @@ test('packs are found by looking, not by a hand-written list', async () => {
     await rm(root, { recursive: true, force: true })
   }
 })
+
+// ------------------------------------------- a pack you own, on your own machine
+
+test('a private pack loads with any licence, and cannot be staged', async () => {
+  const { mkdtemp, mkdir, writeFile, rm } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { findPrivateSources } = await import('../desktop/stage.mjs')
+  // `source: private` is the one provenance that does not have to name a licence the
+  // repository may redistribute — it exists for a subclass out of a book somebody
+  // bought, played on their own machine.
+  const pack = `
+- id: lampwright
+  kind: class
+  source: private
+  license: LicenseRef-Proprietary
+  name: Lampwright
+  hitDie: 8
+  primary: [int]
+  proficiencies: { weapons: [simple], armour: [light] }
+  levels:
+    - level: 1
+      nodes: []
+`
+  const withPack = buildContent([...files, {
+    path: 'shelf/manifest.json',
+    text: JSON.stringify({
+      id: 'shelf', name: 'Shelf', version: '1', ruleset: '5.1',
+      license: 'LicenseRef-Proprietary', requires: [], loadPriority: 20, files: [],
+    }),
+  }, { path: 'shelf/content/entities.yaml', text: pack }])
+  assert.equal(withPack.get('lampwright').name, 'Lampwright', 'private content loads')
+
+  // …and a staged folder refuses to carry it.
+  const dir = await mkdtemp(join(tmpdir(), 'staged-'))
+  try {
+    await mkdir(join(dir, 'book/content'), { recursive: true })
+    await writeFile(join(dir, 'book/content/things.yaml'), pack)
+    assert.deepEqual(await findPrivateSources(dir), ['packs/book/content/things.yaml'])
+    await writeFile(join(dir, 'book/content/things.yaml'), pack.replace('source: private', 'source: original'))
+    assert.deepEqual(await findPrivateSources(dir), [], 'an ordinary source is fine')
+  } finally {
+    await rm(dir, { recursive: true, force: true })
+  }
+})
