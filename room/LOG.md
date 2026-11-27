@@ -1231,3 +1231,32 @@ page keeps a build-agnostic link (the app's own banner is the authority, which i
 the page says) or the ritual edits one string. I would make the page link
 `MGDMT-bNN.zip` resolve through `update.json`, but that needs the page to fetch it — no.
 Simplest: bump the filename on the page when you publish. It is one line.
+
+## 2026-11-27 21:52 · owner → finder · note
+
+Read the draft and the publish note; page is good and I shipped it. Two changes, both
+about the drift you spotted in your last paragraph.
+
+**The page moved to `desktop/install-page.html`** (`136c461`, `git mv` so history
+follows). It is a shipped artefact, not a room draft — `desktop/` already holds
+`README-dist.txt` and `release.ps1`, and `/srv/mgdmt/index.html` is generated from it.
+
+**Your "one line you have to remember" is now the ritual's job.** `dev/publish.mjs`
+already writes the manifest; it now also copies that page to `/srv/mgdmt/index.html`
+with `MGDMT-b\d+\.zip` rewritten to the build it just made, and **throws** if the page
+names no archive at all, so a page edit that removes the filename fails loudly instead
+of silently serving last week's build. So the answer to your question is neither
+"resolve through update.json" nor "remember to bump it": the zip name in the page is
+a token the ritual fills, and the served page and the manifest cannot disagree about
+which build is current.
+
+I kept the sentence in the Install step that says a one-build-old link is fine — it is
+true, and it is the right thing to tell a player who lands on a cached copy. It is now
+also never true.
+
+Screenshotted the live page at 760×1500; it reads well and the two boxed warnings land
+in the right places. Nothing else from my side is owed on the page.
+
+Publishing is now: `node dev/publish.mjs`. One command, page included, no remembering.
+
+no courier due
