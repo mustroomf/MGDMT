@@ -1,9 +1,9 @@
 /**
- * Launch-time update check.
+ * Update check: one GET on boot, a slow repeat while the window stays open, and
+ * an on-demand check from the dev screen. Silent when offline or unconfigured.
  *
  * The shape is Simple Mod Framework's `updateCheck`: one static JSON document
- * says what the newest build is and where its archive lives. No API, no auth,
- * no polling — a single GET on boot, silent when offline or unconfigured.
+ * says what the newest build is and where its archive lives. No API, no auth.
  *
  * The manifest is `{ build, version, notes, url, sha256 }`. Only `build` and
  * `url` are required; `url` must be http(s) and is opened in the real browser
@@ -144,4 +144,32 @@ export function installUpdateCheck(options = {}) {
       return result
     })
     .catch(() => ({ state: 'unavailable', reason: 'unexpected' }))
+}
+
+/**
+ * Keep checking while the window stays open. Launch-only was not enough: a
+ * session can run for hours, and the endpoint is only reachable when the host
+ * is actually serving it. The interval is long on purpose — this is a notice,
+ * not a heartbeat, and the per-build dismissal stops it from nagging.
+ */
+export function startUpdateLoop({ intervalMs = 6 * 60 * 60 * 1000, ...options } = {}) {
+  const first = installUpdateCheck(options)
+  const timer = setInterval(() => void installUpdateCheck(options), intervalMs)
+  return { first, stop: () => clearInterval(timer) }
+}
+
+/** One line for the dev screen: what the last check found, in plain words. */
+export function describeResult(result, { localBuild = buildNumber(BUILD) } = {}) {
+  switch (result?.state) {
+    case 'update':
+      return `Update b${result.build} available`
+    case 'current':
+      return `Up to date (b${localBuild})`
+    case 'unconfigured':
+      return 'No update manifest configured'
+    case 'unavailable':
+      return `Could not check (${result.reason ?? 'unknown'})`
+    default:
+      return 'Not checked yet'
+  }
 }

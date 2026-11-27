@@ -1,6 +1,7 @@
 import { h } from '../dom.js'
 import { BUILD, FEATURES } from '../build.js'
 import { panel, section, chip } from '../components.js'
+import { checkForUpdate, describeResult, manifestUrl, updateBanner } from '../update.js'
 import { derive } from '../../engine/derive.js'
 import { allNodes, pendingNodes } from '../../engine/choices.js'
 import { validateCharacter } from '../../engine/schema.js'
@@ -89,6 +90,25 @@ export function renderDev(store) {
           location.reload()
         },
       }, 'Wipe local storage')),
+    h('div', { style: { marginTop: '16px' } },
+      section('Updates'),
+      json({ build: BUILD, manifest: manifestUrl() ?? 'not configured' }),
+      h('div', { class: 'chiprow', style: { marginTop: '8px' } },
+        h('button', {
+          class: 'btn',
+          type: 'button',
+          onClick: async () => {
+            const status = document.querySelector('.updatecheck')
+            if (status) status.textContent = 'Checking…'
+            const result = await checkForUpdate()
+            if (status) status.textContent = describeResult(result)
+            if (result.state === 'update') {
+              const banner = updateBanner(result)
+              if (banner) document.body.append(banner)
+            }
+          },
+        }, 'Check for updates')),
+      h('p', { class: 'detail__prose updatecheck', style: { marginTop: '8px' } }, 'Not checked yet')),
     h('p', { class: 'detail__prose', style: { marginTop: '10px' } }, `Build ${BUILD} · ${FEATURES.join(', ')}.`),
     h('p', { class: 'detail__prose' },
       `Data version ${store.retired ? `retired ${store.retired.retired} stale document${store.retired.retired === 1 ? '' : 's'} on boot` : 'current'}.`),

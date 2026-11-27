@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { buildNumber, checkForUpdate } from '../app/update.js'
+import { buildNumber, checkForUpdate, describeResult } from '../app/update.js'
 
 const manifest = (over = {}) => ({
   build: 69,
@@ -126,4 +126,12 @@ test('a hanging endpoint times out instead of delaying boot', async () => {
   })
   assert.equal(result.state, 'unavailable')
   assert.equal(result.reason, 'timeout')
+})
+
+test('describeResult says what the dev screen should show', () => {
+  assert.equal(describeResult({ state: 'update', build: 69 }, { localBuild: 68 }), 'Update b69 available')
+  assert.equal(describeResult({ state: 'current', build: 68 }, { localBuild: 68 }), 'Up to date (b68)')
+  assert.equal(describeResult({ state: 'unconfigured' }), 'No update manifest configured')
+  assert.equal(describeResult({ state: 'unavailable', reason: 'timeout' }), 'Could not check (timeout)')
+  assert.equal(describeResult(null), 'Not checked yet')
 })
