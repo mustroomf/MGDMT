@@ -2258,3 +2258,47 @@ select.field { appearance: none; cursor: pointer; padding-right: 26px; backgroun
 /* A number that explains itself on hover, the way the AC badge does. */
 .spell__sum { cursor: help; }
 .spell__sum:hover { color: var(--ink); text-decoration: underline dotted var(--line-3); text-underline-offset: 3px; }
+
+/* ── launch-time update notice (app/update.js) ──────────────────────────── */
+/* One strip above everything, quiet enough to ignore, gone on dismissal. */
+.updatebanner {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(760px, calc(100vw - 32px));
+  padding: 8px 10px 8px 14px;
+  background: var(--panel-2);
+  border: 2px solid var(--edge);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--r-md);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  font: 500 13px/1.3 var(--sans);
+  color: var(--ink);
+}
+.updatebanner__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.updatebanner__notes { color: var(--ink-dim); font-weight: 400; }
+.updatebanner__action {
+  flex: none;
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+  padding: 4px 10px;
+  border: 1px solid var(--accent-dim);
+  border-radius: var(--r-sm);
+}
+.updatebanner__action:hover { background: var(--accent-dim); color: var(--hi); }
+.updatebanner__dismiss {
+  flex: none;
+  background: none;
+  border: 0;
+  padding: 0 2px;
+  color: var(--ink-faint);
+  font: 400 18px/1 var(--sans);
+  cursor: pointer;
+}
+.updatebanner__dismiss:hover { color: var(--ink); }
