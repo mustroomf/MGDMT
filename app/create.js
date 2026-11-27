@@ -225,10 +225,18 @@ export function blankCharacter(content, spec) {
   // here would make character creation non-repeatable.
   const startingGold = higherLevelGold(totalLevel)
 
+  // Which pack this character belongs to. `content.pack` is set when the caller
+  // already scoped the content (the creator does); otherwise the first installed
+  // pack is the only sane guess. Everything the character inherits resolves inside
+  // this pack and the packs it requires — never a sibling's lookalike entity.
+  const pack = spec.packId ?? content.pack ?? content.packs[0]?.id ?? null
+  const inPack = content.packs.find((entry) => entry.id === pack)
+
   const doc = {
     id: newId(spec.name),
     name: spec.name,
-    ruleset: content.packs[0]?.ruleset ?? '5.2.1',
+    pack,
+    ruleset: inPack?.ruleset ?? content.packs[0]?.ruleset ?? '5.2.1',
     level: totalLevel,
     classes: spec.classes.map((entry) => ({ classId: entry.classId, level: entry.level })),
     species: spec.speciesId ?? null,

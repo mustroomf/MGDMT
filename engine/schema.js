@@ -143,6 +143,18 @@ export function validateCharacter(c, content, opts = {}) {
   if (typeof c.bio === 'string' && c.bio.length > 8000) {
     throw new CharacterError('character.bio is capped at 8000 characters')
   }
+  // Which pack the character belongs to. Optional, because documents written before
+  // b72 predate the field — but when it is there, it must be a pack that is
+  // installed, or every lookup inside `derive` would come up empty and report
+  // something unhelpful instead.
+  if (c.pack != null) {
+    if (typeof c.pack !== 'string' || !c.pack) {
+      throw new CharacterError('character.pack must be a pack id when present')
+    }
+    if (content && !content.packs.some((pack) => pack.id === c.pack)) {
+      throw new CharacterError(`character.pack '${c.pack}' is not an installed pack`)
+    }
+  }
   if (!RULESETS.includes(c.ruleset)) {
     throw new CharacterError(`character.ruleset must be one of ${RULESETS.join(', ')}; got '${c.ruleset}'`)
   }

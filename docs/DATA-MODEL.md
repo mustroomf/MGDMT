@@ -34,6 +34,8 @@ type Character = {
   equipped: Record<string, string> // slot -> instance uid
   // --- added (7) ---
   customItems?: CustomItem[]       // items the table invented; see below
+  // --- added (8) ---
+  pack?: string                    // which pack this character belongs to; see (8)
 
   picks: Record<string, string[]>  // choiceNodeId -> selected option ids
 
@@ -51,6 +53,15 @@ type Character = {
 ```
 
 ### Why each addition
+
+**(8) `pack`.** A character inherits **only from its own pack** and the packs that pack
+`requires` (operator, 2026-11-27). Without the field, every lookup is by bare id and
+`loadPriority` decides: install a homebrew pack that redefines `wizard` and the existing
+SRD Wizard silently becomes the other one. `derive` applies the scope once, at the top,
+so validation, classes, species, picks, items and rules all read the same view
+(`engine/packs.js` `scoped()`). Optional, because documents written before b72 predate
+it — a document without `pack` is read unscoped, which is exactly what it was written
+under. The creator writes it, and asks which pack when more than one is installed.
 
 **(7) `customItems`.** An item reference is either a pack entity (`srd-5.2.1:rope`) or
 one the document owns (`custom:brass_key`). A pack is shipped data with a `source` and a

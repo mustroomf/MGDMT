@@ -288,6 +288,13 @@ function absorb(into, source, warnings, where, meta) {
 }
 
 export function derive(character, content) {
+  // A character inherits only from its own pack (operator, 2026-11-27). Applied
+  // before validation, so every lookup below — classes, species, picks, items,
+  // rules — and the validation that guards them go through one view. Without it a
+  // bare id resolves by `loadPriority`: a homebrew Warden silently becomes the
+  // SRD's Warden when both are installed.
+  content = content.scoped?.(character.pack) ?? content
+
   // Spare levels render; they just do not count until they are placed.
   validateCharacter(character, content, { spare: true })
 

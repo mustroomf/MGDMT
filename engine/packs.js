@@ -640,9 +640,98 @@ function makeContent({ registry, nodeIndex, packs, byBareId, resolveRef }) {
     optionEntity(optionId, fromPack) {
       return resolveRef(optionId, fromPack)
     },
+
+    /**
+     * The same content, seen from inside **one pack** — for a character that belongs
+     * to it.
+     *
+     * The operator's rule (2026-11-27): a character inherits only what is inside its
+     * own pack. Without this, two installed packs with the same bare id resolve to
+     * whichever sorts higher by `loadPriority`, so a homebrew Wizard could silently
+     * become the SRD's Wizard. The scope is the pack *and the packs it requires* —
+     * a dependency is part of what a pack is, and a book that builds on the SRD
+     * would otherwise see none of it — with the pack's own entity winning every
+     * bare-id lookup.
+     *
+     * What it does not do: rewrite ids. Picks keep the spelling they were saved
+     * with, so a document stays readable and a pack rename stays a shim, not a
+     * migration.
+     */
+    scoped(packId) {
+      if (!packId) return content
+      const closure = dependencyClosure(packId, packs)
+      const allowed = new Set(closure)
+      const inScope = (entity) => Boolean(entity) && allowed.has(entity.$pack ?? entity.$packId ?? '')
+      const pickFirst = (ref) => {
+        if (typeof ref !== 'string' || !ref) return undefined
+        // Namespaced refs name a pack outright; respect it, but only inside the
+        // closure, so `srd-5.2.1:wizard` cannot reach into a pack this one does
+        // not depend on.
+        if (ref.includes(':')) {
+          const found = registry.get(ref)
+          return inScope(found) ? found : undefined
+        }
+        for (const id of closure) {
+          const local = registry.get(`${id}:${ref}`)
+          if (local) return local
+        }
+        return undefined
+      }
+
+      const view = {
+        ...content,
+        pack: packId,
+        packsInScope: closure,
+        get(ref, fromPack) {
+          const found = pickFirst(ref)
+          if (found) return found
+          // Same legacy spellings the full view answers, but still inside the pack.
+          for (const older of olderSpellings(ref)) {
+            const hit = pickFirst(older)
+            if (hit) return hit
+          }
+          // A node's own `$pack` hint is still allowed when it is inside the scope:
+          // that is how a list in this pack names its items.
+          if (fromPack && allowed.has(fromPack)) return pickFirst(`${fromPack}:${ref}`)
+          return undefined
+        },
+        list(kind, { includeDeprecated = false } = {}) {
+          const all = (byKind.get(kind) ?? []).filter((entity) => allowed.has(entity.$pack ?? ''))
+          return includeDeprecated ? all : all.filter(isVisible)
+        },
+        optionEntity(optionId, fromPack) {
+          if (fromPack && allowed.has(fromPack)) {
+            const local = registry.get(`${fromPack}:${optionId}`)
+            if (local) return local
+          }
+          return view.get(optionId)
+        },
+        scoped: (other) => (other === packId ? view : content.scoped(other)),
+      }
+      return view
+    },
   }
 
   return content
+}
+
+/**
+ * A pack and everything it requires, transitively, own pack first. Depth-first so
+ * the order reads like the manifest does; a cycle is already refused at load, so
+ * the `seen` set is belt and braces.
+ */
+function dependencyClosure(packId, packs) {
+  const byId = new Map(packs.map((pack) => [pack.id, pack]))
+  const out = []
+  const seen = new Set()
+  const walk = (id) => {
+    if (seen.has(id)) return
+    seen.add(id)
+    out.push(id)
+    for (const dep of byId.get(id)?.requires ?? []) walk(dep)
+  }
+  walk(packId)
+  return out
 }
 
 export { ContentError }

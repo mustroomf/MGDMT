@@ -1088,6 +1088,26 @@ loader refuses — but it means "replace the Fighter" is not a thing a pack can 
 Either edit the pack that owns the class, or author a *new* class with its own
 node ids.
 
+### 10.4 Copy a file and build on top
+
+The operator's rule for modding this content (2026-11-27): **copy the SRD file into your
+own pack and edit the copy.** What that means depends on the kind, and only one kind
+bites.
+
+| you copy | what to change | why it works |
+|---|---|---|
+| a spell, feat, item, species, background, feature, lineage | nothing but the fields you want | same bare `id` + a higher `loadPriority` replaces the SRD entity, whole; the file stays yours, so a `git pull` never touches it |
+| a **class** | its `id` **and every node id** (`fighter.l1.skills` → `myfighter.l1.skills`) | node ids are global (§10.3); a verbatim copy fails on load, which is the loader refusing to have two answers to one question |
+| a **subclass** | its `id`, and it stays invisible until the owning class's `list_*` names it (§10.2) | the class asks its own pack first |
+
+**A character inherits only from its own pack** — the pack it was created under, plus
+whatever that pack `requires`. So an override reaches exactly the characters that
+belong to the pack that made it, and never a character built on the SRD pack beside it.
+That is what makes copying a file safe: before pack scoping, a higher `loadPriority`
+would silently rewrite somebody else's character. The character's pack is `pack` in the
+document (`docs/DATA-MODEL.md` §1, addition 8); the creator asks which, once more than
+one is installed.
+
 ---
 
 ## 11. When it refuses, and when it lies

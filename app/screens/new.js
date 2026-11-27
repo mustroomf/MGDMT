@@ -18,12 +18,19 @@ import { createInspector } from '../ui.js'
  * numbers, and everything else is a choice the runner will ask about anyway.
  */
 export function renderNew(store) {
-  const content = store.content
+  const all = store.content
+  // A character belongs to one pack, so the creator asks which — once there is
+  // more than one to ask about — and then lists only what that pack (and what it
+  // requires) contains. Without the scope, two packs with a class of the same name
+  // offer both, and the bare id you pick resolves by load priority.
+  const packId = store.draft?.packId ?? all.packs[0]?.id ?? null
+  const content = all.scoped(packId)
   const classes = content.list('class')
   const species = content.list('species')
   const backgrounds = content.list('background')
 
-  const draft = store.draft ?? (store.draft = initialDraft(classes, species, backgrounds))
+  const draft = store.draft ?? (store.draft = initialDraft(classes, species, backgrounds, packId))
+  draft.packId = packId
 
   // The right pane is the same inspector the sheet uses: it opens on the
   // explainer and answers the hovered option from there. It has to exist before
@@ -109,6 +116,32 @@ export function renderNew(store) {
         onPick: (def) => { draft.classId = def.$id; store.emit() },
       })),
 
+    // One pack has no choice to make, so the row only exists when there are two.
+    all.packs.length > 1
+      ? h('div', { style: { marginTop: '6px' } },
+        section('Pack', all.packs.length),
+        h('div', { class: 'chiprow' },
+          ...all.packs.map((pack) => h('button', {
+            class: `chip${pack.id === packId ? ' chip--on' : ''}`,
+            type: 'button',
+            title: `${pack.name} — ${pack.ruleset}, load priority ${pack.loadPriority}`,
+            onClick: () => {
+              // Everything the draft holds is named by a pack-scoped id, so a
+              // switch has to clear it rather than carry a stranger's class over.
+              const next = all.scoped(pack.id)
+              const nextClasses = next.list('class')
+              const nextSpecies = next.list('species')
+              const nextBackgrounds = next.list('background')
+              store.draft = {
+                ...initialDraft(nextClasses, nextSpecies, nextBackgrounds, pack.id),
+                name: draft.name,
+                abilities: { ...draft.abilities },
+              }
+              store.emit()
+            },
+          }, pack.name))))
+      : null,
+
     h('div', { style: { marginTop: '6px' } },
       section('Ability scores', null),
       h('div', { class: 'btnrow', style: { marginBottom: '8px' } },
@@ -152,6 +185,7 @@ export function renderNew(store) {
           }
           const base = blankCharacter(content, {
             name,
+            packId,
             classes: [{ classId: draft.classId, level: draft.level }],
             speciesId: draft.speciesId,
             backgroundId: draft.backgroundId,
@@ -203,6 +237,7 @@ function select({ options, value, onChange }) {
 function previewDoc(content, draft) {
   return blankCharacter(content, {
     name: draft.name || 'Draft',
+    packId: draft.packId,
     classes: [{ classId: draft.classId, level: draft.level }],
     speciesId: draft.speciesId,
     backgroundId: draft.backgroundId,
@@ -407,9 +442,10 @@ function pickLabel(character, node, pick, content) {
   return entity?.name ?? pick
 }
 
-function initialDraft(classes, species, backgrounds) {
+function initialDraft(classes, species, backgrounds, packId = null) {
   return {
     name: '',
+    packId,
     classId: classes[0]?.$id ?? null,
     level: 1,
     speciesId: species[0]?.$id ?? null,
