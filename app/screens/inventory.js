@@ -44,6 +44,23 @@ const COIN_NAME = { cp: 'copper', sp: 'silver', ep: 'electrum', gp: 'gold', pp: 
 
 const nameOf = (doc, content, inst) => itemFor(doc, content, inst.itemId)?.name
   ?? inst.itemId.split(':').pop()
+/**
+ * "0 gp" is a price. An item the book does not price is *unpriced*, and the table cell
+ * has to be able to say nothing at all.
+ */
+function costCell(def, inst) {
+  const priced = (def?.value !== undefined && def?.value !== null) || typeof def?.price === 'number'
+  if (!priced) return def?.rarity ? '—' : '0 gp'
+  return `${fmtWeight(priceOf(def) * inst.qty)} gp`
+}
+
+function weightCell(doc, content, inst) {
+  const def = itemFor(doc, content, inst.itemId)
+  const each = typeof def?.weight === 'number' ? def.weight : null
+  if (each === null) return '—'
+  return `${fmtWeight(weightOf(doc, content, inst))} lb`
+}
+
 const weightOf = (doc, content, inst) => {
   const per = itemFor(doc, content, inst.itemId)?.weight
   return typeof per === 'number' ? per * inst.qty : 0
@@ -344,8 +361,10 @@ function itemRow(store, doc, sheet, inspector, inst) {
   },
     icon(itemIcon(def) ?? { glyph: 'item', tone: 'item' }),
     h('span', { class: 'itemrow__name' }, def?.name ?? inst.itemId),
-    h('span', { class: 'itemrow__meta' }, `${fmtWeight(priceOf(def) * inst.qty)} gp`),
-    h('span', { class: 'itemrow__meta' }, `${fmtWeight(weightOf(doc, content, inst))} lb`),
+    // A magic item from the A–Z prints no price and often no weight, so the cells say
+    // nothing instead of claiming "0 gp" — which reads as free rather than unpriced.
+    h('span', { class: 'itemrow__meta' }, costCell(def, inst)),
+    h('span', { class: 'itemrow__meta' }, weightCell(doc, content, inst)),
     h('span', { class: 'itemrow__stepper' },
       h('button', {
         class: 'itemrow__step',

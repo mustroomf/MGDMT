@@ -27,7 +27,10 @@ function make(classId, level, over = {}) {
   }), content)
 }
 
-const weapons = () => content.list('item').filter((item) => item.type === 'weapon')
+// The mundane table only: a magic weapon prints its own rule text, and one that
+// names a specific parent (`extends: dagger`) inherits that parent's mastery rather
+// than the mastery column of the weapon table.
+const weapons = () => content.list('item').filter((item) => item.type === 'weapon' && item.rarity === undefined)
 
 // ------------------------------------------------------------------ the table
 

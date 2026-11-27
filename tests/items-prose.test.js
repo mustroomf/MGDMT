@@ -21,7 +21,11 @@ import { loadContent } from '../dev/load.js'
 import { weaponProperties } from '../engine/equipment.js'
 
 const content = loadContent(join(import.meta.dirname, '..', 'packs'))
-const weapons = content.list('item').filter((item) => item.type === 'weapon')
+// The mundane weapons: the ones the Weapon table prints. A *magic* weapon is
+// catalogued with the book's own entry (b79), which states its rule and its dice —
+// "1d10 Poison damage" is the item, not drift — so the two prose rules below (one
+// family voice, no numbers in the text) are about the twelve rows of that table.
+const weapons = content.list('item').filter((item) => item.type === 'weapon' && item.rarity === undefined)
 const get = (id) => content.get(`srd-5.2.1:${id}`)
 
 test('prose: every printed weapon carries a description', () => {
@@ -154,4 +158,56 @@ test('items: the card states rarity, attunement and charges in that order', asyn
   assert.equal(describeItem({ kind: 'item', name: 'Rope', type: 'gear' }, null, null)
     .some((l) => /charges/.test(l)), false)
   assert.ok(describeItem({ kind: 'item', name: 'Charm', charges: { max: 1 } }, null, null).includes('1 charge'))
+})
+
+/**
+ * The catalogue itself (b79): every magic item in the SRD's A–Z chapter, generated from
+ * `refs/srd-columns.txt` by `dev/gen-magic-items.py`. Three things are worth pinning:
+ * the count so a bad page range is loud, the *shape* every entry must have, and a
+ * handful of printed facts read straight off the page — if the parser starts dropping
+ * clause text again (it did, once: a `^\d{1,3}` noise filter ate "1 expended charges…"),
+ * these fail before a DM notices.
+ */
+test('catalogue: the SRD A–Z is in the pack, and every entry has rarity and prose', () => {
+  const magic = content.list('item').filter((item) => item.rarity)
+  assert.equal(magic.length, 264, 'the chapter parses to 264 items, variants split out')
+
+  for (const item of magic) {
+    assert.ok((item.description ?? '').trim().length >= 40, `${item.id} says something`)
+    assert.ok(['common', 'uncommon', 'rare', 'very rare', 'legendary', 'artifact', 'varies']
+      .includes(item.rarity), `${item.id} carries a known rarity (${item.rarity})`)
+    // A slot is a name, a list of names (a ring fits two fingers), or null.
+    const wearable = item.slot === null || typeof item.slot === 'string'
+      || (Array.isArray(item.slot) && item.slot.length > 0)
+    assert.ok(wearable, `${item.id} says whether it can be worn (got ${JSON.stringify(item.slot)})`)
+    assert.match(item.id, /^[a-z0-9_]+$/, `${item.id} is a save-file-safe id`)
+  }
+})
+
+test('catalogue: the printed facts survive the parse', () => {
+  const amulet = get('amulet_of_health')
+  assert.equal(amulet.rarity, 'rare')
+  assert.equal(amulet.attunement, true)
+
+  // A wand's charges and the clause that brings them back are one printed sentence apart.
+  const wand = get('wand_of_wonder')
+  assert.deepEqual(wand.charges, { max: 7, regain: '1d6 + 1 expended charges' })
+  assert.match(wand.description, /Regaining Charges\. The wand regains 1d6 \+ 1 expended charges daily at dawn/)
+
+  // A magic armour that names one mundane armour inherits it rather than restating it.
+  const plate = get('armor_of_invulnerability')
+  assert.equal(plate.rarity, 'legendary')
+  assert.equal(plate.$base, 'srd-5.2.1:plate_armor', 'extends the mundane plate')
+
+  // The +N families are three items each, and a weapon's bonus is a modifier the
+  // registry actually reads (attack and damage), not an AC number.
+  const sword = get('weapon_1')
+  assert.equal(sword.name, 'Weapon, +1')
+  assert.deepEqual(sword.effects.modifiers.map((m) => [m.scope, m.kind, m.value]),
+    [['attack', 'flat', 1], ['damage', 'flat', 1]])
+
+  // Spellcaster attunement is recorded, not flattened into "requires attunement".
+  const bolts = get('wand_of_lightning_bolts')
+  assert.equal(bolts.attunement, true)
+  assert.equal(bolts.attunementBy, 'spellcaster')
 })

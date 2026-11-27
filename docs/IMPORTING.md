@@ -426,6 +426,24 @@ cannot record it is worse.
 For a +1 weapon, the usual shape is `extends:` the mundane weapon plus
 `modifiers` for `attack` and `damage`.
 
+**The SRD's magic-item catalogue is generated, not hand-written.**
+`dev/gen-magic-items.py` reads `refs/srd-columns.txt` pages 209–253 (the A–Z chapter) and
+writes `packs/srd-5.2.1/content/items_magic.yaml` — 264 entries, one per printed thing,
+with `+1/+2/+3` families split into their own items because a table picks one and the
+rarity differs. Rarity, attunement, charges and the prose come straight off the page; the
+only mechanics it writes are the flat `+N` of armour, shields, weapons and ammunition,
+because that is the only rules text the printed *name* states and the registry reads.
+Everything else stays prose — an imported item's `effects` are a deliberate second pass,
+never a guess.
+
+Two things worth knowing before editing it:
+
+- **Run the generator, do not hand-edit.** Its header says so. If one item earns a real
+  `effects` block, move that entry into `items.yaml` and the generator will leave it alone
+  (it skips ids that file already defines — that is why a Potion of Healing heals).
+- **No prices and mostly no weights.** The A–Z chapter prints neither. The inventory shows
+  `—` for "unpriced" rather than `0 gp`, because zero is a price.
+
 ### 5.4 `background`
 
 ```yaml

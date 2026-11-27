@@ -46,10 +46,10 @@ test('check: the shipped packs load and every class derives without a warning', 
   // A tripwire, not a target: if a pack change moves these, the change is deliberate
   // or it is a bug, and either way somebody has to say which. Everything else about
   // the pack's size is answered by running the checker (`docs/IMPORTING.md` §12).
-  assert.equal(report.entityCount, 795)
+  assert.equal(report.entityCount, 1059)
   assert.equal(report.byKind.class, 12)
   assert.equal(report.byKind.spell, 339)
-  assert.equal(report.byKind.item, 61)
+  assert.equal(report.byKind.item, 325)
 
   const bad = report.samples.filter((s) => s.warnings > 0 || s.error)
   assert.deepEqual(bad, [], 'a class derives with warnings')

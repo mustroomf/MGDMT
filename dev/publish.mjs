@@ -28,7 +28,7 @@
 
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 
 const ROOT = resolve(import.meta.dirname, '..')
@@ -77,14 +77,17 @@ const manifest = {
 }
 await writeFile(join(OUT, 'update.json'), `${JSON.stringify(manifest, null, 2)}\n`)
 
-// The install page names the archive in its first step; rewrite that one token so
-// the served page and the manifest can never disagree about which build is current.
+// The page hands humans a **stable name** (`MGDMT-latest.zip`) rather than a build, so a
+// page can never name last week's archive. That makes this publish responsible for
+// keeping the copy current — a link to a file nobody rewrites is worse than a link that
+// goes stale loudly. The manifest still carries the build-named archive, which is what
+// the in-app check compares and verifies by hash.
 const pageSource = await readFile(join(ROOT, 'desktop', 'install-page.html'), 'utf8')
-if (!/MGDMT-b\d+\.zip/.test(pageSource)) {
-  throw new Error('install-page.html names no MGDMT-bNN.zip — the page would go stale')
+if (!/MGDMT-latest\.zip/.test(pageSource)) {
+  throw new Error('install-page.html names no MGDMT-latest.zip — the page would go stale')
 }
-const page = pageSource.replace(/MGDMT-b\d+\.zip/g, zipName)
-await writeFile(join(OUT, 'index.html'), page)
+await copyFile(zipPath, join(OUT, 'MGDMT-latest.zip'))
+await writeFile(join(OUT, 'index.html'), pageSource)
 
 console.log(`published b${build} -> ${OUT}`)
 console.log(`  ${zipName}  sha256 ${sha256}`)

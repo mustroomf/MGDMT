@@ -71,6 +71,7 @@
     "content/list_epic_boons.yaml",
     "content/masteries.yaml",
     "content/lands.yaml",
-    "content/list_land_types.yaml"
+    "content/list_land_types.yaml",
+    "content/items_magic.yaml"
   ]
 }

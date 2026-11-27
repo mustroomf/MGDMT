@@ -32,6 +32,12 @@ const seed = pair === '2'
         speciesId: `${P}:dwarf`, backgroundId: `${P}:acolyte`,
         abilities: { str: 8, dex: 12, con: 14, int: 16, wis: 13, cha: 10 },
       }
+    : params.get('who') === 'wand'
+    ? {
+        name: 'Aurel', classes: [{ classId: `${P}:wizard`, level: 5 }],
+        speciesId: `${P}:human`, backgroundId: `${P}:sage`,
+        abilities: { str: 8, dex: 14, con: 12, int: 17, wis: 12, cha: 10 },
+      }
     : params.get('who') === 'fiend'
     ? {
         name: 'Mordant', classes: [{ classId: `${P}:warlock`, level: 10 }],
@@ -52,6 +58,11 @@ doc.customItems = [{
   weight: 0.5, value: { gp: 2 }, type: 'gear', slot: ['misc'],
 }]
 doc.items = [...doc.items, { uid: 'i_key', itemId: 'custom:brass_key', qty: 1 }]
+if (params.get('who') === 'wand') {
+  doc.items = [...doc.items,
+    { uid: 'i_wand', itemId: `${P}:wand_of_wonder`, qty: 1 },
+    { uid: 'i_mail', itemId: `${P}:armor_of_invulnerability`, qty: 1 }]
+}
 localStorage.setItem('goobable/v1/meta', JSON.stringify({ version: 4, at: new Date().toISOString() }))
 localStorage.setItem(`goobable/v1/character/${doc.id}`, JSON.stringify(doc))
 
