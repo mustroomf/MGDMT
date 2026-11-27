@@ -1813,7 +1813,9 @@ select.field { appearance: none; cursor: pointer; padding-right: 26px; backgroun
 }
 .slot__empty-slot:hover, .slot__empty-slot--open { color: var(--ink); border-color: var(--line-3); }
 /* The rule goes above the fixed lines instead: cantrips are known, not prepared,
-   so the dash is where the editable list ends. */
+   so the dash is where the editable list ends. Cantrips and `Always` share the
+   block below it on purpose — same fact (a spell you cannot unprepare), different
+   provenance, and provenance is a label's job, not a rule's. */
 .slot--fixed { border-top: 1px solid var(--line); }
 .slot--fixed .slot__value { opacity: 0.85; }
 .spell__actions { display: block; }

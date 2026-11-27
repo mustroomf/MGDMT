@@ -326,7 +326,16 @@ function emptySlot(store, index, open) {
   }, `Spell ${index}`)
 }
 
-/** Cantrips are known, not prepared: listed, never editable. */
+/**
+ * Cantrips are known, not prepared: listed, never editable.
+ *
+ * Deliberately **one block** with `Always` below it, no rule between — decided with
+ * the finder on 2026-11-27: *a rule marks a change in what the viewer can do; a label
+ * marks a change in where a fact came from.* Cantrips → Always changes provenance
+ * only (known vs. granted by a domain, patron, feat or species), and neither row is
+ * clickable, so a rule there would promise a decision that does not exist. The rule
+ * above this line is the real boundary: editable above, fixed below.
+ */
 function cantripLine(cantrips, sheet, inspector) {
   const fixed = cantrips
   return h('div', { class: 'slot slot--list slot--fixed' },
