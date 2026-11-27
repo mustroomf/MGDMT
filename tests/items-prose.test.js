@@ -92,3 +92,66 @@ test('prose: an unknown property is a load-time gap, not silence', () => {
   const unexplained = [...seen].filter((key) => key !== 'ranged' && !explained.has(key) && key !== 'range')
   assert.deepEqual(unexplained, [], 'every property the content uses has rule text')
 })
+
+/**
+ * `rarity` and `charges`, the two fields a 2024 magic item needs and the pack had no
+ * home for (`room/LOG.md`, 22:05 note from the finder: both words appear zero times in
+ * `engine/schema.js`). Rarity is a closed vocabulary — five words and "varies" — so a
+ * misspelling is a load error rather than a label nobody can read. Charges are a count
+ * plus how they come back; spending them is the tracker's job, not this build's.
+ */
+test('items: rarity is a closed vocabulary and charges are a count with a way back', async () => {
+  const { buildContent } = await import('../engine/packs.js')
+  const manifest = (extra = {}) => JSON.stringify({
+    id: 'imp', name: 'Import', version: '0.1.0', ruleset: '5.2.1',
+    license: 'CC-BY-4.0', requires: [], loadPriority: 0, files: ['a.yaml'], ...extra,
+  })
+  // Every entity writes its own keys: a shared indent-string is how a test stops being
+  // about the engine and starts being about YAML.
+  const load = (extra) => buildContent([
+    { path: 'imp/manifest.json', text: manifest() },
+    {
+      path: 'imp/a.yaml',
+      text: [
+        '- id: thing',
+        '  kind: item',
+        '  source: original',
+        '  license: CC0-1.0',
+        '  type: wand',
+        '  slot: null',
+        '  name: Thing',
+        ...extra.map((line) => `  ${line}`),
+      ].join('\n') + '\n',
+    },
+  ])
+
+  const wanded = load(['rarity: uncommon', 'attunement: true',
+    "charges: { max: 3, regain: '1d3 at dawn' }"])
+  const item = wanded.get('thing')
+  assert.equal(item.rarity, 'uncommon')
+  assert.deepEqual(item.charges, { max: 3, regain: '1d3 at dawn' })
+
+  // An unknown rarity is refused at load: a label nobody can read is worse than a stop.
+  assert.throws(() => load(['rarity: mythic']), /rarity/)
+
+  // Charges need a positive whole count; the regain clause is prose and optional.
+  assert.throws(() => load(['charges: { max: 0 }']), /charges/)
+  assert.equal(load(['charges: { max: 7 }']).get('thing').charges.max, 7)
+})
+
+test('items: the card states rarity, attunement and charges in that order', async () => {
+  const { describeItem } = await import('../app/screens/inventory.js')
+  const rich = {
+    id: 'wand_of_things', kind: 'item', name: 'Wand of Things', type: 'wand',
+    rarity: 'rare', attunement: true, charges: { max: 7, regain: '1d6 + 1 at dawn' },
+    weight: 1,
+  }
+  const lines = describeItem(rich, null, null)
+  assert.equal(lines[0], 'Rare, requires attunement')
+  assert.ok(lines.includes('7 charges · 1d6 + 1 at dawn'), lines.join(' | '))
+
+  // No rarity is not an error — most gear has none — and a single charge is not "1 charges".
+  assert.equal(describeItem({ kind: 'item', name: 'Rope', type: 'gear' }, null, null)
+    .some((l) => /charges/.test(l)), false)
+  assert.ok(describeItem({ kind: 'item', name: 'Charm', charges: { max: 1 } }, null, null).includes('1 charge'))
+})

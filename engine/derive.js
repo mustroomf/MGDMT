@@ -459,6 +459,15 @@ export function derive(character, content) {
     }
   }
 
+  // Attunement: three is the rule (SRD 5.2.1, "No More Than Three Items") and a fourth
+  // is a warning rather than a refusal — the operator's ruling, 2026-11-28. The count is
+  // derived from what is worn, so unequipping one clears the warning with it.
+  const attuned = worn.filter((entry) => entry.def.attunement === true)
+  if (attuned.length > 3) {
+    warnings.push(`four items are attuned — the rules allow three (${attuned
+      .map((entry) => entry.def.name ?? entry.def.$id).join(', ')})`)
+  }
+
   const scores = {}
   const mods = {}
   const abilityParts = {}

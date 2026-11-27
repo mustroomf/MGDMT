@@ -19,7 +19,7 @@
 
 import { parse as parseYaml } from './yaml.js'
 import {
-  BUILTIN_CATEGORIES, CASTING_PROGRESSIONS, ContentError, NODE_KINDS, PRIVATE_SOURCES, SOURCE_ALLOWLIST, RULESETS,
+  BUILTIN_CATEGORIES, CASTING_PROGRESSIONS, ContentError, NODE_KINDS, PRIVATE_SOURCES, RARITIES, SOURCE_ALLOWLIST, RULESETS,
 } from './schema.js'
 
 /**
@@ -218,6 +218,28 @@ function validateEntity(raw, packId, where) {
     const entity = { ...raw, $pack: packId, $file: where }
     return entity
   }
+  // Two fields a 2024 magic item needs and the pack had no home for. Both are refused
+  // at load rather than carried as unreadable labels: rarity is a closed vocabulary, and
+  // a charge count is a positive whole number (how it comes back is prose, because
+  // "1d3 at dawn" and "1 at dawn" are the same field with different arithmetic).
+  if (raw.rarity !== undefined) {
+    const rarity = String(raw.rarity).toLowerCase()
+    if (!RARITIES.includes(rarity)) {
+      throw new ContentError(
+        `entity '${raw.id}' declares rarity '${raw.rarity}'; expected ${RARITIES.join(', ')}`, where)
+    }
+  }
+  if (raw.charges !== undefined) {
+    const max = Number(raw.charges?.max)
+    if (!Number.isInteger(max) || max < 1) {
+      throw new ContentError(
+        `entity '${raw.id}' charges.max must be a positive whole number; got '${raw.charges?.max}'`, where)
+    }
+    if (raw.charges.regain !== undefined && typeof raw.charges.regain !== 'string') {
+      throw new ContentError(`entity '${raw.id}' charges.regain must be prose`, where)
+    }
+  }
+
   const allowedLicenses = SOURCE_ALLOWLIST[raw.source]
   if (!allowedLicenses) {
     throw new ContentError(

@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status: b72 · 2026-11-27** — 585 tests green, `dev/verify-features.mjs` 46/46,
+**Status: b78 · 2026-11-27** — 599 tests green, `dev/verify-features.mjs` 46/46,
 `dev/check-content.mjs --sample` clean (run it for the counts; this file states shapes, not totals).
 Design rationale for everything below lives in `docs/DESIGN.md`; shapes live in
 `docs/DATA-MODEL.md`. This file only decides **order** and **what "done" means**.

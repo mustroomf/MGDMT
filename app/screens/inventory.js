@@ -19,6 +19,7 @@ import {
 } from '../../engine/custom-items.js'
 import { COINS, gpEquivalent, normalizeCoins, parseAmount } from '../coins.js'
 import { commit } from './leveling.js'
+import { titleCase } from '../labels.js'
 import { itemIcon } from '../icons.js'
 import { icon } from '../components.js'
 
@@ -231,7 +232,14 @@ export function describeItem(def, doc, sheet, content = null, { weightLine = tru
   if (def.use) {
     lines.push(`Use: ${def.use.cost}${def.use.effect?.length ? ` · ${def.use.effect.map((e) => e.kind).join(', ')}` : ''}`)
   }
-  if (def.attunement) lines.push('Requires attunement')
+  // Rarity first, because it is the line a DM reads before anything else: what this is
+  // and how hard it should have been to find.
+  if (def.rarity) lines.push(`${titleCase(String(def.rarity))}${def.attunement ? ', requires attunement' : ''}`)
+  else if (def.attunement) lines.push('Requires attunement')
+  if (def.charges) {
+    lines.push(`${def.charges.max} charge${def.charges.max === 1 ? '' : 's'}`
+      + (def.charges.regain ? ` · ${def.charges.regain}` : ''))
+  }
   // the row's chips already carry the stack's weight, so the list omits it there
   if (weightLine && typeof def.weight === 'number') lines.push(`${def.weight} lb each`)
   return lines.length ? lines : ['No structured fields; this is gear.']

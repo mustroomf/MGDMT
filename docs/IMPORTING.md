@@ -358,6 +358,33 @@ category, not a guess.
 
 ### 5.3 `item`
 
+Two fields matter before anything else about a **magic** item, and both were added in
+b78:
+
+| field | meaning |
+|---|---|
+| `rarity` | one of `common uncommon rare very rare legendary artifact varies`, lower case. A misspelling is a load error, because rarity is what a table buys on |
+| `charges` | `{ max: 3, regain: '1d3 at dawn' }` — `max` is a positive whole number, `regain` is prose. Spending a charge is the tracker's job (`T1`), so nothing here counts down yet |
+
+`attunement: true` is the third, and **the three-item cap is a warning, not a refusal**
+(operator's ruling, 2026-11-28): a fourth attuned item is worn, and the sheet says *"four
+items are attuned — the rules allow three (…)"*. A table may break a rule; a sheet that
+cannot record it is worse.
+
+```yaml
+- id: wand_of_things
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Wand of Things
+  type: wand
+  slot: null
+  rarity: uncommon
+  attunement: true
+  charges: { max: 3, regain: '1d3 at dawn' }
+```
+
+
 ```yaml
 - id: lantern_blade
   kind: item

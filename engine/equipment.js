@@ -60,13 +60,11 @@ export function canEquip(doc, uid, slot, content) {
     return `${def.name ?? def.$id} belongs in ${declared.join(' or ')}`
   }
 
-  if (def.attunement === true) {
-    const worn = equippedList(doc, content)
-    const already = worn.some((w) => w.uid === uid)
-    const attuned = worn.filter((w) => w.def.attunement === true)
-    if (!already && attuned.length >= 3) return 'three items are already attuned'
-  }
-
+  // Attunement is capped at three (SRD 5.2.1, "Magic Items": "No More Than Three
+  // Items"). It is **not** refused here: the operator's ruling (2026-11-28) is that a
+  // rule the table can break at their own table should not be an error the app will not
+  // write. `equip` adds the warning instead, and the sheet prints it.
+  //
   // A two-handed weapon displaces its pair rather than being refused by it:
   // `equip` clears the pair, so there is nothing left to check here.
   return null
@@ -94,7 +92,17 @@ export function equip(doc, uid, slot, content) {
     if (pair && !MULTI_SLOTS.has(pair)) equipped[pair] = null
   }
 
-  return { doc: { ...doc, equipped } }
+  const next = { ...doc, equipped }
+  const warnings = []
+  if (def.attunement === true) {
+    const attuned = equippedList(next, content).filter((w) => w.def.attunement === true)
+    if (attuned.length > 3) {
+      warnings.push(`four items are attuned — the rules allow three (${attuned
+        .map((w) => w.def.name ?? w.def.$id).join(', ')})`)
+    }
+  }
+
+  return warnings.length ? { doc: next, warnings } : { doc: next }
 }
 
 export function unequip(doc, slot, uid, content) {

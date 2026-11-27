@@ -76,7 +76,7 @@ test('equipment: two-handed ranged clears only its own pair', () => {
   assert.equal(after.equipped.main_hand, 'u2', 'the melee hand keeps its sword')
 })
 
-test('equipment: four weapon slots coexist and attuning is capped at three', () => {
+test('equipment: four weapon slots coexist, and the attunement cap is a rule the sheet states', () => {
   const doc = bag(['longsword', 'dagger', 'longbow', 'hand_crossbow'])
   let next = doc
   for (const [uid, slot] of [['u0', 'main_hand'], ['u1', 'off_hand'], ['u2', 'main_hand_ranged'], ['u3', 'off_hand_ranged']]) {
@@ -90,7 +90,30 @@ test('equipment: four weapon slots coexist and attuning is capped at three', () 
   const attune = bag(['ring_of_protection', 'cloak_of_elvenkind', 'flametongue', 'ring_of_protection'],
     { ring1: 'u0', back: 'u1', main_hand: 'u2' })
   assert.equal(attunedCount(attune, content), 3)
-  assert.match(canEquip(attune, 'u3', 'ring2', content), /three items are already attuned/)
+  assert.equal(canEquip(attune, 'u3', 'ring2', content), null,
+    'the fourth is not refused — see the warning test below')
+})
+
+test('equipment: a fourth attunement is a warning, not a refusal', () => {
+  // Operator ruling (2026-11-28): the cap is the rule, and a rule the table can break
+  // at their own table should not be an error the app refuses to write. So it still
+  // *says* the rule — the count, and that a fourth is one too many — and then lets the
+  // document hold it, because a DM's table is the authority and a sheet that cannot
+  // record the truth is worse than one that disagrees with the book.
+  const attune = bag(['ring_of_protection', 'cloak_of_elvenkind', 'flametongue', 'ring_of_protection'],
+    { ring1: 'u0', back: 'u1', main_hand: 'u2' })
+  assert.equal(attunedCount(attune, content), 3)
+  assert.equal(canEquip(attune, 'u3', 'ring2', content), null, 'nothing stands in the way')
+
+  const got = equip(attune, 'u3', 'ring2', content)
+  assert.equal(got.error, undefined)
+  assert.equal(attunedCount(got.doc, content), 4, 'the fourth is worn')
+  assert.ok(got.warnings.some((w) => /four items are attuned/.test(w)),
+    `and the sheet says so: ${got.warnings}`)
+
+  const sheet = derive(got.doc, content)
+  assert.ok(sheet.warnings.some((w) => /attuned/.test(w)),
+    'the warning reaches the sheet, not just the return value')
 })
 
 test('equipment: unequip frees a singleton and one entry from misc', () => {

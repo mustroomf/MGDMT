@@ -15,6 +15,14 @@ export const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha']
  * they exist so Resistance, Immunity and Vulnerability have something to name.
  * `all` is not a type: it is what some content says when it means every one.
  */
+/**
+ * How rare a magic item is, in the SRD's own five words (plus the crafting table's
+ * "varies", which a few printed items use). Closed on purpose: rarity decides what a
+ * table may buy and what the sheet prints, so `mythic` is a load error rather than a
+ * label nobody can sort.
+ */
+export const RARITIES = ['common', 'uncommon', 'rare', 'very rare', 'legendary', 'artifact', 'varies']
+
 export const DAMAGE_TYPES = [
   'acid', 'bludgeoning', 'cold', 'fire', 'force', 'lightning', 'necrotic',
   'piercing', 'poison', 'psychic', 'radiant', 'slashing', 'thunder',
