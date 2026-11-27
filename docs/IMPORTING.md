@@ -423,7 +423,15 @@ perception performance persuasion religion sleight_of_hand stealth survival`.
 `lineage` and `ancestry` are ordinary entities reached from a species node
 through a list; they carry `effects`, `alwaysPrepared`, `description` and
 nothing structural. An `ancestry` may also carry `breath: { shape, save }` and
-`damageType`, which are printed metadata today.
+`damageType`; those three are the **summary line** of the species action the
+resource produces (`15 ft cone · DEX save · fire`), not the rule.
+
+**The rule is the trait's `text`, and the join is by name.** A `resources[]` entry
+and a `traits[]` entry with the same name are two renderings of one feature — the
+counter and the rule — so the action row takes its body from the trait and a species
+whose resource the traits never mention simply gets an empty body. That means a
+homebrew "Frost Breath", or a 5.1 dragonborn, needs no engine change: name the
+resource and the trait the same thing and the row reads.
 
 ### 5.6 `class`
 

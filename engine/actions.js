@@ -83,23 +83,55 @@ function ancestryOf(doc, content) {
   return null
 }
 
-/** Resources a species grants (breath weapon and friends), with their flavour. */
+/**
+ * A trait the species prints, matched to a resource by name.
+ *
+ * The resource and the trait are two renderings of one feature: the resource is
+ * the counter, the trait is the rule. Matching is by name because that is the only
+ * thing both sides carry — `species.yaml` has `resources: [{ name: Breath Weapon }]`
+ * and `traits: [{ name: Breath Weapon, text: … }]` — and it means a homebrew
+ * "Frost Breath" or a 5.1 dragonborn needs no engine change at all.
+ */
+function traitFor(resource, speciesDef) {
+  const wanted = String(resource.name ?? '').trim().toLowerCase()
+  if (!wanted) return null
+  return (speciesDef?.traits ?? []).find(
+    (trait) => String(trait?.name ?? '').trim().toLowerCase() === wanted,
+  ) ?? null
+}
+
+/**
+ * Resources a species grants, with the rule that governs them.
+ *
+ * `detail` is the printed rule (the trait's text) and `summary` is the one-line
+ * gist — for a breath weapon, the shape, the save and the damage type, all three of
+ * which come from the picked ancestry rather than from an id test. That id test
+ * (`resource.id === 'breath_weapon'`) was the pattern DESIGN §61 warns about: the
+ * next species with a breath-like resource would have had no flavour and no damage
+ * type, silently.
+ */
 function speciesRows(doc, sheet, content) {
   const ancestry = ancestryOf(doc, content)
   return (sheet.resources ?? [])
     .filter((resource) => resource.from === 'species')
     .map((resource) => {
-      const flavour = resource.id === 'breath_weapon' && ancestry
-        ? `${ancestry.breath?.shape ?? 'exhale'} · ${ancestry.breath?.save?.toUpperCase() ?? 'DEX'} save · ${ancestry.damageType}`
+      const speciesDef = content.get(resource.source) ?? null
+      const trait = traitFor(resource, speciesDef)
+      // The ancestry is what makes the row concrete: it supplies the shape, the
+      // save and the damage type for anything the species hands out that way.
+      const summary = ancestry
+        ? [ancestry.breath?.shape, ancestry.breath?.save ? `${ancestry.breath.save.toUpperCase()} save` : null,
+          ancestry.damageType].filter(Boolean).join(' · ')
         : ''
       return {
         id: `species:${resource.id}`,
         kind: 'species',
         name: resource.name,
-        detail: flavour,
+        detail: (trait?.text ?? '').trim(),
+        summary,
         meta: resource.reset === 'short_rest' ? 'short rest' : 'long rest',
         cost: 'action',
-        damageType: resource.id === 'breath_weapon' ? ancestry?.damageType ?? null : null,
+        damageType: ancestry?.damageType ?? null,
         resource,
       }
     })

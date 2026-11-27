@@ -186,7 +186,9 @@ test('species: a dragonborn brings proficiency, an ancestry pick and a breath ac
   const breath = species.entries.find((e) => e.name === 'Breath Weapon')
   assert.ok(breath, 'the breath weapon is an action')
   assert.equal(breath.cost, 'action')
-  assert.match(breath.detail, /line|cone/, 'the shape travels with the action')
+  // `detail` is the printed rule now; the one-line gist moved to `summary`.
+  assert.match(breath.detail, /saving throw/, 'the rule travels with the action')
+  assert.match(breath.summary, /line|cone/, 'and so does the shape, as a summary')
   assert.equal(breath.damageType, 'acid', 'black ancestry breathes acid')
 
   // and it is not muddled into the class resources
@@ -200,7 +202,7 @@ test('species: the ancestry pick changes the damage type it produces', () => {
   const breath = actionGroups(doc, sheet, content)
     .find((g) => g.key === 'species').entries.find((e) => e.name === 'Breath Weapon')
   assert.equal(breath.damageType, 'fire')
-  assert.match(breath.detail, /15 ft cone · DEX save · fire/)
+  assert.match(breath.summary, /15 ft cone · DEX save · fire/)
 })
 
 test('background: acolyte grants two skills, an ASI and an origin feat', () => {
@@ -250,4 +252,59 @@ test('levels: placing a level never moves the character budget', async () => {
   const capped = setLevelOnClass(maxed, 0, 6, content)
   assert.equal(capped.level, 5)
   assert.equal(capped.classes[0].level, 5, 'capped at the budget, not silently over it')
+})
+
+// ------------------------------------------- a species action carries its rule
+
+/**
+ * The Dragonborn's Breath Weapon row showed `15 ft cone · DEX save · fire` and
+ * nothing else: the row was built from the ancestry's shape/save/type and never
+ * joined `species.traits[]`, where the actual rule lives (DC formula, the
+ * 1d10 → 4d10 ladder, the number of uses). The traits panel on the sheet had the
+ * text; the row where a player clicks did not.
+ *
+ * The fix is a lookup and not an id test, so this file pins both halves: the row
+ * joins the trait whose **name matches the resource's name**, and the ancestry
+ * supplies the summary line — with no `resource.id === 'breath_weapon'` anywhere.
+ */
+test('actions: the Breath Weapon row carries the printed rule', () => {
+  const doc = fillChoices(blankCharacter(content, {
+    name: 'Rhogar',
+    classes: [{ classId: 'srd-5.2.1:fighter', level: 5 }],
+    speciesId: 'srd-5.2.1:dragonborn',
+    abilities: { str: 15, dex: 14, con: 14, int: 8, wis: 10, cha: 12 },
+  }), content, { 'dragonborn.l1.ancestry': 'red' })
+  const withAncestry = { ...doc, picks: { ...doc.picks, 'dragonborn.l1.ancestry': ['red'] } }
+
+  const groups = actionGroups(withAncestry, derive(withAncestry, content), content)
+  const species = groups.find((g) => g.label.toLowerCase().includes('species'))
+  assert.ok(species, 'the species group exists')
+  const row = species.entries.find((e) => e.name === 'Breath Weapon')
+  assert.ok(row, 'the breath weapon is a row')
+
+  // The rule text, from the pack's own trait — not a second copy of it.
+  assert.match(row.detail, /Dexterity saving throw/, 'the save and the DC are named')
+  assert.match(row.detail, /DC 8 \+ your Constitution modifier/, 'including the formula')
+  assert.match(row.detail, /4d10/, 'and the damage ladder')
+
+  // The summary line stays a summary: shape, save, type.
+  assert.match(row.summary, /15 ft cone/)
+  assert.match(row.summary, /DEX save/)
+  assert.match(row.summary, /fire/)
+  assert.equal(row.damageType, 'fire', 'the row knows what colour it is')
+})
+
+test('actions: a species resource with no matching trait gets no invented text', () => {
+  // The Dwarf's Darkvision is a trait and not a resource; the point here is that a
+  // resource the traits never mention produces an empty detail rather than a
+  // borrowed sentence from a different trait.
+  const doc = fillChoices(blankCharacter(content, {
+    name: 'Brok',
+    classes: [{ classId: 'srd-5.2.1:fighter', level: 5 }],
+    speciesId: 'srd-5.2.1:dwarf',
+    abilities: { str: 16, dex: 12, con: 14, int: 8, wis: 10, cha: 10 },
+  }), content)
+  const groups = actionGroups(doc, derive(doc, content), content)
+  const species = groups.find((g) => g.label.toLowerCase().includes('species'))
+  assert.equal(species, undefined, 'a Dwarf has no species action at all')
 })

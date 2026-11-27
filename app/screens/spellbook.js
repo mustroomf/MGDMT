@@ -354,11 +354,15 @@ function actionRow(store, sheet, inspector, entry) {
           chips: [entry.prepared === false ? 'not prepared' : 'prepared', entry.slotHint].filter(Boolean),
         })
       : {
+          // Every kind gets its own word: a species action labelled "Action"
+          // tells the reader nothing about where it came from.
           kicker: entry.kind === 'attack' ? 'Attack'
             : entry.kind === 'maneuver' ? 'Maneuver'
-              : entry.kind === 'resource' ? 'Class resource' : 'Action',
+              : entry.kind === 'resource' ? 'Class resource'
+                : entry.kind === 'species' ? 'Species' : 'Action',
           title: entry.name,
-          chips: [entry.cost, entry.meta].filter(Boolean),
+          // The gist stays a chip (shape · save · type); the rule is the body.
+          chips: [entry.cost, entry.summary, entry.meta].filter(Boolean),
           body: [entry.detail || 'No further detail in the data yet.'],
           // An attack carries the parts of its to-hit, so "where does +6 come
           // from" is answered where the row is, not in another screen.

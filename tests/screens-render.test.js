@@ -714,3 +714,34 @@ test('screens: the creator picks a class from a grid, not a dropdown', async () 
   wizard.click()
   assert.equal(store.draft.classId, 'srd-5.2.1:wizard')
 })
+
+test('screens: a species action card says "Species" and prints the rule', async () => {
+  const { derive: deriveSheet } = await import('../engine/derive.js')
+  const { actionGroups } = await import('../engine/actions.js')
+  const doc = fillChoices(blankCharacter(content, {
+    name: 'Rhogar',
+    classes: [{ classId: 'srd-5.2.1:fighter', level: 5 }],
+    speciesId: 'srd-5.2.1:dragonborn',
+    backgroundId: 'srd-5.2.1:acolyte',
+    abilities: { str: 15, dex: 14, con: 14, int: 8, wis: 10, cha: 12 },
+  }), content, { 'dragonborn.l1.ancestry': 'red' })
+  const withAncestry = { ...doc, picks: { ...doc.picks, 'dragonborn.l1.ancestry': ['red'] } }
+  const sheet = deriveSheet(withAncestry, content)
+
+  // The card is built by the screen; drive the hover handler and read the payload.
+  const shown = []
+  const store = { ...makeStore(), tooltip: { show: () => {}, hide: () => {} } }
+  const hoverInspector = { element: new El(), show: (payload) => shown.push(payload) }
+  const root = rootOf(renderSpellbook(store, withAncestry, sheet, hoverInspector))
+
+  const row = root.findAll((el) => el.has('actionrow') && el.textContent.includes('Breath Weapon'))[0]
+  assert.ok(row, 'the breath weapon row renders')
+  row.listeners.mouseenter[0]()
+
+  const card = shown.at(-1)
+  assert.equal(card.kicker, 'Species', 'not "Action"')
+  assert.ok(card.body[0].includes('Dexterity saving throw'), 'the rule is the body')
+  assert.ok(card.chips.some((chip) => /DEX save/.test(chip)), 'the gist is a chip')
+  assert.equal(actionGroups(withAncestry, sheet, content)
+    .find((g) => g.key === 'species').entries[0].kind, 'species')
+})
