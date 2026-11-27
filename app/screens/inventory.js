@@ -9,7 +9,7 @@
  * in `engine/equipment.js` and is asked, never re-implemented here.
  */
 
-import { h } from '../dom.js'
+import { clear, h } from '../dom.js'
 import { inlineSum, totalOf } from '../../engine/modifiers.js'
 import { section, fmt } from '../components.js'
 import { SLOTS, MULTI_SLOTS, normalizeEquipped } from '../../engine/schema.js'
@@ -409,7 +409,10 @@ function openExistingItem(store, doc) {
 
   const paint = (query) => {
     const needle = String(query ?? '').trim().toLowerCase()
-    list.childNodes.length = 0
+    // `clear`, not `childNodes.length = 0`: in a browser `childNodes` is a live
+    // NodeList with a read-only `length`, and assigning it throws — inside a click
+    // handler, which is why the dialog simply vanished instead of opening.
+    clear(list)
     const matches = needle
       ? items.filter((def) => String(def.name ?? def.id).toLowerCase().includes(needle))
       : items

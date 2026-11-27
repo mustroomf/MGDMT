@@ -11,7 +11,7 @@ import { join } from 'node:path'
 
 class El {
   constructor() {
-    this.childNodes = []
+    this._kids = []
     const styleProps = {}
     this.style = {
       setProperty: (name, value) => { styleProps[name] = String(value) },
@@ -23,19 +23,29 @@ class El {
     this.listeners = {}
     this.value = undefined
   }
-  append(...kids) { this.childNodes.push(...kids) }
+  append(...kids) { this._kids.push(...kids) }
+  // Browser-shaped, like `tests/dom-stub.js`: `childNodes` is read-only. The old
+  // array let `childNodes.length = 0` pass here and throw in a real page.
+  get childNodes() { return Object.freeze([...this._kids]) }
+  get firstChild() { return this._kids[0] ?? null }
+  removeChild(child) {
+    const at = this._kids.indexOf(child)
+    if (at >= 0) this._kids.splice(at, 1)
+    return child
+  }
+  replaceChildren(...kids) { this._kids = []; this.append(...kids) }
   setAttribute(name, value) {
     this.attrs[name] = value
     if (name === 'value') this.value = value
   }
   addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn) }
   get textContent() {
-    return this.childNodes.map((c) => (c.nodeType === 3 ? c.data : c.textContent)).join('')
+    return this._kids.map((c) => (c.nodeType === 3 ? c.data : c.textContent)).join('')
   }
   has(className) { return String(this.className).split(/\s+/).includes(className) }
   findAll(pred, out = []) {
     if (pred(this)) out.push(this)
-    for (const child of this.childNodes) if (child.findAll) child.findAll(pred, out)
+    for (const child of this._kids) if (child.findAll) child.findAll(pred, out)
     return out
   }
   click() { for (const fn of this.listeners.click ?? []) fn() }
@@ -291,4 +301,25 @@ test('inventory screen: every row shows a price, and a priceless item shows 0', 
   for (const row of rows) {
     assert.match(row.textContent, /\d+(\.\d+)? gp/, 'a price cell, never blank')
   }
+})
+
+test('inventory screen: "Add existing item" opens its own dialog instead of closing', () => {
+  // The reported bug: the dialog shut the moment this button was pressed. The
+  // overlay closes itself before running an action, so a throw inside the action
+  // leaves the screen with nothing — and the throw was `list.childNodes.length = 0`
+  // on a live NodeList, which is read-only in a page.
+  const { root, store } = fixture()
+  const opened = store.events
+  root.findAll((el) => el.has('itemrow--add'))[0].click()
+  assert.equal(opened.at(-1).title, 'Add an item')
+
+  const existing = opened.at(-1).actions[0]
+  assert.equal(existing.label, 'Add existing item')
+  const before = opened.length
+  existing.onClick()
+
+  assert.equal(opened.length, before + 1, 'a second dialog was opened')
+  assert.equal(opened.at(-1).title, 'Add existing item')
+  const rows = opened.at(-1).content.findAll((el) => el.has('itemlist__row'))
+  assert.ok(rows.length > 10, 'and it is populated')
 })
