@@ -29,10 +29,21 @@ export function manifestUrl(doc = globalThis.document) {
   return url || null
 }
 
-function isHttpUrl(value) {
+const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]', '::1'])
+
+/**
+ * The manifest must be https. An unsigned http manifest is trivially spoofed,
+ * and a page served from a secure origin cannot fetch it anyway (mixed
+ * content). Loopback stays allowed so local testing needs no certificate.
+ */
+function isSecureUrl(value) {
   try {
-    const url = new URL(String(value))
-    return url.protocol === 'http:' || url.protocol === 'https:'
+    // A relative path is same-origin (the shipped folder) and therefore as
+    // secure as the page itself; resolve against a dummy https base so the
+    // protocol check still applies to absolute http URLs.
+    const url = new URL(String(value), 'https://base.invalid/')
+    if (url.protocol === 'https:') return true
+    return url.protocol === 'http:' && LOOPBACK.has(url.hostname)
   } catch {
     return false
   }
@@ -55,6 +66,7 @@ export async function checkForUpdate({
   now = () => Date.now(),
 } = {}) {
   if (!url) return { state: 'unconfigured' }
+  if (!isSecureUrl(url)) return { state: 'unavailable', reason: 'insecure (https required)' }
   if (typeof fetchImpl !== 'function') return { state: 'unavailable', reason: 'no fetch' }
 
   const controller = typeof AbortController === 'function' ? new AbortController() : null
@@ -69,7 +81,7 @@ export async function checkForUpdate({
     const doc = await response.json()
     const remote = Number.isInteger(doc?.build) ? doc.build : buildNumber(doc?.build)
     if (!remote) return { state: 'unavailable', reason: 'no build number' }
-    if (!isHttpUrl(doc?.url)) return { state: 'unavailable', reason: 'bad url' }
+    if (!isSecureUrl(doc?.url)) return { state: 'unavailable', reason: 'insecure url' }
     if (localBuild != null && remote <= localBuild) {
       return { state: 'current', build: remote }
     }

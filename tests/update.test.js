@@ -128,6 +128,40 @@ test('a hanging endpoint times out instead of delaying boot', async () => {
   assert.equal(result.reason, 'timeout')
 })
 
+test('an http manifest is refused before any request is made', async () => {
+  let called = false
+  const result = await checkForUpdate({
+    url: 'http://example.invalid/update.json',
+    localBuild: 68,
+    fetchImpl: async () => {
+      called = true
+      return response(manifest())
+    },
+  })
+  assert.equal(result.state, 'unavailable')
+  assert.match(result.reason, /insecure/)
+  assert.equal(called, false)
+})
+
+test('loopback http is allowed for local testing', async () => {
+  const result = await checkForUpdate({
+    url: 'http://127.0.0.1:8931/update.json',
+    localBuild: 68,
+    fetchImpl: async () => response(manifest()),
+  })
+  assert.equal(result.state, 'update')
+})
+
+test('an http archive url in the manifest is refused', async () => {
+  const result = await checkForUpdate({
+    url: 'https://example.invalid/update.json',
+    localBuild: 68,
+    fetchImpl: async () => response(manifest({ url: 'http://example.invalid/x.zip' })),
+  })
+  assert.equal(result.state, 'unavailable')
+  assert.equal(result.reason, 'insecure url')
+})
+
 test('describeResult says what the dev screen should show', () => {
   assert.equal(describeResult({ state: 'update', build: 69 }, { localBuild: 68 }), 'Update b69 available')
   assert.equal(describeResult({ state: 'current', build: 68 }, { localBuild: 68 }), 'Up to date (b68)')

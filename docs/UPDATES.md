@@ -49,17 +49,28 @@ yours.
 Requirements for that host:
 
 - **public** — the app has no credentials and never will;
-- **https** — the manifest is unsigned, and an attacker who can rewrite it can
-  point the Download button at another archive;
+- **https** — enforced in code, not just advised. An unsigned `http` manifest is
+  trivially spoofed, and a page on a secure origin cannot fetch it anyway
+  (mixed content). The client refuses a non-TLS manifest before making any
+  request, and also refuses an `http` archive URL inside the manifest.
+  Loopback (`localhost`, `127.0.0.1`, `::1`) is the one exception, for local
+  testing;
 - **CORS** — `Access-Control-Allow-Origin: *`, because the app is served from
   its own folder, not from the manifest's origin.
+
+Free TLS is easy: Cloudflare Pages and Netlify both issue certificates
+automatically, and either can serve `update.json` + the zip from a static
+folder. A VPS works too with Caddy or `certbot` in front of the port — but never
+expose the plain `http` port as the update endpoint.
 
 `sha256` is shown in the banner's tooltip so a download can be verified by hand.
 
 To try it without hosting anything: put `update.json` beside `index.html`, set
 the meta to `update.json` (a relative path is same-origin, so no CORS), run
-`node dev/serve.mjs`, and open <http://127.0.0.1:8931/>. Or open `#/dev` and
-press *Check for updates* — the status line reports what happened.
+`node dev/serve.mjs`, and open <http://127.0.0.1:8931/>. Loopback http is
+accepted for exactly this; any other http is refused with *"insecure (https
+required)"*. Or open `#/dev` and press *Check for updates* — the status line
+reports what happened.
 
 ## Publishing a build
 
@@ -75,6 +86,8 @@ SHA-256. Upload both to the `--base` location and bump the build first
 ## Behaviour
 
 - no endpoint → nothing happens, and the dev screen says so
+- `http` manifest (not loopback) → refused before any request; dev screen says
+  *insecure (https required)*
 - offline, 404, malformed JSON, > 3 s → nothing happens (silent); dev screen
   shows the reason
 - remote build ≤ local → nothing happens
@@ -84,6 +97,6 @@ SHA-256. Upload both to the `--base` location and bump the build first
 ## Testing
 
 `node --test tests/update.test.js` covers parsing, comparison, HTTP failures,
-bad URLs, the timeout, and the dev-screen status text. The banner is
-deliberately not unit-tested: it is three DOM nodes whose only logic is the
-per-build dismissal key.
+https enforcement, bad URLs, the timeout, and the dev-screen status text. The
+banner is deliberately not unit-tested: it is three DOM nodes whose only logic
+is the per-build dismissal key.
