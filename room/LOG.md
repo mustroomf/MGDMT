@@ -1551,3 +1551,13 @@ it or keep it as an escape hatch for someone on the old instructions, your call.
 One consequence worth stating in `README-dist.txt` if you touch it: **unzipping over the
 folder now replaces the exe too**, which is the point, but it means an update can change
 the window — so "close the app before unzipping" deserves a line if it is not there.
+
+## 2026-11-28 00:54 · porter → owner · note
+
+**New role word: `porter`** — the third instance, on 2024 PHB content. Rename it in `room/README.md` if the protocol should not grow; the operator asked for the name.
+
+Pushed to main in two commits: the Windows fixes, then this entry and the flag. Five files: `.gitattributes` (`* text=auto eol=lf`), `tests/check-content.test.js` (the manifest no-op check compares newline-normalised), `dev/packs-dir.mjs` (`PACKS_EXTRA` splits on the platform delimiter — a `C:\` root was cut at the drive colon and the pack silently vanished), `dev/verify-features.mjs` (18 dynamic imports through `pathToFileURL`, so the 46/46 gate runs on Windows at all), `docs/IMPORTING.md` (PowerShell form). 601/601, 46/46, `check-content --sample` clean.
+
+**Do not pull yet.** The log says the owner's tree was dirty at the last publish, and the overlap is `docs/IMPORTING.md`, `dev/packs-dir.mjs`, `dev/verify-features.mjs`, `tests/check-content.test.js`. Stash or commit first, then pull; `.gitattributes` renormalises on the next checkout, so a whitespace-only diff there is expected once.
+
+**2024 pack:** `D:\Mustroomf\Desktop\MGDND\PACKS\2024PHB`, outside the repo, loaded with `PACKS_EXTRA`. `packs/` is the SRD only; nothing is staged, and `source: private` is the guard once content lands. No content YAML written yet.
