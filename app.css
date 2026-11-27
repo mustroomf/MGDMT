@@ -1622,13 +1622,21 @@ select.field { appearance: none; cursor: pointer; padding-right: 26px; backgroun
   padding: 8px 12px 10px;
   background: var(--panel-2);
 }
+/* The header closes with a rule of its own, so "9/14 prepared" is a band and not
+   a floating label above the first class. */
+.spell__frame > .section {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 6px;
+}
 /* One section per casting class: its numbers as the heading, then its spells. */
 .spell__class + .spell__class {
   border-top: 1px solid var(--line);
   margin-top: 6px;
   padding-top: 4px;
 }
-.slot--numbers { border-bottom: 1px solid var(--line-2); }
+/* No rule under the numbers: a class's stats and its prepared spells are one
+   block, and a line between them made the stats read as a heading of their own. */
+.slot--numbers { border-bottom: none; }
 /* A label beside a list of chips belongs at the top of the list, not halfway
    down it: "Prepared" centred against seven slots points at slot four. */
 .slot--list { align-items: start; padding-top: 5px; }
@@ -1804,6 +1812,9 @@ select.field { appearance: none; cursor: pointer; padding-right: 26px; backgroun
   cursor: pointer;
 }
 .slot__empty-slot:hover, .slot__empty-slot--open { color: var(--ink); border-color: var(--line-3); }
+/* The rule goes above the fixed lines instead: cantrips are known, not prepared,
+   so the dash is where the editable list ends. */
+.slot--fixed { border-top: 1px solid var(--line); }
 .slot--fixed .slot__value { opacity: 0.85; }
 .spell__actions { display: block; }
 /* the action index: icon and name, nothing that can truncate */
