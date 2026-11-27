@@ -56,6 +56,19 @@ if (act) {
       await wait(600)
     }
   }
+  if (act === 'leveling') {
+    // Open the first unanswered node so its options render, then hover one.
+    // The handler is on the node's head button, not on its label.
+    const head = await find((el) => el.tagName === 'BUTTON' && el.classList?.contains('node')
+      && /^Cantrips/.test(el.textContent.trim()))
+    head?.click()
+    await wait(400)
+    const opt = await find((el) => el.classList?.contains('opt') && /Druidcraft|Elementalism|Guidance/.test(el.textContent))
+    if (opt) {
+      opt.dispatchEvent(new frame.contentWindow.MouseEvent('mouseenter', { bubbles: false }))
+      await wait(600)
+    }
+  }
   if (act === 'dialog' || act === 'create') {
     const add = await find((el) => el.classList?.contains('itemrow--add'))
     add?.click()

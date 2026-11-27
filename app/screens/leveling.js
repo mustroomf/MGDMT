@@ -462,9 +462,15 @@ function optionsBody(store, doc, sheet, node, limit, picks, inspector) {
       type: 'button',
       'aria-selected': chosen ? 'true' : null,
       disabled: blocked,
-      onMouseEnter: () => inspector.show(optionCard({
-        node, state, entity, sheet, chosen, blocked, store,
-      })),
+      // The panel updates at once; the card also follows the row after a dwell,
+      // because a spell list is long enough that the panel is off-screen by the
+      // time you reach the option you want to read.
+      onMouseEnter: (event) => {
+        const card = () => optionCard({ node, state, entity, sheet, chosen, blocked, store })
+        inspector.show(card())
+        store.hoverCard?.show(event?.currentTarget ?? null, card)
+      },
+      onMouseLeave: () => store.hoverCard?.hide(),
       onClick: () => {
         if (chosen) {
           return commit(store, applyPick(doc, node.id, picks.filter((p) => p !== state.id), store.content))

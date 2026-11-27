@@ -776,3 +776,39 @@ test('screens: a hover card appears only after the dwell, showing the same card'
   assert.equal(built, 0, 'the timer was cancelled before the dwell')
   assert.equal(typeof inspectorCard, 'function', 'and it is the same renderer as the panel')
 })
+
+test('screens: a spell option in the leveling accordion gets a hover card too', async () => {
+  // A spell list is the longest list in the app, and it is the one place the panel
+  // is most likely to be off-screen — so the option rows carry the card as well.
+  const wizard = fillChoices(blankCharacter(content, {
+    name: 'Mira',
+    classes: [{ classId: 'srd-5.2.1:wizard', level: 1 }],
+    speciesId: content.list('species')[0]?.$id,
+    backgroundId: content.list('background')[0]?.$id,
+    abilities: { str: 8, dex: 14, con: 13, int: 16, wis: 12, cha: 10 },
+  }), content)
+
+  const shown = []
+  const store = makeStore({
+    hoverCard: { show: (target, build) => shown.push({ target, build }), hide: () => { shown.push('hide') } },
+  })
+  store.ui.levelingTab = 'classes'
+  // A node's options only render while it is open, which is how the accordion
+  // stays readable on a level-20 character.
+  store.ui.openNode = 'wizard.l1.cantrips'
+  const inspector = { element: new El(), show: () => {} }
+  const root = rootOf(renderLeveling(store, wizard, derive(wizard, content), inspector))
+
+  const spellOption = root.findAll((el) => el.has('opt'))[0]
+  assert.ok(spellOption, 'the accordion has option rows')
+  spellOption.listeners.mouseenter[0]({ currentTarget: spellOption })
+  assert.equal(shown.length, 1, 'the card was offered')
+  assert.equal(shown[0].target, spellOption, 'anchored to the row')
+
+  const card = shown[0].build()
+  assert.ok(card, 'and it builds a real card')
+  assert.ok(card.title, 'with a title')
+
+  spellOption.listeners.mouseleave[0]()
+  assert.equal(shown.at(-1), 'hide', 'leaving dismisses it')
+})
