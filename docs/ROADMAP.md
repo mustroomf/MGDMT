@@ -140,9 +140,12 @@ table reader rather than a special case; the four tables are transcribed from
 `refs/srd.txt:2788`.
 
 Warlock **Fiendish Resilience** ("choose a damage type after a short or long rest")
-is the same shape and can use the same flag — but its consequences land on the
-Defences block, so it wants `restEditable: defences` and a second small reader.
-Not built, and not needed yet.
+is the same shape — **shipped in b76** with the second value of the same flag:
+`restEditable: defences`. Its consequences land on the Defences block, so that is
+where the control is; both readers are one shared component
+(`app/rest-choice.js`), which is why the second one cost a YAML node and two lines
+in a screen. The type is a `choice` with `apply: { to: resistance }`, so the
+resistance is derived rather than printed — the same path Draconic Bloodline uses.
 
 Still prose, and honestly so: **Nature's Ward** (level 10) grants Resistance to a
 type depending on the current land. That is a *level-gated effect on a picked

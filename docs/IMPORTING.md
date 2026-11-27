@@ -1138,6 +1138,18 @@ loader refuses — but it means "replace the Fighter" is not a thing a pack can 
 Either edit the pack that owns the class, or author a *new* class with its own
 node ids.
 
+### 10.3b `restEditable` — where a rest-time choice is edited
+
+A node whose pick a rest can change says where the control belongs, and the app
+renders a select for **any** node that names a place. No node id reaches the UI.
+
+| value | where it appears | in the pack |
+|---|---|---|
+| `spellbook` | the spellbook, above the class list it rewrites | `land.l3.land` |
+| `defences` | the sheet's Defences block, under the resistances | `fiend.l10.resilience` |
+
+A third place is one line of YAML plus one call to `restChoiceLines` in that screen.
+
 ### 10.4 Copy a file and build on top
 
 The operator's rule for modding this content (2026-11-27): **copy the SRD file into your

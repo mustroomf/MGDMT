@@ -32,6 +32,13 @@ const seed = pair === '2'
         speciesId: `${P}:dwarf`, backgroundId: `${P}:acolyte`,
         abilities: { str: 8, dex: 12, con: 14, int: 16, wis: 13, cha: 10 },
       }
+    : params.get('who') === 'fiend'
+    ? {
+        name: 'Mordant', classes: [{ classId: `${P}:warlock`, level: 10 }],
+        speciesId: `${P}:tiefling`, backgroundId: `${P}:acolyte`,
+        abilities: { str: 8, dex: 12, con: 14, int: 10, wis: 10, cha: 17 },
+        picks: { 'warlock.l3.subclass': ['fiend'] },
+      }
     : {
         name: 'Vesna', classes: [{ classId: `${P}:druid`, level: 9 }],
         speciesId: `${P}:dwarf`, backgroundId: `${P}:acolyte`,

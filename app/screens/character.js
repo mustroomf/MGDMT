@@ -4,6 +4,7 @@ import { allNodes, picksOf } from '../../engine/choices.js'
 import { titleCase } from '../labels.js'
 import { derive } from '../../engine/derive.js'
 import { rowsFor } from '../../engine/modifiers.js'
+import { restChoiceLines } from '../rest-choice.js'
 import { createInspector } from '../ui.js'
 import { renderLeveling, LEVELING_TABS, initials } from './leveling.js'
 import { renderInventory } from './inventory.js'
@@ -83,7 +84,7 @@ export function renderCharacter(store) {
             store.go({ name: 'home' })
           },
         }, 'Delete'))),
-    h('div', { class: 'frame__body' }, leftPanel(store, doc, sheet), body.center, body.right),
+    h('div', { class: 'frame__body' }, leftPanel(store, doc, sheet, content), body.center, body.right),
   ]
 }
 
@@ -175,7 +176,7 @@ function hpMeter(doc, sheet) {
  * The amount field deliberately does not re-render on keystroke: it only matters
  * when a button is pressed, and re-rendering mid-word would take the caret.
  */
-function vitalsBlock(store, doc, sheet) {
+function vitalsBlock(store, doc, sheet, content) {
   const apply = (result) => {
     if (result && !result.error) store.saveCharacter(result.doc)
   }
@@ -232,7 +233,7 @@ function vitalsBlock(store, doc, sheet) {
         onClick: () => apply(longRest(doc, sheet)),
       }, 'Long rest')),
     hitDiceLine(store, doc, sheet),
-    defencesBlock(sheet))
+    defencesBlock(store, doc, sheet, content))
 }
 
 /**
@@ -364,14 +365,16 @@ const DEFENCE_ROWS = [
   { key: 'vulnerabilities', label: 'Vulnerable' },
 ]
 
-function defencesBlock(sheet) {
+function defencesBlock(store, doc, sheet, content) {
   const rows = DEFENCE_ROWS.flatMap((row) =>
     (sheet.defences?.[row.key] ?? []).map((type) => ({ label: row.label, type })))
-  if (!rows.length) return null
+  // A rest-time choice that rewrites the defences belongs here, beside what it
+  // changes — the same rule that put the Druid's land in the spellbook.
+  const rest = restChoiceLines(store, doc, content, 'defences', 'changes on a rest', { compact: true })
+  if (!rows.length && !rest.length) return null
 
-  return h('div', { style: { marginTop: '13px' } },
-    section('Defences', rows.length),
-    h('div', { class: 'status' },
+  const grid = rows.length
+    ? h('div', { class: 'status' },
       h('div', { class: 'status__grid status__grid--wide' },
         ...rows.map((row) => h('div', {
           class: 'status__row status__row--count',
@@ -379,7 +382,15 @@ function defencesBlock(sheet) {
         },
           h('span', { class: 'status__icon status__icon--empty' }, ''),
           h('span', { class: 'status__name' }, row.label),
-          h('span', { class: 'status__meta' }, titleCase(row.type)))))))
+          h('span', { class: 'status__meta' }, titleCase(row.type))))))
+    : null
+
+  // The rows are a grid of short pairs; a control with a label needs the full
+  // width, so it sits under the grid rather than inside it.
+  return h('div', { style: { marginTop: '13px' } },
+    section('Defences', rows.length),
+    grid,
+    ...rest)
 }
 
 /**
@@ -481,7 +492,7 @@ function hitDiceLine(store, doc, sheet) {
     h('span', { class: 'vitals__dicevalue' }, chips.join(' · ')))
 }
 
-function leftPanel(store, doc, sheet) {
+function leftPanel(store, doc, sheet, content) {
   return panel(
     h('div', { class: 'stack', style: { gap: '5px' } },
       h('div', { class: 'portrait-wrap' },
@@ -500,7 +511,7 @@ function leftPanel(store, doc, sheet) {
         h('span', { class: 'whoami__name' }, doc.name),
         h('span', { class: 'whoami__class' }, subtitle(store, doc))),
       quickStats(store, sheet),
-      vitalsBlock(store, doc, sheet)),
+      vitalsBlock(store, doc, sheet, content)),
     poolsBlock(store, doc, sheet),
     concentrationBlock(store, doc, sheet),
 

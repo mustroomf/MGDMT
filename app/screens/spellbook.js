@@ -25,6 +25,7 @@ import {
 import { allNodes, applyPick, availableOptions, picksOf } from '../../engine/choices.js'
 import { commit } from './leveling.js'
 import { spellCard } from '../spells.js'
+import { restChoiceLines } from '../rest-choice.js'
 
 const fmtSigned = (n) => (n >= 0 ? `+${n}` : String(n))
 
@@ -163,47 +164,8 @@ function classNumbers(store, sheet, name, numbers, pools, pact) {
  * 2 in any combination". The per-level table on this page is spell *slots*,
  * which are fuel and nothing else.
  */
-/**
- * Choices a rest can change, edited where their consequences are.
- *
- * A node marked `restEditable: spellbook` in content is one whose pick decides a
- * spell table — the Druid's "whenever you finish a Long Rest, choose one type of
- * land" is the first. Putting the control on the leveling tab, where a build-time
- * subclass pick lives, would say the choice is permanent; putting it here says
- * what the rules say, next to the list it rewrites.
- *
- * Generic on purpose: one flag in content, no node id in the screen.
- */
-function restChoiceLines(store, doc, sheet, inspector) {
-  const content = store.content
-  const nodes = allNodes(doc, content).filter((node) => node.restEditable === 'spellbook')
-  if (!nodes.length) return []
-
-  return nodes.map((node) => {
-    const picks = picksOf(doc, node.id)
-    const options = availableOptions(doc, node, content)
-    const current = picks[0] ?? ''
-    return h('div', { class: 'slot slot--rest' },
-      h('span', { class: 'slot__name' }, node.label ?? node.id),
-      h('div', { class: 'slot__value' },
-        h('select', {
-          class: 'field field--rest',
-          'aria-label': `${node.label ?? node.id} (editable on a long rest)`,
-          onChange: (event) => {
-            const next = applyPick(doc, node.id, [event.target.value], content)
-            store.saveCharacter(next)
-          },
-        },
-          ...options.map((id) => {
-            const entity = content.get(id, node.$pack)
-            return h('option', {
-              value: id,
-              selected: id === current ? true : null,
-            }, entity?.name ?? id)
-          })),
-        h('span', { class: 'slot__restnote' }, 'editable on a long rest')))
-  })
-}
+// The control itself lives in `app/rest-choice.js`: the spellbook and the sheet both
+// render rest-time choices, and two copies would drift.
 
 function bookFrame(store, doc, sheet, inspector) {
   const content = store.content
@@ -239,7 +201,7 @@ function bookFrame(store, doc, sheet, inspector) {
         allLocked
           ? `${split.againstCap.length + beyond.length} prepared`
           : `${split.againstCap.length}/${split.cap} prepared${over ? ` · ${over} over` : ''}`)),
-    ...restChoiceLines(store, doc, sheet, inspector),
+    ...restChoiceLines(store, doc, content, 'spellbook'),
 
     ...split.byClass.map((entry) => h('div', { class: 'spell__class' },
       classNumbers(store, sheet, entry.name, numbersFor(casting, entry.classId), pools, pact),

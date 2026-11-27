@@ -1037,3 +1037,33 @@ test('screens: the spellbook numbers explain themselves the way AC does', async 
     assert.doesNotMatch(text, /Cleric|Wizard/, 'each number explains only its own parts')
   }
 })
+
+test('screens: the defences block carries the rest-time choice, and changing it saves', () => {
+  // Fiendish Resilience is the second node with `restEditable:` — the Druid's land
+  // was the first, and it is edited in the spellbook because that is the list it
+  // rewrites. This one rewrites the *defences*, so the control belongs beside them.
+  const doc = fillChoices(blankCharacter(content, {
+    name: 'Mordant',
+    classes: [{ classId: 'srd-5.2.1:warlock', level: 10 }],
+    speciesId: content.list('species')[0]?.$id,
+    backgroundId: content.list('background')[0]?.$id,
+    abilities: { str: 8, dex: 12, con: 14, int: 10, wis: 10, cha: 17 },
+  }), content)
+  // The warlock's subclass pick is a build-time choice; Fiend makes the node exist.
+  const fiend = { ...doc, picks: { ...doc.picks, 'warlock.l3.subclass': ['fiend'] } }
+
+  const store = sheetStore(fiend)
+  const root = frameOf(renderCharacter(store))
+  const picker = root.findAll((el) => el.attrs?.['aria-label']?.includes('Fiendish Resilience'))[0]
+  assert.ok(picker, 'the sheet offers the choice where the defences are')
+
+  const values = picker.childNodes
+    .filter((el) => el.attrs?.value !== undefined)
+    .map((el) => el.attrs.value)
+  assert.equal(values.includes('force'), false, 'SRD: any type other than Force')
+  assert.ok(values.includes('fire'), 'and every other type is on offer')
+
+  picker.listeners.change[0]({ target: { value: 'necrotic' } })
+  assert.equal(store.saved.at(-1).picks['fiend.l10.resilience'][0], 'necrotic',
+    'the pick is written, so the sheet resists what was chosen')
+})

@@ -27,6 +27,7 @@ import { blankCharacter, fillChoices } from '../app/create.js'
 import { derive } from '../engine/derive.js'
 import { damage, setHp } from '../engine/vitals.js'
 import { DAMAGE_TYPES } from '../engine/schema.js'
+import { allNodes, availableOptions } from '../engine/choices.js'
 import { readTree } from '../dev/fs-tree.js'
 import { buildContent } from '../engine/packs.js'
 
@@ -187,4 +188,40 @@ test('defences: the five types Elemental Affinity offers are the printed five', 
   const offered = node?.from?.of ?? node?.from?.category
   if (offered) assert.ok(Array.isArray(offered) ? offered.length === 5 : true)
   assert.ok(sheet, 'the sheet still derives')
+})
+
+/**
+ * Fiendish Resilience (Warlock, Fiend patron, 10th): *"Choose a damage type other
+ * than Force after each Short or Long Rest: you have Resistance to it until you
+ * choose again."*
+ *
+ * Two things make it unlike the other resistances: the type is chosen rather than
+ * inherited, and a rest can change it. `apply: { to: resistance }` already turns a
+ * picked type into a resistance (Draconic Bloodline proved that path); what was
+ * missing was the node, and a place to change it that is not the leveling tab —
+ * the same problem the Druid's land had, which is what `restEditable` is for.
+ */
+test('fiendish resilience: the chosen type is the resistance, and force is not on offer', () => {
+  const doc = {
+    id: 'f', name: 'Fiend', level: 10, ruleset: '5.2.1',
+    classes: [{ classId: 'srd-5.2.1:warlock', level: 10 }],
+    species: null, background: null,
+    abilities: { str: 8, dex: 12, con: 14, int: 10, wis: 10, cha: 17 },
+    picks: { 'warlock.l3.subclass': ['fiend'], 'fiend.l10.resilience': ['fire'] },
+    items: [], equipped: {}, config: { feats: false, multiclassing: false, hpMode: 'average' },
+  }
+  const sheet = derive(doc, content)
+  assert.ok(sheet.defences.resistances.includes('fire'), 'the pick is the resistance')
+
+  const node = allNodes(doc, content).find((n) => n.id === 'fiend.l10.resilience')
+  assert.ok(node, 'the node exists at level 10')
+  assert.equal(node.restEditable, 'defences', 'a rest can change it, where the defences are')
+  const options = availableOptions(doc, node, content)
+  assert.ok(options.includes('fire'))
+  assert.equal(options.includes('force'), false, 'SRD: any type other than Force')
+
+  const changed = { ...doc, picks: { ...doc.picks, 'fiend.l10.resilience': ['necrotic'] } }
+  const after = derive(changed, content)
+  assert.ok(after.defences.resistances.includes('necrotic'))
+  assert.equal(after.defences.resistances.includes('fire'), false, 'and not both at once')
 })

@@ -2092,6 +2092,17 @@ select.field { appearance: none; cursor: pointer; padding-right: 26px; backgroun
   font-size: 11px;
   letter-spacing: 0.06em;
 }
+/* The sheet's left panel is ~200px wide: a label and a select on one line leaves
+   both unreadable, so the same control stacks there. */
+.rest-choice { display: grid; gap: 4px; margin-top: 7px; }
+.rest-choice__label {
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.rest-choice .field--rest { width: 100%; min-width: 0; }
+
 .slot__restnote {
   margin-left: 8px;
   font-size: 9.5px;
