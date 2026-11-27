@@ -842,3 +842,59 @@ test('screens: adding a class never lowers the level dial, and uses the grid', (
   assert.equal(written.classes.length, 2)
   assert.equal(written.classes.at(-1).level, 1, 'and the new class starts at 1')
 })
+
+test('screens: the spellbook numbers explain themselves the way AC does', async () => {
+  // `store.tooltip.show(target, title, rows)` — the AC mechanism, not a dwell card:
+  // a sum wants the rows you can read at a glance, anchored to the number.
+  const shown = []
+  const two = fillChoices(blankCharacter(content, {
+    name: 'Split',
+    classes: [
+      { classId: 'srd-5.2.1:wizard', level: 5 },
+      { classId: 'srd-5.2.1:cleric', level: 5 },
+    ],
+    speciesId: content.list('species')[0]?.$id,
+    backgroundId: content.list('background')[0]?.$id,
+    // Different abilities on purpose: the same +3 would collapse the two DCs into
+    // one global number, which is the case the old code already handled.
+    abilities: { str: 8, dex: 12, con: 13, int: 16, wis: 13, cha: 10 },
+  }), content)
+  const sheetTwo = derive(two, content)
+  const store = makeStore({
+    tooltip: { show: (target, title, rows) => shown.push({ title, rows }), hide: () => {} },
+  })
+  const root = rootOf(renderSpellbook(store, two, sheetTwo, { element: new El(), show: () => {} }))
+
+  const sums = root.findAll((el) => el.has('spell__sum'))
+  assert.ok(sums.length >= 2, 'the numbers are hover targets')
+
+  // The two classes have different abilities, so each carries its own DC.
+  // int 16 vs wis 13: two DCs, each labelled with its own ability.
+  const labels = sums.map((el) => el.textContent)
+  assert.ok(labels.some((text) => /^INT DC/.test(text)), `the wizard's own DC: ${labels.join(' | ')}`)
+  assert.ok(labels.some((text) => /^WIS DC/.test(text)), 'and the cleric\'s')
+
+  const dcTarget = sums.find((el) => /^INT DC/.test(el.textContent))
+  assert.ok(dcTarget, 'a DC is hoverable')
+  dcTarget.listeners.mouseenter[0]({ currentTarget: dcTarget })
+  const dc = shown.at(-1)
+  assert.match(dc.title, /Save DC \d+/)
+  assert.deepEqual(dc.rows[0], { label: '8 base', value: '8' }, 'the DC starts from the base')
+  assert.equal(dc.rows.at(-1).emphasis, true, 'and ends with the printed total')
+  // Eight plus the ability modifier plus proficiency is the number on the page.
+  const sum = dc.rows.slice(0, -1).reduce((n, row) => n + Number(row.value.replace('+', '')), 0)
+  assert.equal(String(sum), dc.rows.at(-1).value, 'the parts sum to the total')
+
+  // An attack roll has no 8 base.
+  const attackTarget = sums.find((el) => /attack/.test(el.textContent))
+  attackTarget.listeners.mouseenter[0]({ currentTarget: attackTarget })
+  const attack = shown.at(-1)
+  assert.equal(attack.rows.some((row) => row.label === '8 base'), false)
+  assert.match(attack.title, /Spell attack/)
+
+  // Neither tooltip mentions the other class.
+  for (const payload of shown) {
+    const text = JSON.stringify(payload)
+    assert.doesNotMatch(text, /Cleric|Wizard/, 'each number explains only its own parts')
+  }
+})

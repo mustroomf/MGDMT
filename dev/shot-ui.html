@@ -17,7 +17,14 @@ const { setConcentration } = await import('/engine/vitals.js')
 
 const content = await loadContent('/packs')
 const P = 'srd-5.2.1'
-let doc = fillChoices(blankCharacter(content, {
+const twoClass = params.get('pair') === '1'
+let doc = fillChoices(blankCharacter(content, twoClass
+  ? {
+      name: 'Split', classes: [{ classId: `${P}:wizard`, level: 5 }, { classId: `${P}:cleric`, level: 5 }],
+      speciesId: `${P}:dwarf`, backgroundId: `${P}:acolyte`,
+      abilities: { str: 8, dex: 12, con: 14, int: 16, wis: 13, cha: 10 },
+    }
+  : {
   name: 'Vesna', classes: [{ classId: `${P}:druid`, level: 9 }],
   speciesId: `${P}:dwarf`, backgroundId: `${P}:acolyte`,
   abilities: { str: 14, dex: 8, con: 14, int: 10, wis: 18, cha: 12 }, alignment: 'Neutral Good',
@@ -33,8 +40,8 @@ localStorage.setItem('goobable/v1/meta', JSON.stringify({ version: 4, at: new Da
 localStorage.setItem(`goobable/v1/character/${doc.id}`, JSON.stringify(doc))
 
 frame.src = params.get('route') === 'new'
-  ? '/v69/#/new'
-  : `/v69/#/c/${doc.id}/${params.get('tab') ?? 'leveling'}`
+  ? '/v70/#/new'
+  : `/v70/#/c/${doc.id}/${params.get('tab') ?? 'leveling'}`
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const find = (pred, tries = 80) => new Promise((resolve) => {

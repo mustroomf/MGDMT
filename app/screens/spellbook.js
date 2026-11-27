@@ -15,6 +15,7 @@
 
 import { h } from '../dom.js'
 import { icon, fmt } from '../components.js'
+import { ABILITY_NAMES } from '../labels.js'
 import { actionIcon, spellIcon } from '../icons.js'
 import { actionGroups } from '../../engine/actions.js'
 import {
@@ -55,23 +56,95 @@ export function renderSpellbook(store, doc, sheet, inspector) {
  * feature"). A multiclass caster also has one DC *per class*, so the strip stops
  * pretending a single number describes him.
  */
-function numbersLine(casting, pools, pact) {
-  const attack = `attack ${fmtSigned(casting.attackBonus)}`
+/**
+ * The DC and the attack bonus explain themselves the way **Armour class** does.
+ *
+ * `store.tooltip.show(target, title, rows)` is the house mechanism for "this number
+ * is a sum": instant, anchored to the number, no right-hand panel. A card that
+ * follows the cursor after a dwell is the wrong tool here — that one is for prose
+ * (an item's description), and a sum wants the rows you can read at a glance.
+ *
+ * The rows are the arithmetic and nothing else: `8 base` (DC only) → the frame's
+ * ability → proficiency → the printed number. Because each row set is built from
+ * **one** caster, the tooltip never has to say whose number it is.
+ */
+function dcRows(caster, sheet) {
+  const name = ABILITY_NAMES[caster.ability] ?? caster.ability.toUpperCase()
+  return [
+    { label: '8 base', value: '8' },
+    { label: name, value: fmtSigned(caster.mod) },
+    { label: 'Proficiency', value: fmtSigned(sheet.profBonus) },
+    { label: 'Save DC', value: String(caster.saveDC), emphasis: true },
+  ]
+}
+
+/** The same two parts, without the `8 base` row — an attack roll has no base. */
+function attackRows(caster, sheet) {
+  const name = ABILITY_NAMES[caster.ability] ?? caster.ability.toUpperCase()
+  return [
+    { label: name, value: fmtSigned(caster.mod) },
+    { label: 'Proficiency', value: fmtSigned(sheet.profBonus) },
+    { label: 'Spell attack', value: fmtSigned(caster.attackBonus), emphasis: true },
+  ]
+}
+
+/** One number, hovering to its own sum. */
+function sumNumber(store, text, rows, title) {
+  return h('span', {
+    class: 'spell__sum',
+    onMouseEnter: (event) => store.tooltip?.show(event.currentTarget, title, rows),
+    onMouseLeave: () => store.tooltip?.hide(),
+  }, text)
+}
+
+function numbersLine(store, sheet, casting, pools, pact) {
+  const perClass = casting.casters ?? []
+  const header = perClass.find((entry) => entry.classId === casting.source) ?? perClass[0] ?? null
+  const distinct = new Set(perClass.map((entry) => entry.saveDC))
   // One DC covers the character only when every casting class agrees on it — which
   // happens when they share an ability and a proficiency bonus. Otherwise each
   // class labels its own, because a Cleric's spell uses the Cleric's number.
-  const perClass = casting.casters ?? []
-  const distinct = new Set(perClass.map((entry) => entry.saveDC))
-  const head = perClass.length > 1 && distinct.size > 1
-    ? perClass.map((entry) => `${entry.ability.toUpperCase()} DC ${entry.saveDC}`).join('   ·   ')
-    : `save DC ${casting.saveDC}   ·   ${attack}`
+  const spread = perClass.length > 1 && distinct.size > 1
+
+  const head = spread
+    // Each class gets both of its own numbers: a DC with no attack beside it would
+    // make the reader hunt for the attack on another class's line.
+    ? interleave(perClass.map((entry) =>
+        h('span', {},
+          sumNumber(store, `${entry.ability.toUpperCase()} DC ${entry.saveDC}`,
+            dcRows(entry, sheet), `Save DC ${entry.saveDC}`),
+          '  ',
+          sumNumber(store, `attack ${fmtSigned(entry.attackBonus)}`,
+            attackRows(entry, sheet), `Spell attack ${fmtSigned(entry.attackBonus)}`))))
+    : [header
+        ? sumNumber(store, `save DC ${casting.saveDC}`, dcRows(header, sheet), `Save DC ${casting.saveDC}`)
+        : `save DC ${casting.saveDC}`,
+      '   ·   ',
+      header
+        ? sumNumber(store, `attack ${fmtSigned(casting.attackBonus)}`,
+          attackRows(header, sheet), `Spell attack ${fmtSigned(casting.attackBonus)}`)
+        : `attack ${fmtSigned(casting.attackBonus)}`]
+
   const slots = pools.length
     ? `slots ${pools.map((p) => `${p.level}: ${p.left}/${p.max}`).join('   ')}`
     : ''
   const pactText = pact
     ? `pact ${pact.level}: ${pact.left}/${pact.max} · short rest`
     : ''
-  return [head, slots, pactText].filter(Boolean).join('   ·   ')
+  return h('div', { class: 'spell__numbers' },
+    ...head,
+    slots ? h('span', {}, `   ·   ${slots}`) : null,
+    pactText ? h('span', {}, `   ·   ${pactText}`) : null)
+}
+
+/** `[a, b]` -> `[a, '   ·   ', b]`, so the separator is a text node like the rest. */
+function interleave(parts) {
+  const out = []
+  parts.forEach((part, index) => {
+    if (index) out.push('   ·   ')
+    out.push(part)
+  })
+  return out
 }
 
 
@@ -155,7 +228,7 @@ function bookFrame(store, doc, sheet, inspector) {
         allLocked
           ? `${split.againstCap.length + beyond.length} prepared`
           : `${split.againstCap.length}/${split.cap} prepared${over ? ` · ${over} over` : ''}`)),
-    h('div', { class: 'spell__slots' }, numbersLine(casting, pools, pact)),
+    h('div', { class: 'spell__slots' }, numbersLine(store, sheet, casting, pools, pact)),
     ...restChoiceLines(store, doc, sheet, inspector),
 
     ...split.byClass.map((entry) => preparedLine(store, doc, sheet, inspector, {

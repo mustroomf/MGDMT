@@ -2210,3 +2210,7 @@ select.field { appearance: none; cursor: pointer; padding-right: 26px; backgroun
 
 /* a class already on the character: visible, not pickable */
 .classtile--taken { opacity: 0.35; cursor: default; }
+
+/* A number that explains itself on hover, the way the AC badge does. */
+.spell__sum { cursor: help; }
+.spell__sum:hover { color: var(--ink); text-decoration: underline dotted var(--line-3); text-underline-offset: 3px; }
