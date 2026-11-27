@@ -1174,13 +1174,15 @@ node dev/check-content.mjs --sample    # + one level-3 character per class
 node --test                            # the whole suite
 ```
 
-A clean result on the shipped pack looks like this:
+A clean result on the shipped pack looks like this — **and if these numbers differ from
+what your run prints, the run is right and this block is stale.** It is a snapshot, so
+read it as shape, not as a target:
 
 ```
 pack srd-5.2.1 · SRD 5.2.1 v0.1.0 · ruleset 5.2.1
 783 entities across 1 pack(s)
   action 9 · ancestry 10 · background 4 · class 12 · feat 19 · feature 190 ·
-  invocation 28 · item 53 · lineage 14 · list 24 · maneuver 16 · mastery 8 ·
+  invocation 28 · item 53 · land 4 · lineage 14 · list 25 · maneuver 16 · mastery 8 ·
   metamagic 10 · prose 11 · rules 1 · species 10 · spell 339 · style 6 · subclass 14
 
 derived 12/12 classes at level 3
@@ -1423,7 +1425,10 @@ Honest limits, so an import does not quietly invent a format:
   on a class/species or a manual note.
 - **No conditions engine.** `use.effect` may add a condition id to the character;
   nothing tracks its duration or its mechanical effect.
-- **No per-mode speeds** (fly, swim, climb). `speed` is one number.
+- **No `burrow`, and no arithmetic in a speed.** `speeds:` (§9) covers `fly`, `swim`
+  and `climb` against `walk`, and a mode may be *equal to* your Speed — so the Thief's
+  "Climb Speed equal to your Speed" is writable. "Half your Speed" is not: the only
+  symbolic value is the bare word `walk`.
 - **No target selection or damage application.** `damage` is printed, not rolled
   at anything; the sheet is a record, and the DM adjudicates.
 - **No scope for a roll the registry lacks.** Adding one is an engine change
