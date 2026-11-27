@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status: b64 · 2026-11-26** — 523 tests green, `dev/verify-features.mjs` 46/46,
+**Status: b66 · 2026-11-27** — 534 tests green, `dev/verify-features.mjs` 46/46,
 `dev/check-content.mjs --sample` clean on 783 entities / 456 choice nodes.
 Design rationale for everything below lives in `docs/DESIGN.md`; shapes live in
 `docs/DATA-MODEL.md`. This file only decides **order** and **what "done" means**.
@@ -211,6 +211,22 @@ the click — action / bonus / reaction"). Two ways to fake it before then, if a
 needs it sooner: prose on the feature (today's answer), or a `grants: action` marker
 on a resource that the sheet only *prints* — a label, never arithmetic, the same
 discipline `advantage` entries follow.
+
+---
+
+### N7 · UI pass — **shipped in b66**
+
+| change | why |
+|---|---|
+| HP: one expression field instead of amount + Damage/Heal | `12+12` is how a table says two hits; the sign is the intent, and two buttons were one character of information |
+| Every `.btn` is square | a pill reads as a chip or a toggle; only true circles stay round (level dial, AC badge, portrait, end-turn) |
+| The class picker is a grid of tiles | a `<select>` hides that you are choosing between a Barbarian and a Wizard |
+
+**Still open, and it is one line of markup:** the class tiles want the drawn icons.
+The tile already has the slot — replace `<span class="classtile__mark">` with an
+`<img>` pointing at `assets/classes/<id>.png` when the art exists. Marks are
+distinct per class today (`classMarks` in `app/screens/new.js`), so nothing
+collides in the meantime.
 
 ---
 

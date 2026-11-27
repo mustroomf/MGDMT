@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8">
+<style>html,body{margin:0;background:#1b1b1b}iframe{width:1440px;height:1000px;border:0}</style>
+<iframe id="app"></iframe>
+<script type="module">
+const frame = document.getElementById('app')
+const { loadContent } = await import('/app/content-loader.js')
+const { blankCharacter, fillChoices } = await import('/app/create.js')
+const { setConcentration } = await import('/engine/vitals.js')
+const content = await loadContent('/packs')
+const P = 'srd-5.2.1'
+let doc = fillChoices(blankCharacter(content, {
+  name: 'Vesna', classes: [{ classId: `${P}:druid`, level: 9 }],
+  speciesId: `${P}:dwarf`, backgroundId: `${P}:acolyte`,
+  abilities: { str: 14, dex: 8, con: 14, int: 10, wis: 18, cha: 12 }, alignment: 'Neutral Good',
+}), content)
+doc = setConcentration(doc, 'bless').doc
+doc.hp = { current: 61, temp: 8 }
+localStorage.setItem('goobable/v1/meta', JSON.stringify({ version: 4, at: new Date().toISOString() }))
+localStorage.setItem(`goobable/v1/character/${doc.id}`, JSON.stringify(doc))
+const params = new URLSearchParams(location.search)
+frame.src = params.get('route') === 'new' ? '/v66/#/new' : `/v66/#/c/${doc.id}/${params.get('tab') ?? 'leveling'}`
+</script>

@@ -38,6 +38,7 @@ import { validateCharacter } from '../engine/schema.js'
 import {
   damage, heal, setHp, setTempHp, spendResource, refundResource,
   hitDiceLeft, spendHitDie, shortRest, longRest,
+  parseHpExpression, applyHpExpression,
 } from '../engine/vitals.js'
 
 const content = loadContent(join(import.meta.dirname, '..', 'packs'))
@@ -255,4 +256,49 @@ test('vitals: the new fields survive validation and reject nonsense', () => {
   assert.throws(
     () => validateCharacter({ ...doc, hitDiceSpent: { wizard: 99 } }, content),
     /hitDiceSpent/)
+})
+
+// --------------------------------------- one field instead of two buttons
+
+/**
+ * "12+12 or 12-4" — the amount field takes an expression and the *sign* is the
+ * intent: positive damages, negative heals. Two buttons and a label were doing the
+ * work of one character, and a table says "twelve, then four more" far more often
+ * than it says "sixteen".
+ *
+ * The parser is here rather than in the screen because it is arithmetic on the
+ * character, and because `eval` is not an option: this string arrives from a text
+ * field.
+ */
+test('expression: the four shapes the field accepts', async () => {
+  const { parseHpExpression } = await import('../engine/vitals.js')
+  assert.equal(parseHpExpression('12+12'), 24)
+  assert.equal(parseHpExpression('12-4'), 8)
+  assert.equal(parseHpExpression('-7'), -7)
+  assert.equal(parseHpExpression('12 + 4'), 16, 'spaces are free')
+  assert.equal(parseHpExpression('1+2-3+4'), 4)
+  assert.equal(parseHpExpression(''), null, 'nothing typed, nothing applied')
+})
+
+test('expression: anything that is not arithmetic is refused, not guessed', async () => {
+  const { parseHpExpression } = await import('../engine/vitals.js')
+  for (const bad of ['abc', '12x3', '1/2', '2*3', '12+', '--4', '12.5']) {
+    assert.equal(parseHpExpression(bad), null, `'${bad}' is not an expression`)
+  }
+})
+
+test('expression: positive damages, negative heals, zero does nothing', async () => {
+  const { applyHpExpression } = await import('../engine/vitals.js')
+  const base = character([['fighter', 5]])
+  const doc = setHp(base, derive(base, content), 40).doc
+  const sheet = derive(doc, content)
+
+  const hit = applyHpExpression(doc, sheet, '12+12')
+  assert.equal(doc.hp.current - hit.doc.hp.current, 24, '24 damage from two sources')
+
+  const healed = applyHpExpression(hit.doc, sheet, '-7')
+  assert.equal(healed.doc.hp.current - hit.doc.hp.current, 7, '7 points back')
+
+  assert.equal(applyHpExpression(doc, sheet, '0').doc.hp.current, doc.hp.current, 'zero changes nothing')
+  assert.equal(applyHpExpression(doc, sheet, 'nope').error !== undefined, true, 'a typo says so')
 })

@@ -15,7 +15,9 @@ export async function createStore() {
     characters: [],
     sessions: [],
     characterDocs: [],
-    ui: { sheetTab: 'skills', sheetKey: null, buildNode: null, hpAmount: 1 },
+    // `hpAmount` is the typed change, not a number: it starts empty so the field
+    // shows its placeholder instead of pretending every character takes 1 damage.
+    ui: { sheetTab: 'skills', sheetKey: null, buildNode: null, hpAmount: '' },
     draft: null,
     flash: null,
     working: null,

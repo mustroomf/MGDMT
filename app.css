@@ -859,7 +859,10 @@ mark.dice {
   color: var(--ink-dim);
   background: var(--panel-2);
   border: 2px solid var(--edge);
-  border-radius: var(--r-pill);
+  /* Square. A pill says "this is a toggle or a chip"; these are buttons, and the
+     only rounds left in the tree are the ones that are circles on purpose (the
+     level dial, the AC badge, the portrait). */
+  border-radius: 0;
   cursor: pointer;
 }
 .btn:hover { color: var(--ink); background: var(--panel-3); }
@@ -1927,7 +1930,6 @@ select.field { appearance: none; cursor: pointer; padding-right: 26px; backgroun
   letter-spacing: 0.08em;
 }
 /* The amount is a number; the type gets whatever is left. */
-.vitals__row .hpblock__input--amount { flex: 0 0 52px; }
 .vitals__field {
   display: flex;
   align-items: baseline;
@@ -1936,6 +1938,9 @@ select.field { appearance: none; cursor: pointer; padding-right: 26px; backgroun
   min-width: 0;
 }
 .vitals__field .hpblock__input { margin-left: auto; width: 40px; }
+/* The change field sits in a row with the type picker, and needs room for an
+   expression — after the rule above, or that width wins on order. */
+.vitals__row .hpblock__input--amount { flex: 0 0 96px; width: 96px; }
 .hpblock__input--amount {
   margin-left: 0;
   width: 44px;
@@ -2040,7 +2045,8 @@ select.field { appearance: none; cursor: pointer; padding-right: 26px; backgroun
 }
 
 /* A rest-time choice, edited in the spellbook on the list it rewrites. */
-.slot--rest { align-items: center; }
+.slot--rest { align-items: baseline; }
+.slot--rest .slot__value { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .field--rest {
   width: auto;
   min-width: 116px;
@@ -2054,4 +2060,47 @@ select.field { appearance: none; cursor: pointer; padding-right: 26px; backgroun
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-faint);
+}
+
+/* ── the class picker, as a grid ─────────────────────────────────────────── */
+.classgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 8px;
+}
+.classtile {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 10px 6px 8px;
+  background: var(--panel-2);
+  border: 2px solid var(--edge);
+  border-radius: 0;
+  color: var(--ink-dim);
+  font: inherit;
+  cursor: pointer;
+}
+.classtile:hover { background: var(--panel-3); color: var(--ink); }
+.classtile[aria-selected="true"] { outline: 2px solid var(--hi); outline-offset: -3px; color: var(--ink); }
+/* Placeholder mark until the class art exists: the tile is the frame it will sit in. */
+.classtile__mark {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1px solid var(--line-2);
+  background: var(--sunk);
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: var(--ink-faint);
+}
+.classtile[aria-selected="true"] .classtile__mark { color: var(--ink); border-color: var(--hi); }
+.classtile__name {
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

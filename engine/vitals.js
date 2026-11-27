@@ -393,3 +393,44 @@ export function clearConcentration(doc) {
     ),
   }
 }
+
+// --- typing a change instead of pressing a button ---------------------------
+
+/**
+ * `"12+12"` -> 24, `"12-4"` -> 8, `"-7"` -> -7, anything else -> null.
+ *
+ * The amount used to be a number field with two buttons beside it. One field with
+ * the sign as the intent does the same work: a table says "twelve, then four more"
+ * far more often than it says "sixteen", and a heal is the same sum with a minus.
+ *
+ * Hand-written rather than `eval` (the string comes from a text field), and
+ * deliberately narrow: integers, `+`, `-`, whitespace. A multiplication sign is a
+ * typo, not a feature, and a silent fallback on a typo would apply the wrong
+ * number to someone's hit points.
+ */
+export function parseHpExpression(text) {
+  const raw = String(text ?? '').replace(/\s+/g, '')
+  if (!raw) return null
+  if (!/^[+-]?\d+(?:[+-]\d+)*$/.test(raw)) return null
+  let total = 0
+  for (const [, sign, digits] of raw.matchAll(/([+-]?)(\d+)/g)) {
+    total += (sign === '-' ? -1 : 1) * Number(digits)
+  }
+  return total
+}
+
+/**
+ * Apply a typed expression to the document: positive damages, negative heals.
+ *
+ * Returns `{ doc }` on success and `{ error }` on anything the parser refuses, so
+ * the screen can leave the field alone and say why rather than zeroing somebody's
+ * hit points.
+ */
+export function applyHpExpression(doc, sheet, text, { type = null } = {}) {
+  const value = parseHpExpression(text)
+  if (value === null) return { error: 'that is not an amount — try 12+12 or -7' }
+  if (value === 0) return { doc }
+  // Healing has no type: resistance changes damage only (SRD, "Resistance and
+  // Vulnerability"), so a negative expression ignores the picker.
+  return value > 0 ? damage(doc, sheet, value, { type }) : heal(doc, sheet, -value)
+}

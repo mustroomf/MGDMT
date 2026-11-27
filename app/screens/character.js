@@ -10,7 +10,7 @@ import { renderInventory } from './inventory.js'
 import { renderSpellbook } from './spellbook.js'
 import {
   damage, heal, setHp, setTempHp, shortRest, longRest, spendResource,
-  setConcentration, clearConcentration, hitDiceLeft,
+  setConcentration, clearConcentration, hitDiceLeft, applyHpExpression,
 } from '../../engine/vitals.js'
 import { concentrationSpells } from '../../engine/magic.js'
 import { DAMAGE_TYPES } from '../../engine/schema.js'
@@ -148,7 +148,6 @@ function vitalsBlock(store, doc, sheet) {
   const apply = (result) => {
     if (result && !result.error) store.saveCharacter(result.doc)
   }
-  const amount = () => Number(store.ui.hpAmount ?? 1)
 
   return h('div', { class: 'vitals' },
     hpBlock(store, doc, sheet),
@@ -172,17 +171,33 @@ function vitalsBlock(store, doc, sheet) {
           onChange: (event) => apply(setTempHp(doc, sheet, event.target.value)),
         }))),
     h('div', { class: 'vitals__row' },
+      // One field, and the sign is the intent: positive damages, negative heals.
+      // "12+12" is how a table says two hits, and it saves a button that only
+      // existed to say which way the number went. Nothing applies until the field
+      // is left, so a half-typed "12+" never touches the character.
       h('input', {
         class: 'hpblock__input hpblock__input--amount',
-        type: 'number', min: '0', max: '9999',
-        value: String(amount()),
-        'aria-label': 'Amount',
-        onChange: (event) => { store.ui.hpAmount = event.target.value },
+        type: 'text',
+        inputMode: 'text',
+        placeholder: '12+12',
+        'aria-label': 'Hit point change',
+        title: 'Type a change: 12+12 for damage, -7 to heal',
+        value: store.ui.hpAmount ?? '',
+        onChange: (event) => {
+          const text = event.target.value
+          if (!text) return
+          const result = applyHpExpression(doc, sheet, text, { type: store.ui.damageType || null })
+          if (result.error) {
+            store.flash = result.error
+            store.emit()
+            return
+          }
+          store.ui.hpAmount = ''
+          if (!result.error) store.saveCharacter(result.doc)
+        },
       }),
-      // The type is what turns resistance from a sentence into arithmetic. An
-      // empty value means "untyped", which is the correct default: most damage
-      // at a table arrives already adjusted, and guessing a type would halve
-      // numbers nobody asked to halve.
+      // The type picker stays: it is what turns a resistance from a sentence into
+      // arithmetic, and it has nothing to do with how the amount is typed.
       h('select', {
         class: 'field',
         'aria-label': 'Damage type',
@@ -193,15 +208,6 @@ function vitalsBlock(store, doc, sheet) {
           value: type,
           selected: store.ui.damageType === type ? true : null,
         }, titleCase(type))))),
-    h('div', { class: 'vitals__row' },
-      h('button', {
-        class: 'btn btn--quiet btn--tiny', type: 'button',
-        onClick: () => apply(damage(doc, sheet, amount(), { type: store.ui.damageType || null })),
-      }, 'Damage'),
-      h('button', {
-        class: 'btn btn--quiet btn--tiny', type: 'button',
-        onClick: () => apply(heal(doc, sheet, amount())),
-      }, 'Heal')),
     h('div', { class: 'vitals__row' },
       h('button', {
         class: 'btn btn--quiet btn--tiny', type: 'button',

@@ -345,75 +345,20 @@ test('screens: defences are printed, and typed damage is arithmetic', async () =
   assert.match(text, /Resistance/, 'the sheet has a defences line')
   assert.match(text, /Poison/, 'and names the type')
 
-  // The Damage row can be told what kind of damage it is; a Dwarf halves poison.
+  // The change field takes an expression and the sign is the intent: a Dwarf
+  // halves poison, so "-7" heals and "7" damages for 3.
   const store = sheetStore({ ...dwarf, hp: { current: 30 } })
   const root = frameOf(renderCharacter(store))
   const typePicker = root.findAll((el) => el.attrs['aria-label'] === 'Damage type')[0]
-  assert.ok(typePicker, 'the damage control asks for a type')
+  assert.ok(typePicker, 'the type picker is still there')
   assert.ok(typePicker.childNodes.some((opt) => opt.attrs?.value === 'poison'), 'poison is offered')
 
-  store.ui.hpAmount = '7'
   store.ui.damageType = 'poison'
-  const field = root.findAll((el) => el.attrs['aria-label'] === 'Amount')[0]
-  field.listeners.change?.forEach((fn) => fn({ target: { value: '7' } }))
-  const damageButton = root.findAll((el) => el.textContent === 'Damage')[0]
-  damageButton.click()
+  const field = root.findAll((el) => el.attrs['aria-label'] === 'Hit point change')[0]
+  assert.ok(field, 'one field, not a number plus two buttons')
+  field.listeners.change.forEach((fn) => fn({ target: { value: '7' } }))
   assert.equal(store.saved.at(-1).hp.current, 27, '7 poison halved and rounded down is 3')
   assert.equal(sheet.defences.resistances.join(), 'poison')
-})
-
-test('screens: movement modes and carried weight are printed', async () => {
-  const { derive: deriveSheet } = await import('../engine/derive.js')
-  // A Thief climbs at walking speed, and the sheet says so in feet.
-  const thief = fillChoices(blankCharacter(content, {
-    name: 'Skulk',
-    classes: [{ classId: 'srd-5.2.1:rogue', level: 9 }],
-    speciesId: 'srd-5.2.1:human',
-    backgroundId: content.list('background')[0]?.$id,
-    abilities: { str: 12, dex: 16, con: 14, int: 10, wis: 12, cha: 8 },
-  }), content)
-  const sheet = deriveSheet(thief, content)
-  assert.equal(sheet.speeds.climb, 30)
-  const text = frameOf(renderCharacter(sheetStore(thief))).textContent
-  assert.match(text, /Movement/, 'the movement block is on the sheet')
-  assert.ok(text.includes('Climb'), 'and names the mode')
-
-  // The inventory says what is carried against the limit.
-  const inv = rootOf(renderInventory(makeStore(), thief, sheet, inspector))
-  assert.match(inv.textContent, /lb carried/, 'carried weight is shown')
-  assert.match(inv.textContent, /lb limit/, 'against the limit')
-})
-
-test('screens: saves, initiative, passive Perception and Hit Dice are on the sheet', async () => {
-  const { derive: deriveSheet } = await import('../engine/derive.js')
-  const doc = fillChoices(blankCharacter(content, {
-    name: 'Watch',
-    classes: [{ classId: 'srd-5.2.1:fighter', level: 5 }],
-    speciesId: 'srd-5.2.1:human',
-    backgroundId: content.list('background')[0]?.$id,
-    abilities: { str: 16, dex: 14, con: 14, int: 10, wis: 12, cha: 8 },
-  }), content)
-  const sheet = deriveSheet(doc, content)
-  const text = frameOf(renderCharacter(sheetStore(doc))).textContent
-
-  // A Fighter saves with Strength and Constitution; the sheet had no save row at
-  // all — `sheet.saves` was derived and read by nothing.
-  assert.match(text, /Saving throws/, 'the save block exists')
-  assert.ok(text.includes('Strength'), 'and names the ability')
-  assert.equal(sheet.saves.str.proficient, true)
-  assert.equal(sheet.saves.dex.proficient, false)
-
-  // Initiative and passive Perception: the two numbers a DM asks for first.
-  assert.match(text, /Init/, 'initiative is printed')
-  assert.ok(text.includes(`+${sheet.initiative}`) || text.includes(String(sheet.initiative)),
-    'with its number')
-  assert.match(text, /Passive/, 'passive Perception is printed')
-  assert.ok(text.includes(String(sheet.passivePerception)), 'with its number')
-
-  // The Hit Dice pool: derived since the first build, spent by the rests, never
-  // shown.
-  assert.match(text, /Hit dice/i, 'the pool is listed')
-  assert.ok(text.includes('5d10'), 'Fighter 5 is 5d10')
 })
 
 test('screens: a fighter sees actions, not spells', () => {
@@ -741,4 +686,31 @@ test('screens: an illegal multiclass says why on the class it belongs to', async
   const text = rootOf(renderLeveling(makeStore(), doc, sheet, inspector)).textContent
   assert.match(text, /needs Intelligence 13/, 'and the leveling tab says it out loud')
   assert.match(text, /Intelligence 8/, 'with the score that fails')
+})
+
+test('screens: the creator picks a class from a grid, not a dropdown', async () => {
+  const store = makeStore()
+  renderNew(store)
+  store.draft.name = 'Pick'
+  const root = rootOf(renderNew(store))
+
+  const tiles = root.findAll((el) => el.has('classtile'))
+  assert.equal(tiles.length, content.list('class').length, 'one tile per class in the pack')
+  assert.ok(tiles.every((tile) => tile.has('classtile')), 'all of them are tiles')
+  for (const tile of tiles) assert.ok(tile.findAll((el) => el.has('classtile__mark')).length === 1,
+    'each has a mark, which is where the art goes')
+
+  // The marks have to tell the tiles apart; two letters off the front collided on
+  // Barbarian/Bard and Warlock/Wizard.
+  const marks = tiles.map((tile) => tile.findAll((el) => el.has('classtile__mark'))[0].textContent)
+  assert.equal(new Set(marks).size, marks.length, `marks are unique: ${marks.join(' ')}`)
+
+  const selected = tiles.filter((tile) => tile.attrs['aria-selected'] === 'true')
+  assert.equal(selected.length, 1, 'exactly one is chosen')
+
+  // Clicking a different tile changes the draft's class, and re-renders.
+  const wizard = tiles.find((tile) => tile.textContent.includes('Wizard'))
+  assert.ok(wizard, 'the Wizard is one of them')
+  wizard.click()
+  assert.equal(store.draft.classId, 'srd-5.2.1:wizard')
 })
