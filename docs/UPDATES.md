@@ -72,6 +72,12 @@ It stages `desktop/dist`, zips it to `MGDMT-bNN.zip`, hashes it, and rewrites
 newest `BUILD.txt` entry. Nothing restarts: the folder is served statically, so a
 published build is live the moment the files land.
 
+It also writes `index.html` — the install page — by copying `desktop/install-page.html`
+and rewriting the archive name in it to this build. The page is the one place a human
+reads a filename, and the served page therefore cannot disagree with the manifest about
+which build is current. Edit the page in `desktop/`, never in `/srv/mgdmt`; the copy
+there is generated.
+
 Verify from outside the machine before believing it:
 
 ```sh

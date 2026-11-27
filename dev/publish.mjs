@@ -18,6 +18,11 @@
  * against. Publishing twice for one build is harmless — the zip is replaced and the
  * manifest edited, and every client compares numbers rather than timestamps.
  *
+ * It also writes `index.html`, the install page, from `desktop/install-page.html`
+ * with the archive name rewritten to this build. The page is the one place a human
+ * reads a filename, and a page that names last week's zip is a page that has to be
+ * remembered — so the ritual writes it instead of a person remembering it.
+ *
  * Nothing here restarts or reloads anything: the folder is served statically.
  */
 
@@ -71,6 +76,15 @@ const manifest = {
   sha256,
 }
 await writeFile(join(OUT, 'update.json'), `${JSON.stringify(manifest, null, 2)}\n`)
+
+// The install page names the archive in its first step; rewrite that one token so
+// the served page and the manifest can never disagree about which build is current.
+const pageSource = await readFile(join(ROOT, 'desktop', 'install-page.html'), 'utf8')
+if (!/MGDMT-b\d+\.zip/.test(pageSource)) {
+  throw new Error('install-page.html names no MGDMT-bNN.zip — the page would go stale')
+}
+const page = pageSource.replace(/MGDMT-b\d+\.zip/g, zipName)
+await writeFile(join(OUT, 'index.html'), page)
 
 console.log(`published b${build} -> ${OUT}`)
 console.log(`  ${zipName}  sha256 ${sha256}`)
