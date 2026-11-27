@@ -188,12 +188,16 @@ test('check: generating a manifest lists the directory, sorted, and is a no-op o
     // byte. Order is the author's, not the scanner's — a hand-curated grouping
     // (classes, then lists, then spell tables) survives the tool.
     const srd = join(import.meta.dirname, '..', 'packs', 'srd-5.2.1')
+    // Line endings are not content: a Windows checkout with core.autocrlf=true hands
+    // this file CRLF, while writeManifest writes LF. Compare the bytes that matter.
+    const normalise = (text) => text.replace(/\r\n/g, '\n')
     const before = await readFile(join(srd, 'manifest.json'), 'utf8')
     const declared = JSON.parse(before).files
     assert.deepEqual([...(await manifestFiles(srd))].sort(), [...declared].sort(),
       'the list on disk is the list found, in whatever order the author chose')
     await writeManifest(srd)
-    assert.equal(await readFile(join(srd, 'manifest.json'), 'utf8'), before, 'regenerating is a no-op')
+    assert.equal(normalise(await readFile(join(srd, 'manifest.json'), 'utf8')), normalise(before),
+      'regenerating is a no-op (line endings aside)')
   } finally {
     await rm(root, { recursive: true, force: true })
   }

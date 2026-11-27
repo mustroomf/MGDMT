@@ -79,6 +79,8 @@ mkdir -p ~/dnd-packs/my-guild/content     # the pack lives here, nowhere else
 # …write ~/dnd-packs/my-guild/manifest.json + content/…
 
 PACKS_EXTRA=~/dnd-packs node dev/serve.mjs
+# PowerShell, where the drive-letter colon is not a separator:
+# $env:PACKS_EXTRA="$HOME\dnd-packs"; node dev/serve.mjs
 ```
 
 That is the whole setup. No `.gitignore` line, nothing untracked in the repo,

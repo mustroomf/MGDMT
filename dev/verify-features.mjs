@@ -9,6 +9,7 @@
  */
 
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 /* ── a DOM small enough to build the screens in ─────────────────────────── */
 class El {
@@ -39,24 +40,24 @@ globalThis.document = { createElement: () => new El(), createTextNode: (t) => ne
 globalThis.location = { hash: '#/home' }
 
 const root = join(import.meta.dirname, '..')
-const { loadContent } = await import(join(root, 'dev/load.js'))
-const { blankCharacter, fillChoices, kitFor, setLevel } = await import(join(root, 'app/create.js'))
-const { derive } = await import(join(root, 'engine/derive.js'))
-const { allNodes, pendingNodes, applyPick, optionStates, picksOf } = await import(join(root, 'engine/choices.js'))
-const { equip, unequip, useItem, canEquip, equippedList, attunedCount } = await import(join(root, 'engine/equipment.js'))
-const { knownSpells, preparedSpells, castSpell, slotsRemaining } = await import(join(root, 'engine/magic.js'))
-const { actionGroups } = await import(join(root, 'engine/actions.js'))
-const { parseAmount, gpEquivalent } = await import(join(root, 'app/coins.js'))
-const { createPlatform, enforceDataVersion } = await import(join(root, 'app/platform.js'))
-const { renderHome } = await import(join(root, 'app/screens/home.js'))
-const { renderNew } = await import(join(root, 'app/screens/new.js'))
-const { renderLeveling, setLevelOnClass } = await import(join(root, 'app/screens/leveling.js'))
-const { renderInventory } = await import(join(root, 'app/screens/inventory.js'))
-const { renderSpellbook } = await import(join(root, 'app/screens/spellbook.js'))
-const { alwaysPreparedSpells, isAlwaysPrepared } = await import(join(root, 'engine/magic.js'))
-const { exportCharacters, importCharacters } = await import(join(root, 'app/transfer.js'))
-const { validateCharacter } = await import(join(root, 'engine/schema.js'))
-const { renderCharacter } = await import(join(root, 'app/screens/character.js'))
+const { loadContent } = await import(pathToFileURL(join(root, 'dev/load.js')).href)
+const { blankCharacter, fillChoices, kitFor, setLevel } = await import(pathToFileURL(join(root, 'app/create.js')).href)
+const { derive } = await import(pathToFileURL(join(root, 'engine/derive.js')).href)
+const { allNodes, pendingNodes, applyPick, optionStates, picksOf } = await import(pathToFileURL(join(root, 'engine/choices.js')).href)
+const { equip, unequip, useItem, canEquip, equippedList, attunedCount } = await import(pathToFileURL(join(root, 'engine/equipment.js')).href)
+const { knownSpells, preparedSpells, castSpell, slotsRemaining } = await import(pathToFileURL(join(root, 'engine/magic.js')).href)
+const { actionGroups } = await import(pathToFileURL(join(root, 'engine/actions.js')).href)
+const { parseAmount, gpEquivalent } = await import(pathToFileURL(join(root, 'app/coins.js')).href)
+const { createPlatform, enforceDataVersion } = await import(pathToFileURL(join(root, 'app/platform.js')).href)
+const { renderHome } = await import(pathToFileURL(join(root, 'app/screens/home.js')).href)
+const { renderNew } = await import(pathToFileURL(join(root, 'app/screens/new.js')).href)
+const { renderLeveling, setLevelOnClass } = await import(pathToFileURL(join(root, 'app/screens/leveling.js')).href)
+const { renderInventory } = await import(pathToFileURL(join(root, 'app/screens/inventory.js')).href)
+const { renderSpellbook } = await import(pathToFileURL(join(root, 'app/screens/spellbook.js')).href)
+const { alwaysPreparedSpells, isAlwaysPrepared } = await import(pathToFileURL(join(root, 'engine/magic.js')).href)
+const { exportCharacters, importCharacters } = await import(pathToFileURL(join(root, 'app/transfer.js')).href)
+const { validateCharacter } = await import(pathToFileURL(join(root, 'engine/schema.js')).href)
+const { renderCharacter } = await import(pathToFileURL(join(root, 'app/screens/character.js')).href)
 
 const content = loadContent(join(root, 'packs'))
 const FAIL = []

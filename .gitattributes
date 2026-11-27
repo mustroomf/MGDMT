@@ -1,0 +1,9 @@
+# Line endings are not content.
+#
+# The repo is edited on Windows and tested on Linux, and `core.autocrlf=true` (the
+# default "Checkout Windows-style" option) hands a Windows clone CRLF files while the
+# generators write LF. That is enough to fail a manifest byte-comparison on a machine
+# where the content is correct. Force LF in the working tree everywhere so a checkout
+# is the same bytes on every OS; the test that compares a regenerated manifest is
+# newline-insensitive as a second line of defence.
+* text=auto eol=lf

@@ -14,7 +14,7 @@
 
 import { readdir, stat } from 'node:fs/promises'
 import { readdirSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { delimiter, join } from 'node:path'
 
 const isFile = async (path) => {
   try {
@@ -65,7 +65,8 @@ export function scanPackIdsSync(root) {
 }
 
 /**
- * Extra pack roots, from `PACKS_EXTRA` (`:` or `;` separated).
+ * Extra pack roots, from `PACKS_EXTRA` (`:` on POSIX, `;` on Windows — the platform's
+ * own path delimiter).
  *
  * This is how licensed or private content is played without entering the repository
  * at all: put `packs/<id>/manifest.json` under your own directory, point the variable
@@ -74,10 +75,14 @@ export function scanPackIdsSync(root) {
  * published zip by accident, and there is no `.gitignore` line to remember.
  *
  *   PACKS_EXTRA=~/dnd-packs node dev/serve.mjs
+ *   $env:PACKS_EXTRA="$HOME\dnd-packs"; node dev/serve.mjs      # PowerShell
+ *
+ * It used to accept either separator on every platform; on Windows that split
+ * `C:\Users\...` at the drive-letter colon and the pack silently did not load.
  */
 export function extraPackRoots(env = process.env) {
   return String(env.PACKS_EXTRA ?? '')
-    .split(/[:;]/)
+    .split(delimiter)
     .map((part) => part.trim())
     .filter(Boolean)
 }
