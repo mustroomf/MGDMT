@@ -13,10 +13,13 @@ import assert from 'node:assert/strict'
 
 // Minimal element: enough for renderFailure's clear-and-append.
 class El {
-  constructor() { this.childNodes = []; this.className = '' }
+  constructor() { this.childNodes = []; this.className = ''; this.listeners = {} }
   append(...kids) { this.childNodes.push(...kids) }
+  addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn) }
+  click() { return Promise.all((this.listeners.click ?? []).map((fn) => fn({ currentTarget: this }))) }
   set textContent(v) { this.childNodes = [v] }
   get textContent() { return this.childNodes.map((c) => c?.textContent ?? c).join(' ') }
+  get kids() { return this.childNodes.flatMap((c) => (c instanceof El ? [c] : [])) }
 }
 globalThis.document = {
   createElement: () => new El(),
@@ -54,4 +57,45 @@ test('failure: a suffix naming something new is kept', () => {
   const host = new El()
   renderFailure(host, new Error('could not read the pack list (at packs/index.json)'))
   assert.match(host.textContent, /\(at packs\/index\.json\)/)
+})
+
+test('failure: the copy button puts the message, the build and the address on the clipboard', async () => {
+  // The recipient is on a screen they did not ask for, so a hand-picked fragment is
+  // what we used to get back. The build number is the half that makes a report
+  // actionable; the address is what tells us which copy they are running.
+  const copied = []
+  // `globalThis.navigator` is a getter with no setter in Node, so it is replaced
+  // through the property descriptor and put back the same way.
+  const navDesc = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
+  const set = (key, value) => Object.defineProperty(globalThis, key, {
+    value, configurable: true, writable: true,
+  })
+  set('navigator', { clipboard: { writeText: async (t) => { copied.push(t) } } })
+  set('location', { href: 'http://goobable.localhost/#/library' })
+  try {
+    const host = new El()
+    renderFailure(host, new Error("bad dedent in 'feats.yaml' at line 12"))
+    const button = host.kids[0].kids.find((k) => k.className.includes('failure__copy'))
+    assert.ok(button, 'there is a copy button')
+    assert.equal(button.textContent, 'Copy')
+    await button.click()
+    assert.equal(copied.length, 1)
+    assert.match(copied[0], /bad dedent in 'feats\.yaml' at line 12/)
+    assert.match(copied[0], /build: b\d+/, 'the build is in the report')
+    assert.match(copied[0], /http:\/\/goobable\.localhost\/#\/library/)
+    assert.equal(button.textContent, 'Copied')
+  } finally {
+    Object.defineProperty(globalThis, 'navigator', navDesc)
+    delete globalThis.location
+  }
+})
+
+test('failure: a missing clipboard labels the button instead of throwing', async () => {
+  // No clipboard (an insecure origin, an old WebView): the screen must still work,
+  // and it must not pretend it copied.
+  const host = new El()
+  renderFailure(host, new Error('boom'))
+  const button = host.kids[0].kids.find((k) => k.className.includes('failure__copy'))
+  await button.click()
+  assert.equal(button.textContent, 'Press Ctrl+C')
 })

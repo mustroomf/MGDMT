@@ -10,6 +10,35 @@
  * still goes to the console, where a developer will look for it.
  */
 
+import { BUILD } from './build.js'
+
+/**
+ * What a recipient pastes back when they report this: the message, the build it
+ * happened on, and the address they were on. The build is the part that makes a
+ * report actionable — without it the answer is always "which one are you on?".
+ */
+export function failureReport(message, { build = BUILD, at = '' } = {}) {
+  const lines = [message, `build: ${build}`]
+  if (at) lines.push(`at: ${at}`)
+  return lines.join('\n')
+}
+
+/** Clipboard, or nothing. Never throws at the caller: a copy button must not
+ *  become the second failure on a screen that already exists because of one. */
+async function toClipboard(text) {
+  const write = globalThis.navigator?.clipboard?.writeText
+  // No clipboard at all (an insecure origin, an old WebView) must read as "not
+  // copied": optional chaining would silently resolve and the button would claim
+  // it worked. A button that lies is worse than no button.
+  if (typeof write !== 'function') return false
+  try {
+    await write.call(globalThis.navigator.clipboard, text)
+    return true
+  } catch {
+    return false
+  }
+}
+
 /**
  * The pack loader appends `(at <path>)` to whatever the parser said, and the YAML
  * error already writes `<path>:<line>:`. Left alone, the recipient reads the path
@@ -46,7 +75,22 @@ export function renderFailure(host, error) {
   retry.className = 'failure__hint'
   retry.textContent = 'Fix that line, then press F5 to try again.'
 
-  box.append(detail, retry)
+  // The message is already selectable, but the recipient is on a screen they did
+  // not ask for and will paste an incomplete fragment. One button that copies the
+  // whole report — including the build — is the difference between a report we can
+  // act on and a message we have to ask three questions about.
+  const copy = document.createElement('button')
+  copy.className = 'btn failure__copy'
+  copy.type = 'button'
+  copy.textContent = 'Copy'
+  if (typeof copy.addEventListener === 'function') {
+    copy.addEventListener('click', async () => {
+      const report = failureReport(message, { at: globalThis.location?.href ?? '' })
+      copy.textContent = (await toClipboard(report)) ? 'Copied' : 'Press Ctrl+C'
+    })
+  }
+
+  box.append(detail, retry, copy)
   host.append(box)
   return host
 }
