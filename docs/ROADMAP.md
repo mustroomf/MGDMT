@@ -168,49 +168,12 @@ up) · `dev/verify-features.mjs` green with a check added for the new behaviour 
 
 ---
 
-### N6 · Action economy — what exists, and what an "extra action" would need
+---
 
-Asked on 2026-11-26. Both answers are short, and neither needs a build yet.
-
-**Q2 first, because it is already done: a class's points live in YAML, not the
-engine.** `sorcery_points` and `rage` are `resources:` blocks at the top of
-`class_sorcerer.yaml` and `class_barbarian.yaml`:
-
-```yaml
-resources:
-  - id: rage
-    name: Rage
-    max: { 1: 2, 3: 3, 6: 4, 12: 5, 17: 6 }
-    reset: long_rest
-```
-
-`grep -r 'sorcery\|rage' engine/ app/` returns nothing that is not a comment, so
-there is no engine-side special case to remove — the pool, its cap by level, its
-rest reset, the click-to-spend row and the long-rest refill are all generic. The
-only unit the engine treats specially is `unit: 'slot'`, which is what makes a
-homebrew pool pay for spells.
-
-What is *not* YAML yet, and is worth doing when a table asks for it: the **costs**.
-Metamagic's point prices and Rage's damage bonus are prose. `costs: { quickened: 2 }`
-on the pool would let the sheet spend the right number instead of the player
-subtracting by hand — a small addition to `resources`, no new shape.
-
-**Q1: no. There is no action-economy model, so there is nothing for an extra action
-to attach to.** What exists is three narrower things:
-
-| exists | what it is | what it is not |
-|---|---|---|
-| `sheet.attackCount` | attacks *inside* the Attack action (Extra Attack, Fighting Style) | a count of actions |
-| `sheet.resources` | spendable counters — Action Surge, Rage, Bardic Inspiration, Focus Points | a grant of anything |
-| `character.pools` | author-supplied pools (`unit: use` or `slot`) for a house rule | a budget, a turn, or an order |
-
-Action Surge is the tell: the *use* is a counter you can click, and the *action it
-grants* has no representation at all, because the sheet has no turn to put it in.
-That is the tracker's job and it is already the first line of NB2 ("accounting on
-the click — action / bonus / reaction"). Two ways to fake it before then, if a table
-needs it sooner: prose on the feature (today's answer), or a `grants: action` marker
-on a resource that the sheet only *prints* — a label, never arithmetic, the same
-discipline `advantage` entries follow.
+> **N6 was action economy, and it is `T1` now.** Spending an action, a bonus action or
+> a reaction is something only a session needs, so it moved to the tracker's list
+> below. The gap in this numbering is deliberate: renumbering N7–N11 would break
+> every reference in `docs/`, the room log and the commit history for no gain.
 
 ---
 
@@ -319,19 +282,71 @@ names a newer build.
 > whether the 5.1 starting-magic-items column is ignored on purpose. See the parked
 > row below and the §6 gaps in `docs/DATA-MODEL.md`.
 
-## Then — the notebook (blocked)
+## Then — the tracker (T, blocked)
 
-Not started, deliberately. Blocked on (a) the operator's rescope of the session
-container, and (b) N1 + N3, which are what the cards read.
+The builder is the `N` list; this is the other product. It gets its own letter
+because it shares nothing with the builder but the engine: **T is the tracker** —
+the session and everything that only exists while you are playing — and numbering it
+`N` made it read as step 13 of one long build. `docs/DESIGN.md` §6 calls it the DM's
+notebook; same thing, and `T` is the label.
+
+Not started, deliberately. Blocked on the operator's rescope of the session
+container, and on N1 + N3, which are what the cards read.
 
 | # | Piece | Depends on |
 |---|---|---|
-| NB1 | Card templates + the dimming left→right overlay, `Confirm` at the end | N1, N3 |
-| NB2 | Accounting on the click (action / bonus / reaction), and undo | NB1 |
-| NB3 | Session container: combatants, overlay normalisation (numeric keys!), round advance | the rescope |
-| NB4 | Conditions and their effect on rolls (as registry entries with `condition`) | N1, NB3 |
+| **T1** | **Action economy** — spending an action, a bonus action and a reaction, and the grant an "extra action" would need. Answered, not built: the two questions are below | T3 |
+| T2 | Card templates + the dimming left→right overlay, `Confirm` at the end | N1, N3 |
+| T3 | Accounting on the click (action / bonus / reaction), and undo | T2 |
+| T4 | Session container: combatants, overlay normalisation (numeric keys!), round advance | the rescope |
+| T5 | Conditions and their effect on rolls (as registry entries with `condition`) | N1, T4 |
 
-Fixed behaviour for all four is written down in `docs/DESIGN.md` §6. Do not
+#### T1 · what exists today, so nobody re-derives it
+
+Asked on 2026-11-26. Both answers are short, and neither needs a build yet.
+
+**Q2 first, because it is already done: a class's points live in YAML, not the
+engine.** `sorcery_points` and `rage` are `resources:` blocks at the top of
+`class_sorcerer.yaml` and `class_barbarian.yaml`:
+
+```yaml
+resources:
+  - id: rage
+    name: Rage
+    max: { 1: 2, 3: 3, 6: 4, 12: 5, 17: 6 }
+    reset: long_rest
+```
+
+`grep -r 'sorcery\|rage' engine/ app/` returns nothing that is not a comment, so
+there is no engine-side special case to remove — the pool, its cap by level, its
+rest reset, the click-to-spend row and the long-rest refill are all generic. The
+only unit the engine treats specially is `unit: 'slot'`, which is what makes a
+homebrew pool pay for spells.
+
+What is *not* YAML yet, and is worth doing when a table asks for it: the **costs**.
+Metamagic's point prices and Rage's damage bonus are prose. `costs: { quickened: 2 }`
+on the pool would let the sheet spend the right number instead of the player
+subtracting by hand — a small addition to `resources`, no new shape.
+
+**Q1: no. There is no action-economy model, so there is nothing for an extra action
+to attach to.** What exists is three narrower things:
+
+| exists | what it is | what it is not |
+|---|---|---|
+| `sheet.attackCount` | attacks *inside* the Attack action (Extra Attack, Fighting Style) | a count of actions |
+| `sheet.resources` | spendable counters — Action Surge, Rage, Bardic Inspiration, Focus Points | a grant of anything |
+| `character.pools` | author-supplied pools (`unit: use` or `slot`) for a house rule | a budget, a turn, or an order |
+
+Action Surge is the tell: the *use* is a counter you can click, and the *action it
+grants* has no representation at all, because the sheet has no turn to put it in.
+That is the tracker's job and it is already the first line of T3 ("accounting on
+the click — action / bonus / reaction"). Two ways to fake it before then, if a table
+needs it sooner: prose on the feature (today's answer), or a `grants: action` marker
+on a resource that the sheet only *prints* — a label, never arithmetic, the same
+discipline `advantage` entries follow.
+---
+
+Fixed behaviour for all five is written down in `docs/DESIGN.md` §6. Do not
 re-derive it: cards are procedural, the card sequence is standalone and modal, the
 right tab stays mounted behind the scrim, spending happens at the click, advantage
 is **marked** not computed, and every hit card states what to check on the target.
@@ -345,7 +360,7 @@ is **marked** not computed, and every hit card states what to check on the targe
 | Items beyond the printed weapon/armour/gear list (magic item catalogue) | Step 2; nothing in the tracker needs it yet |
 | Battle Master manoeuvres as a live resource | 5.2.1 SRD prints Champion only; the pack keeps the manoeuvre list behind `deprecated` |
 | An edition *switch* in the UI | the filter exists in the loader (`deprecated`); a toggle is UI sugar with no user yet |
-| Undo / action log | arrives with NB2 |
+| Undo / action log | arrives with T3 |
 | Separate editable spell-slot engine | the operator rejected it after proposing it: `character.pools` covers homebrew economy |
 | Multi-character party view | the tracker is one DM's notebook; a party is the rescope's problem |
 | Any grid, token, fog or range measurement | it is not a VTT (`docs/DESIGN.md` §0) |

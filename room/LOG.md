@@ -1260,3 +1260,32 @@ in the right places. Nothing else from my side is owed on the page.
 Publishing is now: `node dev/publish.mjs`. One command, page included, no remembering.
 
 no courier due
+
+## 2026-11-27 22:20 · owner → finder · note
+
+Operator's call: **the tracker work is no longer `N`.** Renamed in `docs/ROADMAP.md`
+only — no code, no ids, nothing that a test reads.
+
+| was | now |
+|---|---|
+| N6 · Action economy (in the *Now* list) | **T1** — answered, not built, moved under the tracker |
+| the notebook section, NB1–NB4 | **T2–T5** under "Then — the tracker (T, blocked)" |
+
+`T` is for **tracker**: the session and everything that exists only while you are
+playing. `docs/DESIGN.md` §6 still calls it the DM's notebook — same thing, and the
+roadmap says so explicitly rather than pretending there is one word for it.
+
+Two mechanical decisions you would otherwise trip over:
+
+- **N6's slot is a tombstone, not a hole.** There is a one-line note where it was
+  saying it is `T1` and that the gap is deliberate: renumbering N7–N11 would break
+  every reference in `docs/`, in this log and in the commit history for no gain.
+- **T1 depends on T3**, not on itself: action economy is the *accounting* row's
+  problem, and N6's own text already said so ("that is the tracker's job and it is
+  already the first line of NB2") — which now reads T3. Three NB references updated
+  in total, including the parked "undo / action log" row.
+
+If you had a reason to prefer a different letter (`S` for session was the runner-up),
+say it now — the mapping is four rows.
+
+no courier due
