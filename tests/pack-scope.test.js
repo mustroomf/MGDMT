@@ -395,3 +395,97 @@ test('D2 does not resurrect a deprecated subclass, and offers each live one once
   }
   assert.equal(offered.length, 12, 'every live subclass is offered, and once')
 })
+
+/**
+ * `source: private` skips the licence check — and, until this test, **everything after
+ * it**: `$id`, `$where`, rarity validation, the casting check. Every private entity
+ * landed in the registry under the key `pack:undefined`, so the second entity in a file
+ * silently replaced the first, and any subclass with a node died on "duplicate choice
+ * node id … defined in 'undefined'". A private pack with exactly one entity and no nodes
+ * — the shape the b74/b75 tests used — could not show it.
+ */
+test('a private pack keeps its ids: several entities, a node and the same validation', async () => {
+  const { mkdtemp, mkdir, writeFile, rm } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { loadContent } = await import('../dev/load.js')
+  const { availableOptions, allNodes } = await import('../engine/choices.js')
+
+  const root = await mkdtemp(join(tmpdir(), 'shelf-'))
+  try {
+    await mkdir(join(root, 'shelf/content'), { recursive: true })
+    await writeFile(join(root, 'shelf/manifest.json'), JSON.stringify({
+      id: 'shelf', name: 'Shelf', version: '1', ruleset: '5.2.1',
+      license: 'LicenseRef-Proprietary', requires: ['srd-5.2.1'], loadPriority: 20,
+      files: ['content/things.yaml'],
+    }))
+    await writeFile(join(root, 'shelf/content/things.yaml'), `
+- id: shelf_blade
+  kind: item
+  source: private
+  license: LicenseRef-Proprietary
+  name: Shelf Blade
+  type: weapon
+  slot: main_hand
+  rarity: rare
+- id: shelf_class_feature
+  kind: feature
+  source: private
+  license: LicenseRef-Proprietary
+  name: Shelf Feature
+  description: A feature nobody but this shelf has.
+- id: shelf_rogue
+  kind: subclass
+  source: private
+  license: LicenseRef-Proprietary
+  name: Shelf Rogue
+  of: rogue
+  levels:
+    - level: 3
+      nodes:
+        - id: shelf_rogue.l3.feature
+          kind: feature
+          ref: shelf_class_feature
+`)
+
+    process.env.PACKS_EXTRA = root
+    const content = loadContent(join(import.meta.dirname, '..', 'packs'))
+    try {
+      const shelf = content.scoped('shelf')
+      // Three entities in one file, three ids, no collision.
+      assert.equal(shelf.get('shelf_blade')?.name, 'Shelf Blade')
+      assert.equal(shelf.get('shelf_class_feature')?.name, 'Shelf Feature')
+      assert.equal(shelf.get('shelf_rogue')?.name, 'Shelf Rogue')
+      assert.equal(shelf.get('shelf_blade').$id, 'shelf:shelf_blade', 'the id is the namespaced one')
+
+      // The node was indexed under the subclass, so a Rogue character sees the file.
+      const doc = {
+        id: 'x', name: 'X', level: 3, pack: 'shelf',
+        classes: [{ classId: 'srd-5.2.1:rogue', level: 3 }], picks: {},
+      }
+      const node = allNodes(doc, content).find((n) => n.kind === 'subclass')
+      assert.ok(availableOptions(doc, node, content).includes('shelf_rogue'))
+
+      // And the checks that follow the licence check still run for private content.
+      await writeFile(join(root, 'shelf/content/bad.yaml'), `
+- id: bad_item
+  kind: item
+  source: private
+  license: LicenseRef-Proprietary
+  name: Bad Item
+  type: gear
+  rarity: mythic
+`)
+      await writeFile(join(root, 'shelf/manifest.json'), JSON.stringify({
+        id: 'shelf', name: 'Shelf', version: '1', ruleset: '5.2.1',
+        license: 'LicenseRef-Proprietary', requires: ['srd-5.2.1'], loadPriority: 20,
+        files: ['content/things.yaml', 'content/bad.yaml'],
+      }))
+      assert.throws(() => loadContent(join(import.meta.dirname, '..', 'packs')), /rarity/)
+    } finally {
+      delete process.env.PACKS_EXTRA
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})

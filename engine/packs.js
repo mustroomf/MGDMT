@@ -213,11 +213,12 @@ function validateEntity(raw, packId, where) {
   if (typeof raw.kind !== 'string' || !raw.kind) throw new ContentError(`entity '${raw.id}' is missing kind`, where)
 
   // `private` is a person's own shelf, not a distribution claim: any licence string
-  // (or none) is allowed, and nothing that carries it is ever staged.
-  if (PRIVATE_SOURCES.has(raw.source)) {
-    const entity = { ...raw, $pack: packId, $file: where }
-    return entity
-  }
+  // (or none) is allowed, and nothing that carries it is ever staged. It skips the
+  // **licence lookup and nothing else** — an earlier version returned here, which also
+  // skipped `$id`, so every private entity landed in the registry as `pack:undefined`
+  // and the second one in a file replaced the first.
+  const isPrivate = PRIVATE_SOURCES.has(raw.source)
+
   // Two fields a 2024 magic item needs and the pack had no home for. Both are refused
   // at load rather than carried as unreadable labels: rarity is a closed vocabulary, and
   // a charge count is a positive whole number (how it comes back is prose, because
@@ -240,15 +241,15 @@ function validateEntity(raw, packId, where) {
     }
   }
 
-  const allowedLicenses = SOURCE_ALLOWLIST[raw.source]
-  if (!allowedLicenses) {
+  const allowedLicenses = isPrivate ? null : SOURCE_ALLOWLIST[raw.source]
+  if (!isPrivate && !allowedLicenses) {
     throw new ContentError(
       `provenance rejected: entity '${raw.id}' declares source '${raw.source}'; ` +
         `allowlist is ${Object.keys(SOURCE_ALLOWLIST).join(', ')}`,
       where,
     )
   }
-  if (!allowedLicenses.includes(raw.license)) {
+  if (!isPrivate && !allowedLicenses.includes(raw.license)) {
     throw new ContentError(
       `provenance rejected: entity '${raw.id}' declares license '${raw.license}' ` +
         `but source '${raw.source}' only allows ${allowedLicenses.join(', ')}`,

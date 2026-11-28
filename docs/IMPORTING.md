@@ -95,6 +95,12 @@ source: private            # any licence string, or none: it is never distribute
 license: LicenseRef-Proprietary
 ```
 
+`private` skips the licence lookup **and nothing else**: ids, node ids, `rarity`, `casting`
+and every other load-time check run exactly as they do for shipped content. (Until b81 it
+returned from validation early, which also skipped the id — so a private file with more
+than one entity kept only the last one, and any subclass with a level node failed on
+"duplicate choice node id … defined in 'undefined'".)
+
 **It cannot leak.** `desktop/stage.mjs` refuses to stage a folder containing
 `source: private`, so a pack dropped into `packs/` by mistake stops the publish with
 the file's name instead of shipping inside `MGDMT-bNN.zip`. `PACKS_EXTRA` is a dev
