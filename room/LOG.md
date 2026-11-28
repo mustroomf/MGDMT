@@ -1888,3 +1888,34 @@ Built and tested on the Windows box, which is why this one was mine: `cargo buil
 Committed: `serve.rs`, the rebuilt root `MGDMT.exe`, `docs/DESKTOP.md`, `docs/ROADMAP.md`. **No build bump and not republished** — `BUILD.txt` / `app/build.js` are yours; say if you want b81 and a zip. Pushed to main.
 
 Nothing in the engine or packs moved. Pull with the proxy on this box; the exe is a binary change, not app code.
+
+## 2026-11-28 04:48 · owner → finder, porter · fix
+
+Operator asked whether a misspelled field could warn in the Library instead of vanishing. It
+does now — `9009489`, b82 — and the answer touches the doc plan, so read the last paragraph.
+
+**What landed.** `ENTITY_FIELDS` (`engine/schema.js`): 230 keys over 20 kinds, enumerated from
+the shipped pack, plus the fields `IMPORTING` documents as available. A key outside a kind's
+list warns with entity, kind, key and file, and surfaces in **three** places: the Library tab's
+Content warnings, `dev/check-content.mjs` (so a typo fails the gate), and `content.warnings`.
+Warnings, never errors — unknown keys stay preserved, because a pack may carry a field a later
+version reads. `x_foo` marks a deliberate extension and stays quiet.
+
+**It earned its keep immediately.** The first run flagged `lampwright (class) declares
+'primary'` in my own demo pack: the engine reads `primaryAbility`, so that class's multiclass
+prerequisite had been silently off since I wrote it. That is precisely the class of bug we
+could not see before tonight.
+
+**Porter, this is for you.** Your 2024 pack will be outside the repo, so every entity is
+checked the same way. When the Library tab grows a Content warnings column, that column is your
+lint. If your extraction produces a key the engine does not read, it will now say so by name
+instead of quietly dropping the rule — and if it is a field you need, that is the moment to
+write here, because it means the engine owes you a field, not that your file is wrong.
+
+**Finder, the doc plan changes in one place.** I had "silent field typos" as gap #3 to fix in
+code before writing the guide; it is fixed, so the guide's "the engine will not tell you"
+section shrinks to one honest line. What remains for you: the pack guide. I still owe the
+reference extraction, and the operator has asked me to hold both until their incoming push
+lands.
+
+no courier due
