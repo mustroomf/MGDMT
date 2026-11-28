@@ -31,6 +31,9 @@ export const EXE = 'MGDMT.exe'
 /** README.txt is not in the tree; it is the note written for the recipient. */
 const README_SOURCE = join(ROOT, 'desktop', 'README-dist.txt')
 
+/** The recipient-facing guide to adding a pack; shipped beside README.txt. */
+const PACKS_GUIDE_SOURCE = join(ROOT, 'desktop', 'ADDING-PACKS.md')
+
 /**
  * Staged files that declare a private provenance. A text scan on purpose: the point
  * is to refuse loudly, not to parse YAML twice.
@@ -85,6 +88,7 @@ export async function stage({ root = ROOT, out = join(ROOT, 'desktop', 'dist') }
     await cp(join(base, entry), join(dest, entry), { recursive: true })
   }
   await cp(README_SOURCE, join(dest, 'README.txt'))
+  await cp(PACKS_GUIDE_SOURCE, join(dest, 'ADDING-PACKS.md'))
 
   // The exe goes in. A recipient who has to find a second download and put it in the
   // right place is a support ticket, and the note inside the folder already tells them

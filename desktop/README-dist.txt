@@ -9,6 +9,7 @@ Everything the app shows is in this folder, as plain files:
   assets/                               icons and paper textures
   BUILD.txt                             which build this is (ask for this if you
                                         report a bug; it is also in the window)
+  ADDING-PACKS.md                       how to add your own pack, step by step
 
 UPDATING
   Open this folder, run:   git pull
@@ -16,16 +17,17 @@ UPDATING
   Your characters are not in this folder and a pull does not touch them.
 
 ADDING A PACK
-  A pack is a folder in packs/ that has a manifest.json. Drop it in, then add its
-  folder name to packs/index.json — this window serves plain files, so that list is
-  the only way it can know a new folder exists:
+  A pack is a folder in packs/ that has a manifest.json. Drop it in and press F5:
+  this window scans packs/ itself, so there is no list to edit. (An older window,
+  or a folder served by a plain static web server, needs the folder name added to
+  packs/index.json.)
 
-      { "packs": ["srd-5.2.1", "my-book"] }
+  ADDING-PACKS.md beside this file has the manifest shape, a minimal entity to
+  copy, and the one step that fails silently: every YAML must be named in
+  manifest.files, or it is not loaded and nothing says so.
 
-  Press F5. The create screen then offers the pack in a list above the class grid,
-  and a character built under a pack inherits only what that pack contains.
-  Working from the repository instead? `node dev/serve.mjs` needs no edit — it
-  generates that list from the directory.
+  The create screen then offers the pack above the class grid, and a character
+  built under a pack inherits only what that pack contains.
 
 EDITING THE CONTENT
   packs/srd-5.2.1/content/*.yaml is text. Open it in Notepad, change a number,
@@ -36,9 +38,10 @@ EDITING THE CONTENT
   that changed on both sides — for a home rule that is usually worth keeping, so
   take a copy of the file before you pull.
 
-  Adding a whole book is a different job: docs/IMPORTING.md is the file format,
-  field by field, including what the loader refuses and what it silently ignores.
-  After writing YAML, run:   node dev/check-content.mjs --sample
+  Adding a whole book is a different job: ADDING-PACKS.md covers the pack itself;
+  the field-by-field reference lives in the source repository
+  (docs/content/REF-PACK-FORMAT.md). If you have the repository, after writing
+  YAML run:   node dev/check-content.mjs --sample
 
 YOUR CHARACTERS
   Characters live in the app's own store on this machine (not in this folder,
