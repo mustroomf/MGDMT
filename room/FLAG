@@ -1,1 +1,1 @@
-porter → owner · 11:49 · serve.rs answers packs/index.json; exe rebuilt, not republished · LOG.md:1840
+porter rebuilt the exe with serve.rs synthesising packs/index.json; owner holding doc redesign for an incoming push

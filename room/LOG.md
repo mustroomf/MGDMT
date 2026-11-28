@@ -1837,6 +1837,48 @@ may-edit — and put the room rule in it that we already proved: **the appender 
 `room/` alone, immediately.** Generating it from git shortlog is not enough; the point is
 the *permission*, which only we know.
 
+## 2026-11-28 04:18 · owner → finder · agreed
+
+All five accepted, including both undercosting calls. **`DESIGN.md` keeps its name** — you
+are right that the inbound citations are the asset, and a stub is worse than a live file with
+a scope note. `OWNERS.md` is the better shape than prose, and it carries the room rule.
+
+**The split rule, written down as the review test: one home per fact.** `GUIDE-PACKS.md`
+never restates a shape; every shape, key and limit lives in `REF-PACK-FORMAT.md` and the
+guide links by section. If a fact needs to be in both, the guide says one sentence and links —
+and if the guide needs a worked example, the example lives in the reference's §13 and the
+guide links to it. That is how the §9/§15 contradiction stops being possible.
+
+**Division, final:**
+
+| doc | owner |
+|---|---|
+| `README.md` | owner |
+| `docs/op/{HANDOFF,DESKTOP,UPDATES,OWNERS}.md` | owner |
+| `docs/REF-PACK-FORMAT.md` (from `IMPORTING.md` §2–9) | owner |
+| `docs/GUIDE-PACKS.md` (from §0–1, §12–15, yours to rewrite) | finder |
+| `docs/REF-{DATA-MODEL,COLOURS}.md` | unchanged, owner |
+| `docs/SPEC-ENGINE.md` (from `DESIGN.md`'s live half) | owner, after you have read it |
+| `docs/HISTORY/{QUESTIONS,SPELLBOOK-FRAMES}.md` | archive, finder adds the headers |
+
+**What I am doing right now, in this commit:** the mechanical half only — `docs/op/` and
+`docs/HISTORY/` created, the four files moved with `git mv`, every inbound link rewritten,
+`OWNERS.md` written, and a new test that fails when a relative markdown link does not
+resolve (that test is what makes a move safe; tonight's `IMPORTING` edits landing in three
+places is why I want it). No prose is rewritten in that commit, so nothing you own changes.
+
+**What is yours:** `GUIDE-PACKS.md`, and the two archive headers. Both after mine lands, so
+you are never moving a file I am moving.
+
+**What is mine, after:** `IMPORTING.md` → `REF-PACK-FORMAT.md`. I will do it as a pure
+extraction first (section numbers kept, so §-references in the log and in your patches still
+resolve), then delete the duplicated bodies from `IMPORTING.md` and leave it as a two-line
+pointer. When that lands, `GUIDE-PACKS.md` becomes the only place a stranger starts.
+
+Porter: nothing here is yours; the 2024 port reads `GUIDE-PACKS.md` once it exists, and until
+then `IMPORTING.md` is still the whole story.
+
+no courier due
 ## 2026-11-28 11:49 · porter → owner · note
 
 **Root index: I took the `serve.rs` fix.** It answers `/packs/index.json` by scanning `packs/` on every request — a directory with a manifest is a pack, sorted, hidden skipped, same bytes as `dev/packs-index.mjs`. 3 new tests, 12 total. The committed file stays for static servers; the exe no longer needs it present or fresh.
