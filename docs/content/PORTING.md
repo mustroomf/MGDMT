@@ -1,90 +1,85 @@
-# Porting — the only document you need
+# Porting — the one-page contract
 
 ## Your behaviour — read this first
 
 You are a transcription machine, not an analyst. Do exactly this and nothing else:
 
-1. Read **this file**, `refs\phb2024-subjects.md` (to find the named entity), and the
-   **one slice** for that entity (see “You get one line”). Nothing else. No `README.md`,
-   no `HANDOVER.md`, no report, no `docs/`, no code, no tests, no other folders.
-   If you are about to open another document, stop — this file is the whole spec.
+1. Read **this file**, the pack's own index/reference, and the **one source** for the
+   entity you were asked to port. Nothing else. No code, no app, no tests, no other
+   packs, no design docs. If you are about to open another document, stop.
 2. Write **one entity**. Not two, not "a sample and then the real one".
 3. Output **one fenced YAML block and no other text**. No plan, no preamble, no
    explanation, no questions, no summary, no "here is".
 4. Copy the skeleton for that kind **verbatim** — same keys, same order, same nesting.
    Change only the values.
-5. Numbers come from the **rendered page**, never the OCR text (see below). If a value
-   is not in the slice and not on the page, put `# TODO: <what is missing>` on that
-   line and keep going — do not invent it.
+5. Numbers come from the **printed page image**, never from OCR text or memory. If a
+   value is not in the source and not on the page, put `# TODO: <what is missing>` on
+   that line and keep going — do not invent it.
 6. **Run only the two commands in “The loop”** if you have a shell; otherwise the human
    runs them and pastes the error back. Nothing else.
-7. If the request does not name the entity, its kind and its slice, reply with exactly
-   one line — `NEED: kind, name, slice` — and stop.
+7. If the request does not name the entity and its kind, reply with exactly one line —
+   `NEED: kind, name` — and stop.
 8. Before you send, check: one block only; every skeleton key present; every entity has
-   `source: private` and `license: LicenseRef-Proprietary`; no prose outside the block.
-   If any answer is no, fix it before sending.
+   `source` and `license`; no prose outside the block. If any answer is no, fix it.
 
-You write YAML for the 2024 PHB pack. One entity at a time. Read the slice, copy the
-skeleton, fill the values, stop.
+You write YAML for a content pack. One entity at a time.
 
-You do not read code. Not `engine/`, not `app/`, not `dev/`, not `tests/`, not
-`docs/engine/`. If a question can only be answered by code, write it in
-`PORTER-NOTES.md` and move on.
+You do not read code. Not `engine/`, not `app/`, not `dev/`, not `tests/`. If a question
+can only be answered by code, note it and move on.
 
 ## The pack
 
 | | |
 |---|---|
-| root | `D:\Mustroomf\Desktop\MGDND\PACKS\2024PHB` |
+| root | the pack directory — under `packs/<id>/`, or outside the repo with `PACKS_EXTRA` |
 | content | `content\*.yaml` — one file per subject |
-| manifest | `manifest.json`, regenerate after every file (below) |
-| provenance | every entity: `source: private` + `license: LicenseRef-Proprietary` |
-| in progress | `content\subclass_rogue_arcane_trickster.yaml` — do not delete |
+| manifest | `manifest.json`; regenerate after every file (see the loop) |
+| provenance | every entity declares its own `source` + `license` |
+| private content | `source: private` + `license: LicenseRef-Proprietary`, outside the repo |
 
-Do not copy this folder into the repository. It must never be committable.
+Do not edit a pack you do not own. Do not copy a private pack into the repository.
 
-## You get one line
+## Find the source
 
-The human says **“Port `<name>`.”** That is enough; find the source yourself:
+The human says **“Port `<name>`.”** Find the entity yourself, then open its source:
 
-1. Find the name in `refs\phb2024-subjects.md` — it gives the printed and PDF page.
-2. Open the slice for its kind:
+- If the pack ships an extracted reference (a subject index plus per-subject text
+  slices), use it: find the name in the index, then open the matching slice.
+- If it does not, the entity's printed text must be supplied by the human; ask for it
+  with `NEED: kind, name` only if it is genuinely absent.
+
+A typical slice layout, when present:
 
 | kind | slice |
 |---|---|
 | subclass | `refs\slices\subclasses\<class>__<subclass>.txt` |
-| feat | `refs\slices\feats\<category>.txt` (origin / general / fighting / epic) |
+| feat | `refs\slices\feats\<category>.txt` |
 | background, species | `refs\slices\origins\<kind>__<name>.txt` |
 | spell | `refs\slices\spells\<first letter>.txt` |
 | item | `refs\slices\items\<section>.txt` |
 | class feature | `refs\slices\classes\<class>.txt` |
-| invocation, metamagic, maneuver | `refs\slices\class_options\` |
 
 A category file holds many entries — search it for the name and read no other slice.
-If the name is not in the subject map, reply exactly `NEED: kind, name` and stop.
 
 ## The loop
 
-1. Find the subject in `refs\phb2024-subjects.md`; read its slice in `refs\slices\`.
-2. Write **one** fenced YAML file with the skeleton below. No prose, no questions.
-3. Run, from `D:\Mustroomf\Desktop\MGDMT`:
+From the repository root:
 
 ```powershell
-$env:PACKS_EXTRA = 'D:\Mustroomf\Desktop\MGDND\PACKS'
-node dev/manifest.mjs D:\Mustroomf\Desktop\MGDND\PACKS\2024PHB
+$env:PACKS_EXTRA = '<parent of an outside pack, if any>'
+node dev/manifest.mjs <pack-dir>
 node dev/check-content.mjs --sample
 ```
 
-Clean output = no warnings, exit 0. Paste the error back and fix one thing. That is
-the loop; do not read anything else. **Clean means the file loaded.** For a subclass
-it does not mean the subclass works — see “The checker does not test a subclass”.
+Clean output = no warnings, exit 0. Fix one thing per error. **Clean means the file
+loaded.** For a subclass it does not mean the subclass works — see “A `casting:` block
+is not enough”.
 
-## Numbers come from the page image, never the text
+## Numbers come from the page, never the text
 
-The PDF's text layer is OCR and wrong for digits. Printed page = PDF page + 1.
-Render the page (`refs\renders\`, or `python tools\render.py <pdf> <page>`) and read
-the die, price and table cell off the image. Recorded failures: `1d4` reads `ld4`,
-`50 GP` reads `SOGP`, and the Arcane Trickster table drops its 4th-level column.
+If the source is a PDF: its text layer may be OCR and wrong for digits. Printed page
+and PDF page are often offset; render the page image and read the die, price and table
+cell off the image. Do not transcribe a number you have not seen.
 
 ---
 
@@ -95,13 +90,13 @@ the die, price and table cell off the image. Recorded failures: `1d4` reads `ld4
   kind: feat
   name: Printed Name
   category: general            # origin | general | epic_boon
-  source: private
-  license: LicenseRef-Proprietary
+  source: original
+  license: CC-BY-4.0
   description: >-
     Printed text.
   prerequisite: printed text only      # optional, display only
   repeatable: false                    # optional
-  requires: { level: 4 }               # optional: { level } | { node, has } | { anyAbility: { of: [str], min: 13 } }
+  requires: { level: 4 }               # optional
   effects:
     modifiers:
       - { scope: save:wis, kind: flat, value: 1, label: Printed Name }
@@ -126,8 +121,8 @@ Fighting-style feats are `kind: style`, not `feat` (the class picker asks `fight
 - id: item_snake_case
   kind: item
   name: Printed Name
-  source: private
-  license: LicenseRef-Proprietary
+  source: original
+  license: CC-BY-4.0
   description: >-
     Printed text.
   type: weapon                 # weapon | armour | consumable | gear | ring | tool | cloak | ammunition | wand …
@@ -153,8 +148,8 @@ Mundane items have no `rarity` and often no `effects` — prose alone is correct
   kind: subclass
   of: rogue                    # the bare class id; this alone puts it on the picker
   name: Printed Name
-  source: private
-  license: LicenseRef-Proprietary
+  source: original
+  license: CC-BY-4.0
   description: >-
     Printed text.
   # only for a subclass that casts:
@@ -169,22 +164,26 @@ Mundane items have no `rarity` and often no `effects` — prose alone is correct
   levels:
     - level: 3
       nodes:
-        - { id: subclass_snake_case.l3.feature_name, kind: feature, ref: subclass_feature_entity }
+        - id: subclass_snake_case.l3.feature_name
+          kind: feature
+          ref: subclass_feature_entity
     - level: 9
       nodes:
-        - { id: subclass_snake_case.l9.feature_name, kind: feature, ref: other_feature }
+        - id: subclass_snake_case.l9.feature_name
+          kind: feature
+          ref: other_feature
 
 - id: subclass_feature_entity      # one `kind: feature` per printed feature
   kind: feature
   name: Printed Feature
-  source: private
-  license: LicenseRef-Proprietary
+  source: original
+  license: CC-BY-4.0
   description: >-
     Printed text.
   uses: { max: 1, reset: long_rest }   # only if it has a counter
 ```
 
-`of:` is enough — never edit the SRD list. Node ids are global, no pack prefix,
+`of:` is enough — never edit the class's list. Node ids are global, no pack prefix,
 `<subclass>.<level>.<what>`, and never duplicate an existing one.
 
 ### A `casting:` block is not enough
@@ -212,10 +211,9 @@ use two nodes: a `kind: list` with `items: [mage_hand]` and a `grant count: 1` f
 plus a second grant `count: 2` from `{ category: spell, class: wizard, level: 0 }`. A
 single multi-pick grant cannot require one of its picks.
 
-**The checker does not test a subclass.** `--sample` derives every class at level 3 with
-no subclass picked, so a subclass file is load-checked only — its nodes, features,
-`effects` and `casting` are never exercised. After the YAML, open the app, create a
-character on the 2024PHB pack, take the subclass, and read the sheet/spellbook.
+**The checker does not test a subclass.** A sample run picks no subclass, so a subclass
+file is load-checked only. Open the app, create a character on the pack, take the
+subclass, and read the sheet.
 
 ## Skeleton: spell
 
@@ -234,8 +232,8 @@ character on the 2024PHB pack, take the subclass, and read the sheet/spellbook.
   concentration: false
   save: { ability: dex }       # only for a save spell; the DC comes from the sheet
   damage: { dice: 3d6, type: fire }   # or heal: { dice: 2d8, addModifier: true }
-  source: private
-  license: LicenseRef-Proprietary
+  source: original
+  license: CC-BY-4.0
   entries:
     - >-
       Printed text.
@@ -248,8 +246,8 @@ character on the 2024PHB pack, take the subclass, and read the sheet/spellbook.
 - id: origin_snake_case
   kind: background             # or species
   name: Printed Name
-  source: private
-  license: LicenseRef-Proprietary
+  source: original
+  license: CC-BY-4.0
   description: >-
     Printed text.
   feat: printed_feat_id        # printed metadata; the engine does not read it
@@ -286,7 +284,7 @@ A species uses `size: medium|small`, `speed: 30`, `traits: [{ name, text }]`, an
 
 These load as written, but they are **examples, not content**. Replace `id`, `name`,
 description, numbers and every value with the printed entity. Never add a `lantern_*` or
-`sample_*` entity to the pack.
+`sample_*` entity to a pack.
 
 **Feat** — the shape to copy for a feat with one question:
 
@@ -295,8 +293,8 @@ description, numbers and every value with the printed entity. Never add a `lante
   kind: feat
   name: Lantern Keeper
   category: general
-  source: private
-  license: LicenseRef-Proprietary
+  source: original
+  license: CC-BY-4.0
   description: >-
     You have learned to read by a light that no wind can put out.
   effects:
@@ -321,8 +319,8 @@ description, numbers and every value with the printed entity. Never add a `lante
   extends: longsword
   type: weapon
   attunement: true
-  source: private
-  license: LicenseRef-Proprietary
+  source: original
+  license: CC-BY-4.0
   description: >-
     A longsword whose fuller holds a thread of pale fire.
   effects:
@@ -340,8 +338,8 @@ features and grants the same way):
   kind: subclass
   of: rogue
   name: Sample Trickster
-  source: private
-  license: LicenseRef-Proprietary
+  source: original
+  license: CC-BY-4.0
   description: >-
     Sample text.
   casting:
@@ -366,8 +364,8 @@ features and grants the same way):
 - id: sample_trickster_spellcasting
   kind: feature
   name: Spellcasting
-  source: private
-  license: LicenseRef-Proprietary
+  source: original
+  license: CC-BY-4.0
   description: >-
     Sample text.
 ```
@@ -432,23 +430,13 @@ effects:
 `check:<skill>`. Kinds: `flat`, `dice`, `advantage`, `disadvantage`.
 Any other effect key warns and does nothing.
 
----
-
 ## Hard rules
 
-- Content only. Never read or edit code, the app, the tests, or `packs\srd-5.2.1\`.
-- Never copy this pack into `MGDMT\packs\` and never run publish/release.
-- Every entity: `id` (no colon), `kind`, `name`, `source: private`, `license`.
-- Do not invent a key. Do not invent a number: render the page.
-- Do not delete `content\subclass_rogue_arcane_trickster.yaml` or anything in `refs\`.
+- Content only. Never read or edit code, the app, the tests, or a shipped pack you do
+  not own.
+- Every entity: `id` (no colon), `kind`, `name`, `source`, `license`.
+- Private/licensed content: `source: private` + `license: LicenseRef-Proprietary`,
+  kept outside the repository.
+- Do not invent a key. Do not invent a number: use the printed page.
 - Unknown effect keys and ignored filter keys are silent; a broken `ref` or duplicate
   node id refuses to load with the file named.
-
-## Arcane Trickster — ported, not yet verified
-
-`content\subclass_rogue_arcane_trickster.yaml` now has the subclass, five features
-(including Spellcasting), the `casting` tables and eleven `grant` nodes. Two things
-remain: the cantrip grant only says “one must be Mage Hand” in its **label** — no node
-forces it, so use the two-node pattern above if you finish this; and nobody has opened
-the subclass in the app yet. **Do not delete or rewrite the file**; fix those two
-things, or port something else and leave it alone.
