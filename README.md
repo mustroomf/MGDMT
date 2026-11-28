@@ -17,7 +17,7 @@ modules and one stylesheet.
 | `app/` | the browser: shell, screens, storage, the right-hand inspector |
 | `packs/srd-5.2.1/` | all content as YAML — 12 classes, 14 subclasses, 339 spells, 53 items, 19 feats … |
 | `tests/` | 430 tests, `node --test`, no test framework |
-| `docs/` | **`HANDOFF.md`** (a fresh agent's start: where this lives on the server, what to read, the traps), `DESIGN.md` (the whole design), `ROADMAP.md` (what is done, what is next), `DATA-MODEL.md`, `COLOURS.md`, `DESKTOP.md` (how the exe is built), **`IMPORTING.md`** (the pack format — how to add a book's content) |
+| `docs/` | **start at [`docs/README.md`](docs/README.md)** — it splits the folder into two shelves: *adding a book's content* (`IMPORTING.md` + `REF-PACK-FORMAT.md`) and *changing the engine* (`op/HANDOFF.md` first, then the rest) |
 | `dev/` | dev server, screenshots, `verify-features.mjs`, and `check-content.mjs` (loads every pack; `--sample` derives a character from every class) |
 | `desktop/` | `stage.mjs` (build the folder that gets handed over) and `README-dist.txt` (the note that ships *inside* it) |
 | `src-tauri/` | the window: ~200 lines of Rust that serve the folder the exe sits in. No app code |
@@ -92,7 +92,9 @@ node dev/check-content.mjs --sample  # every pack loads, every class derives
 
 ## Where to change things
 
-- **You want to add a book** → `docs/IMPORTING.md`. It is the whole pack format:
+- **You want to add a book** → [`docs/README.md`](docs/README.md) picks your shelf; the guide is
+  `docs/IMPORTING.md` and the reference is `docs/REF-PACK-FORMAT.md`. Together they are the whole
+  pack format:
   every entity kind, the choice nodes, the filters, the effects vocabulary, and
   the two catalogues of mistakes (the loud ones and the silent ones). Write the
   YAML, then `node dev/check-content.mjs --sample`.
