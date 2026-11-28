@@ -57,6 +57,7 @@ Practical notes, learned the hard way:
 
 Every entity, whatever its `kind`:
 
+<!-- loads -->
 ```yaml
 - id: pale_light            # required, unique inside the pack, NO colon
   kind: spell               # required, from the list in §4
@@ -163,6 +164,7 @@ Written down because each of them costs an afternoon otherwise:
 
 ### 5.1 `spell`
 
+<!-- loads -->
 ```yaml
 - id: pale_light
   kind: spell
@@ -201,6 +203,7 @@ Written down because each of them costs an afternoon otherwise:
 
 ### 5.2 `feat`
 
+<!-- loads -->
 ```yaml
 - id: lantern_keeper
   kind: feat
@@ -257,6 +260,7 @@ b78:
 items are attuned — the rules allow three (…)"*. A table may break a rule; a sheet that
 cannot record it is worse.
 
+<!-- loads -->
 ```yaml
 - id: wand_of_things
   kind: item
@@ -271,6 +275,7 @@ cannot record it is worse.
 ```
 
 
+<!-- loads -->
 ```yaml
 - id: lantern_blade
   kind: item
