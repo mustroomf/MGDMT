@@ -77,13 +77,34 @@ test('prepared: a legacy flat array is assigned to the class that owns each spel
   assert.deepEqual(preparedByClass(legacy, content), { [CLERIC]: [cure], [WIZARD]: [missile] })
 })
 
-test('prepared: a spell on two lists goes to the first casting class in document order', () => {
+test('prepared: a spell on two lists goes to the class whose node picked it', () => {
+  // Detect Magic is printed by both the Cleric and the Wizard. The *pick* decides: this fixture's
+  // Wizard took it in its spellbook, so that is where it belongs. Until b85 the rule was "the
+  // first casting class in document order", which sent a Sorcerer's own picks to the Rogue and
+  // was the operator's screenshot bug.
   const doc = mix([['cleric', 5], ['wizard', 5]])
-  const both = 'srd-5.2.1:detect_magic' // Cleric and Wizard both print it
+  const both = 'srd-5.2.1:detect_magic'
   assert.ok(content.get(both).classes.includes('cleric'))
   assert.ok(content.get(both).classes.includes('wizard'))
+  assert.ok(doc.picks['wizard.l2.spellbook'].includes('detect_magic'), 'the wizard picked it')
   assert.deepEqual(preparedByClass({ ...doc, prepared: [both] }, content),
-    { [CLERIC]: [both], [WIZARD]: [] })
+    { [CLERIC]: [], [WIZARD]: [both] })
+})
+
+test('prepared: with no pick to consult, the first casting class still wins', () => {
+  // The fallback, kept and named: a flat array naming a spell nobody picked has no evidence
+  // beyond its list membership, so document order decides — the same rule as before b85.
+  const doc = mix([['cleric', 5], ['wizard', 5]])
+  const unpicked = 'srd-5.2.1_absent_never_matches'
+  void unpicked
+  const both = content.list('spell').find((spell) => {
+    const onBoth = spell.classes?.includes('cleric') && spell.classes?.includes('wizard')
+    const picked = Object.values(doc.picks ?? {}).flat()
+    return onBoth && !picked.includes(spell.id) && !picked.includes(spell.$id) && spell.level > 0
+  })
+  assert.ok(both, 'the pack has a cleric+wizard spell this fixture did not pick')
+  assert.deepEqual(preparedByClass({ ...doc, prepared: [both.$id] }, content),
+    { [CLERIC]: [both.$id], [WIZARD]: [] })
 })
 
 test('prepared: an unprepared list still answers isPrepared for either class', () => {

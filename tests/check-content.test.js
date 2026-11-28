@@ -22,6 +22,10 @@ import assert from 'node:assert/strict'
 import { checkContent } from '../dev/check-content.mjs'
 import { loadContent } from '../dev/load.js'
 import { buildContent } from '../engine/packs.js'
+import { join } from 'node:path'
+import { readTree } from '../dev/fs-tree.js'
+
+const ROOT = join(import.meta.dirname, '..')
 
 const manifest = (over = {}) => JSON.stringify({
   id: 'imp', name: 'Import', version: '0.1.0', ruleset: '5.2.1',
@@ -317,4 +321,50 @@ test('check: the checker reports an unknown field, and the shipped pack has none
   // The authority: every field the shipped pack declares is one the engine knows.
   const shipped = await checkContent({ load: loadContent })
   assert.deepEqual(shipped.warnings, [], 'the SRD pack declares no unknown field')
+})
+
+/**
+ * Values that are references, not words.
+ *
+ * The operator's own novice pack declared `feat: feat_tough` (the SRD's feat is `toughness`, and
+ * it is gone in b83 anyway) and `proficiencies.tools: ["Carpenter's Tools"]` (tool ids are
+ * `carpenters_tools`). Both loaded silently, both did nothing. The b82 field check cannot see
+ * these — the *field* was spelled correctly; the *value* was not a thing.
+ *
+ * A warning, not an error, like the field check: the pack still loads, and the Library tab says
+ * what is wrong before a player wonders why their Farmer has no feat.
+ */
+test('check: a reference that resolves to nothing is reported, and so is a display name', async () => {
+  const { buildContent } = await import('../engine/packs.js')
+  const content = buildContent([
+    {
+      path: 'imp/manifest.json',
+      text: JSON.stringify({
+        id: 'imp', name: 'Import', version: '1', ruleset: '5.2.1', license: 'CC0-1.0',
+        requires: ['srd-5.2.1'], loadPriority: 10, files: ['content/bg.yaml'],
+      }),
+    },
+    {
+      path: 'imp/content/bg.yaml',
+      text: `
+- id: origin_farmer
+  kind: background
+  source: original
+  license: CC0-1.0
+  name: Farmer
+  description: You grew up close to the land.
+  feat: feat_tough
+  effects:
+    skills: [animal_handling]
+    proficiencies:
+      tools: ["Carpenter's Tools"]
+`,
+    },
+    ...(await readTree(join(ROOT, 'packs'))).filter((f) => f.path.startsWith('srd-5.2.1/')),
+  ])
+
+  const warnings = content.warnings.join('\n')
+  assert.match(warnings, /origin_farmer/, 'the entity is named')
+  assert.match(warnings, /feat_tough/, 'the dangling feat is named')
+  assert.match(warnings, /Carpenter's Tools|Carpenter/, 'and the tool written as a display name')
 })

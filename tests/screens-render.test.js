@@ -652,8 +652,15 @@ test('screens: each casting class carries its own numbers line, at the top of it
   assert.match(wizard.textContent, /INT DC \d+ attack \+-?\d+/, 'and so does the Wizard')
   assert.doesNotMatch(cleric.textContent, /INT DC/, 'a class never borrows the other one\'s number')
   assert.doesNotMatch(wizard.textContent, /WIS DC/)
+  // The slot ladder is one pool shared by every class, so it is written once — on the first
+  // group. Two identical lines read as two pools that happen to match, which is how the
+  // operator's screenshot looked broken (b85).
   assert.match(cleric.textContent, /slots 1: \d+\/\d+/, 'the shared ladder sits with the spells')
-  assert.match(wizard.textContent, /slots 1: \d+\/\d+/)
+  assert.doesNotMatch(wizard.textContent, /slots 1:/, 'and is not repeated under the next class')
+  // Count the *cells* that begin the ladder ("slots 1: 4/4"), not every ancestor whose
+  // textContent contains it.
+  const ladder = root.findAll((el) => el.has?.('spell__pair') && /^slots 1:/.test(el.textContent ?? ''))
+  assert.equal(ladder.length, 1, 'exactly one place states the shared slots')
 })
 
 test('screens: a subclass caster gets a numbers line of its own, not the class table', () => {

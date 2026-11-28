@@ -38,6 +38,16 @@ const seed = pair === '2'
         speciesId: `${P}:human`, backgroundId: `${P}:sage`,
         abilities: { str: 8, dex: 14, con: 12, int: 17, wis: 12, cha: 10 },
       }
+    : params.get('who') === 'mix'
+    ? {
+        // Rogue with the 2024 pack's Arcane Trickster + levels of Sorcerer: the multiclass that
+        // showed the attribution bug (b85). Needs PACKS_EXTRA pointing at a root with the pack.
+        name: 'Mix', packId: 'phb2024',
+        classes: [{ classId: `${P}:rogue`, level: 8 }, { classId: `${P}:sorcerer`, level: 8 }],
+        speciesId: `${P}:human`, backgroundId: `${P}:acolyte`,
+        abilities: { str: 8, dex: 16, con: 12, int: 16, wis: 10, cha: 16 },
+        picks: { 'rogue.l3.subclass': ['arcane_trickster'] },
+      }
     : params.get('who') === 'fiend'
     ? {
         name: 'Mordant', classes: [{ classId: `${P}:warlock`, level: 10 }],
@@ -58,6 +68,19 @@ doc.customItems = [{
   weight: 0.5, value: { gp: 2 }, type: 'gear', slot: ['misc'],
 }]
 doc.items = [...doc.items, { uid: 'i_key', itemId: 'custom:brass_key', qty: 1 }]
+// The rogue's own prepared list: pick wizard-list spells at the Arcane Trickster's grant nodes,
+// so the photograph shows both classes with their own spells (the bug put all of them in the
+// rogue's group).
+if (params.get('who') === 'mix') {
+  const { allNodes, availableOptions } = await import('/v73/engine/choices.js')
+  const picks = { ...doc.picks }
+  for (const node of allNodes(doc, content)) {
+    if (!node.id.startsWith('arcane_trickster.') || node.kind !== 'grant') continue
+    picks[node.id] = availableOptions(doc, node, content).slice(0, node.count ?? 1)
+  }
+  doc = { ...doc, picks }
+}
+
 if (params.get('who') === 'wand') {
   doc.items = [...doc.items,
     { uid: 'i_wand', itemId: `${P}:wand_of_wonder`, qty: 1 },

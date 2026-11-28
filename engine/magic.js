@@ -30,16 +30,40 @@ function arcanumIds(doc, content) {
 }
 
 /** Spells the character knows, from picks, in slot order. */
-export function knownSpells(doc, content) {
+export function knownSpells(doc, content, classId = null) {
   const out = new Map()
-  for (const picks of Object.values(doc.picks ?? {})) {
-    for (const pick of picks) {
+  for (const [nodeId, picks] of Object.entries(doc.picks ?? {})) {
+    // `classId` asks "what did *this* class's nodes give you" — the question a per-class
+    // prepared list depends on. Without it the answer is every spell the character knows.
+    if (classId && ownerClassOf(content, nodeId) !== classId) continue
+    for (const pick of picks ?? []) {
       const entity = content.optionEntity(pick)
       if (!entity || entity.kind !== 'spell') continue
       out.set(entity.$id, entity)
     }
   }
   return [...out.values()].sort(byLevel)
+}
+
+/**
+ * Which class declared the node that a pick is filed under.
+ *
+ * `doc.picks` is keyed by the granting node, and every node records the entity that declared it
+ * (`$def`, set by the pack loader). A class node belongs to itself; a subclass node belongs to
+ * the class it says `of:`. This is the only attribution that survives two classes sharing a
+ * spell list — the reason `classForSpell` exists for the shapes that carry no key at all.
+ */
+function ownerClassOf(content, nodeId) {
+  if (typeof nodeId !== 'string') return null
+  const node = content.nodes?.get?.(nodeId)
+  if (!node?.$def) return null
+  const owner = content.get(node.$def)
+  if (!owner) return null
+  if (owner.kind === 'class') return owner.$id
+  if (owner.kind !== 'subclass') return null
+  const of = owner.of
+  const klass = content.get(of, owner.$pack) ?? content.get(of)
+  return klass?.kind === 'class' ? klass.$id : null
 }
 
 /**
@@ -74,7 +98,7 @@ export function classPreparedPool(doc, content, classId) {
   const caster = castingClasses(doc, content).find((entry) => entry.classId === classId)
   if (!caster) return []
   const out = new Map()
-  for (const spell of knownSpells(doc, content)) {
+  for (const spell of knownSpells(doc, content, caster.classId)) {
     if ((spell.level ?? 0) > 0 && onList(spell, caster)) out.set(spell.$id, spell)
   }
   if (caster.prepares === 'rest') {
@@ -215,6 +239,21 @@ export function preparedCap(doc, content) {
   return castingClasses(doc, content).reduce((n, caster) => n + caster.cap, 0)
 }
 
+/** Every class that picked this spell at one of its own nodes (usually zero or one). */
+function classIdsThatPicked(doc, content, spell) {
+  // Picks are stored bare (`detect_magic`) while an entity's `$id` is namespaced
+  // (`srd-5.2.1:detect_magic`), and a document may carry either spelling. Compare both, the
+  // way `alwaysPreparedSpells` already has to.
+  const wanted = new Set([spell.$id, spell.id].filter(Boolean))
+  const owners = new Set()
+  for (const [nodeId, picks] of Object.entries(doc.picks ?? {})) {
+    if (!(picks ?? []).some((pick) => wanted.has(pick))) continue
+    const owner = ownerClassOf(content, nodeId)
+    if (owner) owners.add(owner)
+  }
+  return [...owners]
+}
+
 const spellById = (content, id) => {
   const entity = content.get(id) ?? content.get(`srd-5.2.1:${id}`)
   return entity?.kind === 'spell' ? entity : null
@@ -226,9 +265,9 @@ const spellById = (content, id) => {
  * everything it knows. Cantrips are not in either: they are known, not prepared.
  */
 function defaultPrepared(doc, content, caster, known, arcana) {
-  const own = known.filter((spell) => (spell.level ?? 0) > 0
-    && !arcana.has(spell.$id) && !arcana.has(spell.id)
-    && classForSpell(doc, content, spell) === caster.classId)
+  const mine = knownSpells(doc, content, caster.classId)
+  const own = mine.filter((spell) => (spell.level ?? 0) > 0
+    && !arcana.has(spell.$id) && !arcana.has(spell.id))
   return caster.prepares === 'book' ? own.slice(0, caster.cap) : own
 }
 
@@ -254,7 +293,10 @@ export function preparedByClass(doc, content) {
     for (const id of raw) {
       const spell = spellById(content, id)
       if (!spell) continue
-      const classId = classForSpell(doc, content, spell)
+      // A flat array has no key to consult. The picks still do: if exactly one class picked
+      // this spell, that is where it belongs; otherwise fall back to list membership.
+      const pickOwners = classIdsThatPicked(doc, content, spell)
+      const classId = pickOwners.length === 1 ? pickOwners[0] : classForSpell(doc, content, spell)
       if (!classId || !map[classId] || map[classId].includes(spell.$id)) continue
       map[classId].push(spell.$id)
     }

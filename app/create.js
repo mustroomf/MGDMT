@@ -6,7 +6,7 @@
  * hand out, so a character made here is the same shape as one imported.
  */
 
-import { availableOptions, applyPick, pendingNodes, prunePicks, requiredCount } from '../engine/choices.js'
+import { allNodes, availableOptions, applyPick, pendingNodes, prunePicks, requiredCount } from '../engine/choices.js'
 import { ABILITIES, MULTI_SLOTS, defaultEquipped } from '../engine/schema.js'
 import { derive } from '../engine/derive.js'
 
@@ -269,6 +269,13 @@ export function fillChoices(character, content, defaults = DEFAULTS) {
   const total = character.classes.reduce((n, entry) => n + entry.level, 0)
   let doc = structuredClone(character)
 
+  // What the caller already decided, kept to one side. The walk below starts every class at
+  // level 1 and `applyPick` prunes picks whose node does not exist *yet*, so a level-3 subclass
+  // was deleted at level 2 and refilled with the default at level 3 — a player who chose a pack's
+  // subclass during creation silently got the SRD's instead. Restored at the end, and only where
+  // the option is still legal.
+  const wanted = structuredClone(character.picks ?? {})
+
   // Walk the build one level at a time. With one class that is levels 1..total
   // on it. With several, every class starts at level 1 and then rises in turn —
   // raising the *budget* alone would silently rewrite the first class's level,
@@ -318,6 +325,17 @@ export function fillChoices(character, content, defaults = DEFAULTS) {
       doc = applyPick(doc, node.id, ordered.slice(0, node.count ?? 1), content)
       if ((doc.picks[node.id] ?? []).length === before) stuck.add(node.id)
     }
+  }
+
+  // Put the caller's own answers back: a pick whose node exists at the finished level and whose
+  // option is still offered. Everything else stays pruned, which is the rule `prunePicks` owns.
+  for (const [nodeId, ids] of Object.entries(wanted)) {
+    const node = allNodes(doc, content).find((entry) => entry.id === nodeId)
+    if (!node) continue
+    const options = availableOptions(doc, node, content)
+    const keep = (ids ?? []).filter((id) => options.includes(id))
+    if (keep.length === 0) continue
+    doc = applyPick(doc, nodeId, keep, content)
   }
 
   return { ...doc, level: total }

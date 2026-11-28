@@ -199,12 +199,21 @@ function bookFrame(store, doc, sheet, inspector) {
       h('span', { class: 'section__rule' }),
       h('span', { class: 'section__count' },
         allLocked
-          ? `${split.againstCap.length + beyond.length} prepared`
+          // Two different facts, so they are two statements: what the player prepared, and what
+          // the class grants whether they chose it or not. Adding them into one number read as
+          // "22 prepared" beside an ALWAYS row of six (b85).
+          ? `${split.againstCap.length} prepared${beyond.length ? ` + ${beyond.length} always` : ''}`
           : `${split.againstCap.length}/${split.cap} prepared${over ? ` · ${over} over` : ''}`)),
     ...restChoiceLines(store, doc, content, 'spellbook'),
 
-    ...split.byClass.map((entry) => h('div', { class: 'spell__class' },
-      classNumbers(store, sheet, entry.name, numbersFor(casting, entry.classId), pools, pact),
+    // Spell slots are one pool, shared by every class ("you can use the spell slots you gain from
+    // Pact Magic to cast spells you have prepared from classes with the Spellcasting feature").
+    // Printing the same ladder under both classes read as two pools that happen to match — the
+    // operator's screenshot bug — so it is stated once, on the first group, and the others show
+    // only their own DC and attack.
+    ...split.byClass.map((entry, index) => h('div', { class: 'spell__class' },
+      classNumbers(store, sheet, entry.name, numbersFor(casting, entry.classId),
+        index === 0 ? pools : [], index === 0 ? pact : null),
       preparedLine(store, doc, sheet, inspector, {
         classId: entry.classId,
         label: 'Prepared',

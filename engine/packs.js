@@ -131,6 +131,13 @@ export function buildContent(files) {
     return candidates[candidates.length - 1] // highest pack priority wins
   }
 
+  // Value-level checks need the finished registry *and* a resolver: "does this feat resolve" is a
+  // question only a complete set of packs can answer. One pass over every entity, after the merge,
+  // so an inherited `feat:` is checked as the entity that ships it.
+  for (const entity of registry.values()) {
+    problemsInValues(entity, registry, resolveRef).forEach((problem) => warnings.push(problem))
+  }
+
   for (const entity of registry.values()) {
     if (entity.kind !== 'class' && entity.kind !== 'subclass') continue
     normalizeRequires(entity, nodeIndex)
@@ -294,6 +301,43 @@ function unknownFields(entity) {
   const known = new Set([...(ENTITY_FIELDS[entity.kind] ?? []), ...ENVELOPE_FIELDS])
   return Object.keys(entity).filter((key) =>
     !key.startsWith('$') && !key.startsWith('x-') && !key.startsWith('x_') && !known.has(key))
+}
+
+/**
+ * Values that are *references*, checked against what the pack actually contains.
+ *
+ * A field spelled correctly can still hold a word that means nothing. Two of them were in the
+ * operator's own first pack: `feat: feat_tough` (the SRD's feat id is `toughness`, and b83 removed
+ * it with the 5.1 relics) and `proficiencies.tools: ["Carpenter's Tools"]` (tool ids are
+ * `carpenters_tools`). Both loaded clean and did nothing — which is the worst possible outcome for
+ * someone with no engine knowledge, because the silence looks like a rules bug.
+ *
+ * These are warnings, not refusals, for the same reason as the field check: a pack that names
+ * something a later version will know must still load. The check runs after the whole registry
+ * exists, so it can answer "does this resolve" rather than guess.
+ */
+function problemsInValues(entity, registry, resolveRef) {
+  const out = []
+  const looksLikeDisplayName = (value) =>
+    typeof value === 'string' && /[A-Z' ]/.test(value) && !value.includes('/')
+
+  // `background.feat` names a feat the background grants.
+  if (entity.kind === 'background' && typeof entity.feat === 'string') {
+    if (!resolveRef(entity.feat, entity.$pack)) {
+      out.push(`${entity.id} (background) grants feat '${entity.feat}', which no pack defines`)
+    }
+  }
+
+  // Proficiency entries are ids. A display name here adds training nobody can match, and the
+  // sheet prints it verbatim — which is how "Carpenter's Tools" reads as a valid proficiency.
+  for (const kind of Object.keys(entity.effects?.proficiencies ?? {})) {
+    for (const value of entity.effects.proficiencies[kind] ?? []) {
+      if (!looksLikeDisplayName(value)) continue
+      out.push(`${entity.id} (${entity.kind}) lists '${value}' as a ${kind} proficiency — `
+        + 'proficiencies are ids (lowercase, underscored), so this matches nothing')
+    }
+  }
+  return out
 }
 
 /** Bare-id lookup, ordered by pack priority so the last pack wins (§6.1). */
