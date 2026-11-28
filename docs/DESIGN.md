@@ -13,7 +13,7 @@ marked *decided, not built yet*.
 | feature checks | 46, `node dev/verify-features.mjs` |
 | content | the SRD 5.2.1 as one pack in `packs/`; format and counts via `dev/check-content.mjs --sample` |
 | spec authority | `refs/SRD_CC_v5.2.1.pdf`, read through `refs/srd.txt` / `refs/srd-columns.txt` |
-| companions | `docs/DATA-MODEL.md` (shapes), `docs/COLOURS.md` (colour intent), `docs/ROADMAP.md` (order of work), `docs/IMPORTING.md` (authoring content) |
+| companions | `docs/REF-DATA-MODEL.md` (shapes), `docs/REF-COLOURS.md` (colour intent), `docs/ROADMAP.md` (order of work), `docs/IMPORTING.md` (authoring content) |
 
 ---
 
@@ -57,7 +57,7 @@ Each of these has been violated once and cost a rebuild. Treat them as law.
 | **The right bar is informational only.** Hover feeds it; nothing in it is clickable; it never re-renders the screen. | It is the place the DM/player reads, so it must not steal the cursor. | Buttons in `.detail`, or an inspector that rebuilds the list on `mousemove`. |
 | **Unresolved is yellow (`--accent`).** Only unresolved state may use it. | One colour, one meaning. | `--accent` used as decoration, or a pending node styled in `--ink-faint`. |
 | **Shape carries cost, colour reinforces it.** Action / bonus action / reaction are circle / triangle / diamond. | Colour alone fails for colour-blind readers and in bad light. | A new "quick action" that is only a colour. |
-| **No meaning in colour alone.** | See above. | See `docs/COLOURS.md` §9. |
+| **No meaning in colour alone.** | See above. | See `docs/REF-COLOURS.md` §9. |
 | **Content is data, not code.** A new subclass is a YAML file; a new rule is a new *key* the engine reads. | Otherwise every subclass becomes a branch in `derive()`. | `if (classId === 'warlock')` inside a screen. |
 | **The SRD is the authority.** Numbers come from `refs/srd.txt`, never from memory; printed tables in tests are the contract. | 5.2.1 differs from 5.1 in ways everyone misremembers. | A slot table typed from memory, then "corrected" twice. |
 | **Nothing ships without running it.** `node --test`, `dev/verify-features.mjs`, a screenshot, a build bump. | "Looks right" has been wrong every time it was claimed without a run. | A build stamp that never moved. |
@@ -176,7 +176,7 @@ space, no box around a box.
   belongs where the eye already is — traits, and the "why this number" row list.
 - **States:** unresolved = `--accent` yellow + the shape of its cost; satisfied =
   ink; disabled = `--ink-faint` with a *reason* printed, never a greyed mystery.
-- **Colour:** `docs/COLOURS.md` is normative. In short — surfaces carry no
+- **Colour:** `docs/REF-COLOURS.md` is normative. In short — surfaces carry no
   meaning; action economy is shape + colour; red is hit points and nothing else;
   effects get teal (heal) / element / amber (buff) / purple (harm) in that order
   of precedence.
@@ -419,12 +419,12 @@ the combatant list, or the round structure until that arrives.
 
 ## 10. If you are picking this up cold
 
-If you are a fresh agent on the operator's server, read `docs/HANDOFF.md` first —
+If you are a fresh agent on the operator's server, read `docs/op/HANDOFF.md` first —
 it has the absolute path, the commands, and the traps (the apostrophe in the
 directory name, `pkill`, the exe rule) that nothing below covers.
 
-Then read in this order: `BUILD.txt` → `docs/ROADMAP.md` → this file → `docs/DATA-MODEL.md`
-→ `docs/COLOURS.md` → `engine/derive.js` → the screen you are touching → the tests
+Then read in this order: `BUILD.txt` → `docs/ROADMAP.md` → this file → `docs/REF-DATA-MODEL.md`
+→ `docs/REF-COLOURS.md` → `engine/derive.js` → the screen you are touching → the tests
 for it. If what you are doing is **content** rather than code, `docs/IMPORTING.md`
 is the whole pack format and needs none of the above. The tests are the contract; the printed arrays in
 `tests/class-tables.test.js` are the SRD's own numbers and outrank your memory of

@@ -100,16 +100,16 @@ loader validates against it.
 3. `docs/DESIGN.md` — the non-negotiables, the interface grammar, the roll
    registry, the rejected designs and the reasons. §9 is how to work on this; §10
    is the cold-start reading order in the operator's own words.
-4. `docs/DATA-MODEL.md` — the saved document, field by field, and the derivation
+4. `docs/REF-DATA-MODEL.md` — the saved document, field by field, and the derivation
    pipeline in order.
-5. `docs/COLOURS.md` — the palette and what each token means. Short.
+5. `docs/REF-COLOURS.md` — the palette and what each token means. Short.
 6. `engine/derive.js` — the only file that turns a character plus content into a
    sheet. Read it whole before changing it; it is 967 lines and the ordering
    inside it is load-bearing.
 7. The screen you are touching in `app/screens/`, then its tests in `tests/`.
 
-`docs/DESKTOP.md` only matters if you are touching the Tauri shell or the exe.
-`docs/HANDOFF.md` (this file) is the only one that talks about the server.
+`docs/op/DESKTOP.md` only matters if you are touching the Tauri shell or the exe.
+`docs/op/HANDOFF.md` (this file) is the only one that talks about the server.
 
 **The tests are the contract.** When a test and your memory of the rules
 disagree, the test wins — and the printed arrays in `tests/class-tables.test.js`
@@ -138,7 +138,7 @@ Decision table:
 | add a new number to the sheet | `engine/derive.js` (compute) + the screen that shows it |
 | add a new *kind* of bonus | `EFFECT_KEYS` or `MODIFIER_SCOPES` in the engine — an engine decision, argued in `DESIGN.md` |
 | change how something looks | `app/screens/*` and `app.css`, never the engine |
-| change storage shape | `engine/schema.js` + `docs/DATA-MODEL.md` + a migration in `app/store.js` |
+| change storage shape | `engine/schema.js` + `docs/REF-DATA-MODEL.md` + a migration in `app/store.js` |
 
 Engine work is cheap to write and expensive to justify. If a change can be
 expressed as content, it must be.
@@ -239,7 +239,7 @@ need a bump.
 Rebuild and recommit it **only when `src-tauri/` changed** — the app rides on the
 folder, not the exe. Each committed rebuild adds ~2.05 MB to `.git` permanently.
 `desktop/release.ps1` decides which of the two you are doing. See
-`docs/DESKTOP.md`, including its **Icons** section: the favicon and the exe icon
+`docs/op/DESKTOP.md`, including its **Icons** section: the favicon and the exe icon
 are two different files, and only the second needs a rebuild. `src-tauri/icons/`
 is regenerated from `assets/brand/source.png` by `python3 dev/gen-brand.py` —
 never hand-edit those PNGs.

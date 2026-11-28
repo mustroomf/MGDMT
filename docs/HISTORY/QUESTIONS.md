@@ -1,5 +1,12 @@
 # Questions for the doc author
 
+> **Archived 2026-11-28.** Every question in here was answered or re-homed: Q1–Q3 by b64
+> (third-caster `casting`), the list edge by b75/b77, magic items by b78/b79, and the doc
+> staleness by `IMPORTING.md` §12 and §15. Kept because *what a stranger could not work out
+> from the docs alone* is the best evidence the docs have of their own gaps — and because
+> rewriting history to look tidy is how a doc set starts believing itself. Nothing here is
+> open; the live list is `docs/op/HANDOFF.md`.
+
 > **Attribution.** This file first lands in history inside `5c3a3ea` (a b63
 > sheet commit), because a pack sweep took it. The commit message has nothing to
 > do with it; the reader who wrote it is the finder instance, and it was written

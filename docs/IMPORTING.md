@@ -1256,7 +1256,7 @@ whatever that pack `requires`. So an override reaches exactly the characters tha
 belong to the pack that made it, and never a character built on the SRD pack beside it.
 That is what makes copying a file safe: before pack scoping, a higher `loadPriority`
 would silently rewrite somebody else's character. The character's pack is `pack` in the
-document (`docs/DATA-MODEL.md` §1, addition 8); the creator asks which, once more than
+document (`docs/REF-DATA-MODEL.md` §1, addition 8); the creator asks which, once more than
 one is installed.
 
 ---

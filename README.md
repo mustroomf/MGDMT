@@ -66,7 +66,7 @@ folder, so the clone boots off `packs/index.json` — a generated file, committe
 kept honest by a test. Add or remove a pack and run `node dev/packs-index.mjs`; the dev
 server does not need it (it answers that path itself). Updates are `git pull` and F5 — the exe holds
 no app code, so it only needs rebuilding when `src-tauri/` itself changes
-(`docs/DESKTOP.md` has the rule and the release path for people who will not
+(`docs/op/DESKTOP.md` has the rule and the release path for people who will not
 clone). If you are the one *receiving* the folder, `README.txt` inside it is
 written for you:
 double-click, `git pull` then F5 to update, **Characters → Export all** for a
@@ -101,7 +101,7 @@ node dev/check-content.mjs --sample  # every pack loads, every class derives
   are the contract.
 - **A rule is missing** → read `docs/DESIGN.md` §2 ("where does a change go?")
   before touching `engine/derive.js`. Most content work never needs code.
-- **Something looks wrong** → `app.css` and `docs/COLOURS.md`; `DESIGN.md` §4 is
+- **Something looks wrong** → `app.css` and `docs/REF-COLOURS.md`; `DESIGN.md` §4 is
   the interface grammar (flat mid-grey, black edges, shapes outside boxes, the
   right bar is hover-only and read-only).
 

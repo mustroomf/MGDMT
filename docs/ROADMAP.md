@@ -3,7 +3,7 @@
 **Status: b80 · 2026-11-28** — 603 tests green, `dev/verify-features.mjs` 46/46,
 `dev/check-content.mjs --sample` clean (run it for the counts; this file states shapes, not totals).
 Design rationale for everything below lives in `docs/DESIGN.md`; shapes live in
-`docs/DATA-MODEL.md`. This file only decides **order** and **what "done" means**.
+`docs/REF-DATA-MODEL.md`. This file only decides **order** and **what "done" means**.
 
 ---
 
@@ -16,7 +16,7 @@ Design rationale for everything below lives in `docs/DESIGN.md`; shapes live in
 | 1b | **Creator & level-up** | 12 classes × 20 levels, 52 ASI nodes in three shapes (＋2/＋1＋1/feat), feat prerequisites, epic boons gated at 19, subclass choice, background/species/lineage, spare levels that render but buy nothing, origin-change pruning, per-class skill lists | `leveling`, `class-content`, `origin`, `multiplicity`, verify 37 |
 | 1c | **Spells** | 339 spells; `full/half/pact` progression; Multiclass Spellcaster table read from `rules.yaml`; pact as a second pool (`pactSpent`); prepared spells per class (`doc.prepared` map, legacy array migrated on read); `prepares: rest|level|book`; Mystic Arcanum beside the pact list; `character.pools` for homebrew action economy | `multiclass`, `pools`, `prepared-per-class`, `magic`, verify 25–29 |
 | 1d | **Items** | 39 printed weapons + armour/gear; `kind: prose` templates with `extends` so one edit fixes a family; property rule text **generated** from data (`weaponProperties`); mastery line that admits when it is not unlocked; `describeItem` prose → properties → mastery → numbers → weight | `items-prose`, `inventory-screen`, `mastery`, verify 38 |
-| 1e | **Desktop exe** | `desktop/stage.mjs` decides what travels (the app, and nothing else); `src-tauri/` is the window — a `goobable` URI scheme answered by reading the folder the exe sits in, `no-store` on every response, no IPC, no fs, no shell. The app grew the three things a chrome-less window needs: reload keys, a boot failure that names the file and line, and one download path that cannot cancel itself | `stage`, `shell-keys`, `failure`, `download`, `serve.rs` (12 rust tests), `docs/DESKTOP.md`'s checklist — the last two only on Windows |
+| 1e | **Desktop exe** | `desktop/stage.mjs` decides what travels (the app, and nothing else); `src-tauri/` is the window — a `goobable` URI scheme answered by reading the folder the exe sits in, `no-store` on every response, no IPC, no fs, no shell. The app grew the three things a chrome-less window needs: reload keys, a boot failure that names the file and line, and one download path that cannot cancel itself | `stage`, `shell-keys`, `failure`, `download`, `serve.rs` (12 rust tests), `docs/op/DESKTOP.md`'s checklist — the last two only on Windows |
 | 1f | **Import docs** | `docs/IMPORTING.md` — the pack format as an API doc: entity kinds, the five node kinds and the save keys they derive, the five `from` filters, the four `apply` targets, eight `effects` keys, the modifier vocabulary, the accepted YAML subset, and two catalogues (loud errors / silent omissions). Plus `dev/check-content.mjs`, which loads every pack and derives a level-3 character from every class so a misspelled effect key has somewhere to fail — writing it found the bare-id/`extends` bug | `tests/check-content`, `tests/bare-lookup` |
 | 1g | **Live sheet** | What is *left*, not just what the maximum is: `engine/vitals.js` — damage (temp HP first, floored at zero), healing, a typed total, temporary HP that replaces instead of stacking, pool spending, Hit Dice (`d6 + CON`, at least 1), and the two rests. A short rest returns `reset: short_rest` pools and Pact Magic; a long rest returns HP, slots, pact slots, every use and **half your total Hit Dice**. `hp.current` had been stored since the first schema and no screen had ever read it | `tests/vitals` (13), `dev/shots/b60-vitals.png` |
 | 1h | **Proficiencies** | Weapon, armour, tool and language training as data: `proficiencies:` on a class, `effects: { proficiencies: }` everywhere else, one merge. `martial:<property>` entries so a Rogue's Finesse-or-Light sentence stays one rule. The attack bonus now needs training (it used to be added to every weapon), an untrained shield gives no AC, and untrained armour warns with the rule it breaks. All 12 classes entered from the SRD rows | `tests/proficiencies` (8), `screens-render`, `dev/shots/b62-proficiencies.png` |
@@ -45,7 +45,7 @@ The one derived list of everything that changes a roll. Design and shape:
 `docs/DESIGN.md` §5.
 
 **Files:** `engine/derive.js` (emit, `absorb()` warnings), `engine/magic.js` (DC
-entries), `engine/equipment.js` (mastery advantage markers), `docs/DATA-MODEL.md`.
+entries), `engine/equipment.js` (mastery advantage markers), `docs/REF-DATA-MODEL.md`.
 
 **Acceptance**
 - Every flat `attack` / `damage` / `save:<ability>` / `check:<skill>` / `initiative`
@@ -168,7 +168,7 @@ effect pipeline, and one feature is not enough to justify it yet.
 **Definition of done for any row above:** `node --test` green (count only goes
 up) · `dev/verify-features.mjs` green with a check added for the new behaviour ·
 `BUILD.txt` + `app/build.js` bumped with a `FEATURES` key · screenshot in
-`dev/shots/` · `docs/DATA-MODEL.md` updated if a shape changed · deployed to
+`dev/shots/` · `docs/REF-DATA-MODEL.md` updated if a shape changed · deployed to
 `/vN/` with `N` bumped.
 
 ---
@@ -262,7 +262,7 @@ not clicked. Rules now sit at three boundaries only (header, class, end of the
 editable list) — cantrips and `Always` share a block because a rule marks a change in
 what you can *do*, not where a fact came from.
 
-Deliberately **not** done here, from `docs/SPELLBOOK-FRAMES.md` §2b: cantrips and
+Deliberately **not** done here, from `docs/HISTORY/SPELLBOOK-FRAMES.md` §2b: cantrips and
 `Always` stay page-wide lines. Giving them a class is an engine change
 (`knownSpells` / `alwaysPreparedSpells` would return `{ spell, classId }`), and this
 one was app-only.
@@ -293,7 +293,7 @@ names a newer build.
 > session. Nothing here is decided: the catalogue size, whether attunement's cap of
 > three stays hard, whether charges and the `ritual` tag ride along with it, and
 > whether the 5.1 starting-magic-items column is ignored on purpose. See the parked
-> row below and the §6 gaps in `docs/DATA-MODEL.md`.
+> row below and the §6 gaps in `docs/REF-DATA-MODEL.md`.
 
 ## Then — the tracker (T, blocked)
 
