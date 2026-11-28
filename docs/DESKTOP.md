@@ -121,15 +121,13 @@ app code, a pull that changes `app/`, `engine/` or `packs/` needs **no new exe a
 all**. Close the window before pulling: a running exe is a locked file on Windows.
 
 The window boots off `packs/index.json`, because neither it nor a browser can list a
-directory. That file is **generated and committed** (`node dev/packs-index.mjs`) and a
-test fails when it disagrees with the directory — b73 removed the hand-kept copy and
-regenerated it only inside a staged folder, so every clone between then and b80 opened
-to "404 Not Found — packs/index.json". A clean clone needs no Node step; only someone
-who adds a pack by hand does.
-
-The proper fix, when `src-tauri/` is next touched: have `serve.rs` answer that path from
-the directory, and the file becomes an artefact of the zip only. Not done, because it
-means shipping Rust that could not be compiled or tested on the machine that wrote it.
+directory. **The exe now answers that path by listing `packs/` itself** — `serve.rs`
+does the scan on every request, with 12 Rust tests — so a fresh clone, a staged folder
+and a folder someone dropped a pack into all agree. The committed file
+(`node dev/packs-index.mjs`, tested against the directory) stays because a plain static
+server still needs it. b73 removed the hand-kept copy and regenerated it only inside a
+staged folder, so every clone between then and b80 opened to "404 Not Found —
+packs/index.json"; the exe no longer depends on the file being present or fresh.
 
 **Commit a new exe only when `src-tauri/` changed.** Every rebuild adds another
 ~7 MB to the history permanently, and the shell changes a handful of times in its

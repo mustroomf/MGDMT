@@ -7,6 +7,12 @@
 //! `localStorage` behave exactly as they do when the same folder is served by
 //! `node dev/serve.mjs`.
 //!
+//! One request is not a file read: `packs/index.json` is generated from the
+//! directory on every request. The browser cannot list a folder, and a copy on
+//! disk goes stale the moment a pack is dropped beside it — which is exactly
+//! what broke the clone-and-double-click path between b73 and b80, when the
+//! committed file went away and the exe had nothing to read.
+//!
 //! Nothing in this file knows about tauri, which is on purpose: it is the part
 //! that has to be right, and `cargo test` on it needs no webview, no window, no
 //! network.
@@ -92,12 +98,88 @@ pub fn mime_for(path: &Path) -> &'static str {
     }
 }
 
+/// The generated answer for `packs/index.json`.
+///
+/// A directory with a `manifest.json` is a pack; hidden directories and files
+/// are not. The list is sorted, and the shape matches `dev/packs-index.mjs`
+/// byte for byte (`JSON.stringify(_, null, 2)` plus a newline), so the exe, the
+/// dev server and the committed file cannot disagree about what a pack list
+/// looks like.
+pub fn packs_index(app_dir: &Path) -> String {
+    let mut ids: Vec<String> = Vec::new();
+    if let Ok(entries) = std::fs::read_dir(app_dir.join("packs")) {
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if !path.is_dir() || !path.join("manifest.json").is_file() {
+                continue;
+            }
+            let Some(name) = path.file_name().and_then(|name| name.to_str()) else {
+                continue;
+            };
+            if name.starts_with('.') {
+                continue;
+            }
+            ids.push(name.to_string());
+        }
+    }
+    ids.sort();
+
+    let mut body = String::from("{\n  \"packs\": [");
+    if ids.is_empty() {
+        body.push_str("]\n}\n");
+        return body;
+    }
+    body.push('\n');
+    for (index, id) in ids.iter().enumerate() {
+        body.push_str("    \"");
+        body.push_str(&json_escape(id));
+        body.push('"');
+        if index + 1 < ids.len() {
+            body.push(',');
+        }
+        body.push('\n');
+    }
+    body.push_str("  ]\n}\n");
+    body
+}
+
+/// A pack id is a directory name; quote it for JSON without pulling in a crate.
+fn json_escape(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for ch in text.chars() {
+        match ch {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out
+}
+
 /// Read the file and answer. `(status, content-type, body)`.
 ///
 /// A missing file is a 404 whose body is `not found: <path>`: an empty 200 shows
 /// a recipient a blank window with nothing to act on, which is the difference
 /// between "one file is broken" and "the tool is broken".
 pub fn respond(app_dir: &Path, uri_path: &str) -> (u16, &'static str, Vec<u8>) {
+    // The pack list is the one answer that is computed rather than read. A
+    // committed copy is still useful to plain static servers (that is what
+    // `dev/packs-index.mjs` is for), but the exe cannot rely on it: a fresh clone
+    // may not have one, and a stale one would hide a pack that is right there.
+    let path_only = uri_path
+        .split(['?', '#'])
+        .next()
+        .unwrap_or("")
+        .trim_start_matches('/');
+    if path_only == "packs/index.json" {
+        return (
+            200,
+            "application/json; charset=utf-8",
+            packs_index(app_dir).into_bytes(),
+        );
+    }
+
     let not_found = || {
         (
             404,
@@ -172,10 +254,60 @@ mod tests {
 
     #[test]
     fn a_missing_file_is_a_named_404() {
-        let (status, ctype, body) = respond(Path::new("/nonexistent-app-dir"), "/packs/index.json");
+        let (status, ctype, body) = respond(Path::new("/nonexistent-app-dir"), "/packs/missing.yaml");
         assert_eq!(status, 404);
         assert_eq!(ctype, "text/plain; charset=utf-8");
-        assert_eq!(String::from_utf8(body).unwrap(), "not found: /packs/index.json");
+        assert_eq!(String::from_utf8(body).unwrap(), "not found: /packs/missing.yaml");
+    }
+
+    #[test]
+    fn the_pack_index_is_generated_from_the_directory() {
+        let dir = std::env::temp_dir().join(format!("goobable-index-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        for pack in ["srd-5.2.1", "2024PHB", ".hidden", "not-a-pack"] {
+            std::fs::create_dir_all(dir.join("packs").join(pack)).unwrap();
+        }
+        std::fs::write(dir.join("packs/srd-5.2.1/manifest.json"), b"{}").unwrap();
+        std::fs::write(dir.join("packs/2024PHB/manifest.json"), b"{}").unwrap();
+        std::fs::write(dir.join("packs/.hidden/manifest.json"), b"{}").unwrap();
+        std::fs::write(dir.join("packs/not-a-pack/readme.txt"), b"x").unwrap();
+
+        let (status, ctype, body) = respond(&dir, "/packs/index.json?b=b80");
+        assert_eq!(status, 200);
+        assert_eq!(ctype, "application/json; charset=utf-8");
+        assert_eq!(
+            String::from_utf8(body).unwrap(),
+            "{\n  \"packs\": [\n    \"2024PHB\",\n    \"srd-5.2.1\"\n  ]\n}\n"
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_committed_index_is_ignored_in_favour_of_the_scan() {
+        let dir = std::env::temp_dir().join(format!("goobable-index-stale-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("packs/real")).unwrap();
+        std::fs::write(dir.join("packs/real/manifest.json"), b"{}").unwrap();
+        std::fs::write(dir.join("packs/index.json"), br#"{"packs":["stale"]}"#).unwrap();
+
+        let (status, _ctype, body) = respond(&dir, "/packs/index.json");
+        let body = String::from_utf8(body).unwrap();
+        assert_eq!(status, 200);
+        assert!(body.contains("\"real\""), "{body}");
+        assert!(!body.contains("stale"), "{body}");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn an_empty_folder_answers_an_empty_index() {
+        let dir = std::env::temp_dir().join(format!("goobable-index-empty-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+
+        let (status, _ctype, body) = respond(&dir, "/packs/index.json");
+        assert_eq!(status, 200);
+        assert_eq!(String::from_utf8(body).unwrap(), "{\n  \"packs\": []\n}\n");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
