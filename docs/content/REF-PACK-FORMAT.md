@@ -1418,6 +1418,36 @@ one is installed.
 
 ## 11. When it refuses, and when it lies
 
+### 11.0 Standalone or additive: what `requires: []` actually means
+
+`requires` is a list of pack ids that must load first. **It may be empty** — the shipped
+`packs/srd-5.2.1/manifest.json` declares `"requires": []` — which makes a pack **standalone**: it
+supplies the whole ruleset and expects nothing from anyone.
+
+Three shapes, and the difference is what your content is allowed to point at:
+
+| `requires` | the pack is | it may reference |
+|---|---|---|
+| `[]` | **standalone** — a whole alternative ruleset | only its own entities. A `ref`, a `from` list or an `extends` base that lives in another pack is a load error, because that pack is not there |
+| `["srd-5.2.1"]` | **additive** — a book that adds to the SRD | anything the SRD defines, plus its own. This is the normal case for a supplement: the PHB's 2024 backgrounds, feats and subclasses sit on the SRD's classes |
+| two or more | a book that needs several bases | the union of those bases |
+
+Verified rather than asserted: a pack with `requires: []`, one class and one species, loaded with
+**no SRD installed at all**, derives a complete character — level 1, 11 hit points, AC 13,
+proficiency +2, zero warnings. Nothing in the engine assumes the SRD exists; it assumes every
+reference resolves.
+
+**So "start from scratch" is allowed, and it costs exactly what you would expect:** you must also
+bring the classes (a character needs one to exist), the species, any `extends:` base, any `from:`
+list and any `ref:` target. The loader refuses the moment one is missing and names it —
+`ref 'extra_attack' which no pack defines` — so a half-standalone pack cannot half-work quietly.
+
+**One thing it cannot do:** a standalone pack cannot *hide* an entity from another installed pack.
+Replacing a rule is either the same id in a later-loading pack (entities: later wins) or a suffixed
+class (§6.1) — never a deletion.
+
+
+
 ### 11.1 Load errors — the good kind
 
 Every message names the file. Verbatim, because you will be pattern-matching them:
