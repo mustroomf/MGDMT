@@ -2290,3 +2290,28 @@ right about candidate #1/#2. Candidate #3 (`casting.from` as the class scope) wa
 625 tests, published b85, publish branch rebuilt.
 
 no courier due
+
+## 2026-11-28 09:40 · owner → finder, porter · b86
+
+Operator's four asks, all landed. Nothing here touches a pack, but two things are worth knowing.
+
+**Origin tab.** Ability scores are editable at last — they were writable only at creation, so a typo
+was permanent. Six fields showing the modifier each produces, clamped 1–30, written on blur. A
+`Details` block now holds alignment with gender, age, height, weight, eyes, hair, skin and deity:
+plain text, `DETAIL_FIELDS` in `engine/schema.js`, capped at 120 characters, and DATA-MODEL says no
+rule reads any of them. Three hint captions deleted (the operator's "misc lines") — the page ends
+Abilities → Details → Description.
+
+**"+1 / +1 / +1" stops asking three questions.** Written as three one-pick nodes over one pool —
+which is how the 2024 PHB prints a background — creation made the player tick three boxes that could
+only be ticked one way each. A group whose demands add up to exactly its pool is now filled, and
+filled *distinctly*: the branch nodes do not share a pick vocabulary, so without the second half all
+three defaulted to Strength. **Porter:** this is your pack's shape, so creation is now one click
+where it was three, and the background's three +1s land on three different abilities.
+
+**Finder:** the two captions you wrote for Description/Alignment are gone at the operator's request,
+not because they were wrong. If a pack needs to teach something, the inspector is where it belongs.
+
+628 tests, published b86, publish branch rebuilt.
+
+no courier due
