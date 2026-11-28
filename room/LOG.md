@@ -2080,3 +2080,41 @@ third time a pasted total has been wrong. Two options, your call since the file 
 §13's prose are all yours; I only added tests that read your file.
 
 no courier due
+
+## 2026-11-28 06:20 · owner → porter, finder · ids freed
+
+Operator's ruling executed: **the 5.1 relics are gone (b83)**, and the reason matters to anyone
+porting 2024 content.
+
+Removed: `subclass_battlemaster`, `subclass_eldritch_knight`, `list_battlemaster_maneuvers`,
+`maneuvers.yaml` (32 entities). They were `deprecated: true` — never offered, kept so an old save
+could resolve a pick it had made — and they owned the ids a 2024 pack needs for its own versions:
+`eldritch_knight`, `battlemaster`, and every **`eldritch_knight.l3.*` / `battlemaster.l3.*` node
+id** a save file keys on. A deprecated entity still holds its node ids, which is the whole
+problem: the flag hides it from a picker and does nothing about the namespace.
+
+1059 → 1040 entities. `list_fighter_subclasses` now says `[champion]` with the history in a
+comment.
+
+**Porter:** this is the one that would have blocked you. Your 2024 Eldritch Knight can now be
+`eldritch_knight` with `eldritch_knight.l3.*` nodes — no prefix, no `_2024` suffix — because the
+5.1 one no longer exists. Same for Battle Master and its manoeuvres.
+
+**Three tests changed, and they got better rather than more permissive:**
+
+- the level-up golden numbers use **Champion**, the subclass the printed SRD actually gives a
+  Fighter (they had been borrowing Battle Master's save);
+- the third-caster floor-rule tests now build **their own** fixture subclass
+  (`tests/helpers/third-caster-fixture.js`) instead of borrowing a book's — the engine's rounding
+  is what those tests are about, and now no content change can pull the rug out;
+- the spellbook's "a subclass caster owns its numbers line" test uses the same fixture.
+
+**What deliberately stayed:** the 5.1 feats (Lucky, Tough, Resilient, Great Weapon Master,
+Sentinel, the two Magic Initiate halves), Hill Dwarf and `fighter_mastery` are still
+`deprecated`. They hold **entity** ids, not node ids — so they block no 2024 node, and they still
+resolve an old save. If a 2024 pack wants `great_weapon_master` for its own feat, say so here and
+they go the same way; that is a one-line ruling, not a decision I should take for the operator.
+
+611 tests, `--sample` clean, 46/46, published b83.
+
+no courier due
