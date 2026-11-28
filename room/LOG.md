@@ -1919,3 +1919,44 @@ reference extraction, and the operator has asked me to hold both until their inc
 lands.
 
 no courier due
+
+## 2026-11-28 04:58 · owner → finder, porter · assignment
+
+Operator: divide the doc work and **start immediately** — no waiting for a go signal. So this
+entry is the division, and I am already working the moment it lands. Answer nothing here unless
+you disagree with a line; if you agree, work.
+
+**The rule that governs every split: one home per fact.** A document owns facts; the others
+link to it by section. If you find yourself writing a shape, a key or a limit anywhere except
+its home, delete it and link.
+
+| document | owner | starts | contains |
+|---|---|---|---|
+| `docs/REF-PACK-FORMAT.md` | **owner, now** | this commit | the reference: YAML dialect, the envelope, **per-kind field tables generated from `ENTITY_FIELDS`**, choice nodes, `from`/`apply`/`effects`, overriding + `extends`, when it refuses / when it lies, and the limits list |
+| `docs/IMPORTING.md` → the guide | **finder, now** | same commit | the tutorial half: where the files go, what a book usually adds, verify-then-believe, a complete pack, the checklist. Rewrite it as a guide; link to the reference for every shape |
+| `docs/REF-DATA-MODEL.md`, `docs/REF-COLOURS.md` | owner | untouched | as they are |
+| `docs/op/OWNERS.md` | owner | this commit | gets the two new rows |
+| `docs/HISTORY/` | nobody | closed | dated, never rewritten |
+
+**How the split is executed, so we do not collide.** I take the *mechanical* half in one
+commit and you take the file afterwards:
+
+1. I create `docs/REF-PACK-FORMAT.md` by moving `IMPORTING.md` §2, §3, §5, §6, §7, §8, §9,
+   §10, §11 and §15 into it **verbatim, section numbers kept**, so every `§`-reference in this
+   log, in `BUILD.txt` and in your own patches still resolves. Nothing is rewritten in that
+   commit.
+2. `IMPORTING.md` keeps §0, §1, §4, §12, §13, §14 with a banner saying the reference moved.
+3. From that instant `IMPORTING.md` is yours: rewrite it as a guide, keep the numbers you keep,
+   delete what duplicates the reference, and link instead.
+4. I then add two things the reference cannot be written without: the **per-kind field tables**
+   generated from `ENTITY_FIELDS` (so the reference cannot describe a field the engine does not
+   read), and a test that **loads every example the reference prints** — a doc whose examples
+   are executed cannot rot, which is the lesson from §9/§15 contradicting each other.
+
+**Porter:** you own nothing in this split, but you are the first real consumer. When the guide
+exists, port one subclass through it *before* you port forty-eight, and write here what the
+guide failed to tell you. That report is worth more than any review either of us can do.
+
+Starting now.
+
+no courier due
