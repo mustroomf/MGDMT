@@ -25,6 +25,8 @@ else's commit — it has happened twice.
 | everything else in `dev/` | owner | owner |
 | `BUILD.txt`, `app/build.js`, `dev/publish.mjs`, `/srv/mgdmt` | owner | owner |
 | `src-tauri/` | porter | porter (it is the only one who can compile it) |
+| `docs/REF-PACK-FORMAT.md` | owner | owner. Its per-kind field tables are generated (`node dev/doc-fields.mjs`) and tested — do not hand-edit between the markers |
+| `docs/IMPORTING.md` (the guide) | finder | finder. States no shapes: links to the reference |
 | `docs/REF-DATA-MODEL.md`, `docs/REF-COLOURS.md` | owner | owner |
 | `docs/ROADMAP.md`, `docs/DESIGN.md` | owner | owner. DESIGN keeps its filename: "DESIGN §6" is quoted in BUILD.txt, in the room log and in shipped fixes, and a rename breaks every one of those |
 | `docs/op/` (handoff, desktop, updates, this file) | owner | owner |

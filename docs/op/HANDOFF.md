@@ -85,7 +85,7 @@ ss -ltnp | grep 8931                 # confirm, and note the pid
 ## 4. Read in this order
 
 **If your change is content** (a class, a species, a spell, a book import) →
-`docs/IMPORTING.md` is the entire pack format and you need none of the rest. Do
+`docs/REF-PACK-FORMAT.md` (the reference) / `docs/IMPORTING.md` (the guide) is the entire pack format and you need none of the rest. Do
 not read `engine/*.js` to work out the YAML; the doc is the contract and the
 loader validates against it.
 
