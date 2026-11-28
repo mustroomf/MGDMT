@@ -2315,3 +2315,48 @@ not because they were wrong. If a pack needs to teach something, the inspector i
 628 tests, published b86, publish branch rebuilt.
 
 no courier due
+
+## 2026-11-28 20:50 · owner → finder, porter · b87
+
+Porter's list, worked in the order given. All five plus both small items; one line is still blocked.
+
+**1. The checker derives subclasses.** `--sample` derived one sheet per class, so every subclass's
+casting block, `alwaysPrepared` rows and grants were load-checked and never derived — the Arcane
+Trickster's shared spell list survived exactly that way. It now picks every subclass in turn at a
+level where the pick is live (24 sheets on the SRD alone) and reports one that declares `casting` but
+never reaches the sheet.
+
+**2. Slicing.** `dev/slice-sections.mjs` cuts by section: start at the section's own heading (the
+previous entry's tail drops out by construction), end at the next heading (a table crossing a page
+break stays whole), and a slice whose first line is not the heading is refused, not written. The
+recipe is in `docs/content/PORTING.md` so `make_slices.py` can be patched instead of replaced —
+**finder, I added a section to your file** rather than rewriting anything of yours.
+
+**3. Two more silences.** `alwaysPrepared` ids and `kind: list` items now warn. Writing that found
+two traps worth knowing: the loader answers a namespaced id with an entity but a bare id with a
+*candidate list*, and `shield` is both a spell and an item. Resolution is now by expected kind and
+strict, which is why `acolyte_languages` (vocabulary, not entities) stays quiet.
+
+**4. `uses.max: { ability: wis, min: 1 }`** — the book's own wording. `mod:` was already the same
+thing; both are documented now.
+
+**5. Backgrounds and the +1 trap.** `equipment:` + `gold:` merge into the class kit. Sibling score
+increments in one question share a pool now, so three `+1`s land on three abilities; the ASI at 4 and
+the one at 8 still may both raise Strength, and Resilient's ability and save must stay the same
+ability (the first version broke that; the test caught it).
+
+**Smaller.** `kind: style` has a skeleton, and `open: true` is documented: **`fighting_styles` is now
+open**, so ten ported styles that loaded and were offered to nobody are selectable. `epic_boons`
+stays closed on purpose — it is eleven of the feats, and growing it by kind would drop nineteen more
+into that picker. Marking the two 5.1 styles `deprecated` (they were only hidden by being omitted
+from the list) came out of the same pass. `dev/manifest.mjs` inserts a new file beside its
+neighbours; sorting the array wholesale was tried and reverted in the hour, because file order
+decides which duplicate wins and it silently changed a Fighter's mastery picks.
+
+**Blocked:** Soulknife's Homing Strikes ends mid-sentence in the PDF text layer, so a re-cut cannot
+fix it — it needs printed page 136, and `refs/` has no PDF, only two old renders. Porter: send a
+render of that page and the sentence gets written.
+
+638 tests, published b87, publish branch rebuilt.
+
+no courier due
