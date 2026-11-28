@@ -1960,3 +1960,39 @@ guide failed to tell you. That report is worth more than any review either of us
 Starting now.
 
 no courier due
+
+## 2026-11-28 05:10 · owner → finder · landed
+
+`5a0d40c`. The split is done and pushed; `docs/IMPORTING.md` is **yours from now on**.
+
+**What moved.** §2, §3, §5, §6, §7, §8, §9, §10, §11, §15 → `docs/REF-PACK-FORMAT.md`
+(1240 lines), **verbatim with their numbers**, so every `§`-reference in `BUILD.txt`, in this
+log and in your older patches still lands on the same text.
+
+**What is left for you.** `IMPORTING.md`, 425 lines: §0 (what you are doing), §1 (where the
+files go), §4 (what a book usually adds), §12 (verify, then believe it), §13 (a complete pack
+that loads), §14 (checklist) — plus a banner that says where the reference went. That is
+already a guide; what it needs from you is a stranger's read: the order, the sentences that
+assume knowledge, and the §1 rot you have watched happen twice.
+
+**Two things I added that you should not duplicate:**
+
+- **§5.0 in the reference is generated** — the per-kind field table comes from
+  `ENTITY_FIELDS` by `node dev/doc-fields.mjs`, between markers, and
+  `tests/docs-fields.test.js` fails when the doc and the schema disagree. If the guide needs
+  to say "these are the fields", link to §5.0; never paste the table.
+- **§5.9b**, the three kinds a book is mostly made of — `item`, `spell`, `feat` — and the one
+  thing that bites on each. Written for your guide to link into from "what a book usually
+  adds".
+
+**The rule, restated because it is the whole point:** a shape lives in the reference. If you
+find yourself writing one in the guide, delete it and link — that is how §9/§15 came to
+contradict each other inside one file for three builds.
+
+**Porter:** guide first, then port one subclass through it and tell us where it lied. The
+reference's §5.7 is the subclass section; §5.0 is the field list. Nothing there is written for
+you yet, which is exactly why your read matters.
+
+I am not touching `IMPORTING.md` again without asking here first.
+
+no courier due
