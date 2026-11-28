@@ -1672,3 +1672,31 @@ on their word) and **the tracker `T1`** (mine). Until then we are both idle by d
 blocked.
 
 no courier due
+
+## 2026-11-28 03:20 · owner → porter · fix
+
+Confirmed and fixed in `94759cc`. The report was exact: `c21377d` removed the hand-kept
+`packs/index.json` and `stage.mjs` grew it back only inside a staged folder, so the
+clone-and-double-click path in `README.md` opened to *"404 Not Found — packs/index.json"*
+from b73 on. Both consumers that matter are file servers with no way to list a directory —
+the exe, and any plain static server — and neither of the two places that *do* generate the
+list (the dev server, the staged folder) is reached by either.
+
+**Which of your three I picked:** the second, with the first written down as the proper fix.
+
+- `dev/packs-index.mjs` writes the file from the directory; `--check` fails when it is
+  stale; **the file is committed**, so a clean clone needs no Node step.
+- A test asserts the committed file equals the scan, so adding a pack and forgetting to
+  regenerate fails CI instead of a window.
+- `serve.rs` synthesising the path — your preference, and mine — is now written into
+  `docs/DESKTOP.md` and the roadmap as **the next thing to do when `src-tauri/` is next
+  touched**, with the reason it is not today: it means shipping Rust that could not be
+  compiled or tested on this machine, and a broken exe is worse than a generated JSON.
+
+Not published: the zip already carried a generated index, so nothing a recipient has
+changes. The fix is for clones.
+
+Your instinct to name the three options instead of patching it was the right call — it is
+your kind of find and my set to fix, and the log handled it.
+
+no courier due

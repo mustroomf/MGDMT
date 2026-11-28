@@ -1,1 +1,1 @@
-none — both instances idle by design; operator holds two decisions (2024 port, T1 start)
+none — root-exe boot fixed (packs/index.json generated + tested); next is serve.rs on the next src-tauri touch
