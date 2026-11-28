@@ -19,6 +19,7 @@ import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { loadContent } from '../dev/load.js'
 import { weaponProperties } from '../engine/equipment.js'
+import { derive } from '../engine/derive.js'
 
 const content = loadContent(join(import.meta.dirname, '..', 'packs'))
 // The mundane weapons: the ones the Weapon table prints. A *magic* weapon is
@@ -210,4 +211,55 @@ test('catalogue: the printed facts survive the parse', () => {
   const bolts = get('wand_of_lightning_bolts')
   assert.equal(bolts.attunement, true)
   assert.equal(bolts.attunementBy, 'spellcaster')
+})
+
+// ------------------------------------------- the deliberate structured pass (b80)
+
+/**
+ * The catalogue is prose-only on purpose: an imported item's `effects` are a guess. This
+ * is the *deliberate* pass — the printed entries whose whole rule is a flat number the
+ * registry reads, hand-written in `items.yaml` so the generator leaves them alone.
+ *
+ * Every number here was read out of `refs/srd-columns.txt` first. Two candidates lost
+ * their place that way: the Ring of Warmth is not "Resistance to Cold", it *reduces Cold
+ * damage by 2d8* (a damage-step rule, so `T1`), and Armor of Resistance has no fixed type.
+ */
+test('catalogue: the items whose whole rule is a number now carry it', () => {
+  const doc = (items, equipped) => ({
+    id: 'x', name: 'X', level: 5, ruleset: '5.2.1',
+    classes: [{ classId: 'srd-5.2.1:fighter', level: 5 }],
+    species: null, background: null,
+    abilities: { str: 14, dex: 12, con: 14, int: 8, wis: 10, cha: 8 },
+    picks: {}, items, equipped,
+    config: { feats: false, multiclassing: false, hpMode: 'average' },
+  })
+  const base = doc([], {})
+  const withItem = (id, slot) => doc([{ uid: 'u1', itemId: `srd-5.2.1:${id}`, qty: 1 }], { [slot]: 'u1' })
+
+  // Cloak of Protection: "a +1 bonus to Armor Class and saving throws while you wear it"
+  const cloak = derive(withItem('cloak_of_protection', 'back'), content)
+  assert.equal(cloak.ac, derive(base, content).ac + 1)
+  assert.equal(cloak.saves.str.mod, derive(base, content).saves.str.mod + 1)
+
+  // Robe of Stars: "+1 bonus to saving throws" and nothing else numeric
+  const robe = derive(withItem('robe_of_stars', 'back'), content)
+  assert.equal(robe.ac, derive(base, content).ac, 'a robe is not armour')
+  assert.equal(robe.saves.dex.mod, derive(base, content).saves.dex.mod + 1)
+
+  // Brooch of Shielding: "you have Resistance to Force damage"
+  // `misc` is a multi-slot: it holds a list of uids, not one.
+  const brooch = derive(doc([{ uid: 'u1', itemId: 'srd-5.2.1:brooch_of_shielding', qty: 1 }],
+    { misc: ['u1'] }), content)
+  assert.ok(brooch.defences.resistances.includes('force'))
+
+  // Dwarven Plate: plate, and "you gain a +2 bonus to Armor Class"
+  const plate = derive(withItem('dwarven_plate', 'torso'), content)
+  const mundane = derive(withItem('plate_armor', 'torso'), content)
+  assert.equal(plate.ac, mundane.ac + 2)
+
+  // Luck Blade: "+1 to attack rolls and damage rolls … and a +1 bonus to saving throws"
+  const blade = derive(withItem('luck_blade', 'main_hand'), content)
+  assert.equal(blade.saves.cha.mod, derive(base, content).saves.cha.mod + 1)
+  const attack = blade.modifiers.filter((m) => m.scope === 'attack' && m.kind === 'flat')
+  assert.ok(attack.some((m) => /luck blade/i.test(m.label ?? '')), attack.map((m) => m.label).join(', '))
 })

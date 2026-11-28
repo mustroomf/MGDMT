@@ -1087,6 +1087,136 @@
   weight: 1
   value: { gp: 2500 }
 
+# --- Magic items with a rule the registry can carry -----------------------
+#
+# The SRD's A–Z catalogue is generated into `items_magic.yaml` as prose
+# (`dev/gen-magic-items.py`). These are the entries whose *whole* printed rule is a flat
+# number the sheet can read — so they are written here by hand, and the generator skips
+# them by id. Every number was read out of `refs/srd-columns.txt` first; anything whose
+# rule needs a damage step, a choice or a timer stays prose in the generated file.
+#
+# SRD 5.2.1: "You gain a +1 bonus to Armor Class and saving throws while you wear this
+# cloak." Both halves are numbers, so both are here.
+- id: cloak_of_protection
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Cloak of Protection
+  description: |
+    You gain a +1 bonus to Armor Class and saving throws while you wear this cloak.
+  type: wondrous
+  slot: back
+  rarity: uncommon
+  attunement: true
+  weight: 1
+  effects:
+    ac: 1
+    modifiers:
+      - { scope: save:str, kind: flat, value: 1, label: Cloak of Protection }
+      - { scope: save:dex, kind: flat, value: 1, label: Cloak of Protection }
+      - { scope: save:con, kind: flat, value: 1, label: Cloak of Protection }
+      - { scope: save:int, kind: flat, value: 1, label: Cloak of Protection }
+      - { scope: save:wis, kind: flat, value: 1, label: Cloak of Protection }
+      - { scope: save:cha, kind: flat, value: 1, label: Cloak of Protection }
+
+# "You gain a +1 bonus to saving throws while you wear it." The six stars are a Magic
+# action resource, which is the tracker's to count.
+- id: robe_of_stars
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Robe of Stars
+  description: |
+    This black or dark-blue robe is embroidered with small white or silver stars. You gain a +1 bonus to saving throws while you wear it.
+
+    Six stars, located on the robe’s upper-front portion, are particularly large. While wearing this robe, you can take a Magic action to remove one of the stars and expend it to cast the level 5 version of Magic Missile. Daily at dusk, 1d6 removed stars reappear on the robe.
+
+    While you wear the robe, you can take a Magic action to enter the Astral Plane along with everything you are wearing and carrying. You remain there until you take a Magic action to return to the plane you were on. You reappear in the last space you occupied or, if that space is occupied, the nearest unoccupied space.
+  type: wondrous
+  slot: back
+  rarity: very rare
+  attunement: true
+  weight: 1
+  effects:
+    modifiers:
+      - { scope: save:str, kind: flat, value: 1, label: Robe of Stars }
+      - { scope: save:dex, kind: flat, value: 1, label: Robe of Stars }
+      - { scope: save:con, kind: flat, value: 1, label: Robe of Stars }
+      - { scope: save:int, kind: flat, value: 1, label: Robe of Stars }
+      - { scope: save:wis, kind: flat, value: 1, label: Robe of Stars }
+      - { scope: save:cha, kind: flat, value: 1, label: Robe of Stars }
+
+# "While wearing this brooch, you have Resistance to Force damage, and you have Immunity
+# to damage from the Magic Missile spell." Resistance is a number the sheet prints; the
+# immunity is one spell, and stays prose.
+- id: brooch_of_shielding
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Brooch of Shielding
+  description: |
+    While wearing this brooch, you have Resistance to Force damage, and you have Immunity to damage from the Magic Missile spell.
+  type: wondrous
+  slot: misc
+  rarity: uncommon
+  attunement: true
+  weight: 1
+  effects:
+    resistances: [force]
+
+# "While wearing this armor, you gain a +2 bonus to Armor Class." It is plate, so it
+# extends the mundane plate and adds the magic on top (§5.3).
+- id: dwarven_plate
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Dwarven Plate
+  description: |
+    While wearing this armor, you gain a +2 bonus to Armor Class. In addition, if an effect moves you against your will along the ground, you can take a Reaction to reduce the distance you are moved by up to 10 feet.
+  extends: plate_armor
+  type: armour
+  slot: torso
+  armorCategory: heavy
+  armorBase: 18
+  dexCap: 0
+  rarity: very rare
+  weight: 65
+  effects:
+    ac: 2
+
+# "You gain a +1 bonus to attack rolls and damage rolls made with this magic weapon.
+# While the weapon is on your person, you also gain a +1 bonus to saving throws." The
+# luck point is a resource; these two halves are numbers.
+- id: luck_blade
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Luck Blade
+  description: |
+    You gain a +1 bonus to attack rolls and damage rolls made with this magic weapon. While the weapon is on your person, you also gain a +1 bonus to saving throws.
+
+    **Luck.** If the weapon is on your person, you can call on its luck (no action required) to reroll one failed D20 Test if you don’t have the Incapacitated condition. You must use the second roll. Once used, this property can’t be used again until the next dawn.
+
+    **Wish.** The weapon has 1d3 charges. While holding it, you can expend 1 charge and cast Wish from it. Once used, this property can’t be used again until the next dawn.
+  type: weapon
+  slot: main_hand
+  rarity: legendary
+  attunement: true
+  weight: 3
+  damage:
+    - { dice: 1d8, type: slashing }
+  properties: [finesse]
+  effects:
+    modifiers:
+      - { scope: attack, kind: flat, value: 1, label: Luck Blade }
+      - { scope: damage, kind: flat, value: 1, label: Luck Blade }
+      - { scope: save:str, kind: flat, value: 1, label: Luck Blade }
+      - { scope: save:dex, kind: flat, value: 1, label: Luck Blade }
+      - { scope: save:con, kind: flat, value: 1, label: Luck Blade }
+      - { scope: save:int, kind: flat, value: 1, label: Luck Blade }
+      - { scope: save:wis, kind: flat, value: 1, label: Luck Blade }
+      - { scope: save:cha, kind: flat, value: 1, label: Luck Blade }
+
 - id: torch
   kind: item
   source: srd-5.2.1

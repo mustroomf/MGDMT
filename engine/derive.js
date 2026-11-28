@@ -522,7 +522,14 @@ export function derive(character, content) {
   for (const a of effects.saveProfs) saveProfs.add(a)
   const saves = {}
   for (const a of ABILITIES) {
-    saves[a] = { mod: mods[a] + (saveProfs.has(a) ? prof : 0), proficient: saveProfs.has(a) }
+    // `flatExtra` is not optional here: a content modifier on `save:str` (a Cloak of
+    // Protection, a Luck Blade) is a *number*, and `collectModifiers` prints it in the
+    // explanation. If the sheet's own total ignored it the row and the number would
+    // disagree — the one thing this design cannot survive (see `flatExtra`'s note).
+    saves[a] = {
+      mod: mods[a] + (saveProfs.has(a) ? prof : 0) + flatExtra(effects, `save:${a}`),
+      proficient: saveProfs.has(a),
+    }
   }
 
   // --- skills --------------------------------------------------------------
@@ -535,7 +542,8 @@ export function derive(character, content) {
     // registry explains.
     const expertise = proficient && effects.expertise.has(s)
     skills[s] = {
-      mod: mods[ability] + (proficient ? prof : 0) + (expertise ? prof : 0),
+      mod: mods[ability] + (proficient ? prof : 0) + (expertise ? prof : 0)
+        + flatExtra(effects, `check:${s}`),
       proficient,
       expertise,
       ability,

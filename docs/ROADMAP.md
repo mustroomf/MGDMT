@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status: b79 · 2026-11-28** — 601 tests green, `dev/verify-features.mjs` 46/46,
+**Status: b80 · 2026-11-28** — 603 tests green, `dev/verify-features.mjs` 46/46,
 `dev/check-content.mjs --sample` clean (run it for the counts; this file states shapes, not totals).
 Design rationale for everything below lives in `docs/DESIGN.md`; shapes live in
 `docs/DATA-MODEL.md`. This file only decides **order** and **what "done" means**.
@@ -160,6 +160,7 @@ effect pipeline, and one feature is not enough to justify it yet.
 | ~~`hpMode: 'rolled'` entry UI~~ **done in b46** | fixed points stay the default; the sheet's maximum is editable, so a table that rolled types its own total (`doc.hp.max`, derived value still shown, one click to clear) |
 | ~~Eldritch Knight `casting` block~~ **done in b64, tables owed** | `casting:` is live (`third`, `int`, `from: wizard`). Its `slots:` / `prepared:` / `cantripsKnown:` are 5.1 printed tables and `refs/` holds only the 5.2.1 SRD, so the multiclass fallback is in force and EK stays `deprecated` until they are transcribed |
 | ~~Per-mode speeds~~ **done in b63** | `sheet.speeds` has all four, `walk` in an effect resolves against the final total, and conditional bonuses (`speedWhen`) are honoured |
+| ~~Magic-item effects: the entries whose whole rule is a number~~ **first pass in b80** | 264 catalogue entries are prose; the five whose printed rule is a flat number moved into `items.yaml` with real `effects` (Cloak of Protection, Robe of Stars, Brooch of Shielding, Dwarven Plate, Luck Blade). The rest need a damage step, a choice or a timer, so they stay prose |
 | ~~Armour and gear prose~~ **done in b76** | 13 armour rows from the table, four prose families, gear gets the SRD's own sentences |
 | ~~**Pack scoping** — a character inherits only from its own pack~~ **done in b72** | `content.scoped(pack)` (own pack + its `requires`), `derive` applies it before validation, `character.pack` in the document, and the creator asks which pack when more than one is installed. Without it a second pack's `loadPriority` silently rewrote somebody else's character |
 | ~~Background `+1 / +1 / +1` auto-fill~~ **done in b65** | a choice whose eligible options exactly fill its count is not a question: `fillChoices` fills it instead of leaving three boxes that can only be ticked one way. `+2 / +1` over the same three abilities stays open, because it still is one |

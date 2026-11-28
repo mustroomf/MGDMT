@@ -433,3 +433,56 @@ test('a subclass contributes effects exactly once, through the pick', () => {
   assert.equal(marks[0].kind, 'advantage')
   assert.match(marks[0].source, /pale_warden/)
 })
+
+/**
+ * The invariant, with content in it.
+ *
+ * `flatExtra`'s note says a flat modifier has to land in the sheet's total as well as in
+ * the registry — "otherwise the number and its explanation disagree". It did not, for
+ * saves and skills: the Cloak of Protection printed a `save:str +1` row while the save
+ * stayed the same, and the old test passed because the fixture carried no such modifier.
+ * This is that test with one.
+ */
+test('a content modifier on a save or a skill moves the number the sheet prints', () => {
+  // Both halves against one in-memory pack, so the only variable is the modifier.
+  // (A shipped item would drag the real pack in, and then a failure could be either.)
+  const content = buildContent([
+    ...readTree(FIXTURE),
+    {
+      path: 'fakepack/content/item_wards.yaml',
+      text: `
+- id: ward_ring
+  kind: item
+  source: fixture
+  license: CC0-1.0
+  name: Ward Ring
+  type: ring
+  slot: [ring1]
+  effects:
+    modifiers:
+      - { scope: save:str, kind: flat, value: 1, label: Ward Ring }
+      - { scope: save:cha, kind: flat, value: 1, label: Ward Ring }
+      - { scope: check:stealth, kind: flat, value: 2, label: Ward Ring }
+`,
+    },
+  ])
+  const bare = { ...oddChar(), items: [], equipped: {} }
+  const plain = derive(bare, content)
+  const warded = derive({
+    ...bare,
+    items: [{ uid: 'u_ring', itemId: 'fakepack:ward_ring', qty: 1 }],
+    equipped: { ring1: 'u_ring' },
+  }, content)
+
+  for (const ability of ['str', 'cha']) {
+    assert.equal(warded.saves[ability].mod, plain.saves[ability].mod + 1,
+      `${ability} save carries the ring`)
+    assert.equal(flat(warded, `save:${ability}`), warded.saves[ability].mod,
+      `${ability}: the registry sum is the number the sheet shows`)
+  }
+  assert.equal(warded.saves.dex.mod, plain.saves.dex.mod, 'and no other save moves')
+
+  assert.equal(warded.skills.stealth.mod, plain.skills.stealth.mod + 2)
+  assert.equal(flat(warded, 'check:stealth'), warded.skills.stealth.mod,
+    'the skill sums agree the same way')
+})

@@ -459,18 +459,6 @@
   description: |
     While you are within 5 feet of this brazier, you can take a Magic action to summon a Fire Elemental. The elemental appears in an unoccupied space as close to the brazier as possible, understands your languages, obeys your commands, and takes its turn immediately after you on your Initiative count. The elemental disappears after 1 hour, when it dies, or when you dismiss it as a Bonus Action. The brazier can’t be used this way again until the next dawn.
 
-- id: brooch_of_shielding
-  kind: item
-  source: srd-5.2.1
-  license: CC-BY-4.0
-  name: Brooch of Shielding
-  type: wondrous
-  slot: misc
-  rarity: uncommon
-  attunement: true
-  description: |
-    While wearing this brooch, you have Resistance to Force damage, and you have Immunity to damage from the Magic Missile spell.
-
 - id: broom_of_flying
   kind: item
   source: srd-5.2.1
@@ -596,18 +584,6 @@
   charges: { max: 3, regain: 1d3 expended charges }
   description: |
     This cloak has 3 charges and regains 1d3 expended charges daily at dawn. While wearing the cloak, you can take a Magic action to pull its hood over your head and expend 1 charge to give yourself the Invisible condition for 1 hour. The effect ends early if you pull the hood down (no action required) or cease wearing the cloak.
-
-- id: cloak_of_protection
-  kind: item
-  source: srd-5.2.1
-  license: CC-BY-4.0
-  name: Cloak of Protection
-  type: wondrous
-  slot: misc
-  rarity: uncommon
-  attunement: true
-  description: |
-    You gain a +1 bonus to Armor Class and saving throws while you wear this cloak.
 
 - id: cloak_of_the_bat
   kind: item
@@ -879,17 +855,6 @@
     Found in a small container, this powder resembles Dust of Disappearance, and Identify reveals it to be such. There is enough of it for one use.
     As a Utilize action, you can throw the dust into the air, forcing yourself and every creature in a 30-foot Emanation originating from you to make a DC 15 Constitution saving throw. Constructs, Elementals, Oozes, Plants, and Undead succeed on the save automatically.
     On a failed save, a creature begins sneezing uncontrollably; it has the Incapacitated condition and is suffocating. The creature repeats the save at the end of each of its turns, ending the effect on itself on a success. The effect also ends on any creature targeted by a Lesser Restoration spell.
-
-- id: dwarven_plate
-  kind: item
-  source: srd-5.2.1
-  license: CC-BY-4.0
-  name: Dwarven Plate
-  type: armour
-  slot: torso
-  rarity: very rare
-  description: |
-    While wearing this armor, you gain a +2 bonus to Armor Class. In addition, if an effect moves you against your will along the ground, you can take a Reaction to reduce the distance you are moved by up to 10 feet.
 
 - id: dwarven_thrower
   kind: item
@@ -1499,19 +1464,6 @@
   rarity: uncommon
   description: |
     While lit, this hooded lantern burns for 6 hours on 1 pint of oil, shedding Bright Light in a 30-foot radius and Dim Light for an additional 30 feet. Invisible creatures and objects are visible as long as they are in the lantern’s Bright Light. You can take a Utilize action to lower the hood, reducing the lantern’s light to Dim Light in a 5-foot radius.
-
-- id: luck_blade
-  kind: item
-  source: srd-5.2.1
-  license: CC-BY-4.0
-  name: Luck Blade
-  type: weapon
-  slot: main_hand
-  rarity: legendary
-  description: |
-    Attunement) You gain a +1 bonus to attack rolls and damage rolls made with this magic weapon. While the weapon is on your person, you also gain a +1 bonus to saving throws.
-    Luck. If the weapon is on your person, you can call on its luck (no action required) to reroll one failed D20 Test if you don’t have the Incapacitated condition. You must use the second roll. Once used, this property can’t be used again until the next dawn.
-    Wish. The weapon has 1d3 charges. While holding it, you can expend 1 charge and cast Wish from it. Once used, this property can’t be used again until the next dawn. The weapon loses this property if it has no charges.
 
 - id: mace_of_disruption
   kind: item
@@ -2453,20 +2405,6 @@
   charges: { max: 3, regain: 1d3 expended charges }
   description: |
     This robe has 3 charges, and it regains 1d3 expended charges daily at dawn. While you wear it, you can take a Magic action and expend 1 charge to cause the garment to display a shifting pattern of dazzling hues until the end of your next turn. During this time, the robe sheds Bright Light in a 30-foot radius and Dim Light for an additional 30 feet, and creatures that can see you have Disadvantage on attack rolls against you. Any creature in the Bright Light that can see you when the robe’s power is activated must succeed on a DC 15 Wisdom saving throw or have the Stunned condition until the effect ends.
-
-- id: robe_of_stars
-  kind: item
-  source: srd-5.2.1
-  license: CC-BY-4.0
-  name: Robe of Stars
-  type: wondrous
-  slot: misc
-  rarity: very rare
-  attunement: true
-  description: |
-    This black or dark-blue robe is embroidered with small white or silver stars. You gain a +1 bonus to saving throws while you wear it.
-    Six stars, located on the robe’s upper-front portion, are particularly large. While wearing this robe, you can take a Magic action to remove one of the stars and expend it to cast the level 5 version of Magic Missile. Daily at dusk, 1d6 removed stars reappear on the robe.
-    While you wear the robe, you can take a Magic action to enter the Astral Plane along with everything you are wearing and carrying. You remain there until you take a Magic action to return to the plane you were on. You reappear in the last space you occupied or, if that space is occupied, the nearest unoccupied space.
 
 - id: robe_of_the_archmagi
   kind: item

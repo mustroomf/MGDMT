@@ -445,6 +445,12 @@ Two things worth knowing before editing it:
   (it skips ids that file already defines — that is why a Potion of Healing heals).
 - **No prices and mostly no weights.** The A–Z chapter prints neither. The inventory shows
   `—` for "unpriced" rather than `0 gp`, because zero is a price.
+- **Five entries have been moved out by hand** (b80) because their whole printed rule is a
+  number the registry reads: Cloak of Protection, Robe of Stars, Brooch of Shielding,
+  Dwarven Plate, Luck Blade. They live in `items.yaml` with `effects`, and the generator
+  skips them by id — that is the pattern for the next one. Anything whose rule needs a
+  damage step, a choice or a timer stays prose, which is most of the catalogue on purpose:
+  a wrong number on a sheet is worse than a sentence a DM reads.
 
 ### 5.4 `background`
 
@@ -1015,6 +1021,13 @@ that declares one is warned about and does nothing. It used to be in this list, 
 was worse than an omission — the entry loaded clean, so the modifier was accepted and
 then silently never read. The same is true of any roll the registry has no scope for:
 the sheet prints the label and not the number.
+
+A `flat` modifier on `save:str` or `check:stealth` is **a number, and it moves the number
+the sheet prints** — not just the row that explains it. That sounds obvious and was not:
+until b80 the registry printed `save:str +1` while the save itself stayed the same, because
+`derive` summed saves from ability and proficiency only. Both scopes now add
+`flatExtra()`, and a test pins the invariant with a modifier present (the old one passed
+only because the fixture carried none).
 
 `advantage` and `disadvantage` are **marks, not arithmetic**. The sheet prints them in
 the roll's explanation and the total never moves, because whether advantage applies is
