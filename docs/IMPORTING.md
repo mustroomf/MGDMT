@@ -10,6 +10,14 @@
 >
 > Sections below keep their numbers so old `§`-references still resolve. Anything that states a
 > *shape* belongs in the reference; when you find one duplicated here, delete it and link.
+>
+> **Read in this order, not the numbering:** **§13** (a complete pack that loads — copy it,
+> run the checker, then change one word and watch it fail), **§1** (where the files go),
+> **§4** (what a book usually adds), **§14** (the checklist), **§12** (verify). §0 is the
+> frame and can wait until after §13 has worked once.
+>
+> Every `§N` below that is not 0, 1, 4, 12, 13 or 14 refers to `REF-PACK-FORMAT.md`, and
+> says so. If one does not say so, that is a bug in this file — fix it.
 
 ## 0. What you are actually doing
 
@@ -28,7 +36,7 @@ Three rules that decide most questions:
    later, so anything checkable is checked at load.
 3. **The engine has a fixed vocabulary.** Effects it does not recognise are
    *not* an error: they are skipped with a warning and the number silently does
-   not exist. §11 is the list of things that go quiet.
+   not exist. §11 of the reference is the list of things that go quiet.
 
 ---
 
@@ -131,7 +139,7 @@ dev server. Keep the variable in your shell profile.
 | `name` | what the Library screen shows |
 | `version` | free string |
 | `ruleset` | one of `5.1`, `5.2.1`, `5.5`. Use `5.2.1` unless the book really is another edition |
-| `license` | your licence for *this pack's* files. Each entity declares its own too (§3) |
+| `license` | your licence for *this pack's* files. Each entity declares its own too (§3 of the reference) |
 | `requires` | pack ids that must load first. Missing dependency, or a cycle, is a load error |
 | `loadPriority` | **lower loads earlier.** Later wins a name collision, so a supplement is `10` against the SRD's `0` |
 | `files` | every YAML file to read, relative to the pack directory |
@@ -150,7 +158,7 @@ under the pack id.
 
 Nineteen kinds exist. Reachability is the column that decides your file layout,
 because some kinds are offered automatically and some only through a list that
-belongs to somebody else's pack (§10).
+belongs to somebody else's pack (§10 of the reference).
 
 | kind | what it is | how it reaches the player | list dependency |
 |---|---|---|---|
@@ -176,7 +184,7 @@ belongs to somebody else's pack (§10).
 
 So: spells, feats, items, species, backgrounds, classes and features are
 drop-in. A book that adds a **subclass** or a new **invocation** needs one extra
-step, and §10 says exactly which.
+step, and §10 of the reference says exactly which.
 
 ---
 
@@ -218,8 +226,15 @@ and entity counts. Content is read-only there; the files are the interface.
 ## 13. A complete pack that loads
 
 Four files, verbatim, checked with `node dev/check-content.mjs --sample`. It is a
-book that adds two spells, one feat, one background and one magic weapon — the
-four shapes most imports need.
+book that adds two spells, one feat, one background and one magic weapon — the four
+shapes most imports need.
+
+**This is the one place in this file where shapes appear, and for one reason: it is the
+smallest thing that runs end to end, and a guide with no working example is a document
+you have to trust.** Every key in it has its home in the reference — for a single
+minimal entity per kind rather than a whole book, §5.11 of the reference is the same
+material executed 21 times by `tests/docs-examples.test.js`. Start there if you want one
+entity; come back here when you want a pack.
 
 `packs/book-of-the-pale-lantern/manifest.json`
 
@@ -404,7 +419,7 @@ mastery come from the longsword it extends.
 
 Work in this order; each step catches the previous one's mistakes.
 
-1. **Decide the kind for every printed thing.** A "monster" has no kind — see §15.
+1. **Decide the kind for every printed thing.** A "monster" has no kind — see §15 of the reference.
    A "class feature" is usually a `feature` entity plus a `feature` node.
 2. **Create the directory and its `manifest.json`.** Nothing else registers it —
    a directory with a manifest *is* a pack.
@@ -413,7 +428,7 @@ Work in this order; each step catches the previous one's mistakes.
 5. **Every `ref`, `from` list and `requires` target exists** — the loader will
    say so.
 6. **Node ids are `<class>.<level>.<what>`, globally unique, no prefix.**
-7. **Count the filters.** If a `from` uses a key not in §7.3, delete it: it is
+7. **Count the filters.** If a `from` uses a key not in §7.3 of the reference, delete it: it is
    doing nothing.
 8. **Spell `level` and `classes` are filled in**, or the spell is invisible.
 9. **No invented `effects` keys, no invented `modifiers` scopes.**
