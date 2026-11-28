@@ -37,7 +37,7 @@ import { derive } from '../engine/derive.js'
 import { validateCharacter } from '../engine/schema.js'
 import {
   damage, heal, setHp, setTempHp, spendResource, refundResource,
-  hitDiceLeft, spendHitDie, shortRest, longRest,
+  hitDiceLeft, spendHitDie, shortRest, longRest, withMaxGain,
   parseHpExpression,
 } from '../engine/vitals.js'
 
@@ -303,4 +303,60 @@ test('expression: the typed sum becomes the current total', async () => {
   assert.match(applyHpTotal(doc, sheet, 'lots').error, /not a number/)
   // And the maximum is the ceiling, as with any other write.
   assert.equal(applyHpTotal(doc, sheet, '500').doc.hp.current, sheet.hpMax)
+})
+
+// ------------------------------------------ levelling raises the remainder too
+
+/**
+ * Operator's ask (2026-11-28): a level-up that raises the maximum should raise the current
+ * total by the same amount.
+ *
+ * The rule the test pins is **damage, not the number**: what a level-up must not change is how
+ * much harm the character has taken. 61 of 73 (12 down) becomes 69 of 81 — still 12 down — which
+ * is the only reading that stays true whether the character is at full, wounded, or one hit from
+ * death. Two edges: at full the new total is full, and **a character at 0 HP is not revived by
+ * levelling** — that is a table's call to make, not a rules side effect.
+ */
+test('hp: a rising maximum carries the remainder with it', () => {
+  const base = fillChoices(blankCharacter(content, {
+    name: 'Riser',
+    classes: [{ classId: 'srd-5.2.1:fighter', level: 4 }],
+    abilities: { str: 14, dex: 12, con: 14, int: 10, wis: 12, cha: 8 },
+  }), content)
+  const before = derive(base, content)
+  const hurt = { ...base, hp: { ...(base.hp ?? {}), current: before.hpMax - 12 } }
+
+  const levelled = { ...hurt, level: 5, classes: [{ classId: 'srd-5.2.1:fighter', level: 5 }] }
+  const after = derive(levelled, content)
+  assert.ok(after.hpMax > before.hpMax, 'a level really did raise the maximum')
+
+  const carried = withMaxGain(hurt, levelled, content)
+  const sheet = derive(carried, content)
+  const gained = after.hpMax - before.hpMax
+  assert.equal(sheet.hpMax, after.hpMax)
+  assert.equal(carried.hp.current, before.hpMax - 12 + gained,
+    'current rose by exactly the maximum')
+  assert.equal(sheet.hpMax - carried.hp.current, 12, 'and the damage taken is unchanged')
+
+  // At full, a level-up leaves you full. (Built from `base`, not from `hurt`: a doc that carries
+  // the wound would carry it through, which is the whole rule under test.)
+  const levelledFull = { ...base, level: 5, classes: [{ classId: 'srd-5.2.1:fighter', level: 5 }] }
+  const full = withMaxGain(base, levelledFull, content)
+  assert.equal(derive(full, content).hpMax, after.hpMax)
+  assert.equal(full.hp.current, after.hpMax, 'full stays full')
+
+  // At 0 HP, levelling is not a resurrection.
+  const down = { ...hurt, hp: { ...hurt.hp, current: 0 } }
+  assert.equal(withMaxGain(down, { ...levelled, hp: down.hp }, content).hp.current, 0,
+    'a dying character stays down')
+
+  // Losing a level takes the same amount back, and never below zero.
+  const lowered = withMaxGain(levelled, hurt, content)
+  assert.equal(lowered.hp.current, hurt.hp.current - (after.hpMax - before.hpMax))
+  const tiny = { ...levelled, hp: { current: 1 } }
+  assert.equal(withMaxGain(tiny, { ...hurt, hp: { current: 1 } }, content).hp.current, 0,
+    'a level-down floors at zero instead of going negative')
+
+  // A document whose maximum did not move is returned untouched.
+  assert.equal(withMaxGain(hurt, { ...hurt, name: 'Renamed' }, content).hp.current, hurt.hp.current)
 })

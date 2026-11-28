@@ -3,10 +3,22 @@
 import { createPlatform, enforceDataVersion } from './platform.js'
 import { loadContent } from './content-loader.js'
 import { blankCharacter, fillChoices } from './create.js'
+import { withMaxGain } from '../engine/vitals.js'
 
-export async function createStore() {
+/**
+ * The store, optionally built over a supplied platform and content.
+ *
+ * The injection is for tests: `saveCharacter` is the one place that knows both documents, so the
+ * rule that a rising maximum carries the remainder (engine/vitals.js `withMaxGain`) lives there —
+ * and a rule that lives at the persistence boundary has to be tested *at* that boundary, not only
+ * as a pure function.
+ */
+export async function createStore({ platform: givenPlatform, content: givenContent } = {}) {
   const retired = enforceDataVersion()
-  const [content, platform] = await Promise.all([loadContent(), Promise.resolve(createPlatform())])
+  const [content, platform] = await Promise.all([
+    givenContent ?? loadContent(),
+    Promise.resolve(givenPlatform ?? createPlatform()),
+  ])
 
   const store = {
     content,
@@ -66,9 +78,19 @@ export async function createStore() {
 
     async saveCharacter(input) {
       // One place that keeps the report flag true, so no mutation has to.
+      // It is also the one place that knows the *previous* document, which is what makes a
+      // rising maximum carry the remainder with it (engine/vitals.js `withMaxGain`): a level,
+      // an ASI that raises CON, a feat, a species change — every path obeys the rule once.
+      let previous = null
+      try {
+        previous = await this.platform.load('character', input.id)
+      } catch {
+        // A brand-new character has nothing to compare against; nothing to carry either.
+      }
+      const carried = previous ? withMaxGain(previous, input, this.content) : input
       const doc = {
-        ...input,
-        config: { ...(input.config ?? {}), multiclassing: (input.classes ?? []).length > 1 },
+        ...carried,
+        config: { ...(carried.config ?? {}), multiclassing: (carried.classes ?? []).length > 1 },
       }
       await this.platform.save('character', doc)
       await this.refresh()

@@ -333,6 +333,19 @@ State is spent from counters, never from totals: `slotsSpent[level]`, `pactSpent
 and all four prune a zero rather than store it, so `{}` is the only spelling of "nothing spent".
 `hp.current` and `hp.temp` are the fifth and sixth remainder; `hp.max` is an optional override of
 the derived maximum, not a balance.
+
+**A rising maximum carries the remainder** (b84). `store.saveCharacter` is the one place that holds
+both the stored document and the incoming one, so the rule lives there and applies to every path
+that can move the maximum — a level, an ASI that raises CON, a feat, a species change:
+
+```js
+withMaxGain(previous, next, content)   // engine/vitals.js
+```
+
+What it preserves is **damage, not the number**: 61 of 73 (12 down) becomes 69 of 81 after a
+level-up that adds 8, still 12 down. Two edges are deliberate — a character at 0 HP stays at 0
+(levelling is not a resurrection, and whether a downed character comes back is the table's call),
+and an overridden `hp.max` moves nothing, because the player typed the total they are playing with.
 `castSpell(doc, id, content, sheet, { pool })` takes `'slot'` or `'pact'`; with no preference it
 pays from the ordinary slot when one is big enough and falls back to Pact Magic.
 

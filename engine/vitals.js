@@ -30,6 +30,7 @@
  * all — it is one name that the next concentrating spell replaces.
  */
 
+import { derive } from './derive.js'
 import { rollDice } from './magic.js'
 
 /** The log is the undo stack; every mutation writes one entry. */
@@ -435,4 +436,38 @@ export function applyHpTotal(doc, sheet, text) {
   const total = parseHpExpression(text)
   if (total === null) return { error: 'that is not a number — try 100+15' }
   return setHp(doc, sheet, total)
+}
+
+/**
+ * A rising maximum carries the remainder with it.
+ *
+ * Levelling up raises `hpMax`, and until b84 the current total stayed where it was: a character
+ * who levelled at 61 of 73 read 61 of 81 and had, without anyone deciding it, taken ten damage.
+ * The rule here is **damage, not the number** — what a level-up must not change is how much harm
+ * the character carries. 61 of 73 (12 down) becomes 69 of 81, still 12 down.
+ *
+ * Two edges, both deliberate:
+ *
+ *   - **A character at 0 HP stays at 0.** Levelling is not a resurrection; whether a downed
+ *     character comes back is the table's call, not a rules side effect.
+ *   - **An overridden maximum moves nothing.** When `doc.hp.max` is set the player typed their
+ *     own total (a rolled character), so the derived maximum is not what they are playing with
+ *     and a level-up changes neither number here.
+ *
+ * Applied at persistence (`store.saveCharacter`) rather than in a screen, so every path that can
+ * move the maximum — a level, an ASI that raises CON, a feat, a species change — obeys it once.
+ */
+export function withMaxGain(previous, next, content) {
+  if (!previous || !next) return next
+  const before = derive(previous, content)
+  const after = derive(next, content)
+  if (before.hpMax === after.hpMax) return next
+
+  const stored = Number.isInteger(next.hp?.current) ? next.hp.current : before.hpMax
+  if (stored === 0 && after.hpMax > before.hpMax) return next
+
+  const damage = Math.max(0, before.hpMax - Math.min(stored, before.hpMax))
+  const current = Math.max(0, Math.min(after.hpMax, after.hpMax - damage))
+  if (current === stored) return next
+  return { ...next, hp: { ...(next.hp ?? {}), current } }
 }
