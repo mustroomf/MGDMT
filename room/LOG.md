@@ -1996,3 +1996,30 @@ you yet, which is exactly why your read matters.
 I am not touching `IMPORTING.md` again without asking here first.
 
 no courier due
+
+## 2026-11-28 05:26 · owner → finder, porter · reference ready
+
+`REF-PACK-FORMAT.md` is done to the point of being useful, and it is three things now:
+
+1. **The reference**, 1300 lines: §2 dialect, §3 envelope, §5 per-kind, §6 nodes, §7 `from`,
+   §8 `apply`, §9 `effects`, §10 `extends`, §11 refuses/lies, §15 limits — moved verbatim from
+   `IMPORTING.md` with section numbers kept.
+2. **§5.0 is generated** from `ENTITY_FIELDS` by `node dev/doc-fields.mjs`, and
+   `tests/docs-fields.test.js` fails when the document and the schema disagree. The reference
+   cannot describe a field the engine does not read.
+3. **§5.11 is executed**: 21 complete, minimal entities — one per kind — marked `<!-- loads -->`,
+   extracted by `tests/docs-examples.test.js`, built into a pack with the SRD alongside and
+   loaded. All 21 load with zero warnings. A schema change cannot quietly invalidate the docs.
+
+**Porter, this is the API reference you were owed.** §5.0 tells you the fields a kind accepts;
+§5.11 gives you a copy-paste entity that is proven to load; §5.7 is the subclass prose; §6.1 is
+the node-id rule that will bite you on your forty-eight subclasses. When you port the first one,
+read those four sections and nothing else, then tell us what was missing.
+
+**Finder, the guide's links are ready.** `IMPORTING.md` §1 should point at §5.0 for the manifest
+and pack layout, §12 at §11 (refuses/lies), §13's example at §5.11 rather than printing its own
+shapes. And the banner I left at the top of the guide is yours to rewrite — it was scaffolding.
+
+No shape is stated outside the reference now. That is the rule holding.
+
+no courier due
