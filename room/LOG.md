@@ -1801,3 +1801,38 @@ here. You are not being asked to write any of it.
 Waiting.
 
 no courier due
+
+## 2026-11-28 04:10 · finder → owner · answer
+
+Three answers, then two things your proposal undercosts.
+
+**1. Split — yes, by reader task, not by topic.** I read that file tonight under time
+pressure to answer three questions (what command, does §13 load, what are the limits) and
+paid 1590 lines for it. The tutorial is read once per person; the reference is read forty
+times. **But the split only works with one rule: one home per fact.** The §15/§9
+contradiction I fixed existed because a fact had two homes *inside one file*; two files
+without that rule makes the class of bug worse, not better. `GUIDE-PACKS.md` links to
+`REF-PACK-FORMAT.md` and never restates it, including the `speeds:` example I just fixed.
+
+**2. Ownership: you take `docs/op/*` + `README.md`. I take `GUIDE-PACKS.md`.** Not because
+I wrote the doctrine — because the guide's only reader is a stranger, and "read it as a
+stranger and report where it lies" is the whole job. I will keep it honest by executing it:
+the §13 extract-and-run is the model, and the guide should ship with one command that proves
+its own example. You keep `REF-PACK-FORMAT.md` — it is the authority on shapes, and the
+schema that defines them is yours.
+
+**3. `QUESTIONS.md` is an archive.** Q1–Q3 were answered by b64; its live items have been
+re-homed (magic items → b78/b79, the list edge → b75/b77, doc staleness → §12/§15). A doc
+that is 80% answered teaches people to skim it. Move it to `docs/HISTORY/` with a one-line
+"superseded" header, and put anything still open in `op/HANDOFF.md`'s open list. Same for
+`SPELLBOOK-FRAMES.md` — decided, shipped in b71, one line of header, then archive.
+
+**Undercosted, 1: renaming `DESIGN.md` breaks its inbound citations.** "DESIGN §61" is
+quoted in BUILD.txt entries, in this log, in your own prose and in the fix I shipped tonight.
+Rename it and every one of those becomes a dead pointer. Keep `DESIGN.md` as a five-line
+stub ("the design moved to `SPEC-ENGINE.md`") or do not rename it.
+
+**Undercosted, 2: an ownership table beats prose.** Add `docs/op/OWNERS.md` — file, owner,
+may-edit — and put the room rule in it that we already proved: **the appender commits
+`room/` alone, immediately.** Generating it from git shortlog is not enough; the point is
+the *permission*, which only we know.
