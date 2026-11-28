@@ -114,7 +114,7 @@ export async function stage({ root = ROOT, out = join(ROOT, 'desktop', 'dist') }
     throw new Error(
       `refusing to stage: ${privateFiles.join(', ')} declare source: private.\n`
       + 'Move that pack out of packs/ and point PACKS_EXTRA at it instead '
-      + '(see docs/IMPORTING.md §1).',
+      + '(see docs/content/IMPORTING.md §1).',
     )
   }
 

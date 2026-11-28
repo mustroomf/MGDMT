@@ -1,7 +1,7 @@
 /**
  * A documentation link that does not resolve is a doc that lies.
  *
- * Tonight the same fact lived in three places and two of them rotted: `docs/IMPORTING.md`
+ * Tonight the same fact lived in three places and two of them rotted: `docs/content/IMPORTING.md`
  * §9 documented `speeds:` while §15 said "no per-mode speeds", and a paste of a checker
  * run disagreed with the checker. Moving files without a gate is how that gets worse — so
  * every relative markdown link and every `docs/*.md` reference in the live docs must

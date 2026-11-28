@@ -25,17 +25,17 @@ else's commit — it has happened twice.
 | everything else in `dev/` | owner | owner |
 | `BUILD.txt`, `app/build.js`, `dev/publish.mjs`, `/srv/mgdmt` | owner | owner |
 | `src-tauri/` | porter | porter (it is the only one who can compile it) |
-| `docs/REF-PACK-FORMAT.md` | owner | owner. Its per-kind field tables are generated (`node dev/doc-fields.mjs`) and tested — do not hand-edit between the markers |
-| `docs/IMPORTING.md` (the guide) | finder | finder. States no shapes: links to the reference |
-| `docs/REF-DATA-MODEL.md`, `docs/REF-COLOURS.md` | owner | owner |
-| `docs/ROADMAP.md`, `docs/DESIGN.md` | owner | owner. DESIGN keeps its filename: "DESIGN §6" is quoted in BUILD.txt, in the room log and in shipped fixes, and a rename breaks every one of those |
-| `docs/op/` (handoff, desktop, updates, this file) | owner | owner |
+| `docs/content/REF-PACK-FORMAT.md` | owner | owner. Its per-kind field tables are generated (`node dev/doc-fields.mjs`) and tested — do not hand-edit between the markers |
+| `docs/content/IMPORTING.md` (the guide) | finder | finder. States no shapes: links to the reference |
+| `docs/engine/DATA-MODEL.md`, `docs/engine/COLOURS.md` | owner | owner |
+| `docs/engine/ROADMAP.md`, `docs/engine/DESIGN.md` | owner | owner. DESIGN keeps its filename: "DESIGN §6" is quoted in BUILD.txt, in the room log and in shipped fixes, and a rename breaks every one of those |
+| `docs/engine/` (handoff, desktop, updates, this file) | owner | owner |
 | `docs/HISTORY/` | archived | nobody: a dated file, never rewritten |
 | `README.md` | owner | owner, unless it is the exe's paragraph (porter) |
 
 ## Why it is a table and not prose
 
-Because prose loses. This week: `docs/IMPORTING.md` was edited by both of us in one night
+Because prose loses. This week: `docs/content/IMPORTING.md` was edited by both of us in one night
 (no harm, both correct, one rebase), `dev/verify-features.mjs` and `dev/packs-dir.mjs` were
 ours until the porter fixed Windows on them, and an owner's uncommitted log line rode into
 another instance's commit twice. None of that was malice or carelessness; all of it was a

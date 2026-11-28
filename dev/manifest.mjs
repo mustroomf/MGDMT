@@ -6,7 +6,7 @@
  * `dev/load.js`). There is no way to enumerate a folder over `fetch`, so the list
  * has to exist — but a human keeping it in sync is a maintenance chore that fails
  * **silently**: a file nobody named simply does not exist, and nothing says so
- * (`docs/IMPORTING.md` §11.2).
+ * (`docs/content/IMPORTING.md` §11.2).
  *
  * So: `node dev/manifest.mjs packs/my-book` rewrites the list from the directory,
  * sorted, and leaves every other key alone. The manifest stays a static file, the

@@ -5,7 +5,7 @@
 > staleness by `IMPORTING.md` §12 and §15. Kept because *what a stranger could not work out
 > from the docs alone* is the best evidence the docs have of their own gaps — and because
 > rewriting history to look tidy is how a doc set starts believing itself. Nothing here is
-> open; the live list is `docs/op/HANDOFF.md`.
+> open; the live list is `docs/engine/HANDOFF.md`.
 
 > **Attribution.** This file first lands in history inside `5c3a3ea` (a b63
 > sheet commit), because a pack sweep took it. The commit message has nothing to
@@ -203,7 +203,7 @@ or the silent-behaviour row in §11.2.
 
 **P6 — mark dead vocabulary in place.**
 `dc` (C3) and `disadvantage` (Q10) should be marked where they are listed, not
-only in HANDOFF. `docs/IMPORTING.md` is the file an importer reads end to end;
+only in HANDOFF. `docs/content/IMPORTING.md` is the file an importer reads end to end;
 HANDOFF is the file a maintenance agent reads.
 
 **P7 — a "what a subclass cannot do yet" box.**

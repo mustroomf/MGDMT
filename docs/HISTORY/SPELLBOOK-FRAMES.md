@@ -9,7 +9,7 @@ from a decision the operator made in conversation; the shape is his, the evidenc
 and the rest is mine. **App-only**: no engine change, no schema change, no
 migration, no new pack data.
 
-Read this, then `docs/DESIGN.md` §4 for the interface grammar. If the two
+Read this, then `docs/engine/DESIGN.md` §4 for the interface grammar. If the two
 disagree, DESIGN wins and this note is wrong.
 
 ---
@@ -182,7 +182,7 @@ wrong, it is just less legible.
 
 - Do not add per-spell class tags to the document, and do not touch `doc.prepared`.
 - Do not change the cast path or the session overlay. The overlay shape is locked
-  in `docs/REF-DATA-MODEL.md` §5; when the tracker lands, the frame already knows its
+  in `docs/engine/DATA-MODEL.md` §5; when the tracker lands, the frame already knows its
   class and can pass it — that is the point of this shape.
 - Do not make the slot strip per class, and do not make the frames collapsible
   cards with borders. DESIGN §4: shapes outside boxes, flat mid-grey, black edges.
@@ -213,7 +213,7 @@ contract:
    `8 base`. Each frame explains only its own number, and neither mentions the
    other class.
 
-Definition of done is `docs/op/HANDOFF.md` §8: `node --test` green (count only goes
+Definition of done is `docs/engine/HANDOFF.md` §8: `node --test` green (count only goes
 up), `dev/verify-features.mjs` green with a check added for the new behaviour,
 `dev/check-content.mjs --sample` clean, a `BUILD.txt` entry that says *why*, a build
 stamp and a `FEATURES` key (`spellbook-frames` reads well), and a screenshot in
@@ -222,7 +222,7 @@ stamp and a `FEATURES` key (`spellbook-frames` reads well), and a screenshot in
 ## 7. What I did not check
 
 - I read `app/screens/spellbook.js`, the header comments of `engine/magic.js`, and
-  `docs/REF-DATA-MODEL.md`. I did **not** read the CSS, the leveling screen's spell
+  `docs/engine/DATA-MODEL.md`. I did **not** read the CSS, the leveling screen's spell
   picks, or `app/ui.js`'s row helpers beyond the tooltip shape — so I do not know
   whether `.spell__frame` styles survive being repeated three times on a page.
   Check that before planning the layout.

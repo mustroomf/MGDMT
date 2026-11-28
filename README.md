@@ -17,7 +17,7 @@ modules and one stylesheet.
 | `app/` | the browser: shell, screens, storage, the right-hand inspector |
 | `packs/srd-5.2.1/` | all content as YAML — 12 classes, 14 subclasses, 339 spells, 53 items, 19 feats … |
 | `tests/` | 430 tests, `node --test`, no test framework |
-| `docs/` | **start at [`docs/README.md`](docs/README.md)** — it splits the folder into two shelves: *adding a book's content* (`IMPORTING.md` + `REF-PACK-FORMAT.md`) and *changing the engine* (`op/HANDOFF.md` first, then the rest) |
+| `docs/` | **start at [`docs/README.md`](docs/README.md)** — it splits the folder into two shelves: *adding a book's content* (`content/`) and *changing the engine* (`engine/`) |
 | `dev/` | dev server, screenshots, `verify-features.mjs`, and `check-content.mjs` (loads every pack; `--sample` derives a character from every class) |
 | `desktop/` | `stage.mjs` (build the folder that gets handed over) and `README-dist.txt` (the note that ships *inside* it) |
 | `src-tauri/` | the window: ~200 lines of Rust that serve the folder the exe sits in. No app code |
@@ -66,7 +66,7 @@ folder, so the clone boots off `packs/index.json` — a generated file, committe
 kept honest by a test. Add or remove a pack and run `node dev/packs-index.mjs`; the dev
 server does not need it (it answers that path itself). Updates are `git pull` and F5 — the exe holds
 no app code, so it only needs rebuilding when `src-tauri/` itself changes
-(`docs/op/DESKTOP.md` has the rule and the release path for people who will not
+(`docs/engine/DESKTOP.md` has the rule and the release path for people who will not
 clone). If you are the one *receiving* the folder, `README.txt` inside it is
 written for you:
 double-click, `git pull` then F5 to update, **Characters → Export all** for a
@@ -93,7 +93,7 @@ node dev/check-content.mjs --sample  # every pack loads, every class derives
 ## Where to change things
 
 - **You want to add a book** → [`docs/README.md`](docs/README.md) picks your shelf; the guide is
-  `docs/IMPORTING.md` and the reference is `docs/REF-PACK-FORMAT.md`. Together they are the whole
+  `docs/content/IMPORTING.md` and the reference is `docs/content/REF-PACK-FORMAT.md`. Together they are the whole
   pack format:
   every entity kind, the choice nodes, the filters, the effects vocabulary, and
   the two catalogues of mistakes (the loud ones and the silent ones). Write the
@@ -101,9 +101,9 @@ node dev/check-content.mjs --sample  # every pack loads, every class derives
 - **A number is wrong** → `packs/srd-5.2.1/content/*.yaml`, and check it against
   `refs/srd.txt`. The printed tables transcribed in `tests/class-tables.test.js`
   are the contract.
-- **A rule is missing** → read `docs/DESIGN.md` §2 ("where does a change go?")
+- **A rule is missing** → read `docs/engine/DESIGN.md` §2 ("where does a change go?")
   before touching `engine/derive.js`. Most content work never needs code.
-- **Something looks wrong** → `app.css` and `docs/REF-COLOURS.md`; `DESIGN.md` §4 is
+- **Something looks wrong** → `app.css` and `docs/engine/COLOURS.md`; `DESIGN.md` §4 is
   the interface grammar (flat mid-grey, black edges, shapes outside boxes, the
   right bar is hover-only and read-only).
 

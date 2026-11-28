@@ -16,7 +16,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 const ROOT = join(import.meta.dirname, '..')
-const REF = join(ROOT, 'docs', 'REF-PACK-FORMAT.md')
+const REF = join(ROOT, 'docs', 'content', 'REF-PACK-FORMAT.md')
 
 test('docs: every example the reference marks as loadable, loads', async () => {
   const text = await readFile(REF, 'utf8')
@@ -69,7 +69,7 @@ test('docs: every example the reference marks as loadable, loads', async () => {
  * A guide's promise is only worth the check behind it.
  */
 test('docs: the guide\'s complete example pack loads, exactly as printed', async () => {
-  const text = await readFile(join(ROOT, 'docs', 'IMPORTING.md'), 'utf8')
+  const text = await readFile(join(ROOT, 'docs', 'content', 'IMPORTING.md'), 'utf8')
   const labelled = [...text.matchAll(/`(packs\/[^`]+|content\/[^`]+\.yaml)`\s*\n\s*```(json|yaml)\n([\s\S]*?)```/g)]
   assert.ok(labelled.length >= 5, `found the guide's files (${labelled.length})`)
 

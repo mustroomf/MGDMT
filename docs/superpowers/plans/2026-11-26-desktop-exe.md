@@ -409,14 +409,14 @@ git commit -m "desktop: tauri shell that serves the folder it sits in (b55)"
 
 **Files:**
 - Create: `docs/DESKTOP.md`
-- Modify: `README.md`, `BUILD.txt`, `app/build.js`, `docs/ROADMAP.md`
+- Modify: `README.md`, `BUILD.txt`, `app/build.js`, `docs/engine/ROADMAP.md`
 
 **Interfaces:** no code. This task produces the text a stranger follows.
 
 - [ ] **Step 1: Write `docs/DESKTOP.md`** — for the operator: the one-time toolchain install (`winget install --id Rustlang.Rustup`, then `winget install --id Microsoft.VisualStudio.2022.BuildTools --override "--quiet --add Microsoft.VisualStudio.Workload.VCTools"`), the build command, where the exe lands, the zip command (`Compress-Archive -Path desktop\dist\* -DestinationPath Goobable-0.1.0-win64.zip`), and the checklist from Task 3 Step 8 as a pre-release gate.
 - [ ] **Step 2: Add the recipient's section to `README.md`** — clone, drop the exe in, double-click, `git pull` to update, Export all for a backup, and the one-paragraph editing note from spec §6.5 (packs are plain YAML; a pull may conflict if we both touch a file; a broken file shows one error line).
 - [ ] **Step 3: Bump the build** — `app/build.js` `BUILD = 'b55 · 2026-11-26'` and add `'desktop-shell'`, `'stage-folder'`, `'boot-failure-line'`, `'download-race'` to `FEATURES`; update `BUILD.txt` with a paragraph naming what shipped.
-- [ ] **Step 4: Update `docs/ROADMAP.md`** — status line to `b55`, test count, and a shipped row for the desktop shell.
+- [ ] **Step 4: Update `docs/engine/ROADMAP.md`** — status line to `b55`, test count, and a shipped row for the desktop shell.
 - [ ] **Step 5: Verify the whole thing still holds**
 
 Run: `node --test && node dev/verify-features.mjs && node dev/dump.js | head -3`
@@ -425,7 +425,7 @@ Expected: `380 pass / 0 fail`, `46/46 checks passed`, the pack load report.
 - [ ] **Step 6: Commit and publish the release**
 
 ```bash
-git add docs/DESKTOP.md README.md BUILD.txt app/build.js docs/ROADMAP.md
+git add docs/DESKTOP.md README.md BUILD.txt app/build.js docs/engine/ROADMAP.md
 git commit -m "docs: how to build the exe, and how the recipient lives with it (b55)"
 git push origin main
 ```

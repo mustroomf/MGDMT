@@ -99,7 +99,7 @@ export const PRIVATE_SOURCES = new Set(['private'])
  * silently has no rarity, and this table is how the loader notices the key nobody reads.
  * `x-` / `x_` marks an extension as deliberate and stays quiet.
  *
- * Enumerated from `packs/srd-5.2.1` plus what `docs/IMPORTING.md` documents, so a kind that
+ * Enumerated from `packs/srd-5.2.1` plus what `docs/content/IMPORTING.md` documents, so a kind that
  * grows a field grows it here in the same commit. A test asserts the shipped pack is clean.
  */
 // `extends` is read for every kind (`resolveInheritance` is kind-agnostic), so it belongs

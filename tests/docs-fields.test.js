@@ -14,7 +14,7 @@ const ROOT = join(import.meta.dirname, '..')
 
 test('docs: the per-kind field tables in the reference match the schema', async () => {
   const { fieldsAreCurrent, renderFieldTables } = await import('../dev/doc-fields.mjs')
-  assert.ok(await fieldsAreCurrent(join(ROOT, 'docs', 'REF-PACK-FORMAT.md')),
+  assert.ok(await fieldsAreCurrent(join(ROOT, 'docs', 'content', 'REF-PACK-FORMAT.md')),
     'stale tables — run: node dev/doc-fields.mjs')
 
   // And the block says what this codebase promises: every kind in the schema appears.

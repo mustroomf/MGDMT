@@ -85,7 +85,7 @@ ss -ltnp | grep 8931                 # confirm, and note the pid
 ## 4. Read in this order
 
 **If your change is content** (a class, a species, a spell, a book import) →
-`docs/REF-PACK-FORMAT.md` (the reference) / `docs/IMPORTING.md` (the guide) is the entire pack format and you need none of the rest. Do
+`docs/content/REF-PACK-FORMAT.md` (the reference) / `docs/content/IMPORTING.md` (the guide) is the entire pack format and you need none of the rest. Do
 not read `engine/*.js` to work out the YAML; the doc is the contract and the
 loader validates against it.
 
@@ -94,22 +94,22 @@ loader validates against it.
 1. `BUILD.txt` — what the last build changed and *why*. One paragraph per build,
    newest at the top of the story. This is the fastest way to learn the codebase's
    current shape and its recent scars.
-2. `docs/ROADMAP.md` — what is shipped, what is next, what is blocked and on
+2. `docs/engine/ROADMAP.md` — what is shipped, what is next, what is blocked and on
    what. Read the "blocked" section before proposing a feature; a lot of things
    are waiting on a decision, not on code.
-3. `docs/DESIGN.md` — the non-negotiables, the interface grammar, the roll
+3. `docs/engine/DESIGN.md` — the non-negotiables, the interface grammar, the roll
    registry, the rejected designs and the reasons. §9 is how to work on this; §10
    is the cold-start reading order in the operator's own words.
-4. `docs/REF-DATA-MODEL.md` — the saved document, field by field, and the derivation
+4. `docs/engine/DATA-MODEL.md` — the saved document, field by field, and the derivation
    pipeline in order.
-5. `docs/REF-COLOURS.md` — the palette and what each token means. Short.
+5. `docs/engine/COLOURS.md` — the palette and what each token means. Short.
 6. `engine/derive.js` — the only file that turns a character plus content into a
    sheet. Read it whole before changing it; it is 967 lines and the ordering
    inside it is load-bearing.
 7. The screen you are touching in `app/screens/`, then its tests in `tests/`.
 
-`docs/op/DESKTOP.md` only matters if you are touching the Tauri shell or the exe.
-`docs/op/HANDOFF.md` (this file) is the only one that talks about the server.
+`docs/engine/DESKTOP.md` only matters if you are touching the Tauri shell or the exe.
+`docs/engine/HANDOFF.md` (this file) is the only one that talks about the server.
 
 **The tests are the contract.** When a test and your memory of the rules
 disagree, the test wins — and the printed arrays in `tests/class-tables.test.js`
@@ -123,7 +123,7 @@ generator), never from memory.
 
 | layer | path | holds | rule |
 |---|---|---|---|
-| content | `packs/**` | every number, table, choice, name, prose | the only layer a player edits; `docs/IMPORTING.md` |
+| content | `packs/**` | every number, table, choice, name, prose | the only layer a player edits; `docs/content/IMPORTING.md` |
 | engine | `engine/**` | how numbers are computed from those tables | **holds zero content** — no class, spell or id |
 | app | `app/**`, `app.css` | screens, layout, glyphs | **holds no rules** — displays what `derive` returned |
 
@@ -132,13 +132,13 @@ Decision table:
 | you want to… | touch |
 |---|---|
 | add/fix a class, species, spell, feat, item, subclass | `packs/srd-5.2.1/content/*.yaml` only |
-| add a whole book | a new `packs/<id>/` with a `manifest.json` — nothing else registers it; then `node dev/manifest.mjs packs/<id>`; `docs/IMPORTING.md` |
+| add a whole book | a new `packs/<id>/` with a `manifest.json` — nothing else registers it; then `node dev/manifest.mjs packs/<id>`; `docs/content/IMPORTING.md` |
 | add a subclass to an existing class | declare `of: <class>` in your own pack — no edit to the pack that owns the class |
-| play a pack you own without committing it | `PACKS_EXTRA=~/dnd-packs node dev/serve.mjs`, entities `source: private`; `stage.mjs` refuses to ship one — `docs/IMPORTING.md` §1 |
+| play a pack you own without committing it | `PACKS_EXTRA=~/dnd-packs node dev/serve.mjs`, entities `source: private`; `stage.mjs` refuses to ship one — `docs/content/IMPORTING.md` §1 |
 | add a new number to the sheet | `engine/derive.js` (compute) + the screen that shows it |
 | add a new *kind* of bonus | `EFFECT_KEYS` or `MODIFIER_SCOPES` in the engine — an engine decision, argued in `DESIGN.md` |
 | change how something looks | `app/screens/*` and `app.css`, never the engine |
-| change storage shape | `engine/schema.js` + `docs/REF-DATA-MODEL.md` + a migration in `app/store.js` |
+| change storage shape | `engine/schema.js` + `docs/engine/DATA-MODEL.md` + a migration in `app/store.js` |
 
 Engine work is cheap to write and expensive to justify. If a change can be
 expressed as content, it must be.
@@ -196,7 +196,7 @@ without the operator asking.
 
 Dead keys worth knowing about: `'dc'` is in `MODIFIER_SCOPES`
 (`engine/derive.js`) and **no code reads it** — a +1 spell save DC item cannot be
-expressed, and `docs/IMPORTING.md` prints `dc` in the vocabulary as though it
+expressed, and `docs/content/IMPORTING.md` prints `dc` in the vocabulary as though it
 worked. `attunement` is the other one.
 
 ---
@@ -225,7 +225,7 @@ It breaks in two specific places:
 2. Add a `BUILD.txt` entry at the top: what changed **and why**, in prose. The
    `why` is the part that matters — it is what the next reader uses to avoid
    re-breaking the same thing.
-3. Update `docs/ROADMAP.md` status line and, if a row ships, the `Shipped` table.
+3. Update `docs/engine/ROADMAP.md` status line and, if a row ships, the `Shipped` table.
 4. `node --test` and `dev/verify-features.mjs` both green **before** you say done.
 5. Commit message ends with `(bN)`.
 
@@ -239,7 +239,7 @@ need a bump.
 Rebuild and recommit it **only when `src-tauri/` changed** — the app rides on the
 folder, not the exe. Each committed rebuild adds ~2.05 MB to `.git` permanently.
 `desktop/release.ps1` decides which of the two you are doing. See
-`docs/op/DESKTOP.md`, including its **Icons** section: the favicon and the exe icon
+`docs/engine/DESKTOP.md`, including its **Icons** section: the favicon and the exe icon
 are two different files, and only the second needs a rebuild. `src-tauri/icons/`
 is regenerated from `assets/brand/source.png` by `python3 dev/gen-brand.py` —
 never hand-edit those PNGs.
@@ -258,7 +258,7 @@ never hand-edit those PNGs.
 This repo has its **own** YAML subset (`engine/yaml.js`, ~332 lines). It rejects,
 loudly and with a line number: tabs, anchors/aliases/merge keys, tags, `---`,
 complex keys, duplicate keys, and **multi-line plain scalars**. If a value needs
-more than one line, use `|`, `|-` or `>-`. `docs/IMPORTING.md` §2 has the full
+more than one line, use `|`, `|-` or `>-`. `docs/content/IMPORTING.md` §2 has the full
 table of what parses and what does not — check it before writing a long block,
 because the failure mode looks like a syntax error in the wrong place.
 
@@ -270,7 +270,7 @@ silences: an unknown `from:` filter key, a file missing from a pack's
 and an unknown weapon property (produces no rule text at all). `node
 dev/check-content.mjs --sample` catches class-table and class-node mistakes —
 **it derives with no picks, so effects behind a pick (a feat's `effects`, an
-item's, a species's) are not exercised by it.** Read `docs/IMPORTING.md` §11 for
+item's, a species's) are not exercised by it.** Read `docs/content/IMPORTING.md` §11 for
 the catalogue before concluding "it loads, so it works".
 
 ### 7.7 Things the operator has asked for, in their words

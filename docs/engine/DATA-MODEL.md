@@ -7,7 +7,7 @@ Code of record: `engine/schema.js` (shape + validation), `engine/packs.js` (cont
 `engine/choices.js` (the runner), `engine/derive.js` (pure derivation).
 
 **Authoring content?** This file explains *why* the shapes are what they are.
-`docs/IMPORTING.md` is the field-by-field reference for writing the YAML.
+`docs/content/IMPORTING.md` is the field-by-field reference for writing the YAML.
 
 ---
 

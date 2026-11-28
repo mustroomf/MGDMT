@@ -1,70 +1,92 @@
-# Docs — pick your shelf
+# Docs
 
-Two different jobs read this folder, and they share almost nothing. Find your shelf, read the
-three things it names, and stop at the third.
+Two folders, because two very different jobs read this repo. Pick yours, read the three things
+it names, stop at the third.
 
----
-
-## I am adding a book's content (I never touch `engine/`)
-
-You are a **content creator / porter**. Everything you need is two files and one command.
-
-1. **[`IMPORTING.md`](IMPORTING.md)** — the guide. Read it in the order it names at the top:
-   §13 (a complete pack that loads — copy it, run the checker, change one word and watch it
-   fail), §1 (where the files go), §4 (what a book usually adds), §14 (the checklist), §12
-   (verify).
-2. **[`REF-PACK-FORMAT.md`](REF-PACK-FORMAT.md)** — the reference. Every key, every shape, every
-   limit. Two sections earn their keep on day one: **§5.0** (the fields each kind accepts — a
-   generated table, so it cannot be wrong) and **§5.11** (a complete minimal entity for all 20
-   kinds, each one loaded by the test suite — copy one and change the values).
-3. The command, after every edit:
-
-   ```sh
-   node dev/check-content.mjs --sample
-   ```
-
-   It loads every pack and derives one level-3 character per class. A misspelled **field** warns
-   (and appears in the app's **Library tab**); a broken **reference** refuses. Nothing in
-   `engine/` needs reading, and `packs/` needs no JavaScript.
-
-**You are done when** the checker is clean, `node --test` is green, and the screens look right —
-§14 has the list of screens to open, because a pack can load perfectly and still read badly.
+```
+docs/
+  content/     adding a book's content — you never touch engine/
+  engine/      changing the engine, the app, the exe, the release
+  HISTORY/     dated and finished. Written once, never rewritten
+```
 
 ---
 
-## I am changing the engine, the app, or the release
+## `content/` — I am adding a book (porter / content creator)
 
-You are a **maintainer**. Start at `docs/op/HANDOFF.md`, in the order it gives:
+You write YAML and run one command. Nothing here requires reading `engine/`.
 
-| file | what it is for |
+| read | what it gives you |
 |---|---|
-| **[`op/HANDOFF.md`](op/HANDOFF.md)** | the cold-start note: where this runs, what to read in what order, the traps |
-| **[`op/OWNERS.md`](op/OWNERS.md)** | who may edit which file. Three instances work this repo; a row that is wrong is worse than no row |
-| [`DESIGN.md`](DESIGN.md) | the whole design, and why the shapes are what they are |
-| [`REF-DATA-MODEL.md`](REF-DATA-MODEL.md) | the document, the sheet, the registry — the shapes the code holds |
-| [`ROADMAP.md`](ROADMAP.md) | what is done, what is next, what "done" means |
-| [`op/DESKTOP.md`](op/DESKTOP.md) | the exe, and the release path (`node dev/publish.mjs`) |
-| [`op/UPDATES.md`](op/UPDATES.md) | the update channel: manifest, `<meta>` endpoint, hashes |
-| [`REF-COLOURS.md`](REF-COLOURS.md) | the colour vocabulary, so a new screen does not invent one |
-| [`REF-PACK-FORMAT.md`](REF-PACK-FORMAT.md) | still the authority on content shapes — the engine reads it, so a schema change belongs in both places |
-| `HISTORY/` | dated and finished: `QUESTIONS.md`, `SPELLBOOK-FRAMES.md`. Never rewritten |
+| **[`content/IMPORTING.md`](content/IMPORTING.md)** | the **guide**. Read it in the order it states at the top: §13 (a complete pack that loads — copy it, run the checker, change one word and watch it fail), §1 (where the files go), §4 (what a book usually adds), §14 (the checklist), §12 (verify) |
+| **[`content/REF-PACK-FORMAT.md`](content/REF-PACK-FORMAT.md)** | the **reference**: every key, every shape, every limit. Start at **§5.0** (the fields each kind accepts — a generated table, it cannot be wrong) and **§5.11** (a complete minimal entity for all 20 kinds, each loaded by the test suite) |
+
+Then, after every edit:
+
+```sh
+node dev/check-content.mjs --sample
+```
+
+A misspelled **field** warns — and appears in the app's **Library tab** under *Content
+warnings*. A broken **reference** (a `ref`, a list name, a missing file) refuses to load, with
+the file and the entity named.
+
+**You are done when** the checker is clean, `node --test` is green, and the screens read right —
+§14 lists which screens to open, because a pack can load perfectly and still read badly.
 
 ---
 
-## Why it is split this way
+## `engine/` — I am changing the engine, the app, or the release
 
-The pack format was one 1590-line file doing four jobs — a tutorial, a reference, a policy
-document and a checklist — and that is why its §1 kept rotting and why §9 and §15 contradicted
-each other for three builds. It is now split by **reader task**, with one rule:
+| read first | why |
+|---|---|
+| **[`engine/HANDOFF.md`](engine/HANDOFF.md)** | the cold-start note: where this runs, what to read in what order, the traps that have already cost time |
+| **[`engine/OWNERS.md`](engine/OWNERS.md)** | who may edit which file. Several instances work this repo at once; a wrong row is worse than no row |
 
-> **One home per fact.** A shape lives in `REF-PACK-FORMAT.md` and nowhere else; the guide says
-> one sentence and links.
+Then, for the job you actually have:
 
-Two tests enforce the part that used to rot:
+| file | for |
+|---|---|
+| [`engine/DESIGN.md`](engine/DESIGN.md) | the whole design and why the shapes are what they are. **It keeps its filename on purpose** — "DESIGN §6" is quoted in `BUILD.txt`, in the room log and in shipped fixes |
+| [`engine/DATA-MODEL.md`](engine/DATA-MODEL.md) | the document, the sheet and the registry — the shapes the code holds |
+| [`engine/ROADMAP.md`](engine/ROADMAP.md) | what is done, what is next, and what "done" means for each step |
+| [`engine/DESKTOP.md`](engine/DESKTOP.md) | the exe, and the release path (`node dev/publish.mjs`) |
+| [`engine/UPDATES.md`](engine/UPDATES.md) | the update channel: manifest, `<meta>` endpoint, hashes, why it only ever notifies |
+| [`engine/COLOURS.md`](engine/COLOURS.md) | the colour vocabulary, so a new screen does not invent one |
+| [`content/REF-PACK-FORMAT.md`](content/REF-PACK-FORMAT.md) | still the authority on content shapes — the engine reads that format, so a schema change belongs in both places in the same commit |
 
-- `tests/docs-fields.test.js` — the reference's per-kind field tables must equal
+---
+
+## `HISTORY/` — nobody's job
+
+Dated and finished: `QUESTIONS.md` (the reader's report that became b64) and
+`SPELLBOOK-FRAMES.md` (shipped as b71). Each opens with a header saying what answered it. They
+are kept because *what a stranger could not work out from the docs* is the best evidence a doc
+set has of its own gaps — and because rewriting history to look tidy is how documentation starts
+believing itself.
+
+---
+
+## Why it is split this way, and what keeps it honest
+
+The pack format used to be one 1590-line file doing four jobs — tutorial, reference, policy,
+checklist. That is why its §1 kept rotting, and why §9 and §15 contradicted each other for three
+builds. It is split by **reader task** now, under one rule:
+
+> **One home per fact.** A shape lives in `content/REF-PACK-FORMAT.md` and nowhere else; the
+> guide says one sentence and links to it.
+
+Two tests enforce the parts that used to rot:
+
+- **`tests/docs-fields.test.js`** — the reference's per-kind field tables must equal
   `ENTITY_FIELDS` in the engine. The document cannot describe a field that is not read.
-- `tests/docs-examples.test.js` — every example marked `<!-- loads -->` in the reference, plus
-  the guide's whole example pack, is built and loaded. A doc that stops working fails the suite.
+- **`tests/docs-examples.test.js`** — every `<!-- loads -->` example in the reference, plus the
+  guide's whole example pack, is extracted from the markdown and loaded. A doc that stops
+  working fails the suite.
 
-Add a doc and put it on the shelf it belongs to, or it is a file nobody finds.
+Plus `tests/docs-links.test.js`: every relative link and every `docs/…md` reference in the live
+docs must resolve. History (`room/`, `BUILD.txt`, `CHANGELOG.md`) is exempt — a log entry naming
+a file is telling you where it was that day.
+
+**Adding a doc?** Put it in the folder of the reader it serves, and add a row above, or it is a
+file nobody finds.
