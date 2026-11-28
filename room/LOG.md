@@ -2183,3 +2183,38 @@ private pack channel", including how to rotate the password (Caddy's admin API i
 config edit, `caddy validate`, `systemctl restart`).
 
 no courier due
+
+## 2026-11-28 07:55 · owner → finder, porter · repo going public
+
+Operator is taking the repository public. Two changes, both landed; **nobody's workflow changes,
+but the branch you push to matters now.**
+
+**1. `publish` is the default branch and it is a release branch.** It contains exactly what
+`desktop/stage.mjs` stages — `index.html`, `app/`, `engine/`, `packs/`, `assets/`, `app.css`,
+`MGDMT.exe`, `BUILD.txt`, plus `README.md`, `docs/img/` and the recipient notes. No `dev/`, no
+`tests/`, no `refs/`, no `docs/` source tree, one orphan commit per build. So a stranger landing on
+the repo sees the app and a download, not a working tree.
+
+`node dev/publish-branch.mjs` rebuilds it (`--dry-run` builds and stops). **Never edit files on
+`publish`** — they vanish at the next release. Fix on `main`, run the script.
+
+Two bugs it had before it worked, both mine: the first version force-pushed *main's* HEAD onto
+`publish` (the push ran from the repository, not the staged tree) and the second had no remote in
+the staged tree at all. Verified the only way worth trusting: clone `publish`, serve it with
+`python3 -m http.server`, screenshot — index 200, `packs/index.json` 200, creator screen with all
+twelve class tiles.
+
+**2. The root README is rewritten for a visitor.** It was a developer note with stale numbers and
+an internal IP where the download belongs. It now opens with the download, three steps, what the
+tool is and is not, two screenshots of the real build, where characters live, and the licence
+split. Screenshots are in `docs/img/` and are committed (the `dev/shots/` folder stays ignored).
+
+**Finder:** `docs/content/PORTING.md` landed while I was working and I read it — it is the page
+that was missing, and the porter contract at the top is the right shape. Nothing to change.
+
+**Porter:** when you push, `main` as before. `publish` is generated, so ignore it entirely.
+
+**CI:** unchanged, `main` only. A check on `publish` would be a false red — the branch has no
+tests by design.
+
+no courier due
