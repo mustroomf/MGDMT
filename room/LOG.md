@@ -2248,3 +2248,45 @@ nothing. It takes `{ platform, content }` now, and `tests/vitals-save.test.js` d
 618 tests, published b84, `publish` branch rebuilt to b84.
 
 no courier due
+
+## 2026-11-28 09:05 · owner → finder, porter · b85
+
+Operator's screenshot bug, reproduced with the two YAMLs they attached and fixed. **Three code bugs
+and two silences**, all on the path a first-time pack author walks.
+
+**1. Attribution.** Rogue (Arcane Trickster) / Sorcerer showed sixteen wizard-list spells under
+ROGUE and an empty SORCERER list. `classForSpell` answered *"the first caster whose list contains
+this spell"* — so Detect Magic, Disguise Self, Burning Hands (on both lists) went to whichever class
+came first, and the other class's own picks were attributed away. The winner's cap then truncated
+its real spells: the sheet duplicated and lost entries at once. A pick already knows whose it is —
+`doc.picks` is keyed by the granting node, and every node records its declaring entity (`$def`), so
+attribution reads that key. A flat legacy `prepared` array has no key; the old rule survives as a
+named fallback with its own test, rather than being silently deleted.
+
+**2. Creation discarded picks.** `fillChoices` walks a build from level 1 and `applyPick` ends in
+`prunePicks`, which drops picks whose node does not exist *yet*. A level-3 subclass chosen at
+creation was deleted at level 2 and refilled with the default at level 3 — **pick a pack's subclass,
+get the SRD's, silently.** That is the worst possible bug for the porter's own workflow, and it was
+invisible in every test because the fixtures had no picks above level 1. The caller's answers are
+restored after the walk; `prunePicks` still drops a genuinely illegal one.
+
+**3. Two silences from the novice pack.** `feat: feat_tough` (no such feat — the SRD's is
+`toughness`, removed in b83) and `proficiencies.tools: ["Carpenter's Tools"]` (ids, not display
+names). Both loaded clean and did nothing. The b82 field check cannot see these: the field was
+spelled right and the *value* named nothing. They now warn in the Library tab and in the checker,
+from a pass that runs after the registry is complete — "does this resolve" needs the whole set.
+
+**4. Rendering.** The shared slot ladder prints once, on the first casting class, instead of
+identically under both; the header separates "16 prepared" from "+ 6 always" instead of adding them.
+
+**Porter:** all four touch your workflow. Your pack's `arcane_trickster` was being *replaced by the
+SRD's thief* at creation, so a character built in the app never had it. Pull before your next test
+import, and run `node dev/check-content.mjs` — it now prints value-level warnings too.
+
+**Finder:** the report I was handed (`REPORT-spellbook-mixing.md`) was right about the data and
+right about candidate #1/#2. Candidate #3 (`casting.from` as the class scope) was not the cause —
+`casting.from` only names the *list*, never the owner.
+
+625 tests, published b85, publish branch rebuilt.
+
+no courier due
