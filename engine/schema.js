@@ -247,6 +247,9 @@ export function normalizeEquipped(equipped = {}) {
   return out
 }
 
+/** The prose fields on the sheet. Nothing derives from them; they are on the document, not a pack. */
+export const DETAIL_FIELDS = ['gender', 'age', 'height', 'weight', 'eyes', 'hair', 'skin', 'deity']
+
 export function validateCharacter(c, content, opts = {}) {
   if (!c || typeof c !== 'object') throw new CharacterError('character must be an object')
   if (!c.id) throw new CharacterError('character.id is required')
@@ -257,6 +260,19 @@ export function validateCharacter(c, content, opts = {}) {
   }
   if (c.bio != null && typeof c.bio !== 'string') {
     throw new CharacterError('character.bio must be a string when present')
+  }
+  // The sheet's prose fields: gender, age, height, weight, eyes, hair, skin, deity. Nothing derives
+  // from any of them, so the only rule is that they are text and stay small — a document is loaded
+  // and saved whole on every change, and a field that can hold a novel is a field that can make one
+  // slow.
+  for (const key of DETAIL_FIELDS) {
+    if (c[key] == null) continue
+    if (typeof c[key] !== 'string') {
+      throw new CharacterError(`character.${key} must be a string when present`)
+    }
+    if (c[key].length > 120) {
+      throw new CharacterError(`character.${key} is capped at 120 characters`)
+    }
   }
   if (typeof c.bio === 'string' && c.bio.length > 8000) {
     throw new CharacterError('character.bio is capped at 8000 characters')

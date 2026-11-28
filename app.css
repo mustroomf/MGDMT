@@ -1000,6 +1000,16 @@ select.field { appearance: none; cursor: pointer; padding-right: 26px; backgroun
   text-transform: uppercase;
   color: var(--ink-faint);
 }
+/* An ability score field: name on the left, the modifier it produces on the right, the number
+   underneath. Three per row, so the six scores read as two lines — the shape of every printed
+   sheet — instead of a column of six boxes. */
+.abilityfield { display: grid; gap: 5px; min-width: 0; flex: 1 1 0; }
+.abilityfield__head {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 6px;
+  font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-dim);
+}
+.abilityfield__mod { letter-spacing: 0; text-transform: none; color: var(--ink); }
+
 .fieldrow { display: flex; gap: 12px; }
 .fieldrow > .field-block { flex: 1 1 0; min-width: 0; }
 

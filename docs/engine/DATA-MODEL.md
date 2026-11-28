@@ -349,6 +349,18 @@ and an overridden `hp.max` moves nothing, because the player typed the total the
 `castSpell(doc, id, content, sheet, { pool })` takes `'slot'` or `'pact'`; with no preference it
 pays from the ordinary slot when one is big enough and falls back to Pact Magic.
 
+### The sheet's prose
+
+Eight fields on the document carry text no rule reads: `gender`, `age`, `height`, `weight`, `eyes`,
+`hair`, `skin`, `deity` (plus `bio` for free prose and `alignment`, which is the one of them with a
+closed set of values). `DETAIL_FIELDS` in `engine/schema.js` is the list; the validator checks only
+that they are strings of at most 120 characters, because a document is loaded and saved whole on
+every change and a field that can hold a novel makes every save slow.
+
+They are **not** a pack's business. A background or species may print a suggested height; it may not
+derive one, and nothing in `engine/` reads these. That is the whole point of them: the sheet should
+be able to say "5 ft 8 in" without the engine having an opinion.
+
 ### Prepared spells are per class
 
 `doc.prepared` is a **map from class to spell ids**, because the rule is per class: "You determine

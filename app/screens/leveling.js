@@ -625,35 +625,100 @@ function originBody(store, doc, sheet, inspector) {
       section('Starting kit', null),
       kitBody(store, doc)),
 
-    // last on purpose: the least load-bearing thing on the page
+    // Last on purpose: the least load-bearing things on the page.
+    h('div', { style: { marginTop: '6px' } },
+      section('Abilities', null),
+      abilitiesBody(store, doc, sheet)),
+
+    h('div', { style: { marginTop: '6px' } },
+      section('Details', null),
+      detailsBody(store, doc, inspector)),
+
     h('div', { style: { marginTop: '6px' } },
       section('Description', null),
-      h('label', { class: 'field-block' },
-        h('span', { class: 'field-block__hint' },
-          'Anything you like. It is never derived, never validated, and it is saved with the character.'),
-        h('div', { class: 'field-block' },
-          h('span', { class: 'field-block__label' }, 'Alignment'),
-          h('span', { class: 'field-block__hint' },
-            'SRD 5.2.1, Step 4 — nine options, and nothing is derived from them.'),
-          selectField('Alignment',
-            [{ value: '', label: '—' },
-              ...ALIGNMENTS.map((name) => ({ value: name, label: name }))],
-            doc.alignment ?? '',
-            (value) => commit(store, { ...doc, alignment: value || null }),
-            inspector, store)),
-        h('textarea', {
-          class: 'field bio',
-          rows: '5',
-          placeholder: 'Raised by wolves who were, on closer inspection, three gnomes in a coat.',
-          // the local copy keeps typing smooth; the document is written on blur
-          onInput: (event) => { doc.__bioDraft = event.target.value },
-          onChange: (event) => {
-            const text = event.target.value
-            if (text !== (doc.bio ?? '')) commit(store, { ...doc, bio: text })
-          },
-        }, doc.bio ?? ''))),
-
+      h('textarea', {
+        class: 'field bio',
+        rows: '5',
+        placeholder: 'Raised by wolves who were, on closer inspection, three gnomes in a coat.',
+        // the local copy keeps typing smooth; the document is written on blur
+        onInput: (event) => { doc.__bioDraft = event.target.value },
+        onChange: (event) => {
+          const text = event.target.value
+          if (text !== (doc.bio ?? '')) commit(store, { ...doc, bio: text })
+        },
+      }, doc.bio ?? '')),
   )
+}
+
+/**
+ * The six scores, editable.
+ *
+ * They were writable only at creation: a typo in Strength stayed forever, and a table rolling by
+ * hand had nowhere to put the result. Each label carries the modifier that score produces, so the
+ * number being edited and its consequence are one line apart.
+ */
+function abilitiesBody(store, doc, sheet) {
+  const field = (key) => h('label', { class: 'abilityfield' },
+    h('span', { class: 'abilityfield__head' },
+      ABILITY_NAMES[key],
+      h('span', { class: 'abilityfield__mod' }, fmt(sheet.abilities[key].mod))),
+    h('input', {
+      class: 'field',
+      type: 'number',
+      min: '1',
+      max: '30',
+      value: String(doc.abilities[key]),
+      'aria-label': ABILITY_NAMES[key],
+      // Written on blur or Enter, like every other field: a commit per keystroke would re-derive
+      // the sheet while someone types "1" then "0".
+      onChange: (event) => {
+        const score = Math.round(Number(event.target.value))
+        if (!Number.isFinite(score)) return
+        const clamped = Math.max(1, Math.min(30, score))
+        event.target.value = String(clamped)
+        if (clamped === doc.abilities[key]) return
+        commit(store, { ...doc, abilities: { ...doc.abilities, [key]: clamped } })
+      },
+    }))
+
+  return h('div', {},
+    h('div', { class: 'fieldrow' }, field('str'), field('dex'), field('con')),
+    h('div', { class: 'fieldrow' }, field('int'), field('wis'), field('cha')))
+}
+
+/** The sheet's prose fields, with the label each one carries. The keys live in the schema. */
+const DETAIL_LABELS = {
+  gender: 'Gender', age: 'Age', height: 'Height', weight: 'Weight',
+  eyes: 'Eyes', hair: 'Hair', skin: 'Skin', deity: 'Deity',
+}
+const DETAIL_FIELDS = Object.entries(DETAIL_LABELS)
+
+function detailsBody(store, doc, inspector) {
+  const text = ([key, label]) => h('label', { class: 'field-block' },
+    h('span', { class: 'field-block__label' }, label),
+    h('input', {
+      class: 'field',
+      type: 'text',
+      value: doc[key] ?? '',
+      'aria-label': label,
+      onChange: (event) => {
+        const value = event.target.value.trim()
+        if (value === (doc[key] ?? '')) return
+        commit(store, { ...doc, [key]: value || null })
+      },
+    }))
+
+  return h('div', {},
+    h('div', { class: 'fieldrow' },
+      selectField('Alignment',
+        [{ value: '', label: '—' },
+          ...ALIGNMENTS.map((name) => ({ value: name, label: name }))],
+        doc.alignment ?? '',
+        (value) => commit(store, { ...doc, alignment: value || null }),
+        inspector, store),
+      text(DETAIL_FIELDS[0]), text(DETAIL_FIELDS[1])),
+    h('div', { class: 'fieldrow' }, ...DETAIL_FIELDS.slice(2, 6).map(text)),
+    h('div', { class: 'fieldrow' }, ...DETAIL_FIELDS.slice(6).map(text)))
 }
 
 /**

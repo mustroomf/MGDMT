@@ -1,5 +1,11 @@
 <!doctype html><meta charset="utf-8">
 <style>html,body{margin:0;background:#1b1b1b}iframe{width:1440px;height:1100px;border:0}*{scrollbar-width:none}</style>
+<script>
+  // `?h=` grows the frame so a long page (the Origin tab) can be photographed whole instead of
+  // being clipped at the fold. `?scroll=` skips down, for a block that sits below it.
+  const q = new URLSearchParams(location.search)
+  if (q.get('h')) document.write(`<style>iframe{height:${Number(q.get('h'))}px}</style>`)
+</script>
 <iframe id="app"></iframe>
 <script type="module">
 /**
@@ -90,6 +96,18 @@ localStorage.setItem('goobable/v1/meta', JSON.stringify({ version: 4, at: new Da
 localStorage.setItem(`goobable/v1/character/${doc.id}`, JSON.stringify(doc))
 
 // `route` names a top-level screen ('new', 'library'); everything else is a character tab.
+// Scroll the app frame itself (the panel scrolls, not the outer page).
+if (params.get('scroll')) {
+  const y = Number(params.get('scroll'))
+  setTimeout(() => {
+    const doc = frame.contentDocument
+    if (!doc) return
+    const scroller = [...doc.querySelectorAll('*')].reverse()
+      .find((el) => el.scrollHeight > el.clientHeight + 40 && getComputedStyle(el).overflowY !== 'visible')
+    ;(scroller ?? doc.scrollingElement)?.scrollTo?.(0, y)
+  }, 2500)
+}
+
 frame.src = params.get('route') === 'new'
   ? '/v71/#/new'
   : params.get('route')

@@ -6,7 +6,7 @@
  * hand out, so a character made here is the same shape as one imported.
  */
 
-import { allNodes, availableOptions, applyPick, pendingNodes, prunePicks, requiredCount } from '../engine/choices.js'
+import { allNodes, availableOptions, applyPick, pendingNodes, picksOf, prunePicks, requiredCount } from '../engine/choices.js'
 import { ABILITIES, MULTI_SLOTS, defaultEquipped } from '../engine/schema.js'
 import { derive } from '../engine/derive.js'
 
@@ -314,13 +314,23 @@ export function fillChoices(character, content, defaults = DEFAULTS) {
       // *unless* there is no decision to make. "+1 / +1 / +1" over the three
       // abilities a background names has exactly one answer: all three. Asking
       // for it is three boxes that can only be ticked one way.
-      if (node.apply?.to === 'ability' && options.length > requiredCount(node)) {
+      // ... unless the group it belongs to has exactly one answer: see `abilityGroupIsForced`.
+      if (node.apply?.to === 'ability' && options.length > requiredCount(node)
+        && !abilityGroupIsForced(doc, node, content)) {
         stuck.add(node.id)
         continue
       }
 
+      // A forced ability group must use each option once, and these branch nodes do not share a
+      // pick vocabulary — so without this each of the three would default to the same ability and
+      // "+1 / +1 / +1" would land as +3 Strength.
+      const pool = node.apply?.to === 'ability'
+        ? options.filter((option) => !siblingAbilityPicks(doc, node, content).has(option))
+        : options
+      const usable = pool.length ? pool : options
+
       const want = defaults[node.id] ?? defaults[pickKey(node)]
-      const ordered = options.includes(want) ? [want, ...options.filter((o) => o !== want)] : options
+      const ordered = usable.includes(want) ? [want, ...usable.filter((o) => o !== want)] : usable
       const before = (doc.picks[node.id] ?? []).length
       doc = applyPick(doc, node.id, ordered.slice(0, node.count ?? 1), content)
       if ((doc.picks[node.id] ?? []).length === before) stuck.add(node.id)
@@ -339,6 +349,53 @@ export function fillChoices(character, content, defaults = DEFAULTS) {
   }
 
   return { ...doc, level: total }
+}
+
+/** Abilities already taken by another node drawing from the same authored pool. */
+function siblingAbilityPicks(doc, node, content) {
+  const key = JSON.stringify(node.from ?? null)
+  const taken = new Set()
+  for (const candidate of allNodes(doc, content)) {
+    if (candidate.id === node.id) continue
+    if (candidate.apply?.to !== 'ability') continue
+    if (JSON.stringify(candidate.from ?? null) !== key) continue
+    for (const pick of picksOf(doc, candidate.id)) taken.add(pick)
+  }
+  return taken
+}
+
+/**
+ * Is this ability choice part of a group with exactly one answer?
+ *
+ * "+1 / +1 / +1" over the three abilities a background names is written either as one node asking
+ * for three (the SRD's shape) or as three nodes asking for one each (the 2024 PHB's). Both mean "all
+ * three, one each", so neither should be three boxes a player ticks to reach a single outcome.
+ *
+ * A sibling is another pending ability node drawing from the same options. When their demands add up
+ * to exactly the pool size, every option gets used once and the order is arbitrary — filled. When
+ * they do not ("+2 / +1" is two picks from three abilities) there are three answers, and it stays a
+ * question.
+ */
+function abilityGroupIsForced(doc, node, content) {
+  const key = JSON.stringify(node.from ?? null)
+  // The authored pool, not what is still available: uniqueness is enforced per node here (each
+  // branch node has its own key), so a sibling's pick does not shrink this node's option list —
+  // which means the pool size has to come from the pack.
+  const poolTotal = content.optionsFor(node).length
+  if (poolTotal === 0) return false
+
+  let demand = 0
+  let taken = 0
+  for (const candidate of allNodes(doc, content)) {
+    if (candidate.apply?.to !== 'ability') continue
+    if (JSON.stringify(candidate.from ?? null) !== key) continue
+    const picked = picksOf(doc, candidate.id).length
+    taken += picked
+    if (picked >= requiredCount(candidate)) continue
+    demand += requiredCount(candidate)
+  }
+  // Every option used exactly once, by nodes that are all still waiting: one answer, so fill it.
+  return demand > 0 && demand + taken === poolTotal
 }
 
 /** Set one class to `level`, keeping the budget equal to what has been placed. */

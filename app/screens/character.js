@@ -38,6 +38,11 @@ export function renderCharacter(store) {
   const tab = store.route.tab ?? 'leveling'
   const inspector = createInspector(h('div', { class: 'panel' }))
 
+  // `origin` is the Leveling screen's second sub-tab, and it is a route of its own because it is
+  // the page you come back to (abilities, details, the bio) — a bookmark on `#/c/<id>/origin`
+  // should open it rather than the class stack.
+  if (tab === 'origin') store.ui.levelingTab = 'origin'
+
   const body = tab === 'inventory'
     ? renderInventory(store, doc, sheet, inspector)
     : tab === 'spellbook'

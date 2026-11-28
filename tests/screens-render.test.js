@@ -438,16 +438,25 @@ test('screens: a level with nothing to choose still lists what it grants', () =>
   assert.ok(auto.every((row) => (row.listeners.mouseenter ?? []).length === 1), 'every one explains itself on hover')
 })
 
-test('screens: the description box is the last block on the Origin tab', () => {
+test('screens: the Origin tab ends with Abilities, Details, then Description', () => {
+  // The hint captions ("Anything you like…", "SRD 5.2.1, Step 4…") are gone as of b86: three
+  // sentences explaining that a text box is a text box. The order is what matters now — the
+  // numbers a player retypes most often (abilities) sit above the prose they write once.
   const doc = created()
   const store = makeStore()
   store.ui.levelingTab = 'origin'
   const root = rootOf(renderLeveling(store, doc, derive(doc, content), inspector))
   const text = root.textContent
-  const bioAt = text.indexOf('Anything you like')
+  assert.ok(!text.includes('Anything you like'), 'no caption telling you a text box is free text')
+  assert.ok(!text.includes('SRD 5.2.1, Step 4'), 'no citation for a dropdown')
+
   const kitAt = text.indexOf('Starting kit')
-  assert.ok(kitAt > 0 && bioAt > kitAt, 'description comes after the kit')
-  assert.ok(text.lastIndexOf('Description') > text.lastIndexOf('Skill proficiencies'))
+  const abilitiesAt = text.indexOf('Abilities')
+  const detailsAt = text.indexOf('Details')
+  const descriptionAt = text.lastIndexOf('Description')
+  assert.ok(kitAt > 0 && abilitiesAt > kitAt, 'abilities follow the kit')
+  assert.ok(detailsAt > abilitiesAt, 'details follow abilities')
+  assert.ok(descriptionAt > detailsAt, 'and the bio is still the last block')
 })
 
 test('screens: hovering a spell in the book shows the printed stat block', () => {
@@ -1077,4 +1086,41 @@ test('screens: the defences block carries the rest-time choice, and changing it 
   picker.listeners.change[0]({ target: { value: 'necrotic' } })
   assert.equal(store.saved.at(-1).picks['fiend.l10.resilience'][0], 'necrotic',
     'the pick is written, so the sheet resists what was chosen')
+})
+
+test('screens: abilities are editable after creation, and a change re-derives', () => {
+  const doc = created()
+  const store = makeStore()
+  store.ui.levelingTab = 'origin'
+  const root = rootOf(renderLeveling(store, doc, derive(doc, content), inspector))
+
+  const strength = root.findAll((el) => el.attrs?.['aria-label'] === 'Strength')[0]
+  assert.ok(strength, 'the score is a field on the Origin tab')
+  assert.equal(strength.attrs.type, 'number')
+  assert.equal(Number(strength.attrs.value), doc.abilities.str)
+
+  // Typing a score writes the document; "31" is clamped rather than thrown out.
+  strength.listeners.change.forEach((fn) => fn({ target: { value: '18' } }))
+  assert.equal(store.saved.at(-1).abilities.str, 18)
+  const field = root.findAll((el) => el.attrs?.['aria-label'] === 'Strength')[0]
+  field.listeners.change.forEach((fn) => fn({ target: { value: '31' } }))
+  assert.equal(store.saved.at(-1).abilities.str, 30, 'capped at 30, not silently ignored')
+})
+
+test('screens: the details fields are free text and land on the document', () => {
+  const doc = created()
+  const store = makeStore()
+  store.ui.levelingTab = 'origin'
+  const root = rootOf(renderLeveling(store, doc, derive(doc, content), inspector))
+
+  for (const label of ['Gender', 'Age', 'Height', 'Eyes', 'Deity']) {
+    assert.ok(root.findAll((el) => el.attrs?.['aria-label'] === label).length === 1,
+      `${label} is on the sheet`)
+  }
+  const age = root.findAll((el) => el.attrs?.['aria-label'] === 'Age')[0]
+  age.listeners.change.forEach((fn) => fn({ target: { value: '34' } }))
+  assert.equal(store.saved.at(-1).age, '34')
+  const height = root.findAll((el) => el.attrs?.['aria-label'] === 'Height')[0]
+  height.listeners.change.forEach((fn) => fn({ target: { value: '5 ft 8 in' } }))
+  assert.equal(store.saved.at(-1).height, '5 ft 8 in')
 })
