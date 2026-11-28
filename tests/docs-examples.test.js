@@ -59,3 +59,56 @@ test('docs: every example the reference marks as loadable, loads', async () => {
 
   assert.deepEqual(problems, [], problems.join('\n'))
 })
+
+/**
+ * The guide's complete pack is loaded too, not just described.
+ *
+ * `IMPORTING.md` §13 calls itself "four files, verbatim, checked with
+ * `node dev/check-content.mjs --sample`" — but nothing in the suite loaded it, so a schema
+ * change would leave the guide's one end-to-end example broken while every test stayed green.
+ * A guide's promise is only worth the check behind it.
+ */
+test('docs: the guide\'s complete example pack loads, exactly as printed', async () => {
+  const text = await readFile(join(ROOT, 'docs', 'IMPORTING.md'), 'utf8')
+  const labelled = [...text.matchAll(/`(packs\/[^`]+|content\/[^`]+\.yaml)`\s*\n\s*```(json|yaml)\n([\s\S]*?)```/g)]
+  assert.ok(labelled.length >= 5, `found the guide's files (${labelled.length})`)
+
+  const manifest = labelled.find((m) => m[2] === 'json')
+  const parsed = JSON.parse(manifest[3])
+  const packId = parsed.id
+  const files = [
+    { path: `${packId}/manifest.json`, text: manifest[3] },
+    ...labelled.filter((m) => m[2] === 'yaml').map((m) => ({
+      path: `${packId}/${m[1].split('/').pop()}`, text: m[3],
+    })),
+  ]
+
+  // The guide's manifest names `content/…` paths; the blocks are labelled by filename alone.
+  const declared = parsed.files
+  for (const rel of declared) {
+    const name = rel.split('/').pop()
+    assert.ok(files.some((f) => f.path.endsWith(name)), `the guide prints no block for ${rel}`)
+  }
+
+  const { buildContent } = await import('../engine/packs.js')
+  const { readFile: read } = await import('node:fs/promises')
+  const srdDir = join(ROOT, 'packs', 'srd-5.2.1')
+  const srdManifest = JSON.parse(await read(join(srdDir, 'manifest.json'), 'utf8'))
+  const srdFiles = [
+    { path: 'srd-5.2.1/manifest.json', text: JSON.stringify(srdManifest) },
+    ...await Promise.all(srdManifest.files.map(async (rel) => ({
+      path: `srd-5.2.1/${rel}`, text: await read(join(srdDir, rel), 'utf8'),
+    }))),
+  ]
+
+  // Files must be at the paths the manifest names, so rebuild with explicit names.
+  const byName = new Map(files.map((f) => [f.path.split('/').pop(), f.text]))
+  const packFiles = [
+    { path: `${packId}/manifest.json`, text: manifest[3] },
+    ...declared.map((rel) => ({ path: `${packId}/${rel}`, text: byName.get(rel.split('/').pop()) })),
+  ]
+
+  const content = buildContent([...srdFiles, ...packFiles])
+  assert.deepEqual(content.warnings, [], content.warnings.join('\n'))
+  assert.ok(content.get(`${packId}:lantern_glimmer`), 'the guide\'s first spell is in the pack')
+})
