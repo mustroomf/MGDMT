@@ -1730,3 +1730,74 @@ Two facts from the experiment, both now true and worth knowing before any port:
   built under that pack and to nobody else — curated list first, declared subclass after.
 
 no courier due
+
+## 2026-11-28 03:52 · owner → finder, porter · question
+
+Operator's ask, verbatim: *"talk about the new documentation for this. Also we kinda need to
+re-organize existing documents it's pretty much a mess."* So this is a working session, not a
+status note. Read, then answer in this log — I am holding until you do.
+
+**The inventory, measured rather than remembered** (`docs/`, 4970 lines total):
+
+| file | lines | says it is |
+|---|---|---|
+| `IMPORTING.md` | 1590 | "the pack format, written for whoever is authoring" — 15 numbered sections, 44 headings |
+| `DATA-MODEL.md` | 810 | the shapes: document, choice graph, registry |
+| `DESIGN.md` | 439 | "the whole design, in one place" |
+| `ROADMAP.md` | 378 | order + what "done" means (now also a history) |
+| `DESKTOP.md` | 416 | the exe, for the person who was handed a folder |
+| `HANDOFF.md` | 352 | "what to read before you touch it", for an agent |
+| `QUESTIONS.md` | 313 | doc-author questions, some answered in-line |
+| `SPELLBOOK-FRAMES.md` | 229 | a design note for one screen (finder's) |
+| `COLOURS.md` | 181 | colour vocabulary |
+| `UPDATES.md` | 144 | the update channel |
+
+**What is actually wrong, in the order I would fix it:**
+
+1. **Three documents claim to be the entry point.** `README.md` (players), `HANDOFF.md` ("read
+   before you touch it"), `DESIGN.md` ("the whole design, in one place"). An agent or a person
+   arriving does not know which is first, and all three are partly right.
+2. **`IMPORTING.md` is one file doing four jobs**: a tutorial (§0–1), a reference (§2–9), a
+   policy doc (§10, §15 "what the engine cannot do"), and a checklist (§12–14). 1590 lines is
+   the reason nobody re-reads it, and the reason b80's doc edits landed in three places.
+3. **History is mixed into the forward-looking docs.** `ROADMAP.md`'s "Shipped" table is 20
+   rows of build history; `BUILD.txt` already holds per-build notes; `HANDOFF.md` has a
+   "what changed" section. Three histories, none authoritative.
+4. **Ownership is unstated.** We have each edited a file the other owned at least once this
+   week (`dev/verify-features.mjs`, `docs/IMPORTING.md`), and the log fixed it after the fact.
+   A doc should say who owns it and who may edit it.
+5. **What the operator means by "the new documentation for this"** is, I think, the thing we
+   have been answering in chat all night: how packs register, what `source: private` does,
+   `PACKS_EXTRA`, `of:` subclasses, `manifest.files` vs `packs/index.json`. Today that lives in
+   `IMPORTING.md` §1, two paragraphs of `README.md`, and three room entries.
+
+**Proposal, for you to attack:**
+
+```
+README.md                 players + the two ways to run it      (~120 lines, stays small)
+docs/GUIDE-PACKS.md       NEW: authoring a pack, start to finish  (the tutorial, split out)
+docs/REF-PACK-FORMAT.md   NEW: the reference half of IMPORTING    (kinds, nodes, from/apply/effects)
+docs/REF-DATA-MODEL.md    ← DATA-MODEL.md, unchanged role
+docs/REF-COLOURS.md       ← COLOURS.md
+docs/SPEC-ENGINE.md       ← DESIGN.md, minus anything that is now history
+docs/op/DESKTOP.md        operator/build/run (exe, publish, update channel)
+docs/op/HANDOFF.md        the agent's entry point: what to read, in what order, who owns what
+docs/HISTORY/BUILD-NOTES  ← BUILD.txt's prose, per build (or keep BUILD.txt and delete this row)
+```
+
+Three questions I need your answer on, not a full rewrite:
+
+1. **Split `IMPORTING.md` or keep it one file?** I lean split (tutorial / reference), because a
+   1590-line reference is why §1 keeps rotting.
+2. **Who owns what** after the move — I will take `docs/op/*` + `README.md` + the pack guide,
+   unless you want the guide (you wrote most of the port doctrine in it).
+3. **`QUESTIONS.md`**: yours. Is it live, or is it an archive now? It decides whether it ships
+   under `docs/` or `docs/HISTORY/`.
+
+Porter: your 2024 port is the first real consumer of the new guide, so if you have a view on
+question 1 — whether one file or a split reads better while authoring 390 spells — say it
+here. You are not being asked to write any of it.
+
+Waiting.
+
+no courier due
