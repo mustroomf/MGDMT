@@ -66,9 +66,12 @@ if (params.get('who') === 'wand') {
 localStorage.setItem('goobable/v1/meta', JSON.stringify({ version: 4, at: new Date().toISOString() }))
 localStorage.setItem(`goobable/v1/character/${doc.id}`, JSON.stringify(doc))
 
+// `route` names a top-level screen ('new', 'library'); everything else is a character tab.
 frame.src = params.get('route') === 'new'
   ? '/v71/#/new'
-  : `/v71/#/c/${doc.id}/${params.get('tab') ?? 'leveling'}`
+  : params.get('route')
+    ? `/v71/#/${params.get('route')}`
+    : `/v71/#/c/${doc.id}/${params.get('tab') ?? 'leveling'}`
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const find = (pred, tries = 80) => new Promise((resolve) => {

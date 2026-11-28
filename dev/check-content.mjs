@@ -53,6 +53,11 @@ export async function checkContent({ load = loadContent, sample = false, level =
     return report
   }
 
+  // Content-level warnings raised while loading: a field a kind does not declare (a typo
+  // until proven otherwise). Not fatal, but the checker is the place a porter looks, so
+  // they belong in the same list as the derived warnings.
+  for (const warning of content.warnings ?? []) report.warnings.push(warning)
+
   report.packs = content.packs.map((p) => ({ id: p.id, name: p.name, version: p.version, ruleset: p.ruleset }))
   for (const [kind, list] of [...content.kinds].sort((a, b) => a[0].localeCompare(b[0]))) {
     report.byKind[kind] = list.length

@@ -234,3 +234,84 @@ test('check: packs/index.json at the root lists exactly the installed packs', as
   assert.deepEqual([...committed].sort(), found,
     'regenerate with: node dev/packs-index.mjs')
 })
+
+// ------------------------------------------------ a misspelled field is a warning
+
+/**
+ * The operator's ask (2026-11-28): a field the entity is not supposed to have should not
+ * fail a boot and should not vanish — it belongs with the other warnings, visible in the
+ * Library tab. `ration: rare` used to load perfectly: the value was preserved as an extra
+ * key, the item silently had no rarity, and nothing anywhere said so.
+ *
+ * A warning, never an error: unknown keys are preserved on purpose so a pack can carry
+ * fields a future version will read. `x-` / `x_` marks one as deliberate and silences it.
+ */
+test('check: a field the entity does not declare is reported, and the entity still loads', async () => {
+  const { buildContent } = await import('../engine/packs.js')
+  const manifest = JSON.stringify({
+    id: 'imp', name: 'Import', version: '0.1.0', ruleset: '5.2.1',
+    license: 'CC-BY-4.0', requires: [], loadPriority: 0, files: ['a.yaml'],
+  })
+  const load = (yaml) => buildContent([
+    { path: 'imp/manifest.json', text: manifest },
+    { path: 'imp/a.yaml', text: yaml },
+  ])
+
+  const content = load(`
+- id: odd_ring
+  kind: item
+  source: original
+  license: CC0-1.0
+  name: Odd Ring
+  type: ring
+  slot: [ring1]
+  ration: rare
+  x_note: a deliberate extension
+`)
+  const ring = content.get('odd_ring')
+  assert.equal(ring.ration, 'rare', 'the key is kept, not deleted')
+
+  const warnings = content.warnings
+  assert.equal(warnings.length, 1, `one warning, and the x_ key is exempt: ${warnings.join(' | ')}`)
+  assert.match(warnings[0], /odd_ring/, 'the entity is named')
+  assert.match(warnings[0], /ration/, 'the field is named')
+  assert.match(warnings[0], /item/, 'and the kind, so the reader knows which table to look in')
+
+  // A field that belongs to another kind is just as wrong as a misspelling.
+  const wrongKind = load(`
+- id: odd_spell
+  kind: spell
+  source: original
+  license: CC0-1.0
+  name: Odd Spell
+  level: 1
+  school: evocation
+  classes: [wizard]
+  castingTime: { value: 1, unit: action }
+  range: { kind: ranged, feet: 60 }
+  components: { v: true }
+  duration: { kind: instantaneous }
+  rarity: rare
+`)
+  assert.ok(wrongKind.warnings.some((w) => /rarity/.test(w)), wrongKind.warnings.join(' | '))
+})
+
+test('check: the checker reports an unknown field, and the shipped pack has none', async () => {
+  const { buildContent } = await import('../engine/packs.js')
+  const stubWarned = () => buildContent([
+    { path: 'imp/manifest.json', text: JSON.stringify({
+      id: 'imp', name: 'I', version: '1', ruleset: '5.2.1', license: 'CC0-1.0',
+      requires: [], loadPriority: 0, files: ['a.yaml'],
+    }) },
+    { path: 'imp/a.yaml', text: 'id: x\nkind: item\nsource: original\nlicense: CC0-1.0\nname: X\n'
+      + 'type: ring\nslot: [ring1]\nration: rare\n' },
+  ])
+
+  const report = await checkContent({ load: stubWarned })
+  assert.equal(report.ok, false, 'a warning fails the gate')
+  assert.ok(report.warnings.some((w) => /ration/.test(w)), report.warnings.join(' | '))
+
+  // The authority: every field the shipped pack declares is one the engine knows.
+  const shipped = await checkContent({ load: loadContent })
+  assert.deepEqual(shipped.warnings, [], 'the SRD pack declares no unknown field')
+})

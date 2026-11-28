@@ -90,6 +90,100 @@ export const SOURCE_ALLOWLIST = {
 /** Sources that are never distributable, whatever the licence string says. */
 export const PRIVATE_SOURCES = new Set(['private'])
 
+/**
+ * Which fields each kind actually reads.
+ *
+ * Not a validator — an **allowlist for a warning**. Unknown keys are preserved on purpose
+ * (a pack may carry fields a later version will read), so the loader cannot tell a typo
+ * from a deliberate extension by refusing. It can tell you: `ration: rare` loads, the item
+ * silently has no rarity, and this table is how the loader notices the key nobody reads.
+ * `x-` / `x_` marks an extension as deliberate and stays quiet.
+ *
+ * Enumerated from `packs/srd-5.2.1` plus what `docs/IMPORTING.md` documents, so a kind that
+ * grows a field grows it here in the same commit. A test asserts the shipped pack is clean.
+ */
+// `extends` is read for every kind (`resolveInheritance` is kind-agnostic), so it belongs
+// to the envelope rather than to each kind's list.
+export const ENVELOPE_FIELDS = ['id', 'kind', 'source', 'license', 'name', 'extends',
+  'description', 'edition', 'deprecated', 'effects']
+
+export const ENTITY_FIELDS = {
+  action: [
+      'cost', 'detail', 'icon', 'id', 'kind', 'license', 'name', 'source',
+  ],
+  ancestry: [
+      'breath', 'damageType', 'effects', 'id', 'kind', 'license', 'name', 'source',
+  ],
+  background: [
+      'description', 'effects', 'equipment', 'feat', 'id', 'kind', 'license', 'name', 'nodes',
+      'source', 'tool',
+  ],
+  class: [
+      'alwaysPrepared', 'attackCount', 'casting', 'hitDie', 'id', 'kind', 'levels', 'license',
+      'multiclassProficiencies', 'name', 'primaryAbility', 'primaryAny', 'proficiencies',
+      'resources', 'saves', 'source', 'speedBonus', 'speedBonusWhen', 'unarmoredDefense',
+  ],
+  feat: [
+      'category', 'deprecated', 'description', 'edition', 'effects', 'id', 'kind', 'license',
+      'name', 'nodes', 'origin', 'prerequisite', 'proseOnly', 'proseOnlyReason', 'repeatable',
+      'requires', 'source', 'uses',
+  ],
+  feature: [
+      'activation', 'deprecated', 'description', 'edition', 'effects', 'id', 'kind', 'license',
+      'name', 'source', 'uses',
+  ],
+  invocation: [
+      'description', 'id', 'kind', 'license', 'name', 'repeatable', 'requires', 'source',
+  ],
+  item: [
+      'armorBase', 'armorCategory', 'attunement', 'attunementBy', 'charges', 'damage',
+      'description', 'dexCap', 'effects', 'extends', 'id', 'kind', 'license', 'mastery', 'name',
+      'note', 'price', 'properties', 'range', 'rarity', 'recipe', 'shieldBonus', 'slot',
+      'source', 'type', 'use', 'value', 'versatile', 'weaponClass', 'weight',
+  ],
+  land: [
+      'alwaysPrepared', 'id', 'kind', 'license', 'name', 'of', 'source',
+  ],
+  lineage: [
+      'alwaysPrepared', 'description', 'effects', 'id', 'kind', 'license', 'name', 'source',
+  ],
+  list: [
+      'description', 'id', 'items', 'kind', 'license', 'name', 'source',
+  ],
+  maneuver: [
+      'activation', 'deprecated', 'description', 'edition', 'id', 'kind', 'license', 'name',
+      'source',
+  ],
+  mastery: [
+      'description', 'id', 'kind', 'license', 'name', 'source', 'summary',
+  ],
+  metamagic: [
+      'cost', 'description', 'id', 'kind', 'license', 'name', 'source',
+  ],
+  prose: [
+      'description', 'id', 'kind', 'license', 'name', 'source',
+  ],
+  rules: [
+      'counts', 'id', 'kind', 'license', 'name', 'slots', 'source', 'table',
+  ],
+  species: [
+      'darkvision', 'deprecated', 'description', 'edition', 'effects', 'id', 'kind', 'license',
+      'name', 'nodes', 'resources', 'size', 'sizeChoice', 'source', 'speed', 'traits',
+  ],
+  spell: [
+      'activation', 'area', 'castingTime', 'classes', 'components', 'concentration', 'damage',
+      'duration', 'entries', 'heal', 'id', 'kind', 'level', 'license', 'name', 'range',
+      'ritual', 'save', 'school', 'source', 'upcast',
+  ],
+  style: [
+      'description', 'effects', 'id', 'kind', 'license', 'name', 'source',
+  ],
+  subclass: [
+      'alwaysPrepared', 'casting', 'deprecated', 'description', 'edition', 'id', 'kind',
+      'levels', 'license', 'name', 'of', 'proficiencies', 'source', 'unarmoredDefense',
+  ],
+}
+
 /** Built-in option categories that are not pack entities. */
 export const BUILTIN_CATEGORIES = {
   ability: ABILITIES,

@@ -1263,6 +1263,23 @@ one is installed.
 
 ## 11. When it refuses, and when it lies
 
+**A field your kind does not declare is a warning, not an error.** Unknown keys are kept on
+purpose — a pack may carry a field a later version reads — so the loader cannot refuse a
+typo without also refusing a deliberate extension. What it can do is say so: every entity is
+checked against the fields its `kind` declares (`ENTITY_FIELDS` in `engine/schema.js`), and a
+key outside that list produces a warning that names the entity, the kind, the key and the
+file. It appears in **three places**: the **Library tab** (Content warnings), the output of
+`dev/check-content.mjs`, and `content.warnings` for anything that wants it.
+
+Why it matters: `ration: rare` used to load perfectly — the item simply had no rarity, and
+nothing anywhere said so. Spelling is exactly the thing a document cannot check and a
+machine can.
+
+To say "this key is deliberate, not a typo", name it `x_something` (or `x-something`). Those
+are exempt; everything else is reported.
+
+## 11. When it refuses, and when it lies
+
 ### 11.1 Load errors — the good kind
 
 Every message names the file. Verbatim, because you will be pattern-matching them:

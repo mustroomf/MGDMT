@@ -19,7 +19,7 @@
 
 import { parse as parseYaml } from './yaml.js'
 import {
-  BUILTIN_CATEGORIES, CASTING_PROGRESSIONS, ContentError, NODE_KINDS, PRIVATE_SOURCES, RARITIES, SOURCE_ALLOWLIST, RULESETS,
+  BUILTIN_CATEGORIES, CASTING_PROGRESSIONS, ContentError, ENTITY_FIELDS, ENVELOPE_FIELDS, NODE_KINDS, PRIVATE_SOURCES, RARITIES, SOURCE_ALLOWLIST, RULESETS,
 } from './schema.js'
 
 /**
@@ -71,6 +71,7 @@ export function buildContent(files) {
 
   const order = sortPacks(manifests)
   const registry = new Map()   // 'pack:entity' -> entity
+  const warnings = []          // content problems that are not fatal: see ENTITY_FIELDS
   const nodeIndex = new Map()  // 'node.id'      -> node (with $pack, $def)
 
   for (const packId of order) {
@@ -88,6 +89,10 @@ export function buildContent(files) {
       const entities = Array.isArray(doc) ? doc : [doc]
       for (const raw of entities) {
         const entity = validateEntity(raw, packId, where)
+        for (const unknown of unknownFields(entity)) {
+          warnings.push(`${entity.id} (${entity.kind}) declares '${unknown}', which this `
+            + `version does not read — spelling? 'x_${unknown}' if it is deliberate (${where})`)
+        }
         const key = `${packId}:${entity.id}`
         registry.set(key, entity) // later pack wins, whole-entity replacement
       }
@@ -133,7 +138,7 @@ export function buildContent(files) {
 
   validateNodeReferences(nodeIndex, registry, resolveRef, byKindMap(registry))
 
-  return makeContent({ registry, nodeIndex, packs, byBareId, resolveRef })
+  return makeContent({ registry, nodeIndex, packs, byBareId, resolveRef, warnings })
 }
 
 // ------------------------------------------------------------------ manifests
@@ -276,6 +281,19 @@ function validateEntity(raw, packId, where) {
 
   // Unknown fields are preserved (§3.10): spread the raw object, add bookkeeping.
   return { ...raw, $pack: packId, $id: `${packId}:${raw.id}`, $where: where }
+}
+
+/**
+ * Keys an entity carries that its kind does not declare.
+ *
+ * `$`-prefixed keys are the loader's bookkeeping, and `x-`/`x_` is a pack saying "this is
+ * an extension, not a typo". Everything else is a warning: the value is kept either way,
+ * because a field a future version reads must not be deleted by today's version.
+ */
+function unknownFields(entity) {
+  const known = new Set([...(ENTITY_FIELDS[entity.kind] ?? []), ...ENVELOPE_FIELDS])
+  return Object.keys(entity).filter((key) =>
+    !key.startsWith('$') && !key.startsWith('x-') && !key.startsWith('x_') && !known.has(key))
 }
 
 /** Bare-id lookup, ordered by pack priority so the last pack wins (§6.1). */
@@ -586,7 +604,7 @@ function matchesFilter(entity, from) {
   return true
 }
 
-function makeContent({ registry, nodeIndex, packs, byBareId, resolveRef }) {
+function makeContent({ registry, nodeIndex, packs, byBareId, resolveRef, warnings = [] }) {
   const byKind = byKindMap(registry)
 
   /**
@@ -622,6 +640,9 @@ function makeContent({ registry, nodeIndex, packs, byBareId, resolveRef }) {
 
   const content = {
     packs,
+    // Not fatal, and not hidden: a key nobody reads is a typo until proven otherwise, and
+    // the Library tab prints these so a porter sees them without opening a terminal.
+    warnings,
     kinds: byKind,
     nodes: nodeIndex,
 
