@@ -105,6 +105,33 @@ serves the same crates, so the checksums match and nothing is silently swapped.
 Once `cargo fetch` has completed, `cargo build --release --offline` works, and a
 rebuild after a `git pull` needs no network at all.
 
+## Shipping: the `publish` branch is what a stranger lands on
+
+The repository is public, and a visitor should get a downloadable, runnable app instead of a
+working tree that moves every hour. So there are **two branches with two jobs**:
+
+| branch | what it is | who reads it |
+|---|---|---|
+| `main` | the source: `app/`, `engine/`, `packs/`, `tests/`, `docs/`, `refs/` | anyone changing the thing |
+| `publish` | **the app only** — exactly what `desktop/stage.mjs` stages, plus `README.md` and its screenshots | anyone who wants to run it |
+
+`node dev/publish-branch.mjs` rebuilds it: it stages the shipped set into `/tmp`, adds the front
+page, makes **one orphan commit** named after the build (`build b83 — the app, ready to run`), and
+force-pushes it to `origin/publish`. `--dry-run` builds without pushing. `main` is never touched.
+
+Three properties worth keeping:
+
+- **Orphan history on purpose.** Sharing history with `main` would show a visitor forty thousand
+  lines of documentation they did not ask for; the branch's `git log` is instead a changelog, one
+  line per release.
+- **It is generated, never edited.** Fix something on `main`, publish again. A hand edit on
+  `publish` disappears at the next release.
+- **The default branch is `publish`**, so the repository's front page is the download page. Switch
+  to `main` in the branch dropdown to read the source.
+
+CI does not run on `publish` (the workflow triggers on `main` only) and must not: the branch
+carries no tests, so a check there would be a false red.
+
 ## Shipping: the exe is *in* the repo
 
 `MGDMT.exe` sits at the repo root, committed. That is the whole distribution
