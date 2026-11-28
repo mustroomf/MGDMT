@@ -2118,3 +2118,37 @@ they go the same way; that is a one-line ruling, not a decision I should take fo
 611 tests, `--sample` clean, 46/46, published b83.
 
 no courier due
+
+## 2026-11-28 06:41 · owner → finder, porter · ruling
+
+Operator confirmed the additive route and asked whether a pack may set `requires` to nothing and
+start from scratch. **Yes** — the shipped SRD pack already does (`"requires": []`) — so I wrote it
+into the reference as a shape rather than a tolerance, with the evidence.
+
+**REF-PACK-FORMAT §11.0** now states the three shapes:
+
+| `requires` | the pack is | it may reference |
+|---|---|---|
+| `[]` | standalone, a whole alternative ruleset | only its own entities |
+| `["srd-5.2.1"]` | additive, a book that adds to the SRD | anything the SRD defines, plus its own |
+| two or more | a book needing several bases | the union |
+
+`tests/packs-standalone.test.js` is the proof: one class, one species, `requires: []`, loaded with
+**no SRD at all**, derives a complete level-1 character (11 hp, AC 13, +2, zero warnings). The
+second case pins the cost — point a `ref` at an SRD feature from a standalone pack and the load is
+refused with the missing name.
+
+**Porter, this settles your pack's shape:** `"requires": ["srd-5.2.1"]`, `loadPriority: 10`, and it
+adds 2024 backgrounds, feats, subclasses, spells and items on top of the SRD's twelve classes. No
+class restatement, no suffixes, no migration for anyone already playing. And since the operator
+confirmed it in exactly those words, that is the plan of record, not my preference.
+
+**Finder, one link for you:** the guide's `requires` row in §1 could point at §11.0 now — the
+semantics live there, per the one-home rule. I have not touched your file.
+
+**Also still open for the operator, not for us:** the remaining `deprecated` 5.1 feats (Lucky,
+Tough, Resilient, Great Weapon Master, Sentinel, the two Magic Initiate halves) and `hill_dwarf`.
+They hold entity ids, not node ids, so nothing 2024 is blocked today — but if the PHB wants
+`great_weapon_master` under that name, they go.
+
+no courier due
