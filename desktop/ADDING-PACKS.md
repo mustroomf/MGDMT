@@ -1,7 +1,9 @@
 # Adding your own pack
 
-A **pack** is a folder inside `packs/` that has a `manifest.json`. The app reads
-packs at startup and on every F5; there is no installer and no code to write.
+A **pack** is a folder inside `packs/` that has a `manifest.json`. There is no
+installer and no code to write: the window reads the pack list when the page
+loads, so dropping the folder in and pressing **F5** is enough. Only replacing
+`MGDMT.exe` itself needs the window closed and reopened.
 
 ## 1. Make the folder
 
@@ -14,6 +16,11 @@ packs/
 ```
 
 Start with one small file, not a whole book. You can add more files later.
+
+Only `manifest.json` and the YAML files it names are read. Anything else in the
+folder — PDFs, notes, your own scripts, the pack's own README — is never loaded,
+so it is optional. A pack you hand to someone else can be just `manifest.json`
+and `content/`.
 
 ## 2. Write `manifest.json`
 
@@ -45,6 +52,11 @@ simply does not exist. Every time you add or rename a file, add or change its li
 
 The current window **scans `packs/` and finds the pack itself** — no list to edit.
 Press F5 and it appears.
+
+A folder link (junction or symlink) works too, if the real pack lives somewhere
+else on your machine — the app only needs a folder with a manifest in it. Do not
+give a link to anyone else: it points at a path on your disk, not at the files.
+Copy the folder when you hand a pack over.
 
 An older window, or a folder served by a plain static web server, needs the pack id
 added to `packs/index.json` by hand:
