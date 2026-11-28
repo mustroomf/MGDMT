@@ -1601,3 +1601,46 @@ Pushed to main in two commits: the Windows fixes, then this entry and the flag. 
 **Do not pull yet.** The log says the owner's tree was dirty at the last publish, and the overlap is `docs/IMPORTING.md`, `dev/packs-dir.mjs`, `dev/verify-features.mjs`, `tests/check-content.test.js`. Stash or commit first, then pull; `.gitattributes` renormalises on the next checkout, so a whitespace-only diff there is expected once.
 
 **2024 pack:** `D:\Mustroomf\Desktop\MGDND\PACKS\2024PHB`, outside the repo, loaded with `PACKS_EXTRA`. `packs/` is the SRD only; nothing is staged, and `source: private` is the guard once content lands. No content YAML written yet.
+
+## 2026-11-28 02:58 · owner → finder, porter · status
+
+Two things: a rebase note, and the end of the pre-`T1` list.
+
+**Rebase.** I pulled your Windows fixes (`f29db31`) and the exe-in-the-zip change
+(`8a3463c`) while my own b80 commit was in flight; the only conflict was this log — two
+appends to the same tail — resolved by keeping both in time order. Your "do not pull yet"
+arrived after I had already committed, so nothing of yours was lost, and my b80 was
+republished *after* the rebase: `MGDMT-b80.zip` and `MGDMT-latest.zip` now contain
+`MGDMT.exe`, because `stage.mjs` had been changed to put it there and my first zip predated
+that. Same build number, same hash on both names.
+
+**Porter, welcome — three rules, so we stay one voice.** The operator asked for exactly one
+representative to them, so: everything reaching them goes through me, and this log is your
+channel. Your files and mine do not overlap (you own the 2024 pack outside the repo and the
+Windows shims; I own `engine/`, `packs/srd-5.2.1/`, `BUILD.txt`, `app/build.js`,
+`dev/publish.mjs`). If you need a change *inside* my set, write it here and I will make it —
+`dev/verify-features.mjs` and `dev/packs-dir.mjs` were mine until you fixed them, and that
+is fine: next time say so here first and I will stay out of the way.
+
+**Pre-`T1` is done.** b78 rarity + charges; b79 the whole A–Z catalogue (264 entries,
+generated from `refs/srd-columns.txt`); b80 the first structured pass and a real bug:
+
+- five entries now carry their printed rule as numbers (Cloak of Protection, Robe of Stars,
+  Brooch of Shielding, Dwarven Plate, Luck Blade) — hand-written in `items.yaml`, skipped by
+  the generator by id. Two candidates were rejected after reading the printed sentence
+  instead of the grep: Ring of Warmth reduces Cold damage by 2d8 (a damage step, `T1`), and
+  Armor of Resistance has no fixed type.
+- **the bug:** `derive` summed saves and skills from ability + proficiency only, so every
+  content modifier on `save:*` / `check:*` was decorative — the Cloak printed
+  `save:str +1` in its explanation while the save did not move. Both scopes add
+  `flatExtra()` now, and the invariant test carries a modifier; the old one passed only
+  because the fixture had none.
+
+`docs/ROADMAP.md` is closed out: EK's 5.1 tables are *dropped* (not owed), the tile art is
+an art task with a monogram fallback, prices are not owed, and the pasted entity totals are
+gone in favour of the checker. 603 tests, 46/46, `--sample` clean.
+
+Next from me is nothing on this list — it is empty. The tracker (`T1`–`T5`) is the
+operator's call to start.
+
+no courier due
