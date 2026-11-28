@@ -28,9 +28,9 @@ Design rationale for everything below lives in `docs/DESIGN.md`; shapes live in
 | 1n | **Subclass casting** | A subclass may declare `casting:`, which was previously read by nothing; `progression` gains `third` at `floor(level/3)`, and an unknown value is now refused **at load** instead of being read as `full`. `from:` names whose spell list applies, so a spell prepared by a Fighter is attributed to the Fighter. Eldritch Knight is the first user, table-less on purpose | `tests/third-caster` (12) |
 | 1m | **Two subclasses that stopped at 3** | Life Domain gained 6 and 17, Thief gained 9, 13 and 17 — before this a level-17 Cleric read exactly what a level-3 Cleric read. Steady Aim moved from the Thief to the Rogue, where the printed table puts it | `tests/subclass-levels` (5) |
 
-**Content at b43:** 339 spell · 53 item · 19 feat · 10 species · 4 background ·
-12 class · 14 subclass · 8 mastery · 11 prose template · 9 action · 1 rules
-table — 761 entities, 448 choice nodes.
+**Content, by kind:** run `node dev/check-content.mjs` — it prints the live counts, and a
+number pasted here would be wrong by the next commit. The shapes are what matter: every
+printed spell, weapon, armour row, magic item, class and subclass in the SRD 5.2.1.
 
 ---
 
@@ -158,7 +158,7 @@ effect pipeline, and one feature is not enough to justify it yet.
 |---|---|
 | ~~Multiclass armour/weapon/tool proficiencies~~ **done in b63** | the reduced "As a Multiclass Character" list is read for every class after the first; saves stay starting-class-only; the free skill is printed as owed rather than picked |
 | ~~`hpMode: 'rolled'` entry UI~~ **done in b46** | fixed points stay the default; the sheet's maximum is editable, so a table that rolled types its own total (`doc.hp.max`, derived value still shown, one click to clear) |
-| ~~Eldritch Knight `casting` block~~ **done in b64, tables owed** | `casting:` is live (`third`, `int`, `from: wizard`). Its `slots:` / `prepared:` / `cantripsKnown:` are 5.1 printed tables and `refs/` holds only the 5.2.1 SRD, so the multiclass fallback is in force and EK stays `deprecated` until they are transcribed |
+| ~~Eldritch Knight `casting` block~~ **done in b64; tables dropped with 5.1** | `casting:` is live (`third`, `int`, `from: wizard`). Its `slots:` / `prepared:` / `cantripsKnown:` are 5.1 printed tables and `refs/` holds only the 5.2.1 SRD, so the multiclass fallback is in force and EK stays `deprecated`. The tables are 5.1 print and **5.1 is out of scope by the operator's ruling (2026-11-28)**, so this is closed rather than owed |
 | ~~Per-mode speeds~~ **done in b63** | `sheet.speeds` has all four, `walk` in an effect resolves against the final total, and conditional bonuses (`speedWhen`) are honoured |
 | ~~Magic-item effects: the entries whose whole rule is a number~~ **first pass in b80** | 264 catalogue entries are prose; the five whose printed rule is a flat number moved into `items.yaml` with real `effects` (Cloak of Protection, Robe of Stars, Brooch of Shielding, Dwarven Plate, Luck Blade). The rest need a damage step, a choice or a timer, so they stay prose |
 | ~~Armour and gear prose~~ **done in b76** | 13 armour rows from the table, four prose families, gear gets the SRD's own sentences |
@@ -208,9 +208,11 @@ collides in the meantime.
 | `customItems[]` on the document, `custom:` ids, one resolver | a pack is licensed shipped data, so invented gear cannot be an entity — and without a resolver it would vanish from weight and equip |
 | A price on every item, `priceOf` with a 0 fallback | no blank price cells; the printed prices stay the docs pass's job |
 
-**Still owed, unchanged:** the class tiles want their drawn icons (`assets/classes/<id>.png`),
-and the pack's own items want their missing `value:` keys — the code reads 0 for those
-and always will.
+**Still owed, and not mine to do:** the class tiles want their drawn icons
+(`assets/classes/<id>.png`) — twelve images, drawn by hand. The code side exists (the tile
+falls back to a monogram when the file is missing), so this is an art task, not a roadmap
+row. Item prices are no longer owed: the A–Z chapter prints none, and the inventory says
+`—` rather than `0 gp` since b79.
 
 ---
 
