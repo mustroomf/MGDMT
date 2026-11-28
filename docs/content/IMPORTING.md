@@ -170,7 +170,7 @@ belongs to somebody else's pack (§10 of the reference).
 | `class` | a whole class | `content.list('class')` on the create screen | none — a class brings its own lists |
 | `subclass` | a subclass | the **class's** `kind: subclass` node, via a list | **yes** |
 | `invocation` | Eldritch Invocation | the Warlock's node, via `eldritch_invocations` | **yes** |
-| `maneuver` | Battle Master manoeuvre | via `battlemaster_maneuvers` | **yes** |
+| `maneuver` | manoeuvre (5.1 content; the relics were removed in b83) | a `from` list you ship | yes, if you ship any |
 | `metamagic` | Metamagic option | via `metamagic` | **yes** |
 | `style` | Fighting Style | via `fighting_styles` | **yes** |
 | `mastery` | Weapon Mastery property | read off the *weapon's* `mastery:` field, not offered directly | none |
@@ -202,10 +202,10 @@ read it as shape, not as a target:
 
 ```
 pack srd-5.2.1 · SRD 5.2.1 v0.1.0 · ruleset 5.2.1
-795 entities across 1 pack(s)
+1040 entities across 1 pack(s)
   action 9 · ancestry 10 · background 4 · class 12 · feat 19 · feature 190 ·
-  invocation 28 · item 61 · land 4 · lineage 14 · list 25 · maneuver 16 · mastery 8 ·
-  metamagic 10 · prose 11 · rules 1 · species 10 · spell 339 · style 6 · subclass 14
+  invocation 28 · item 325 · land 4 · lineage 14 · list 24 · mastery 8 ·
+  metamagic 10 · prose 15 · rules 1 · species 10 · spell 339 · style 6 · subclass 12
 
 derived 12/12 classes at level 3
   clean: fighter wizard rogue cleric barbarian bard druid monk paladin ranger sorcerer warlock

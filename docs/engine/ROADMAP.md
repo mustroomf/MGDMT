@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status: b83 · 2026-11-28** — 611 tests green, `dev/verify-features.mjs` 46/46,
+**Status: b83 · 2026-11-28** — 614 tests green, `dev/verify-features.mjs` 46/46,
 `dev/check-content.mjs --sample` clean (run it for the counts; this file states shapes, not totals).
 Design rationale for everything below lives in `docs/engine/DESIGN.md`; shapes live in
 `docs/engine/DATA-MODEL.md`. This file only decides **order** and **what "done" means**.
@@ -219,6 +219,14 @@ clone without one opened to a 404.
 falls back to a monogram when the file is missing), so this is an art task, not a roadmap
 row. Item prices are no longer owed: the A–Z chapter prints none, and the inventory says
 `—` rather than `0 gp` since b79.
+
+**Two open items that need the operator, not work:** the 5.1 feats still shipping
+`deprecated` (`great_weapon_master`, `toughness`, `lucky`, `resilient`, `sentinel`, the two
+`magic_initiate_*` halves) and `hill_dwarf` — they hold *entity* ids, so nothing 2024 is
+blocked, but a pack that wants `great_weapon_master` under that name needs them gone (b83
+did the same for the 5.1 subclasses, which held *node* ids and did block). And the 2024 PHB
+pack itself, which is additive by the same ruling: `requires: ["srd-5.2.1"]`, subclasses via
+`of:`, no class restatement.
 
 ---
 
