@@ -449,7 +449,10 @@ function annotateNode(node, entity, level, nodeIndex) {
     const other = nodeIndex.get(node.id)
     throw new ContentError(
       `duplicate choice node id '${node.id}' defined in '${other.$def}' and '${entity.$id}'; ` +
-        `node ids are the save-file keys and must be globally unique`,
+        'node ids are the save-file keys and must be globally unique. ' +
+        'If this pack carries an older edition of the same class, the year goes on the class ' +
+        "id and on every node id ('fighter2014', 'fighter2014.l1.skills') — see " +
+        'REF-PACK-FORMAT §6.1',
       entity.$where,
     )
   }

@@ -941,6 +941,27 @@ House style, which nobody enforces but which keeps ids readable and collision-fr
 `<class>.<level>.<what>` — `fighter.l4.asi`, `wizard.l3.subclass`,
 `sorcerer.l2.font`. A feature entity's id is a plain name (`second_wind`).
 
+**Which edition owns the plain name.** The pack that declares the repo's baseline
+ruleset (`5.2.1`) owns the unsuffixed class ids — `fighter`, `rogue`, `wizard` — because
+that is what a save written today means. **A pack for an earlier edition puts the year on
+the class id and on every one of its node ids:**
+
+```yaml
+- id: fighter2014
+  kind: class
+  ...
+  levels:
+    - level: 1
+      nodes:
+        - { id: fighter2014.l1.skills, kind: grant, ... }
+```
+
+The suffix is not cosmetic: node ids are global and permanent, so a 5.1 `fighter.l1.skills`
+and a 5.2.1 `fighter.l1.skills` cannot both exist, and choosing one would give the other
+edition's save a different meaning. The year is the only naming that survives someone
+installing both packs at once, and it survives without a prefix, so `picks` stays readable.
+The loader refuses the collision and names both owners; see §11.
+
 ### 6.2 `either` and the keys it derives
 
 `either` is how the printed "either/or" is modelled: pick a branch, then answer

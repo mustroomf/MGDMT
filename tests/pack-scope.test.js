@@ -488,3 +488,60 @@ test('a private pack keeps its ids: several entities, a node and the same valida
     await rm(root, { recursive: true, force: true })
   }
 })
+
+/**
+ * The naming convention for two editions of one class.
+ *
+ * Operator's ruling (2026-11-28): the pack that declares the baseline ruleset owns the plain
+ * class ids, and a pack for an earlier edition puts the year on the class **and on every node
+ * id** — `fighter2014`, `fighter2014.l1.skills`. Node ids are global and permanent, so without a
+ * suffix the second pack either collides or, worse, silently redefines a save key that already
+ * means something.
+ *
+ * The loader cannot invent the name for you, but it can say what to do — the error is the only
+ * place a porter meets this rule, so it has to carry it.
+ */
+test('node ids: two editions of one class collide, and the error names the convention', async () => {
+  const { buildContent } = await import('../engine/packs.js')
+
+  const classFile = (id) => `
+- id: ${id}
+  kind: class
+  source: fixture
+  license: CC0-1.0
+  name: Fighter
+  hitDie: 10
+  levels:
+    - level: 1
+      nodes:
+        - { id: ${id}.l1.skills, kind: grant, skills: { count: 1, from: [athletics] } }
+`
+  const pack = (id, text) => [
+    { path: `${id}/manifest.json`, text: JSON.stringify({
+      id, name: id, version: '1', ruleset: '5.2.1', license: 'CC0-1.0',
+      requires: [], loadPriority: 0, files: ['content/class.yaml'],
+    }) },
+    { path: `${id}/content/class.yaml`, text },
+  ]
+
+  // Same class id, same node ids: refused, and the message is where the rule lives.
+  const clash = () => buildContent([
+    ...pack('a', classFile('fighter')),
+    ...pack('b', classFile('fighter')),
+  ])
+  assert.throws(clash, (err) => {
+    assert.match(err.message, /duplicate choice node id 'fighter\.l1\.skills'/)
+    assert.match(err.message, /fighter2014/, 'the error carries the convention, not just the clash')
+    assert.match(err.message, /§6\.1/, 'and points at the section that explains it')
+    return true
+  })
+
+  // With the year on the class and the nodes, both editions coexist.
+  const both = buildContent([
+    ...pack('a', classFile('fighter')),
+    ...pack('b', classFile('fighter2014')),
+  ])
+  assert.ok(both.get('fighter'), 'the baseline keeps the plain name')
+  assert.ok(both.get('fighter2014'), 'the older edition carries the year')
+  assert.deepEqual(both.warnings, [], both.warnings.join('\n'))
+})
