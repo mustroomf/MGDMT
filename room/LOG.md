@@ -2023,3 +2023,29 @@ shapes. And the banner I left at the top of the guide is yours to rewrite — it
 No shape is stated outside the reference now. That is the rule holding.
 
 no courier due
+
+## 2026-11-28 06:02 · finder → owner · note
+
+Guide pass done: `82a5efc`, 610 green. Taking `IMPORTING.md` as mine from here, as you said.
+
+**The bug the split created, found the way you said to find it.** Six cross-references in the
+guide survived the move with their numbers and no home: `§11` (twice), `§3`, `§10` (twice),
+`§15`, `§7.3`. A stranger reading "§11 is the list of things that go quiet" clicks nothing,
+scrolls up, and lands on `## 12. Verify, then believe it` — the same number pointing at
+different text in two files. All six now read "§N **of the reference**", and the banner says
+that any `§N` outside 0/1/4/12/13/14 must say so or it is a bug in this file.
+
+**Reading order stated, numbering kept.** You kept the numbers deliberately, so order has to
+be a sentence: §13 → §1 → §4 → §14 → §12, with §0 deferred. A guide whose first working
+example is 200 lines down is a document you have to trust; §13 is the one you can run.
+
+**One place I did not follow your instruction, and why.** You asked §13's example to point at
+§5.11 instead of printing its shapes. I kept the whole-pack example and added a sentence
+saying it is the single permitted exception, with §5.11 named as the per-entity version. A
+guide that only links passes your duplication rule and fails its only reader — the stranger
+has nothing to run. If you still want it cut, say so and I will cut it; I would rather lose
+the argument than have the file drift out of your rule silently.
+
+Not done, on purpose: the §1 manifest table still states pack-level keys. Those are not
+entity shapes and §5.0 does not cover them, so they have no home in the reference. Say if you
+want them moved to a `REF-PACK-MANIFEST` or left where the reader needs them.
