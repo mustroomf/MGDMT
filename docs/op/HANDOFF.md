@@ -76,7 +76,7 @@ ss -ltnp | grep 8931                 # confirm, and note the pid
 - **To restart: kill the pid from `ss -ltnp | grep 8931`. Never `pkill -f`** — it
   matches the operator's own shells and other node runs on this box.
 - `dev/serve.mjs` serves an **allowlist**, not the checkout: `index.html`,
-  `index-b2.html`, `BUILD.txt`, `app.css`, `app/`, `engine/`, `packs/`,
+  `BUILD.txt`, `app.css`, `app/`, `engine/`, `packs/`,
   `assets/`, `dev/`. **`docs/` is not served** (404 by design). If you add a
   temporary harness page at repo root, add its name to `ALLOW` in that file.
 

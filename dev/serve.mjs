@@ -27,7 +27,7 @@ const HOST = process.env.HOST ?? '0.0.0.0'
 /** Top-level entries the browser build actually needs. */
 // `dev` holds the harness pages (seed.html, specimen.html, picker.html, browse.html)
 // and the fixtures they read: the one deliberate exception to "only what index.html needs".
-const ALLOW = new Set(['index.html', 'index-b2.html', 'BUILD.txt', 'app.css', 'app', 'engine', 'packs', 'assets', 'dev'])
+const ALLOW = new Set(['index.html', 'BUILD.txt', 'app.css', 'app', 'engine', 'packs', 'assets', 'dev'])
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
