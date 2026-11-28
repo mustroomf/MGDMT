@@ -208,6 +208,11 @@ collides in the meantime.
 | `customItems[]` on the document, `custom:` ids, one resolver | a pack is licensed shipped data, so invented gear cannot be an entity — and without a resolver it would vanish from weight and equip |
 | A price on every item, `priceOf` with a 0 fallback | no blank price cells; the printed prices stay the docs pass's job |
 
+**The exe's own file server, if `src-tauri/` is ever touched again:** make `serve.rs`
+answer `/packs/index.json` from the directory. Until then the file is generated and
+committed (`node dev/packs-index.mjs`, tested), because the exe cannot enumerate a folder
+and a clone that opens to a 404 is worse than a generated artefact.
+
 **Still owed, and not mine to do:** the class tiles want their drawn icons
 (`assets/classes/<id>.png`) — twelve images, drawn by hand. The code side exists (the tile
 falls back to a monogram when the file is missing), so this is an art task, not a roadmap

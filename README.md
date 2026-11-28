@@ -61,7 +61,10 @@ Nothing is embedded in the exe and no server is involved — the exe is a window
 plus a file server for the folder beside it.
 
 `MGDMT.exe` at the repo root is committed, so a clone is runnable in one step:
-`git clone`, then double-click it. Updates are `git pull` and F5 — the exe holds
+`git clone`, then double-click it. The exe is a file server with no way to list a
+folder, so the clone boots off `packs/index.json` — a generated file, committed, and
+kept honest by a test. Add or remove a pack and run `node dev/packs-index.mjs`; the dev
+server does not need it (it answers that path itself). Updates are `git pull` and F5 — the exe holds
 no app code, so it only needs rebuilding when `src-tauri/` itself changes
 (`docs/DESKTOP.md` has the rule and the release path for people who will not
 clone). If you are the one *receiving* the folder, `README.txt` inside it is

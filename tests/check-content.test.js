@@ -202,3 +202,35 @@ test('check: generating a manifest lists the directory, sorted, and is a no-op o
     await rm(root, { recursive: true, force: true })
   }
 })
+
+/**
+ * The repo root has to carry `packs/index.json`, and it has to be true.
+ *
+ * The exe is a file server for the folder beside it, so the clone-and-double-click path
+ * in `README.md` (and the copy in `docs/DESKTOP.md`) needs that file to exist on disk:
+ * a browser cannot enumerate a folder, and the exe cannot either. `c21377d` removed it —
+ * correctly, it was a hand-maintained list — and nothing generated it at the root, so
+ * every clone since b73 booted to "404 Not Found — packs/index.json" (ported by the
+ * porter, confirmed here).
+ *
+ * It is generated now (`dev/packs-index.mjs`) and this test is what keeps it generated:
+ * add a pack and forget to run it, and the mismatch fails here instead of in a window.
+ */
+test('check: packs/index.json at the root lists exactly the installed packs', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const { join } = await import('node:path')
+  const { scanPackIds } = await import('../dev/packs-dir.mjs')
+
+  const root = join(import.meta.dirname, '..')
+  const found = (await scanPackIds(join(root, 'packs'))).sort()
+
+  let committed
+  try {
+    committed = JSON.parse(await readFile(join(root, 'packs', 'index.json'), 'utf8')).packs
+  } catch (err) {
+    assert.fail(`packs/index.json is missing from the repo root (${err.code}) — the exe `
+      + 'that serves a clone cannot boot without it. Run: node dev/packs-index.mjs')
+  }
+  assert.deepEqual([...committed].sort(), found,
+    'regenerate with: node dev/packs-index.mjs')
+})
