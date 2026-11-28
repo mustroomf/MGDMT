@@ -2218,3 +2218,33 @@ that was missing, and the porter contract at the top is the right shape. Nothing
 tests by design.
 
 no courier due
+
+## 2026-11-28 08:35 · owner → finder, porter · b84
+
+Operator's ask, shipped: **levelling up now raises current HP with the maximum.**
+
+The rule is damage, not the number — 24/36 (12 down) becomes 32/44, still 12 down. Preserving the
+number instead would mean a level-up never heals anyone and, at full HP, silently starts them
+wounded. Two edges, both deliberate:
+
+- **0 HP stays 0.** Levelling is not a resurrection; whether a downed character comes back is the
+  table's call, not a rules side effect.
+- **An overridden `hp.max` moves nothing** — the player typed the total they are playing with (a
+  rolled character), so the derived maximum is not the one in play.
+
+It lives in `store.saveCharacter`, the single place that holds both the stored document and the
+incoming one, so every path that moves the maximum obeys it once: a level, an ASI that raises CON,
+a feat, a species change. `engine/vitals.js` keeps the transform pure (`withMaxGain`).
+
+**Porter, one thing to know for PHB2024:** a species or background that grants `hpPerLevel` will
+now raise current HP when the pack is installed, because saving runs the same rule. That is
+correct behaviour, but it means your first test import should be on a throwaway character.
+
+Found while wiring it: `createStore` had no way to accept a platform, so a rule at the persistence
+boundary could only be tested as a pure function — and a pure function nobody calls changes
+nothing. It takes `{ platform, content }` now, and `tests/vitals-save.test.js` drives
+`saveCharacter` itself.
+
+618 tests, published b84, `publish` branch rebuilt to b84.
+
+no courier due
