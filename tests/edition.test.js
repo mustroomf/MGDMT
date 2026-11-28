@@ -22,19 +22,25 @@ const deprecatedOf = (kind) => content.list(kind, { includeDeprecated: true })
   .filter((e) => e.deprecated === true)
 
 test('edition: a deprecated entity is still resolvable but never offered', () => {
-  for (const kind of ['subclass', 'feat', 'maneuver']) {
+  // Since b83 the 5.1 relics are gone entirely, so what is left deprecated is the content the
+  // printed 5.2.1 book *merges* (one Magic Initiate instead of three) — still resolvable, never
+  // offered. No subclass or maneuver is 5.1 any more.
+  for (const kind of ['feat']) {
     assert.ok(deprecatedOf(kind).length > 0, `${kind} has legacy entities to keep`)
   }
 
-  for (const entity of content.list('subclass', { includeDeprecated: true })) {
-    const offered = content.list('subclass').some((e) => e.id === entity.id)
+  assert.equal(deprecatedOf('subclass').length, 0, 'no 5.1 subclass survives')
+  assert.equal(deprecatedOf('maneuver').length, 0, 'no 5.1 maneuver survives')
+
+  for (const entity of content.list('feat', { includeDeprecated: true })) {
+    const offered = content.list('feat').some((e) => e.id === entity.id)
     assert.equal(offered, entity.deprecated !== true, `${entity.id} is offered iff it is current`)
     assert.ok(content.get(entity.$id), `${entity.id} still resolves by id`)
   }
 })
 
 test('edition: everything deprecated says which edition it came from', () => {
-  for (const kind of ['subclass', 'feat', 'maneuver']) {
+  for (const kind of ['feat']) {
     for (const entity of deprecatedOf(kind)) {
       assert.equal(entity.edition, '5.1', `${entity.id} is stamped with its edition`)
     }
@@ -87,7 +93,6 @@ test('edition: a level-5 fighter is asked about Champion, never Battle Master', 
   assert.deepEqual(doc.picks['fighter.l3.subclass'], ['champion'])
   const pending = pendingNodes(doc, content).map((n) => n.id)
   for (const id of pending) {
-    assert.ok(!id.startsWith('battlemaster.'), `${id} is not asked for`)
   }
   assert.ok(derive(doc, content).features.some((f) => f.name === 'Improved Critical'), 'Champion features land')
 })

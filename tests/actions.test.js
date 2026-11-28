@@ -41,21 +41,15 @@ test('actions: a fighter gets weapon attacks under Action and its resources unde
   assert.ok(classActions.includes('Action Surge'))
 })
 
-test('actions: a 5.1 Battle Master save still lists its maneuvers', () => {
-  // Battle Master is not in this SRD, so it is no longer offered — but a save
-  // that already picked it must keep working, maneuvers and all.
+test('actions: a 5.1 pick no longer resolves — the relics are gone by ruling', () => {
+  // b83 removed Battle Master, Eldritch Knight and the 5.1 maneuvers: they were
+  // `deprecated: true`, never offered, and they held node ids a 2024 pack needs for its own
+  // versions. 5.1 is out of scope (operator's ruling), so the honest test is that the pick now
+  // fails to resolve instead of quietly working off content this repo does not ship.
   const base = fighter()
-  const doc = {
-    ...base,
-    picks: {
-      ...base.picks,
-      'fighter.l3.subclass': ['battlemaster'],
-      'battlemaster.l3.maneuvers': ['trip_attack'],
-    },
-  }
-  const groups = actionGroups(doc, derive(doc, content), content)
-  const classActions = groups[1].entries.map((e) => e.name)
-  assert.ok(classActions.includes('Trip Attack'), 'the legacy pick still resolves its maneuvers')
+  const doc = { ...base, picks: { ...base.picks, 'fighter.l3.subclass': ['battlemaster'] } }
+  assert.equal(content.get('battlemaster'), undefined, 'no Battle Master entity survives')
+  assert.throws(() => derive(doc, content), /battlemaster/)
 })
 
 test('actions: an off-hand weapon shows up as a bonus action', () => {

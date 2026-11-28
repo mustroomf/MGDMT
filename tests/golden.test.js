@@ -27,16 +27,13 @@ function battleMaster11() {
       'soldier.l1.ability': ['two_one'],
       'soldier.l1.ability/two_one/plus2': ['con'],
       'soldier.l1.ability/two_one/plus1': ['dex'],
-      'fighter.l3.subclass': ['battlemaster'],
+      'fighter.l3.subclass': ['champion'],
       'fighter.l4.asi': ['plus_two'],
       'fighter.l4.asi/plus_two': ['str'],
       'fighter.l6.asi': ['plus_two'],
       'fighter.l6.asi/plus_two': ['str'],
       'fighter.l8.asi': ['feat'],
       'fighter.l8.asi/feat': ['great_weapon_master'],
-      'battlemaster.l3.maneuvers': ['trip_attack', 'menacing_attack', 'precision_attack'],
-      'battlemaster.l7.maneuvers': ['riposte', 'goading_attack'],
-      'battlemaster.l10.maneuvers': ['sweeping_attack', 'parry'],
     },
     items: [
       { uid: 'i_armour', itemId: 'srd-5.2.1:chain_mail', qty: 1 },
@@ -49,7 +46,7 @@ function battleMaster11() {
   }
 }
 
-test('golden: Battle Master 11 — AC, HP, proficiency, attacks', () => {
+test('golden: Fighter 11 — AC, HP, proficiency, attacks', () => {
   const sheet = derive(battleMaster11(), content)
   assert.equal(sheet.profBonus, 4)
   // chain mail 16 (dex capped at 0) + shield 2 + Defense 1
@@ -61,7 +58,7 @@ test('golden: Battle Master 11 — AC, HP, proficiency, attacks', () => {
   assert.deepEqual(sheet.warnings, [])
 })
 
-test('golden: Battle Master 11 — abilities, saves, skills', () => {
+test('golden: Fighter 11 — abilities, saves, skills', () => {
   const sheet = derive(battleMaster11(), content)
   // base 15, plus two +2 ASIs; the species gives no STR because in 5.2.1 it
   // gives no ability scores at all
@@ -79,7 +76,7 @@ test('golden: Battle Master 11 — abilities, saves, skills', () => {
   assert.equal(sheet.skills.stealth.proficient, false)
 })
 
-test('golden: Battle Master 11 — resources scale from class level, not picks', () => {
+test('golden: Fighter 11 — resources scale from class level, not picks', () => {
   const sheet = derive(battleMaster11(), content)
   const byId = Object.fromEntries(sheet.resources.map((r) => [r.id, r]))
   assert.equal(byId.second_wind.max, 4) // printed: 2 at 1, 3 at 4, 4 at 10
@@ -192,9 +189,6 @@ test('golden: the same fighting style cannot be taken at a second node', () => {
     ...c.picks,
     'fighter.l3.subclass': ['champion'],
   }
-  delete c.picks['battlemaster.l3.maneuvers']
-  delete c.picks['battlemaster.l7.maneuvers']
-  delete c.picks['battlemaster.l10.maneuvers']
 
   // Champion 10 grants a second fighting style; Defense is already taken at 1.
   assert.throws(
@@ -218,7 +212,7 @@ test('golden: two ASIs may raise the same ability, and the cap still holds', () 
   c.picks = {
     'fighter.l1.skills': ['perception', 'survival'],
     'fighter.l1.fighting_style': ['defense'],
-    'fighter.l3.subclass': ['battlemaster'],
+    'fighter.l3.subclass': ['champion'],
     'fighter.l4.asi': ['plus_two'],
     'fighter.l4.asi/plus_two': ['str'],
     'fighter.l6.asi': ['plus_two'],

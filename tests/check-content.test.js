@@ -45,11 +45,14 @@ test('check: the shipped packs load and every class derives without a warning', 
 
   // A tripwire, not a target: if a pack change moves these, the change is deliberate
   // or it is a bug, and either way somebody has to say which. Everything else about
-  // the pack's size is answered by running the checker (`docs/IMPORTING.md` §12).
-  assert.equal(report.entityCount, 1059)
+  // the pack's size is answered by running the checker (`docs/content/IMPORTING.md` §12).
+  assert.equal(report.entityCount, 1040)
   assert.equal(report.byKind.class, 12)
   assert.equal(report.byKind.spell, 339)
   assert.equal(report.byKind.item, 325)
+  // b83 removed the 5.1 relics: two deprecated subclasses, their maneuver list and 32 maneuvers.
+  assert.equal(report.byKind.subclass, 12)
+  assert.equal(report.byKind.maneuver, undefined, 'no 5.1 maneuvers ship')
 
   const bad = report.samples.filter((s) => s.warnings > 0 || s.error)
   assert.deepEqual(bad, [], 'a class derives with warnings')
@@ -129,7 +132,7 @@ levels:
 
 /**
  * `manifest.files` was a hand-kept list of a directory, and missing an entry meant
- * the file **did not exist** while nothing said so (`docs/IMPORTING.md` §11.2). D1
+ * the file **did not exist** while nothing said so (`docs/content/IMPORTING.md` §11.2). D1
  * generates it instead — `dev/manifest.mjs <pack-dir>` — and teaches this checker to
  * report both directions of the mismatch, because a silent omission is the whole
  * problem (`room/IMPORT-EASE.md`, D1).

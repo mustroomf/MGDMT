@@ -25,16 +25,16 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
-import { loadContent } from '../dev/load.js'
-import { readTree } from '../dev/fs-tree.js'
-import { buildContent } from '../engine/packs.js'
 import { blankCharacter, fillChoices } from '../app/create.js'
 import { derive } from '../engine/derive.js'
+import { readTree } from '../dev/fs-tree.js'
+import { buildContent } from '../engine/packs.js'
 import { castingClasses, classForSpell, classPreparedPool } from '../engine/magic.js'
+import { thirdCasterContent } from './helpers/third-caster-fixture.js'
 
-const content = loadContent(join(import.meta.dirname, '..', 'packs'))
+const content = thirdCasterContent()
 const PACK = 'srd-5.2.1'
-const EK = 'eldritch_knight'
+const EK = 'test_third'
 
 function fighter(level, { subclass = EK, ruleset = '5.1' } = {}) {
   const doc = fillChoices(blankCharacter(content, {
@@ -45,7 +45,9 @@ function fighter(level, { subclass = EK, ruleset = '5.1' } = {}) {
   const withPick = subclass
     ? { ...doc, picks: { ...doc.picks, 'fighter.l3.subclass': [subclass] } }
     : doc
-  return { ...withPick, ruleset }
+  // `pack` is what puts the fixture subclass in scope: a character inherits its own pack
+  // plus that pack's `requires`, and the fixture requires the SRD.
+  return { ...withPick, ruleset, pack: 'fixture' }
 }
 
 // ------------------------------------------------------------ the floor rule

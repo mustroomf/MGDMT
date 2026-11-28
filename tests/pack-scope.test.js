@@ -369,13 +369,12 @@ test('D2 does not resurrect a deprecated subclass, and offers each live one once
   const { join } = await import('node:path')
   const content = loadContent(join(import.meta.dirname, '..', 'packs'))
 
-  // 14 subclass files, 12 offered: Battle Master and Eldritch Knight are
-  // `deprecated: true` — kept so an old save still resolves its pick, deliberately not
-  // offered to new characters. A union by `of:` must not undo that, or the pack's two
-  // retired archetypes come back from the dead.
+  // b83 removed the 5.1 relics (Battle Master, Eldritch Knight) — they were `deprecated: true`,
+  // never offered, and they held node ids a 2024 pack needs. Every subclass the pack ships is
+  // live now, and the `of:` union must still offer each one exactly once.
   const all = content.list('subclass', { includeDeprecated: true })
   const live = content.list('subclass')
-  assert.equal(all.length, 14)
+  assert.equal(all.length, 12, 'twelve files, all current')
   assert.equal(live.length, 12)
 
   const offered = []

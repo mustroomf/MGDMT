@@ -1,6 +1,6 @@
 # Roadmap
 
-**Status: b80 · 2026-11-28** — 603 tests green, `dev/verify-features.mjs` 46/46,
+**Status: b83 · 2026-11-28** — 611 tests green, `dev/verify-features.mjs` 46/46,
 `dev/check-content.mjs --sample` clean (run it for the counts; this file states shapes, not totals).
 Design rationale for everything below lives in `docs/engine/DESIGN.md`; shapes live in
 `docs/engine/DATA-MODEL.md`. This file only decides **order** and **what "done" means**.
@@ -25,7 +25,7 @@ Design rationale for everything below lives in `docs/engine/DESIGN.md`; shapes l
 | 1j | **Movement** | Four speed modes: `sheet.speeds` with `walk` resolved against the final walking total, so the Thief's "Climb Speed equal to your Speed" is a number. Speed bonuses that carry a condition finally carry it — Fast Movement and Roving need not-Heavy armour, and the Monk's table needs no armour and no Shield (it had been added in chain mail). The species is the base speed, not a bonus on 30: a Goliath walked 30 for three builds | `tests/movement` (14) |
 | 1k | **Carrying capacity** | The Carrying Capacity table by size, drag at double, `overCapacity`, and Powerful Build's "one size larger". Printed on the inventory screen, where the only weight before it was per item | `tests/movement`, `screens-render` |
 | 1l | **The rest of the sheet** | Saving throws, Initiative, passive Perception and the Hit Dice pool — all four derived since Step 0 and displayed nowhere. Plus alignment (Step 4), the higher-level starting-gold row, the multiclass prerequisite (13 in the primary ability, `primaryAny` for "or"), and the reduced multiclass proficiency list | `tests/documents` (7), `tests/multiclass-proficiencies` (8) |
-| 1n | **Subclass casting** | A subclass may declare `casting:`, which was previously read by nothing; `progression` gains `third` at `floor(level/3)`, and an unknown value is now refused **at load** instead of being read as `full`. `from:` names whose spell list applies, so a spell prepared by a Fighter is attributed to the Fighter. Eldritch Knight is the first user, table-less on purpose | `tests/third-caster` (12) |
+| 1n | **Subclass casting** | A subclass may declare `casting:`, which was previously read by nothing; `progression` gains `third` at `floor(level/3)`, and an unknown value is now refused **at load** instead of being read as `full`. `from:` names whose spell list applies, so a spell prepared by a Fighter is attributed to the Fighter. Eldritch Knight was the first user, table-less on purpose — **removed in b83** with the other 5.1 relics, so the tests that exercise the floor rule now build their own third-caster fixture (`tests/helpers/third-caster-fixture.js`) | `tests/third-caster` (12) |
 | 1m | **Two subclasses that stopped at 3** | Life Domain gained 6 and 17, Thief gained 9, 13 and 17 — before this a level-17 Cleric read exactly what a level-3 Cleric read. Steady Aim moved from the Thief to the Rogue, where the printed table puts it | `tests/subclass-levels` (5) |
 
 **Content, by kind:** run `node dev/check-content.mjs` — it prints the live counts, and a
@@ -158,7 +158,7 @@ effect pipeline, and one feature is not enough to justify it yet.
 |---|---|
 | ~~Multiclass armour/weapon/tool proficiencies~~ **done in b63** | the reduced "As a Multiclass Character" list is read for every class after the first; saves stay starting-class-only; the free skill is printed as owed rather than picked |
 | ~~`hpMode: 'rolled'` entry UI~~ **done in b46** | fixed points stay the default; the sheet's maximum is editable, so a table that rolled types its own total (`doc.hp.max`, derived value still shown, one click to clear) |
-| ~~Eldritch Knight `casting` block~~ **done in b64; tables dropped with 5.1** | `casting:` is live (`third`, `int`, `from: wizard`). Its `slots:` / `prepared:` / `cantripsKnown:` are 5.1 printed tables and `refs/` holds only the 5.2.1 SRD, so the multiclass fallback is in force and EK stays `deprecated`. The tables are 5.1 print and **5.1 is out of scope by the operator's ruling (2026-11-28)**, so this is closed rather than owed |
+| ~~Eldritch Knight `casting` block~~ **done in b64; the entity removed in b83** | `casting:` is live (`third`, `int`, `from: wizard`). Its `slots:` / `prepared:` / `cantripsKnown:` are 5.1 printed tables and `refs/` holds only the 5.2.1 SRD, so the multiclass fallback was in force and EK sat `deprecated` — then b83 deleted it outright, because a deprecated entity still owns its node ids and a 2024 pack needs `eldritch_knight.l3.*` for its own version. The tables are 5.1 print and **5.1 is out of scope by the operator's ruling (2026-11-28)**, so this is closed rather than owed |
 | ~~Per-mode speeds~~ **done in b63** | `sheet.speeds` has all four, `walk` in an effect resolves against the final total, and conditional bonuses (`speedWhen`) are honoured |
 | ~~Magic-item effects: the entries whose whole rule is a number~~ **first pass in b80** | 264 catalogue entries are prose; the five whose printed rule is a flat number moved into `items.yaml` with real `effects` (Cloak of Protection, Robe of Stars, Brooch of Shielding, Dwarven Plate, Luck Blade). The rest need a damage step, a choice or a timer, so they stay prose |
 | ~~Armour and gear prose~~ **done in b76** | 13 armour rows from the table, four prose families, gear gets the SRD's own sentences |
@@ -371,7 +371,7 @@ is **marked** not computed, and every hit card states what to check on the targe
 | Parked | Reason |
 |---|---|
 | Items beyond the printed weapon/armour/gear list (magic item catalogue) | Step 2; nothing in the tracker needs it yet |
-| Battle Master manoeuvres as a live resource | 5.2.1 SRD prints Champion only; the pack keeps the manoeuvre list behind `deprecated` |
+| Battle Master manoeuvres as a live resource | 5.2.1 SRD prints Champion only. The 5.1 manoeuvre list was **removed in b83** — a 2024 pack that prints Battle Master can add them under its own ids |
 | An edition *switch* in the UI | the filter exists in the loader (`deprecated`); a toggle is UI sugar with no user yet |
 | Undo / action log | arrives with T3 |
 | Separate editable spell-slot engine | the operator rejected it after proposing it: `character.pools` covers homebrew economy |

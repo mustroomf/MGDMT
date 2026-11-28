@@ -70,6 +70,7 @@ const { renderShell } = await import('../app/shell.js')
 const { renderLeveling } = await import('../app/screens/leveling.js')
 const { renderInventory } = await import('../app/screens/inventory.js')
 const { renderSpellbook } = await import('../app/screens/spellbook.js')
+const { thirdCasterContent } = await import('./helpers/third-caster-fixture.js')
 const { renderCharacter } = await import('../app/screens/character.js')
 
 const content = loadContent(join(import.meta.dirname, '..', 'packs'))
@@ -658,18 +659,21 @@ test('screens: each casting class carries its own numbers line, at the top of it
 test('screens: a subclass caster gets a numbers line of its own, not the class table', () => {
   // Eldritch Knight: the Fighter has no casting block, so every number here — the
   // ability, the DC, the attack — comes from the subclass. It still owns a section.
-  const base = fillChoices(blankCharacter(content, {
+  // b83 removed the 5.1 Eldritch Knight, so the third-caster under test is the fixture's own —
+  // the behaviour being checked is the *subclass* block owning a numbers line, not one book's.
+  const third = thirdCasterContent()
+  const base = fillChoices(blankCharacter(third, {
     name: 'Knight',
     classes: [{ classId: 'srd-5.2.1:fighter', level: 7 }],
     abilities: { str: 14, dex: 12, con: 14, int: 16, wis: 10, cha: 8 },
-  }), content)
+  }), third)
   const doc = {
     ...base,
-    ruleset: '5.1',
-    picks: { ...base.picks, 'fighter.l3.subclass': ['eldritch_knight'] },
+    pack: 'fixture',
+    picks: { ...base.picks, 'fighter.l3.subclass': ['test_third'] },
   }
-  const sheet = derive(doc, content)
-  const root = rootOf(renderSpellbook(makeStore(), doc, sheet, inspector))
+  const sheet = derive(doc, third)
+  const root = rootOf(renderSpellbook(makeStore({ content: third }), doc, sheet, inspector))
 
   const sections = root.findAll((el) => el.has?.('spell__class'))
   assert.equal(sections.length, 1, 'the subclass caster is a casting class of its own')
