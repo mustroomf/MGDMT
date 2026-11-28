@@ -318,13 +318,58 @@ function unknownFields(entity) {
  */
 function problemsInValues(entity, registry, resolveRef) {
   const out = []
+  // The loader's resolver answers with an entity for a namespaced id and with a *list* of
+  // candidates for a bare one (highest pack priority last) — `resolve('x')` on an unknown name
+  // gives `undefined`, on a known one an array. Normalise once so every check below reads the same
+  // shape.
+  const pick = (ref, kind = null) => {
+    const found = resolveRef(ref, entity.$pack)
+    // Two shapes from one resolver: a namespaced or same-pack id answers with an entity, a bare id
+    // with the list of every candidate. And a kind, when asked for, is strict — `shield` is a spell
+    // *and* an item, `draconic` is a subclass whose namespaced id shadows nothing, and a caller that
+    // asked for a spell must not be handed the armour because it happened to sort last.
+    const candidates = (Array.isArray(found) ? found : [found]).filter(Boolean)
+    if (!kind) return candidates[candidates.length - 1]
+    return candidates.filter((entry) => entry.kind === kind).pop()
+  }
   const looksLikeDisplayName = (value) =>
     typeof value === 'string' && /[A-Z' ]/.test(value) && !value.includes('/')
 
   // `background.feat` names a feat the background grants.
   if (entity.kind === 'background' && typeof entity.feat === 'string') {
-    if (!resolveRef(entity.feat, entity.$pack)) {
+    if (!pick(entity.feat, 'feat')) {
       out.push(`${entity.id} (background) grants feat '${entity.feat}', which no pack defines`)
+    }
+  }
+
+  // `alwaysPrepared` names spells by id, at level thresholds. A typo here is the quietest failure
+  // in a pack: the subclass loads, the row is simply never printed, and the porter has nothing to
+  // look at. Oath of Glory shipped `yolandes_regal_presence` this way.
+  for (const [threshold, ids] of Object.entries(entity.alwaysPrepared ?? {})) {
+    for (const id of Array.isArray(ids) ? ids : [ids]) {
+      const spell = pick(id, 'spell')
+      if (!spell || spell.kind !== 'spell') {
+        out.push(`${entity.id} (${entity.kind}) always prepares '${id}' at level ${threshold}, `
+          + 'which is not a spell any pack defines')
+      }
+    }
+  }
+
+  // `kind: list` is a named group of ids — a subclass's expanded spell list, a cantrip bundle.
+  // An item that resolves to nothing makes the list shorter without saying so.
+  if (entity.kind === 'list') {
+    const items = entity.items ?? []
+    // A list of *vocabulary* — the Acolyte's languages, a set of damage types — has no entities
+    // behind it and is not a mistake, and `shield` names a spell *and* an item. So the question
+    // asked is not "does this resolve" but "is this a spell list at all": if any item is a spell,
+    // this is one, and an item that is not a spell shortens it silently.
+    const asSpells = items.map((id) => pick(id, 'spell'))
+    if (asSpells.some(Boolean)) {
+      items.forEach((id, index) => {
+        if (!asSpells[index]) {
+          out.push(`${entity.id} (list) contains '${id}', which is not a spell any pack defines`)
+        }
+      })
     }
   }
 
@@ -685,6 +730,36 @@ function makeContent({ registry, nodeIndex, packs, byBareId, resolveRef, warning
     return [...items, ...declared.filter((id) => !seen.has(id))]
   }
 
+  /**
+   * A vocabulary list grows when a pack adds a member of it.
+   *
+   * `fighter.l1.fighting_style` draws from `fighting_styles`, a curated list of four ids in the SRD
+   * pack. A ported style therefore loaded, validated, and was **offered to nobody** — the porter's
+   * ten 2024 styles were in exactly that state. The list still decides the order and the old
+   * members; anything else of the same kind follows it, because a list of styles that cannot take a
+   * fifth style is a copy of one book, not a vocabulary.
+   *
+   * The kind is read from the list itself (its items are styles, so the list is a style list), which
+   * keeps this from inventing a rule for lists that are not entity lists at all — the Acolyte's
+   * languages resolve to no entities and are left exactly as written.
+   */
+  const withVocabulary = (listEntity, items, keep = isVisible) => {
+    // Opt-in, per list. A list is usually a *subset* of a kind — `epic_boons` names eleven feats,
+    // not every feat — so growing it by kind would be wrong. A list that means "every style there
+    // is" says so with `open: true`, and only then may another pack add to it.
+    if (listEntity.open !== true) return items
+    const sample = items
+      .map((id) => { const found = resolveRef(String(id), listEntity.$pack); return Array.isArray(found) ? found[found.length - 1] : found })
+      .find(Boolean)
+    const kind = sample?.kind
+    if (!kind) return items
+    const declared = (byKind.get(kind) ?? [])
+      .filter(keep)
+      .map((entity) => entity.id)
+      .filter((id) => !items.includes(id))
+    return declared.length ? [...items, ...declared] : items
+  }
+
   const content = {
     packs,
     // Not fatal, and not hidden: a key nobody reads is a typo until proven otherwise, and
@@ -736,7 +811,8 @@ function makeContent({ registry, nodeIndex, packs, byBareId, resolveRef, warning
         if (!Array.isArray(listEntity.items)) {
           throw new ContentError(`list '${listEntity.$id}' has no items array`, listEntity.$where)
         }
-        return withDeclared(node, listEntity.items.map(String))
+        const items = listEntity.items.map(String)
+        return withDeclared(node, listEntity.kind === 'list' ? withVocabulary(listEntity, items) : items)
       }
       if (typeof from === 'object' && typeof from.category === 'string') {
         const builtin = BUILTIN_CATEGORIES[from.category]

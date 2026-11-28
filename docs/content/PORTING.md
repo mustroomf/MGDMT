@@ -1,5 +1,29 @@
 # Porting — the one-page contract
 
+## Cutting a section, not a page
+
+`make_slices.py` cut at page boundaries, which loses the feature or table that continues onto the
+next page and opens every slice with the tail of the entry before it (Devotion → Glory, Abjurer →
+Diviner). A page is a printing decision; a section is a rules object. The TOC already knows the
+ranges, so the cut is knowable:
+
+```
+node dev/slice-sections.mjs --pages pages.json --toc toc.json --out slices/
+```
+
+- `pages.json` — `{ "131": "text of page 131", … }`, or an array (index 0 = page 1).
+- `toc.json` — `[{ "name": "Oath of Glory", "startPage": 44, "endPage": 45 }, …]` in book order;
+  `endPage` defaults to the next entry's `startPage`.
+
+The rule it applies: **start at the section's own heading** (the first line on or after `startPage`
+that is its title, so the previous entry's tail is dropped by construction) and **end at the next
+section's heading** (so a table that crosses a page break stays whole). A heading it cannot find is
+an error naming the pages it searched — never a slice that quietly starts mid-sentence.
+
+If you would rather keep `make_slices.py`, the same two rules are the patch: replace its
+page-boundary arithmetic with (a) find the heading offset, (b) cut to the next heading, and refuse
+to write a slice whose first line is not the heading.
+
 ## Your behaviour — read this first
 
 You are a transcription machine, not an analyst. Do exactly this and nothing else:

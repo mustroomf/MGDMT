@@ -5,4 +5,8 @@
   license: CC-BY-4.0
   # SRD 5.2.1 prints exactly four Fighting Style feats. Dueling and Protection are
   # 5.1; the entities stay for old saves to resolve, but they are not offered.
+  # `open: true` — this list means "every Fighting Style there is", so a pack may add one (b87).
+  # A list that names a *subset* of a kind — epic boons are eleven of the feats — must not set it,
+  # or every feat in a pack would appear in that picker.
+  open: true
   items: [archery, defense, great_weapon_fighting, two_weapon_fighting]

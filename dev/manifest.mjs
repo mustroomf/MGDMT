@@ -60,14 +60,23 @@ export async function writeManifest(packDir) {
   const foundSet = new Set(found)
   const declaredSet = new Set(declared)
 
-  // Order is the author's, and it is left alone: entries that are still there keep
-  // their place (a hand-curated grouping carries meaning — classes, then lists, then
-  // spell tables), entries that name nothing are dropped, and new files are appended
-  // alphabetically. Regenerating a correct manifest therefore changes no byte.
-  const files = [
-    ...declared.filter((file) => foundSet.has(file)),
-    ...found.filter((file) => !declaredSet.has(file)),
-  ]
+  // Order is the author's and stays the author's — and it is *semantic*: files are loaded in the
+  // order listed, and for a duplicate id the last one wins, so re-sorting a pack can change which
+  // entity a bare id resolves to. Sorting the whole array (tried, and reverted within the hour)
+  // silently reordered `items.yaml` against `items_magic.yaml` and changed what a Fighter's mastery
+  // picks offered.
+  //
+  // What *was* wrong (porter, b87) is that a new file landed at the very end, so one add produced a
+  // diff that moved nothing and still looked like churn. New entries are therefore inserted **next
+  // to their neighbours** instead: before the first existing entry that sorts after them. Settled
+  // entries do not move, and adding one file is one line.
+  const files = declared.filter((file) => foundSet.has(file))
+  for (const file of found) {
+    if (declaredSet.has(file)) continue
+    const at = files.findIndex((existing) => existing.localeCompare(file) > 0)
+    if (at < 0) files.push(file)
+    else files.splice(at, 0, file)
+  }
 
   manifest.files = files
   await writeFile(path, `${JSON.stringify(manifest, null, 2)}\n`)

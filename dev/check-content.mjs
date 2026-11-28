@@ -19,10 +19,11 @@ import { pathToFileURL } from 'node:url'
 import { loadContent } from './load.js'
 import { inspectManifest } from './manifest.mjs'
 import { derive } from '../engine/derive.js'
+import { allNodes, optionStates } from '../engine/choices.js'
 import { ABILITIES } from '../engine/schema.js'
 
 /** A character with no answers given: every node is pending, nothing is picked. */
-function sampleCharacter(classId, level) {
+function sampleCharacter(classId, level, picks = {}) {
   const abilities = {}
   for (const a of ABILITIES) abilities[a] = 13
   return {
@@ -32,7 +33,30 @@ function sampleCharacter(classId, level) {
     level,
     classes: [{ classId, level }],
     abilities,
+    picks: { ...picks },
   }
+}
+
+/**
+ * The `subclass` node for this class, and the ids it offers.
+ *
+ * A subclass is only reachable through its class's own node, and that node's id depends on the
+ * class's level table (`rogue.l3.subclass`, `cleric.l1.subclass`). Asked of the graph rather than
+ * guessed from a name, so a class that offers subclasses at an unusual level is still covered.
+ */
+function subclassNodes(doc, content) {
+  // `content.list('class')` hands back entities by their **bare** id ('fighter') while a node
+  // records the namespaced one it was declared by (`$def: 'srd-5.2.1:fighter'`). Match both, or
+  // the filter quietly finds nothing and the sampler reports a clean run it never did.
+  const classId = doc.classes[0].classId
+  const matches = (def) => def === classId || String(def ?? '').endsWith(`:${classId}`)
+  return allNodes(doc, content)
+    .filter((node) => matches(node.$def) && node.kind === 'subclass')
+    .map((node) => ({
+      node,
+      level: node.$level ?? 3,
+      options: optionStates(doc, node, content).map((state) => state.id),
+    }))
 }
 
 /**
@@ -97,18 +121,51 @@ export async function checkContent({ load = loadContent, sample = false, level =
 
   if (!sample) return report
 
-  // A class with no level table has nothing to walk; a subclass is reached
-  // through its class, so both are derived here rather than assumed.
+  // A class with no level table has nothing to walk; a subclass is reached through its class, so
+  // both are derived here rather than assumed — and **every** subclass is derived, not just the
+  // class. Loading a subclass proves its YAML parses; deriving it proves its casting block, its
+  // `alwaysPrepared` rows and its grants reach a sheet at all. The Arcane Trickster attribution bug
+  // survived a clean checker precisely because nothing ever derived a subclass (b85, b87).
+  const levelHere = Math.min(level, 20)
   for (const def of content.list('class')) {
-    const levelHere = Math.min(level, 20)
+    const base = sampleCharacter(def.$id ?? def.id, levelHere)
     try {
-      const sheet = derive(sampleCharacter(def.id, levelHere), content)
+      const sheet = derive(base, content)
       const warnings = (sheet.warnings ?? []).map((w) => `${def.id} @${levelHere}: ${w}`)
       report.samples.push({ classId: def.id, level: levelHere, warnings: warnings.length })
       report.warnings.push(...warnings)
     } catch (err) {
       report.samples.push({ classId: def.id, level: levelHere, error: err.message })
       report.warnings.push(`${def.id} @${levelHere}: derive failed — ${err.message}`)
+      continue
+    }
+
+    for (const { node, level: nodeLevel, options } of subclassNodes(base, content)) {
+      for (const subclassId of options) {
+        const at = Math.min(20, Math.max(levelHere, nodeLevel))
+        const picked = sampleCharacter(def.id, at, { [node.id]: [subclassId] })
+        try {
+          const sheet = derive(picked, content)
+          const warnings = (sheet.warnings ?? [])
+            .map((w) => `${subclassId} @${at}: ${w}`)
+          const declaresCasting = Boolean(content.get(subclassId)?.casting)
+          // The sheet names its casters `spellcasting.casters` — (the field is not `classes`,
+          // which is what a guess would write: the first draft of this check looked there and
+          // reported every subclass caster as broken).
+          const casters = sheet.spellcasting?.casters ?? []
+          const reached = casters.some((caster) =>
+            caster.classId === def.id || caster.classId === def.$id)
+          if (declaresCasting && !reached) {
+            warnings.push(`${subclassId} @${at}: declares a casting block, but no caster of `
+              + `${def.id} reaches the sheet — the subclass would show no spells or slots`)
+          }
+          report.samples.push({ classId: def.id, subclassId, level: at, warnings: warnings.length })
+          report.warnings.push(...warnings)
+        } catch (err) {
+          report.samples.push({ classId: def.id, subclassId, level: at, error: err.message })
+          report.warnings.push(`${subclassId} @${at}: derive failed — ${err.message}`)
+        }
+      }
     }
   }
 
@@ -154,8 +211,11 @@ if (viaCli) {
     if (report.samples.length) {
       const derived = report.samples.filter((s) => !s.error).length
       const quiet = report.samples.filter((s) => s.warnings === 0 && !s.error)
-      console.log(`\nderived ${derived}/${report.samples.length} classes at level 3`)
-      console.log(`  clean: ${quiet.length ? quiet.map((s) => s.classId).join(' ') : '(none)'}`)
+      const subclasses = report.samples.filter((s) => s.subclassId)
+      const label = (s) => (s.subclassId ? `${s.classId}/${s.subclassId}` : s.classId)
+      console.log(`\nderived ${derived}/${report.samples.length} sheets `
+        + `(${report.samples.length - subclasses.length} classes + ${subclasses.length} subclasses)`)
+      console.log(`  clean: ${quiet.length ? quiet.map(label).join(' ') : '(none)'}`)
     }
 
     if (report.warnings.length) {

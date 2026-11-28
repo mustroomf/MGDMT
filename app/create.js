@@ -174,9 +174,43 @@ const KITS = {
   _default: { carry: [], worn: {}, coins: {} },
 }
 
-export function kitFor(content, classId) {
+/**
+ * A class's starting kit, plus whatever the character's background adds.
+ *
+ * The class table below is a *transcription* of the SRD's "Starting Equipment" column — it has to
+ * live somewhere and a pack cannot express "chain mail, a shield, a greatsword, two handaxes…" in
+ * the shape the creator needs. A background is different: the 2024 PHB prints "Choose A or B: (A)
+ * two torches, a backpack … or (B) 50 GP", and that is content, so a pack writes it as
+ * `equipment: [{ item, qty }]` and `gold: n` and this function merges it on top.
+ *
+ * Adding rather than replacing is deliberate: a background that hands you a backpack should not
+ * silently take away the one your class gave you, and the inventory screen already stacks rows by
+ * item id.
+ */
+export function kitFor(content, classId, backgroundId = null) {
   const bare = String(classId).split(':').pop()
-  return KITS[bare] ?? KITS._default
+  const base = KITS[bare] ?? KITS._default
+  const background = backgroundId ? content.get(backgroundId) : null
+  if (!background) return base
+
+  const carried = Array.isArray(background.equipment) ? background.equipment : []
+  const extra = carried
+    .map((entry) => {
+      if (typeof entry === 'string') return { itemId: entry, qty: 1 }
+      const itemId = entry.item ?? entry.id ?? entry.itemId
+      return itemId ? { itemId, qty: entry.qty ?? 1 } : null
+    })
+    .filter(Boolean)
+  const gold = Number(background.gold)
+
+  if (extra.length === 0 && !Number.isFinite(gold)) return base
+  return {
+    ...base,
+    carry: [...base.carry, ...extra],
+    coins: Number.isFinite(gold) && gold > 0
+      ? { ...base.coins, gp: (base.coins?.gp ?? 0) + gold }
+      : base.coins,
+  }
 }
 
 /** Mint the per-character instance ids a kit needs. */
@@ -212,7 +246,7 @@ export function higherLevelGold(level) {
 
 export function blankCharacter(content, spec) {
   const [first] = spec.classes
-  const kit = kitFor(content, first.classId)
+  const kit = kitFor(content, first.classId, spec.backgroundId ?? null)
   const { items, equipped, coins } = mintKit(kit)
   const totalLevel = spec.classes.reduce((n, entry) => n + entry.level, 0)
 

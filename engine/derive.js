@@ -1228,7 +1228,11 @@ export function resourceMax(spec, level, mods = {}) {
     if (typeof spec.at === 'number' && level < spec.at) return 0
     let value = Number(spec.flat ?? 0)
     if (typeof spec.perLevel === 'number') value += spec.perLevel * level
-    if (typeof spec.mod === 'string') value += mods[spec.mod] ?? 0
+    // `mod` is the ability whose modifier is added; `ability` is the same thing said the way the
+    // book says it ("Wisdom modifier (minimum of once)"), and the 2024 pack's features are written
+    // that way. Both are accepted so a porter can transcribe the sentence instead of translating it.
+    const ability = typeof spec.ability === 'string' ? spec.ability : spec.mod
+    if (typeof ability === 'string') value += mods[ability] ?? 0
     if (typeof spec.min === 'number') value = Math.max(spec.min, value)
     return Math.max(0, value)
   }

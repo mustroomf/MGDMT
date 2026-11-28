@@ -545,3 +545,55 @@ test('node ids: two editions of one class collide, and the error names the conve
   assert.ok(both.get('fighter2014'), 'the older edition carries the year')
   assert.deepEqual(both.warnings, [], both.warnings.join('\n'))
 })
+
+/**
+ * An open list grows; a closed one does not.
+ *
+ * `fighter.l1.fighting_style` draws from `fighting_styles` — four curated ids. A ported style
+ * therefore loaded, validated and was offered to nobody (the porter's ten 2024 styles). A list now
+ * opts in with `open: true`, and only then does another pack's member of that kind join it.
+ *
+ * Opt-in rather than automatic, because most lists are a *subset* of a kind: `epic_boons` names
+ * eleven feats, and growing that list by kind would drop all 19 SRD feats into an epic-boon picker.
+ */
+test('packs: an open list accepts a pack’s styles, a closed one keeps its members', async () => {
+  const { buildContent } = await import('../engine/packs.js')
+  const { readTree } = await import('../dev/fs-tree.js')
+  const { join } = await import('node:path')
+
+  const files = [
+    {
+      path: 'st/manifest.json',
+      text: JSON.stringify({
+        id: 'st', name: 'St', version: '1', ruleset: '5.2.1', license: 'CC0-1.0',
+        requires: ['srd-5.2.1'], loadPriority: 10, files: ['content/s.yaml', 'content/closed.yaml'],
+      }),
+    },
+    {
+      path: 'st/content/s.yaml',
+      text: `
+- id: blind_fighting_2024
+  kind: style
+  source: original
+  license: CC0-1.0
+  name: Blind Fighting
+  description: You have Blindsight.
+- id: closed_styles
+  kind: list
+  source: original
+  license: CC0-1.0
+  name: Closed styles
+  items: [archery]
+`,
+    },
+    ...(await readTree(join(import.meta.dirname, '..', 'packs'))).filter((f) => f.path.startsWith('srd-5.2.1/')),
+  ]
+  const content = buildContent(files)
+
+  const open = content.optionsFor({ id: 'fighter.l1.fighting_style', from: 'fighting_styles' })
+  assert.ok(open.includes('blind_fighting_2024'), `the pack’s style is offered: ${open.join(', ')}`)
+  assert.ok(!open.includes('duelist'), 'and the 5.1 styles stay out of the picker')
+
+  const closed = content.optionsFor({ id: 'x', from: 'closed_styles' })
+  assert.deepEqual(closed, ['archery'], 'a list without `open: true` is exactly its members')
+})

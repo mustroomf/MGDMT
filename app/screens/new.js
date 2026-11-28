@@ -41,7 +41,7 @@ export function renderNew(store) {
     title: 'Hover an option',
     chips: [
       `${draft.level} level${draft.level === 1 ? '' : 's'}`,
-      kitFor(content, draft.classId).carry.length ? 'starting kit included' : 'no starting kit',
+      kitFor(content, draft.classId, draft.backgroundId).carry.length ? 'starting kit included' : 'no starting kit',
       'SRD 5.2.1',
     ],
     body: ['Every choice the class hands out is filled with a sensible default, so the character is playable immediately — except the ability increases, which stay open because they move the numbers you are setting. Hover any option to read it; the Build tab lists them all.'],

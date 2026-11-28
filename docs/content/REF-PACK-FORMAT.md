@@ -132,7 +132,7 @@ one list a typo cannot hide from: it is generated from the same table the loader
 | `item` | `armorBase` `armorCategory` `attunement` `attunementBy` `charges` `damage` `dexCap` `mastery` `note` `price` `properties` `range` `rarity` `recipe` `shieldBonus` `slot` `type` `use` `value` `versatile` `weaponClass` `weight` |
 | `land` | `alwaysPrepared` `of` |
 | `lineage` | `alwaysPrepared` |
-| `list` | `items` |
+| `list` | `items` `open` |
 | `maneuver` | `activation` |
 | `mastery` | `summary` |
 | `metamagic` | `cost` |
@@ -243,7 +243,19 @@ category, not a guess.
 "choose an ability"). Each node's id becomes part of the save key
 `<featNode>/<featId>/<nodeId>`, so clearing the feat clears the answers.
 
-`uses` turns into a spendable resource on the sheet.
+`uses` turns into a spendable resource on the sheet. `max` takes a number, a level table
+(`{ 9: 1, 13: 2 }`), or an expression:
+
+```yaml
+  uses:
+    max: { ability: wis, min: 1 }     # "Wisdom modifier (minimum of once)" — the 2024 wording
+    reset: long_rest
+```
+
+`ability:` is the modifier of that ability (the book's word for it); `mod:` is the same thing under
+its older name, and both are accepted. `flat` adds a base, `perLevel` adds once per class level,
+`at` hides the pool below a level, and `min` floors the total — which is what "(minimum of once)"
+means. Without `min`, a negative modifier floors at zero.
 
 ### 5.3 `item`
 
@@ -387,6 +399,27 @@ question: it is a filter, not a rule the player has to remember.
 skills is `engine/schema.js` `SKILLS` — `acrobatics animal_handling arcana
 athletics deception history insight intimidation investigation medicine nature
 perception performance persuasion religion sleight_of_hand stealth survival`.
+
+#### `equipment` and `gold` — what a background hands you
+
+```yaml
+- id: origin_farmer
+  kind: background
+  name: Farmer
+  equipment:
+    - { item: torch, qty: 2 }
+    - { item: backpack }
+  gold: 50
+  source: original
+  license: CC-BY-4.0
+  description: You grew up close to the land.
+```
+
+A 2024 background prints "Choose A or B: (A) … or (B) 50 GP". `equipment` is a list of
+`{ item, qty }` (a bare id string is allowed, quantity 1) and `gold` is a number; both are **added**
+to the class's starting kit when the character is created, and the inventory stacks rows by item id.
+The pack owns this because it is content — the class table in `app/create.js` is a transcription,
+not a place to add books.
 
 ### 5.5 `species`, `lineage`, `ancestry`
 
@@ -604,6 +637,32 @@ borrowed from.
 is not entities — a Fighting Style list may name a style nobody has written up).
 Only `category:` options are required to resolve to entities; list items are not.
 Options from a list are used verbatim as the stored pick value.
+
+#### `open: true` — a list that means "all of them"
+
+A list is a **subset** by default: `epic_boons` names eleven of the feats, and a class's
+subclass list names that class's archetypes. Another pack may not add to a closed list.
+
+Write `open: true` when the list is a *vocabulary* — every style there is, every
+metamagic option — and a member of that kind from another pack should join it:
+
+```yaml
+- id: fighting_styles
+  kind: list
+  name: Fighting Styles
+  open: true                      # ← a pack's own style becomes selectable
+  items: [archery, defense, great_weapon_fighting, two_weapon_fighting]
+  source: srd-5.2.1
+  license: CC-BY-4.0
+```
+
+Without it, a ported `kind: style` entity loads, validates, and is **offered to nobody**:
+the picker reads the SRD's list, which cannot take a fifth style. That was the state of ten
+ported 2024 styles until b87. With it, the curated items keep their order and anything else of
+the same kind follows, filtered by the usual visibility rule (`deprecated` entities stay out).
+
+An open list whose items are *not* entities (a list of language names) is left exactly as
+written — there is no kind to collect.
 
 ### 5.9 `rules`
 
@@ -871,6 +930,23 @@ the only way a reference stays true without someone re-reading it.
   counts:
     oil_flask: 1
 ```
+
+#### `kind: style` — a Fighting Style option
+
+```yaml
+- id: blind_fighting_2024
+  kind: style
+  name: Blind Fighting
+  source: original
+  license: CC-BY-4.0
+  description: >-
+    You have Blindsight with a range of 10 feet.
+```
+
+A style is a small feat-shaped entity with no `nodes` and no `effects`: the pick is the whole
+feature, and its text is read on the sheet. It becomes selectable by being in an **open** list
+(§5.8) that a Fighting Style picker draws from — the SRD's `fighting_styles` is open, so a pack's
+style needs no edit to the class that offers it.
 
 ### 5.10 kinds that are prose with an id
 

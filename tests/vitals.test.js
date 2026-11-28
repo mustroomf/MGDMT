@@ -33,7 +33,7 @@ import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { loadContent } from '../dev/load.js'
 import { blankCharacter, fillChoices } from '../app/create.js'
-import { derive } from '../engine/derive.js'
+import { derive, resourceMax } from '../engine/derive.js'
 import { validateCharacter } from '../engine/schema.js'
 import {
   damage, heal, setHp, setTempHp, spendResource, refundResource,
@@ -359,4 +359,22 @@ test('hp: a rising maximum carries the remainder with it', () => {
 
   // A document whose maximum did not move is returned untouched.
   assert.equal(withMaxGain(hurt, { ...hurt, name: 'Renamed' }, content).hp.current, hurt.hp.current)
+})
+
+/**
+ * A pool whose size is an ability modifier — "Wisdom modifier (minimum of once)".
+ *
+ * The 2024 PHB prints that line on most class and subclass features, and `resourceMax` could
+ * already express it (`mod:` + `min:`), but the porter's pack had no way to know: the reference
+ * documented `flat`, `perLevel` and `at`, and nothing else. `ability:` is now an alias for `mod:`,
+ * which is the word the book uses.
+ */
+test('resources: uses.max can be an ability modifier with a floor', () => {
+  const spec = { ability: 'wis', min: 1 }
+  assert.equal(resourceMax(spec, 5, { wis: 3 }), 3, 'WIS +3 gives three uses')
+  assert.equal(resourceMax(spec, 5, { wis: 0 }), 1, 'WIS +0 floors at one')
+  assert.equal(resourceMax(spec, 5, { wis: -2 }), 1, 'and a negative modifier floors at one too')
+  assert.equal(resourceMax({ mod: 'wis', min: 1 }, 5, { wis: 3 }), 3, '`mod:` still works')
+  assert.equal(resourceMax({ ability: 'wis', flat: 1, min: 1 }, 5, { wis: 2 }), 3,
+    'and it adds to a flat base')
 })

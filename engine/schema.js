@@ -148,7 +148,7 @@ export const ENTITY_FIELDS = {
       'alwaysPrepared', 'description', 'effects', 'id', 'kind', 'license', 'name', 'source',
   ],
   list: [
-      'description', 'id', 'items', 'kind', 'license', 'name', 'source',
+      'description', 'id', 'items', 'kind', 'license', 'name', 'open', 'source',
   ],
   maneuver: [
       'activation', 'deprecated', 'description', 'edition', 'id', 'kind', 'license', 'name',

@@ -435,7 +435,20 @@ export function vocabularyOf(node) {
  */
 export function effectiveGroup(node) {
   if (node.group) return node.group
-  if (node.apply) return node.id
+  if (node.apply) {
+    // An increment is normally its own pool: the Ability Score Improvement at level 4 and the one
+    // at level 8 may both raise Strength. Inside a single question that is wrong — a background's
+    // "+1 / +1 / +1" is three increments that must land on three abilities, and "+2 / +1" is two
+    // that must not collide. Siblings under one `either` option are therefore one pool, keyed by
+    // the option they sit in; an increment at another level keeps its own.
+    // Only *score increments* partition a pool. Resilient's two nodes both pick an ability, but
+    // the save must be the same ability the score was raised in — they are one answer written
+    // twice, not a partition, and blocking the repeat would make the feat unusable.
+    if (node.apply.to === 'ability' && node.$parent && node.$option) {
+      return `${node.$parent}/${node.$option}#${JSON.stringify(node.from ?? null)}`
+    }
+    return node.id
+  }
   return vocabularyOf(node)
 }
 

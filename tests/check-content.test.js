@@ -368,3 +368,107 @@ test('check: a reference that resolves to nothing is reported, and so is a displ
   assert.match(warnings, /feat_tough/, 'the dangling feat is named')
   assert.match(warnings, /Carpenter's Tools|Carpenter/, 'and the tool written as a display name')
 })
+
+/**
+ * Two more places a value can name nothing.
+ *
+ * The porter's list: `alwaysPrepared` ids (Oath of Glory's `yolandes_regal_presence` resolves to
+ * nothing, so the spell simply never appears) and `kind: list` items. Both loaded silently, and the
+ * b85 value pass covered only `feat:` and proficiency ids.
+ */
+test('check: an alwaysPrepared id and a list item that resolve to nothing are reported', async () => {
+  const content = buildContent([
+    {
+      path: 'sub/manifest.json',
+      text: JSON.stringify({
+        id: 'sub', name: 'Sub', version: '1', ruleset: '5.2.1', license: 'CC0-1.0',
+        requires: ['srd-5.2.1'], loadPriority: 10, files: ['content/glory.yaml'],
+      }),
+    },
+    {
+      path: 'sub/content/glory.yaml',
+      text: `
+- id: oath_glory
+  kind: subclass
+  of: paladin
+  source: original
+  license: CC0-1.0
+  name: Oath of Glory
+  description: You and your companions are the stuff of legend.
+  alwaysPrepared:
+    3: [enhance_ability, guiding_bolt]
+    5: [yolandes_regal_presence]
+
+- id: glory_list
+  kind: list
+  source: original
+  license: CC0-1.0
+  name: Glory spells
+  items: [bless, cure_wounds, also_not_a_spell]
+`,
+    },
+    ...(await readTree(join(ROOT, 'packs'))).filter((f) => f.path.startsWith('srd-5.2.1/')),
+  ])
+
+  const warnings = content.warnings.join('\n')
+  assert.match(warnings, /yolandes_regal_presence/, 'the alwaysPrepared id is named')
+  assert.match(warnings, /also_not_a_spell/, 'and the list item')
+  assert.doesNotMatch(warnings, /'bless'|'cure_wounds'/, 'a real spell is not reported')
+})
+
+/**
+ * `--sample` must derive every subclass, not just every class.
+ *
+ * A subclass that loads but never reaches a sheet is invisible to a checker that only derives
+ * classes — the Arcane Trickster's casting block was never derived once, which is how a shared
+ * spell list survived (b85). So the sampler picks each subclass in turn and asks the sheet whether
+ * the class actually became a caster when the subclass says it should.
+ */
+test('check: --sample derives every subclass, not just every class', async () => {
+  const { checkContent } = await import('../dev/check-content.mjs')
+
+  const files = [
+    {
+      path: 'sub/manifest.json',
+      text: JSON.stringify({
+        id: 'sub', name: 'Sub', version: '1', ruleset: '5.2.1', license: 'CC0-1.0',
+        requires: ['srd-5.2.1'], loadPriority: 10, files: ['content/broken.yaml'],
+      }),
+    },
+    {
+      // A subclass whose casting block names an ability that does not exist. A class-only sampler
+      // never opens it, so the pack looks clean; a subclass sampler derives it and the failure is
+      // named. (The Arcane Trickster survived exactly this way: loaded, never derived.)
+      path: 'sub/content/broken.yaml',
+      text: `
+- id: broken_trickster
+  kind: subclass
+  of: rogue
+  source: original
+  license: CC0-1.0
+  name: Broken Trickster
+  description: Casts with luck.
+  casting:
+    progression: third
+    ability: luck
+    prepares: level
+    from: wizard
+    slots: { 3: { 1: 1 } }
+    prepared: { 3: 1 }
+  levels:
+    - level: 3
+      nodes: []
+`,
+    },
+    ...(await readTree(join(ROOT, 'packs'))).filter((f) => f.path.startsWith('srd-5.2.1/')),
+  ]
+
+  const report = await checkContent({ sample: true, level: 3, load: () => buildContent(files) })
+
+  const derived = report.samples.filter((sample) => sample.subclassId)
+  assert.ok(derived.length >= 12, `subclasses were derived: ${derived.length}`)
+  assert.ok(derived.some((sample) => sample.subclassId === 'broken_trickster'),
+    'including the pack’s own')
+  assert.match(report.warnings.join('\n'), /broken_trickster @3: derive failed/,
+    'and a broken subclass is reported against itself, not against the class')
+})

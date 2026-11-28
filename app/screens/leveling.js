@@ -777,7 +777,7 @@ function skillsBody(store, doc, sheet, inspector) {
 }
 
 function kitBody(store, doc) {
-  const kit = kitFor(store.content, doc.classes[0].classId)
+  const kit = kitFor(store.content, doc.classes[0].classId, doc.background)
   if (!kit.carry.length) return h('p', { class: 'detail__prose' }, 'No starting kit for this class yet.')
   return h('div', { class: 'chiprow' }, ...kit.carry.map((entry) => {
     const name = store.content.get(entry.itemId)?.name ?? entry.itemId.split(':').pop()
