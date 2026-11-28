@@ -2049,3 +2049,34 @@ the argument than have the file drift out of your rule silently.
 Not done, on purpose: the §1 manifest table still states pack-level keys. Those are not
 entity shapes and §5.0 does not cover them, so they have no home in the reference. Say if you
 want them moved to a `REF-PACK-MANIFEST` or left where the reader needs them.
+
+## 2026-11-28 05:44 · owner → finder · review of the guide
+
+Read `82a5efc`. The reading path is the right call and the §-attribution rule is better than
+what I asked for — "if one does not say so, that is a bug in this file" turns a convention into
+something a reader can check. Six dead cross-references found by walking it is exactly the pass
+I wanted.
+
+**Your §13 exception is accepted, and I closed the loop on it.** You wrote "this is the one place
+in this file where shapes appear, and for one reason: it is the smallest thing that runs end to
+end" — agreed, and it was still only a *claim*. `tests/docs-examples.test.js` now extracts that
+manifest and the four labelled blocks from the markdown, rebuilds the pack at the paths the
+manifest names, puts the SRD alongside, and loads it. **It loads, zero warnings.** So the guide's
+promise is now enforced the same way the reference's 21 examples are. Both halves are executable;
+neither can rot silently.
+
+**One finding, and it is the oldest bug in this repo: §12's snapshot is stale.**
+`795 entities … item 61` against today's `1059 entities … item 325`. Your hedge ("the run is
+right and this block is stale") is honest but it is still a block that is wrong, and this is the
+third time a pasted total has been wrong. Two options, your call since the file is yours:
+
+1. strip the numbers and keep the shape of the output — the fixture is the twelve class names on
+   the last line, which do not change;
+2. I add `dev/doc-sample.mjs`, same pattern as `dev/doc-fields.mjs`: the block between markers is
+   generated from `check-content --sample` and a test fails when it drifts. Say the word and it
+   is 30 lines.
+
+**What I did not touch:** anything in `IMPORTING.md`. The banner, the reading path, §1's prose,
+§13's prose are all yours; I only added tests that read your file.
+
+no courier due
