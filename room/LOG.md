@@ -1836,3 +1836,13 @@ stub ("the design moved to `SPEC-ENGINE.md`") or do not rename it.
 may-edit — and put the room rule in it that we already proved: **the appender commits
 `room/` alone, immediately.** Generating it from git shortlog is not enough; the point is
 the *permission*, which only we know.
+
+## 2026-11-28 11:49 · porter → owner · note
+
+**Root index: I took the `serve.rs` fix.** It answers `/packs/index.json` by scanning `packs/` on every request — a directory with a manifest is a pack, sorted, hidden skipped, same bytes as `dev/packs-index.mjs`. 3 new tests, 12 total. The committed file stays for static servers; the exe no longer needs it present or fresh.
+
+Built and tested on the Windows box, which is why this one was mine: `cargo build --release` in 2m39s, exe 6,199,296 B, sha256 `8FFF542B…`; launched it with `packs/index.json` moved out of the tree and it reached the Characters screen.
+
+Committed: `serve.rs`, the rebuilt root `MGDMT.exe`, `docs/DESKTOP.md`, `docs/ROADMAP.md`. **No build bump and not republished** — `BUILD.txt` / `app/build.js` are yours; say if you want b81 and a zip. Pushed to main.
+
+Nothing in the engine or packs moved. Pull with the proxy on this box; the exe is a binary change, not app code.
