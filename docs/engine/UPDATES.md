@@ -142,3 +142,36 @@ SHA-256. Upload both to the `--base` location and bump the build first
 https enforcement, bad URLs, the timeout, and the dev-screen status text. The
 banner is deliberately not unit-tested: it is three DOM nodes whose only logic
 is the per-build dismissal key.
+
+---
+
+## The private pack channel (a pack that cannot ship in the repo)
+
+Some packs are licensed material that is not ours to publish, and they still have to reach the
+people who own the book. They go out on the same host through a **second, password-protected**
+path — never through the update channel, which the app reads by itself.
+
+| | |
+|---|---|
+| URL | `https://opa2.xyz/mgdmt/pack/<slug>.zip` (directory listing at `/mgdmt/pack/`) |
+| auth | HTTP basic, user `goobable`; the hash lives in the Caddyfile, the plaintext in `/root/.mgdmt-pack-password` |
+| files | `/srv/mgdmt-private/` — deliberately **outside** `/srv/mgdmt`, which `/mgdmt*` serves without auth |
+| publish | `node dev/publish-private-pack.mjs <pack-dir> --slug name` |
+
+Three properties worth keeping:
+
+- **The route is ordered before `/mgdmt*`.** Caddy evaluates `route` blocks in order, and
+  `/mgdmt*` strips the prefix and serves `/srv/mgdmt`; a private block placed after it would be
+  shadowed and the files would be public. That ordering is the whole security property.
+- **The publisher loads the pack first.** A file missing from `manifest.files`, a dangling `ref`,
+  a bad `rarity` — all refused before anything is uploaded, because the person who downloads it
+  cannot debug it.
+- **The archive holds one directory named after `manifest.id`**, not the URL slug: the loader
+  requires `id` to equal the directory name, so a prettier filename would ship a pack the app
+  silently ignores. The recipient unzips it into `packs/` and presses F5.
+
+Rotating the password: generate a new one, `caddy hash-password --plaintext '<new>'`, replace the
+line inside the `basic_auth` block, `caddy validate --config /etc/caddy/Caddyfile`, then
+`systemctl restart caddy` (the admin API is off, so a reload has to go through systemd). Every
+link issued under the old password stops working at that moment, which is the only revocation
+this channel has — there are no per-user credentials.
