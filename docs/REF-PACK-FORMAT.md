@@ -637,6 +637,241 @@ Three kinds a book is mostly made of, and the one thing that bites on each:
   feat says "this one is text, do not offer it as a pick". A feat with neither is offered and
   does nothing, which is the only combination worth warning a porter about.
 
+
+### 5.11 Minimal examples, one per kind
+
+One block per kind, each a complete entity. The `<!-- loads -->` comment above a block is not
+decoration: `tests/docs-examples.test.js` extracts every marked block, builds a pack from it with
+the SRD installed alongside, and loads it. An example that stops loading fails the suite, which is
+the only way a reference stays true without someone re-reading it.
+
+**`class`**
+
+<!-- loads -->
+```yaml
+- id: lanternwright
+  kind: class
+  source: private
+  license: LicenseRef-Proprietary
+  name: Lanternwright
+  hitDie: 8
+  primaryAbility: [int]
+  saves: [int, wis]
+  proficiencies:
+    armour: [light]
+    weapons: [simple]
+    tools: [smiths_tools]
+  levels:
+    - level: 1
+      nodes:
+        - { id: lanternwright.l1.craft, kind: feature, ref: lanternwright_craft }
+- id: lanternwright_craft
+  kind: feature
+  source: private
+  license: LicenseRef-Proprietary
+  name: Lantern Craft
+  description: You can build a lantern from a scrap of metal and an hour's work.
+```
+
+**`list`**
+
+<!-- loads -->
+```yaml
+- id: lanternwright_subclasses
+  kind: list
+  source: private
+  license: LicenseRef-Proprietary
+  name: Lanternwright subclasses
+  items: [lantern_sworn]
+```
+
+**`background`**
+
+<!-- loads -->
+```yaml
+- id: lighthouse_keeper
+  kind: background
+  source: private
+  license: LicenseRef-Proprietary
+  name: Lighthouse Keeper
+  description: You kept a light burning through storms nobody else would sail in.
+  tool: navigators_tools
+  equipment: [lantern, oil_flask, hooded_lantern]
+```
+
+**`species`**
+
+<!-- loads -->
+```yaml
+- id: lanternfolk
+  kind: species
+  source: private
+  license: LicenseRef-Proprietary
+  name: Lanternfolk
+  size: medium
+  speed: 30
+  description: People of the lamp-towns, who see further in the dark than most.
+  effects:
+    senses: { darkvision: 60 }
+```
+
+**`ancestry`**
+
+<!-- loads -->
+```yaml
+- id: lanternfolk_of_the_deep
+  kind: ancestry
+  source: private
+  license: LicenseRef-Proprietary
+  name: Deep Lanternfolk
+  damageType: radiant
+  description: An ancestry that keeps a little of the lighthouse's light.
+  effects:
+    resistances: [radiant]
+```
+
+**`invocation`**
+
+<!-- loads -->
+```yaml
+- id: lantern_sight
+  kind: invocation
+  source: private
+  license: LicenseRef-Proprietary
+  name: Lantern Sight
+  description: You see through magical Darkness while your lantern burns.
+  requires: { level: 2 }
+```
+
+**`maneuver`**
+
+<!-- loads -->
+```yaml
+- id: lantern_feint
+  kind: maneuver
+  source: private
+  license: LicenseRef-Proprietary
+  name: Lantern Feint
+  activation: { type: bonus, cost: 1 }
+  description: You swing the lantern wide; the next attack against that creature has Advantage.
+```
+
+**`style`**
+
+<!-- loads -->
+```yaml
+- id: lantern_guard
+  kind: style
+  source: private
+  license: LicenseRef-Proprietary
+  name: Lantern Guard
+  description: While you hold a light source, you gain a +1 bonus to Armor Class.
+  effects:
+    ac: 1
+```
+
+**`metamagic`**
+
+<!-- loads -->
+```yaml
+- id: bright_spell
+  kind: metamagic
+  source: private
+  license: LicenseRef-Proprietary
+  name: Bright Spell
+  cost: 1
+  description: One creature you damage with the spell glows until the end of its next turn.
+```
+
+**`mastery`**
+
+<!-- loads -->
+```yaml
+- id: lantern_bash
+  kind: mastery
+  source: private
+  license: LicenseRef-Proprietary
+  name: Lantern Bash
+  summary: A hit with this weapon can push the target 5 feet.
+  description: When you hit with this weapon, you can push the target 5 feet away from you.
+```
+
+**`action`**
+
+<!-- loads -->
+```yaml
+- id: raise_the_lantern
+  kind: action
+  source: private
+  license: LicenseRef-Proprietary
+  name: Raise the Lantern
+  cost: { type: action, count: 1 }
+  detail: Every creature within 30 feet that can see you has Advantage on its next save.
+```
+
+**`feature`**
+
+<!-- loads -->
+```yaml
+- id: lanternwright_craft
+  kind: feature
+  source: private
+  license: LicenseRef-Proprietary
+  name: Lantern Craft
+  description: You can build a lantern from a scrap of metal and an hour's work.
+```
+
+**`prose`**
+
+<!-- loads -->
+```yaml
+- id: prose_lanterns
+  kind: prose
+  source: private
+  license: LicenseRef-Proprietary
+  name: Lanterns
+  description: A lit lantern burns for six hours on a flask of oil and sheds Bright Light in a 20-foot radius.
+```
+
+**`land`**
+
+<!-- loads -->
+```yaml
+- id: lantern_land
+  kind: land
+  source: private
+  license: LicenseRef-Proprietary
+  name: Lantern Land
+  of: druid
+  alwaysPrepared: [light]
+```
+
+**`lineage`**
+
+<!-- loads -->
+```yaml
+- id: lampkin
+  kind: lineage
+  source: private
+  license: LicenseRef-Proprietary
+  name: Lampkin
+  description: A lineage touched by a bound spirit of light.
+  alwaysPrepared: [light]
+```
+
+**`rules`**
+
+<!-- loads -->
+```yaml
+- id: lantern_costs
+  kind: rules
+  source: private
+  license: LicenseRef-Proprietary
+  name: Lantern costs
+  counts:
+    oil_flask: 1
+```
+
 ### 5.10 kinds that are prose with an id
 
 `feature`, `maneuver`, `invocation`, `metamagic`, `style`, `action`, `prose`,
