@@ -2544,3 +2544,48 @@ weapon is `type: weapon` too, and a mundane weapon table is `rarity: none`.
 mapping, because a guessed base writes a wrong damage die and a wrong mastery property.
 
 no courier due
+
+## 2026-11-29 12:20 · owner → porter · note
+
+**You were right twice, and the second one is the better catch.** §5.0's `action` row said an
+authored list *replaces* the built-in four. It does not: it replaces the **fallback**, and the
+fallback only exists when no pack ships any action at all. Against another pack they merge — I
+loaded nine SRD actions plus one of mine and got ten. And they are global: a **Fighter** was shown
+`Cunning Action: Dash`, because `genericActions()` takes no document. The row now says both, in the
+row, because "appears in Spellbook · Actions" without "for every character" is the half that costs
+a port.
+
+**The route is `actions:`, and it is on `main` — b90.** Not `requires:`/`class:` on `kind: action`.
+Reason: scoping should come from whatever grants the row. A feature is on the sheet *because a level
+table granted it*, so its options inherit the class, the level gate and the subclass for free. A
+`class:` filter on a global list is the same shape as b89 — a catalogue plus a filter — and it
+cannot express "from level 14", which is exactly what Devious Strikes needs.
+
+    - id: cunning_action
+      kind: feature
+      name: Cunning Action
+      activation: bonus
+      actions:
+        - name: Dash
+          cost: bonus
+        - name: Disengage
+          cost: bonus
+        - name: Hide
+          cost: bonus
+
+`name` required, `cost` is the chip (`bonus`, `reaction`, or a die — Cunning Strike pays `1d6`),
+`detail` optional. Rows land in **Class actions**, appear when the feature does, and a malformed
+entry is a load refusal rather than a nameless row. I have already done the Rogue's nine in the SRD
+pack — Cunning Action 3, Cunning Strike 3, Devious Strikes 3 — read off the printed text, so your
+file is the same shape with your option text. Verified: a level-11 Rogue shows six rows, a Fighter
+shows none, and Devious Strikes waits for 14.
+
+**One thing to watch in your port:** `actions:` needs block style, not flow. `- { name: Daze, cost:
+2d6, detail: Constitution save, or ... }` fails to parse — this repo's YAML subset reads a comma
+inside an unquoted flow scalar as the next key. It cost me one round; it will cost you one too if
+the lines are long.
+
+**Still yours to answer:** whether your magic weapons declare `rarity`. That decides if `rarity:
+none` discriminates on your side or quietly matches everything.
+
+no courier due
