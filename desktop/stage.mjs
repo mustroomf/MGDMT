@@ -23,7 +23,7 @@ import { packsIndexText, scanPackIdsSync } from '../dev/packs-dir.mjs'
 const ROOT = resolve(import.meta.dirname, '..')
 
 /** The only things that are read while the app runs, in serving order. */
-export const SHIPPED = ['index.html', 'app.css', 'BUILD.txt', 'app', 'engine', 'packs', 'assets']
+export const SHIPPED = ['index.html', 'app.css', 'BUILD.txt', 'LICENSE', 'app', 'engine', 'packs', 'assets']
 
 /** The window itself. It travels inside the folder, not beside it. */
 export const EXE = 'MGDMT.exe'

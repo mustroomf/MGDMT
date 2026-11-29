@@ -166,12 +166,13 @@ change is a YAML edit and a refresh, not a migration. The reasoning lives in
 
 ## Licence
 
-- **Code** — the operator's. Ask before redistributing.
+- **Code** — MIT. See [`LICENSE`](LICENSE): use it, fork it, ship it, sell it.
 - **SRD content** — the System Reference Document 5.2.1, CC-BY-4.0. The full text is in `refs/`,
-  and every entity in `packs/` carries its own `source:` and `license:` line.
+  and every entity in `packs/` carries its own `source:` and `license:` line. MIT covers the
+  software, not that text.
 - **Content you add** — yours, and your responsibility. Nothing in this repository grants you a
   licence to any book; see the note in [Bring your own 5.2.1 content](#bring-your-own-521-content).
 - **Inter** — SIL Open Font License, vendored in `assets/fonts/`.
 
-Packs whose content is *not* ours to publish are never committed here; they are delivered by hand
-through a password-protected channel, and the app never fetches them.
+Content that cannot be redistributed is never committed here, and the app never fetches anything from
+the network while it runs. What is in this repository is the software and the SRD.

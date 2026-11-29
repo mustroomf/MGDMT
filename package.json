@@ -1,7 +1,8 @@
 {
   "name": "mustroomfs-goobable-dungeon-master-tools",
   "version": "1.0.0",
-  "private": true,
+  "private": false,
+  "license": "MIT",
   "type": "module",
   "description": "A D&D 5.2.1 character builder and sheet in one portable folder: no install, no dependencies, no build step, no server.",
   "scripts": {

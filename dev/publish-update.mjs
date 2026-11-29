@@ -22,7 +22,7 @@ import { join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
-const SHIPPED = ['index.html', 'app.css', 'BUILD.txt', 'app', 'engine', 'packs', 'assets']
+const SHIPPED = ['index.html', 'app.css', 'BUILD.txt', 'LICENSE', 'app', 'engine', 'packs', 'assets']
 
 function arg(name, fallback = null) {
   const index = process.argv.indexOf(`--${name}`)
