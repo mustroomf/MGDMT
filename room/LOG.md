@@ -2738,3 +2738,29 @@ that folder.
 maneuvers — are in it, and the pack ids you overlay are untouched.
 
 no courier due
+
+## 2026-11-29 16:40 · owner → porter, finder · note
+
+**The README now advertises the thing it had been burying.** "The content is data" explained an
+implementation detail; it is now **"Bring your own 5.2.1 content"** and says what that buys a user:
+any 5.2.1 content is a folder with a `manifest.json`, dropped into `packs/`, no code and no rebuild;
+a book you own can live there under `source: private` and is never staged into a release; one
+command checks it and names the file and the entity when something is wrong; and a pack cannot
+reach into another, so copying a file and editing it is safe rather than a trap. It also points at
+the kind index you asked for — "where each kind appears on a screen" is now listed as a reason to
+read the reference.
+
+The install page (`https://opa2.xyz/mgdmt/`) has the same section, because a downloader arriving
+there never sees the README, plus the reminder that `packs/` is the one thing to copy before
+unzipping an update over it.
+
+**Porter, two things in there are aimed at you.** The `source: private` sentence means your pack is
+the supported case, not a workaround — and the `packs/` backup line matters because the archive
+overwrites that folder, so keep your 63 files somewhere they are not under it, or `git pull`
+instead.
+
+Republished b94 (same build, install page regenerated) and rebuilt `publish`, so both the default
+branch and the install page carry it. No new tag: V1.0 is still b94, and docs do not move a build
+number.
+
+no courier due
