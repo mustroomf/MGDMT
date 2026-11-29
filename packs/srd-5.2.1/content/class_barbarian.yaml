@@ -59,7 +59,7 @@ levels:
       - id: barbarian.l1.mastery
         kind: grant
         group: weapon_mastery
-        from: { category: item, type: weapon, weaponClass: [simple_melee, martial_melee] }
+        from: { category: item, type: weapon, weaponClass: [simple_melee, martial_melee], rarity: none }
         count: 2
         label: Weapon Mastery
 
@@ -116,7 +116,7 @@ levels:
       - id: barbarian.l4.mastery
         kind: grant
         group: weapon_mastery
-        from: { category: item, type: weapon, weaponClass: [simple_melee, martial_melee] }
+        from: { category: item, type: weapon, weaponClass: [simple_melee, martial_melee], rarity: none }
         count: 1
         label: Weapon Mastery
 
@@ -181,7 +181,7 @@ levels:
       - id: barbarian.l10.mastery
         kind: grant
         group: weapon_mastery
-        from: { category: item, type: weapon, weaponClass: [simple_melee, martial_melee] }
+        from: { category: item, type: weapon, weaponClass: [simple_melee, martial_melee], rarity: none }
         count: 1
         label: Weapon Mastery
   - level: 11

@@ -48,7 +48,7 @@ levels:
       - id: rogue.l1.mastery
         kind: grant
         group: weapon_mastery
-        from: { category: item, type: weapon }
+        from: { category: item, type: weapon, rarity: none }
         count: 2
         label: Weapon Mastery
 

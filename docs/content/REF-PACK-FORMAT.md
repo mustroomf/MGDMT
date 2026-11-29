@@ -294,6 +294,13 @@ means. Without `min`, a negative modifier floors at zero.
 
 ### 5.3 `item`
 
+**A magic weapon is an item with `type: weapon` too.** Nothing about `rarity` changes its
+`type`, so a picker written as `from: { category: item, type: weapon }` offers a Vorpal Sword
+alongside a longsword — and `weaponClass` does not save it, because a magic weapon built on a
+base with `extends:` inherits that base's `weaponClass`. A mundane weapon table is written
+`rarity: none` (§7.3). This is the one place two item fields compose, and getting it wrong is
+invisible: the list is simply too long, and nothing says why.
+
 Two fields matter before anything else about a **magic** item, and both were added in
 b78:
 
@@ -1191,17 +1198,31 @@ no entities`) — it catches a typo and a missing import equally well.
 | `class: wizard` | spells | keeps only entities whose `classes` array contains it |
 | `type: weapon` | items | matches `item.type`; an array matches any |
 | `weaponClass: martial_melee` | items | matches `item.weaponClass`; an array matches any |
+| `rarity: none` | items | matches `item.rarity`; **`none` means the field is absent** — the mundane line. An array matches any (`rarity: [rare, legendary]`) |
 | `featCategory: [origin, general]` | feats | matches `feat.category` |
 | `level: 1` | spells | exact spell level |
 | `level: { max: 1 }` | spells | `max` / `min` / `exact`, any combination |
 | `of: [int, wis, cha]` | **built-ins only** | narrows `ability` / `skill` to those ids |
 | `exclude: plus2` | any | drops picks another branch already spent (§6.3) |
 
-**These five filter keys are the entire list.** Anything else is *ignored
-silently*: `from: { category: skill, school: abjuration }` loads without a
-complaint and offers every skill. Nothing reports it — not load, not derive. If a
-picker looks wrong, count the filters against this table before suspecting
-anything else.
+**These six filter keys are the entire list.** Anything else is ignored at
+runtime — `from: { category: skill, school: abjuration }` offers every skill — but
+it is no longer silent: the loader warns, naming the node, the key and the file, on
+the same channel as an unknown field (§11.2). It warns because the alternative reads
+exactly like success: a filter that does nothing leaves a picker that looks fine from
+the outside. If a picker looks wrong, count the filters against this table first.
+
+`rarity: none` is the one that earns its keep. Every magic weapon is `type: weapon`
+too, so a Weapon Mastery picker written as `from: { category: item, type: weapon }`
+offers a Vorpal Sword at level 1 — and `weaponClass` does not save it, because a
+magic weapon built on a base with `extends:` carries that base's `weaponClass` as
+well. The base weapon is the one that declares **no rarity**, so the filter asks for
+the absence:
+
+```yaml
+from: { category: item, type: weapon, rarity: none }      # a mundane weapon table
+from: { category: item, type: weapon, rarity: [rare, legendary] }   # the magic ones
+```
 
 ---
 

@@ -108,10 +108,11 @@ levels:
   assert.match(sampled.warnings[0], /impclass @3: node 'imp\.l1' declares an effect key 'armorClass'/)
 })
 
-test('check: a typo in a `from` filter is silent at load and at derive', async () => {
-  // `school` is not a filter `matchesFilter` knows, so it is ignored: the picker
-  // offers every skill instead of the three the book names. Nothing anywhere
-  // reports it, which is why the doc lists the filters exhaustively.
+test('check: a typo in a `from` filter is reported, not ignored in silence', async () => {
+  // `school` is not a filter `matchesFilter` knows, so it is ignored at runtime: the picker
+  // offers every skill instead of the three the book names. That used to be the quietest
+  // failure in the format — a pack author's filter simply did nothing, and looked like it
+  // worked. The loader names it now, on the same channel as an unknown field.
   const report = await checkContent({
     load: stub(`id: impclass
 kind: class
@@ -129,7 +130,16 @@ levels:
     sample: true,
   })
 
-  assert.equal(report.ok, true, 'this is the quietest failure in the format')
+  // `ok` is false because `ok` means "clean"; the pack still loaded, and `error` is the
+  // fatal channel. That is the same contract as an unknown field (b82).
+  assert.equal(report.error, null, 'a warning, not a refusal: the pack loads and can be played')
+  assert.equal(report.packs.length, 1, 'the pack is in the report')
+  assert.match(
+    report.warnings.join('\n'),
+    /imp\.l1.*filters on 'school', which no filter reads/s,
+    'the warning names the node and the key',
+  )
+  assert.match(report.warnings.join('\n'), /imp\/a\.yaml/, 'and the file it came from')
 })
 
 // ------------------------------------------------- D1: the manifest is generated

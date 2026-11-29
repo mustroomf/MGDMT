@@ -136,6 +136,7 @@ export function buildContent(files) {
   // so an inherited `feat:` is checked as the entity that ships it.
   for (const entity of registry.values()) {
     problemsInValues(entity, registry, resolveRef).forEach((problem) => warnings.push(problem))
+    problemsInFrom(entity).forEach((problem) => warnings.push(problem))
   }
 
   for (const entity of registry.values()) {
@@ -656,6 +657,50 @@ function validateNodeReferences(nodeIndex, registry, resolveRef, kinds) {
  */
 const isVisible = (entity) => entity.deprecated !== true
 
+/**
+ * Every key `matchesFilter` reads, and nothing else.
+ *
+ * A key that is not here is *ignored* — `from: { category: weapon, rarity: none }` written
+ * against a version that has no `rarity` filter offers every weapon in the pack and says
+ * nothing, which reads exactly like a filter that worked. So the loader names it instead: a
+ * silent no-op is the one failure a pack author cannot debug from the outside.
+ */
+const FROM_KEYS = new Set([
+  'category', 'of', 'exclude',           // handled by categoryFrom / §6.3, not matchesFilter
+  'class', 'type', 'weaponClass', 'featCategory', 'level', 'rarity',
+])
+
+/** Every node an entity declares, including the ones nested under `either` options. */
+function eachNode(entity, visit) {
+  const queue = [...(entity.nodes ?? [])]
+  for (const level of entity.levels ?? []) {
+    if (Array.isArray(level?.nodes)) queue.push(...level.nodes)
+  }
+  while (queue.length) {
+    const node = queue.shift()
+    if (!node || typeof node !== 'object') continue
+    visit(node)
+    if (Array.isArray(node.nodes)) queue.push(...node.nodes)
+    for (const option of node.options ?? []) {
+      if (Array.isArray(option?.nodes)) queue.push(...option.nodes)
+    }
+  }
+}
+
+function problemsInFrom(entity) {
+  const out = []
+  eachNode(entity, (node) => {
+    const from = node.from
+    if (!from || typeof from !== 'object' || Array.isArray(from)) return
+    for (const key of Object.keys(from)) {
+      if (FROM_KEYS.has(key)) continue
+      out.push(`node '${node.id}' filters on '${key}', which no filter reads — the picker ignores it `
+        + `and offers every entity in the category (${entity.$where})`)
+    }
+  })
+  return out
+}
+
 function matchesFilter(entity, from) {
   // `class: wizard` keeps a pool to one class's list. A spell belongs to several
   // (Magic Missile is Sorcerer and Wizard), so the entity carries `classes` and
@@ -675,6 +720,15 @@ function matchesFilter(entity, from) {
   if (from.weaponClass) {
     const want = Array.isArray(from.weaponClass) ? from.weaponClass : [from.weaponClass]
     if (!want.includes(entity.weaponClass)) return false
+  }
+
+  // `rarity` is the mundane/magic line, and `none` is how a picker says "not a magic
+  // item": a mundane weapon declares no rarity at all. Nothing else could carry a
+  // Weapon Mastery table, because every magic weapon is `type: weapon` too — so the
+  // absence has to be nameable. `rarity: rare` asks the same key the other way.
+  if (from.rarity) {
+    const want = Array.isArray(from.rarity) ? from.rarity : [from.rarity]
+    if (!want.includes(entity.rarity ?? 'none')) return false
   }
 
   // A feat pool is usually one printed category: the Ability Score Improvement

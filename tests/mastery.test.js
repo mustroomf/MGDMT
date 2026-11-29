@@ -150,3 +150,60 @@ test('mastery: the pick excludes what is already mastered at an earlier level', 
   }
   assert.ok(available.length > 0, 'and there is still something left to choose')
 })
+
+/**
+ * The mundane line.
+ *
+ * Every magic weapon is `type: weapon` as well, so `from: { category: item, type: weapon }`
+ * matched Vorpal Swords and Luck Blades and put them on the Weapon Mastery list — a picker that
+ * offers a legendary item at level 1. `from.weaponClass` does not save it: ten magic weapons
+ * carry a `weaponClass` because they are built on a base weapon with `extends:`, so the
+ * Barbarian's melee filter was contaminated too.
+ *
+ * `rarity: none` is the answer, and the absence *is* the fact: a base weapon declares no rarity,
+ * a magic one always does. The first test is the tripwire — any future item picker that forgets
+ * the filter fails here — and the second pins the filter itself in both directions.
+ */
+test('mastery: no class picker offers a magic weapon to master', () => {
+  const offenders = []
+  for (const klass of content.list('class')) {
+    for (const level of klass.levels ?? []) {
+      for (const node of level.nodes ?? []) {
+        if (node.from?.category !== 'item') continue
+        for (const id of content.optionsFor(node)) {
+          const item = content.get(`srd-5.2.1:${id}`) ?? content.get(id)
+          if (!item) {
+            offenders.push(`${node.id} offers ${id}, which resolves to nothing`)
+            continue
+          }
+          if (item.rarity) offenders.push(`${node.id} offers ${id} (${item.rarity})`)
+        }
+      }
+    }
+  }
+  assert.deepEqual(offenders, [], 'a weapon picker is handing out magic items')
+})
+
+test('mastery: `rarity: none` means "declares no rarity", and the same key asks the other way', () => {
+  const look = (id) => content.get(`srd-5.2.1:${id}`) ?? content.get(id)
+
+  const mundane = content.optionsFor({ id: 'probe', from: { category: 'item', type: 'weapon', rarity: 'none' } })
+  assert.ok(mundane.length > 0, 'the mundane weapons are still there')
+  for (const id of mundane) {
+    assert.equal(look(id)?.rarity, undefined, `${id} was filtered as mundane and is not`)
+  }
+
+  const magic = content.optionsFor({
+    id: 'probe',
+    from: { category: 'item', type: 'weapon', rarity: ['rare', 'very rare', 'legendary'] },
+  })
+  assert.ok(magic.length > 0, 'and a list of rarities asks for magic items')
+  for (const id of magic) {
+    assert.ok(look(id)?.rarity, `${id} was asked for by rarity and has none`)
+  }
+  assert.deepEqual(
+    mundane.filter((id) => magic.includes(id)),
+    [],
+    'the two halves do not overlap',
+  )
+})

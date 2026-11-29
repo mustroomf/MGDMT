@@ -63,7 +63,7 @@ levels:
       - id: fighter.l1.mastery
         kind: grant
         group: weapon_mastery
-        from: { category: item, type: weapon }
+        from: { category: item, type: weapon, rarity: none }
         count: 3
         label: Weapon Mastery
 
@@ -116,7 +116,7 @@ levels:
       - id: fighter.l4.mastery
         kind: grant
         group: weapon_mastery
-        from: { category: item, type: weapon }
+        from: { category: item, type: weapon, rarity: none }
         count: 1
         label: Weapon Mastery
 
@@ -205,7 +205,7 @@ levels:
       - id: fighter.l10.mastery
         kind: grant
         group: weapon_mastery
-        from: { category: item, type: weapon }
+        from: { category: item, type: weapon, rarity: none }
         count: 1
         label: Weapon Mastery
 
@@ -317,7 +317,7 @@ levels:
       - id: fighter.l16.mastery
         kind: grant
         group: weapon_mastery
-        from: { category: item, type: weapon }
+        from: { category: item, type: weapon, rarity: none }
         count: 1
         label: Weapon Mastery
 
