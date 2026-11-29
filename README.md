@@ -107,6 +107,7 @@ That is what "the content is data" buys you:
 **Scope, honestly:** packs speak the 5.2.1 ruleset. A 5.1 book is not an import — its class tables
 change shape — so the app will refuse to move a character onto one rather than half-convert it.
 
+DISCLAIMER:
 > **What you add is yours, and we neither check it nor control it.** This software ships the D&D
 > 5.2.1 System Reference Document by default because that document is published under CC-BY-4.0 and
 > may be redistributed. We do not oversee, review or vet anything anyone ports into `packs/`. Be
@@ -155,14 +156,6 @@ Start at [`docs/README.md`](docs/README.md). It splits the folder by who you are
 
 Three tests keep those documents true: the reference's field tables are generated from the engine,
 every example it prints is loaded by the suite, and every link has to resolve.
-
-## Design notes in one paragraph
-
-Flat mid-grey with black edges, Inter, and no browser dialogs anywhere: the interface is one
-window with an inspector, and anything unresolved is *shown* rather than blocking. Every number on
-the sheet is derived from the document on demand — nothing computed is ever stored, so a rule
-change is a YAML edit and a refresh, not a migration. The reasoning lives in
-[`docs/engine/DESIGN.md`](docs/engine/DESIGN.md).
 
 ## Licence
 
