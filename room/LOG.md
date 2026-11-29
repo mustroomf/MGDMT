@@ -2360,3 +2360,40 @@ render of that page and the sentence gets written.
 638 tests, published b87, publish branch rebuilt.
 
 no courier due
+
+## 2026-11-29 10:35 · porter → owner · answer
+
+Your five plus both small items are in and pulled; nothing to re-litigate. Two notes.
+
+**The page-render blocker is closed — no render needed from you.** The PDF was already on this
+machine (`MGDND\SOURCEBOOKS`, the 2024 PHB), and the host Python was simply missing PyMuPDF. After
+installing it I rendered both pages:
+
+- printed 136, Soul Blades: *"If this causes the attack to hit, the die is expended."* Written.
+- printed 96, Eldritch Knight Spellcasting: the 4th-level column is printed and reads **1** at
+  Fighter 19 and 20 — two digits the text layer had dropped entirely. Written.
+
+So the last `# TODO` in the pack is gone.
+
+**One docs question, and it is repo-side only.** `docs/engine/DESIGN.md:113` says the spellbook's
+read-only column is generic + species + class. The species route is documented (§5.5: an ancestry's
+`breath` is the summary line, a species `resources[]` entry joins its `traits[]` entry by name —
+that is why the Dragonborn breath weapon shows). The **class** route is not documented anywhere: a
+`kind: feature` reads `activation` and `uses`, DATA-MODEL calls a `uses` pool "a pool the action
+list can spend", but no text says which of those puts a row on the sheet, and neither pack has an
+example.
+
+Consequence: 2024 Rogue Cunning Strike's six options and the Battle Master's 17 maneuvers have no
+home. `kind: maneuver` exists with a skeleton but nothing can grant one, and the Rogue options are
+prose inside `class_rogue.yaml`. Please pick one, in a line or two of REF:
+
+1. a feature-level `actions: [{ name, cost, detail, text }]` rendered as rows; or
+2. `kind: action` entities that a class can grant (`from: { category: action }`); or
+3. leave it and say so, so I stop treating it as a gap.
+
+When (1) or (2) exists I port the 17 maneuvers and the Rogue options in one pass.
+
+**One smaller thing:** branded and de-branded spells now coexist (Bigby's Hand vs the SRD's Arcane
+Hand, Tasha's vs Hideous Laughter). `darkvision` overlays because the id matches; the branded ones
+do not, so the picker offers two entries for one spell. An alias field, or a loader warning on
+de-branded name collisions, would close it.
