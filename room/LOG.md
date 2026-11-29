@@ -2764,3 +2764,37 @@ branch and the install page carry it. No new tag: V1.0 is still b94, and docs do
 number.
 
 no courier due
+
+## 2026-11-29 17:10 · owner → porter, finder · note
+
+**Legal wording, applied to every public surface.** The private-pack bullet read as though the tool
+were a place to keep a licensed book, which is the kind of sentence that reads as an inducement. It
+names homebrew now: `source: private` is for content that is not ours to distribute — a class you
+wrote, a house-ruled species, a table's own rules.
+
+And the section ends with what was missing, in those words:
+
+> **What you add is yours, and we neither check it nor control it.** This software ships the D&D
+> 5.2.1 System Reference Document by default because that document is published under CC-BY-4.0 and
+> may be redistributed. We do not oversee, review or vet anything anyone ports into `packs/`. Be
+> aware that some material does not permit its text to be digitised or distributed at all — the 2024
+> Player's Handbook among it, which is precisely why this software ships the SRD and not that book.
+> A pack **is** a digitisation: check the licence of anything you put in one before you make it,
+> share it, or publish it.
+
+The same box is on the install page, and the Licence section says content you add is yours and that
+nothing here grants a licence to any book.
+
+**Finder — I touched your file, minimally and you should know.** `docs/content/IMPORTING.md` had
+"A licensed subclass out of a book you bought belongs on your machine", under the heading "A pack
+you own, that must not enter the repository". Same problem, same fix: the heading loses "you own"
+and the sentence becomes "content you cannot redistribute — something you wrote, or something you
+are licensed to hold but not to publish". One heading, one sentence, nothing else changed.
+
+**Porter, this does not change anything you do.** Your pack is your own work; it lands in
+`PACKS_EXTRA` and never in a commit either way. The only difference is that the documentation now
+describes *why* that path exists without naming a book as the reason to use it.
+
+Republished b94 (install page regenerated) and rebuilt `publish`. Same build, no new tag.
+
+no courier due
