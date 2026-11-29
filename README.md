@@ -70,20 +70,40 @@ bar explains it. The numbers on the left always show what is derived and why.
 **Not** a virtual tabletop: no map, no tokens, no dice tray. The DM side (a session notebook with
 the tracker) is the next stage and is not built yet.
 
-## The content is data
+## Bring your own 5.2.1 content
 
-Every number, name and rule lives in YAML under `packs/`, never in the code. `packs/srd-5.2.1/` is
-the SRD transcribed; the app reads whatever packs are installed, so a book, a homebrew class or
-your own species is a file, not a fork. A pack is a directory with a `manifest.json` — that is the
-whole registration ritual.
+**Any content that follows the 5.2.1 ruleset is a folder.** Not a fork, not a plugin, not a build:
+a directory with a `manifest.json` and some YAML. Drop it into `packs/`, refresh the window, and it
+is offered on the create screen — classes, subclasses, species, lineages, backgrounds, feats,
+spells, items, fighting styles, masteries, lands, action lists.
 
-Adding a book takes no JavaScript: [`docs/content/IMPORTING.md`](docs/content/IMPORTING.md) is the
-guide, [`docs/content/REF-PACK-FORMAT.md`](docs/content/REF-PACK-FORMAT.md) is the reference (every
-key, plus a complete minimal entity for all twenty kinds, each one loaded by the test suite).
+That is what "the content is data" buys you:
 
-A pack is also **self-contained in the same way the app is**: a folder of YAML, no code, nothing to
-compile, and nothing that reaches outside itself — a character built under one pack never silently
-takes a subclass from another, which is what makes copying a file and editing it safe.
+- **No JavaScript and no rebuild.** The engine reads entities; a class is a YAML file, a subclass is
+  a file with `of: wizard` in it, a spell is a file with `level:` and `school:`. Every number the
+  sheet prints is derived from those files on demand, so a house rule is an edit and a refresh.
+- **A book you own can live here too.** `source: private` is the one provenance that is not a
+  distribution claim, so a licensed pack can sit in a folder of your own, outside the repository,
+  and never be committed — the release step refuses to stage a pack that carries it.
+- **It is checked, not hoped for.** `node dev/check-content.mjs --sample` loads every installed pack
+  and derives a character from every class and subclass: a misspelled *field* warns, a broken
+  *reference* refuses to load, and both name the file and the entity. In the app the same warnings
+  appear under **Library → Content warnings**.
+- **It is documented for a reader who is not a programmer.**
+  [`docs/content/IMPORTING.md`](docs/content/IMPORTING.md) is the guide — a complete pack that
+  loads, then one word changed to watch it fail —
+  and [`docs/content/REF-PACK-FORMAT.md`](docs/content/REF-PACK-FORMAT.md) is the reference: every
+  key, a generated table of the fields each kind accepts, a generated index of **where each kind
+  appears on a screen**, and a complete minimal entity for all twenty kinds, each one loaded by the
+  test suite on every run.
+- **A pack cannot reach into another.** A character belongs to one pack and inherits only from it
+  and what it requires, so copying a file and editing it is safe rather than a trap: your Fighter is
+  never silently served by the SRD's Fighter. If you later want a character built under a different
+  pack, the **Ruleset** row on the Origin tab moves it and tells you exactly what it will remove
+  before it does.
+
+**Scope, honestly:** packs speak the 5.2.1 ruleset. A 5.1 book is not an import — its class tables
+change shape — so the app will refuse to move a character onto one rather than half-convert it.
 
 ## Run from source
 

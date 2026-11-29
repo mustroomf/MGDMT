@@ -88,6 +88,32 @@ you — it never installs anything by itself, and it never touches your folder.<
 instead of unzipping. That path keeps <code>packs/</code> under version control, so your
 edits are merged rather than overwritten.</p>
 
+<h2>Add your own content</h2>
+<p>Anything that follows the 5.2.1 ruleset is <strong>a folder</strong> — a
+<code>manifest.json</code> and some YAML. Put it in <code>packs/</code> beside the SRD, reload,
+and it is offered on the create screen: classes, subclasses, species, backgrounds, feats, spells,
+items, fighting styles, lands.</p>
+<ul>
+  <li><strong>No code and no rebuild.</strong> A class is a YAML file; a subclass is a file with
+      <code>of: wizard</code> in it. Every number the sheet prints is derived from those files, so a
+      house rule is an edit and a reload.</li>
+  <li><strong>A book you own can live here.</strong> <code>source: private</code> is the one
+      provenance that is not a distribution claim, so a licensed pack can sit in a folder of your
+      own and never be shipped — that is exactly what this archive will never contain.</li>
+  <li><strong>Your pack is the one thing to back up.</strong> Unzipping a new build overwrites
+      <code>packs/</code>, so keep your own content outside that folder or copy it before an
+      update.</li>
+  <li><strong>Checked, not hoped for.</strong> With Node installed,
+      <code>node dev/check-content.mjs --sample</code> loads every pack and derives a character from
+      every class: a misspelled field warns, a broken reference refuses, and both name the file and
+      the entity. The same warnings show under <strong>Library → Content warnings</strong>.</li>
+</ul>
+<p>Written for a reader who is not a programmer: <code>docs/content/IMPORTING.md</code> is the
+guide, <code>docs/content/REF-PACK-FORMAT.md</code> is the reference — every key, a generated index
+of where each kind appears on a screen, and a complete minimal entity for all twenty kinds. 5.2.1
+only: a 5.1 book changes the class tables, so the app refuses to move a character onto one rather
+than half-convert it.</p>
+
 <h2>Your characters</h2>
 <p>Characters live in the app's own storage on this PC — a WebView2 profile, not files
 in the folder. So:</p>
