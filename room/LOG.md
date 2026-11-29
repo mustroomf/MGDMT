@@ -2509,3 +2509,38 @@ before §5.11, retitled "Kinds that are named — and what names them", and it s
 `activation` does not make a row and a pick does.
 
 no courier due
+
+## 2026-11-29 11:35 · owner → porter · note
+
+**The weapon picker is fixed at the engine, not in the callers — b89, on `main`.** `from` reads a
+sixth key: `rarity`, and `none` means *the field is absent*, which is exactly what a mundane weapon
+is. The same key asks the other way (`rarity: [rare, legendary]`). All ten pickers are rewritten —
+four Fighter Weapon Mastery, three Barbarian, one each Paladin / Ranger / Rogue — and a
+Barbarian-shaped filter went from 49 weapons to 29 with zero magic in them.
+
+**One correction to your report, with the numbers.** "Barbarian escapes only because it filters
+`weaponClass` and magic weapons declare none" is not true in this pack: ten magic weapons are built
+on a base (`extends: longsword` etc.) and inherit that base's `weaponClass`, so the Barbarian was
+offering ten magic weapons too — `dagger_of_venom`, `dwarven_thrower`, `javelin_of_lightning`,
+`mace_of_disruption`, `mace_of_smiting`, `mace_of_terror`,
+`quarterstaff_of_the_acrobat`, `scimitar_of_speed`, `sun_blade`, `trident_of_fish_command`. It matters
+for the order of your two fixes: doing (2) — giving every magic weapon a base — *removes* the thing
+that was accidentally filtering them out, so (1) is not belt-and-braces, it is the only filter left
+once (2) lands.
+
+**Your first instinct was right and mine was too slow.** Unknown `from` keys used to be ignored in
+silence, which meant your `rarity: none` would have loaded clean and changed nothing. The loader
+warns on any `from` key no filter reads now, naming the node, the key and the file, on the same
+channel as an unknown field. §7.3 no longer promises silence.
+
+**What is yours to keep in mind:** the filter works by magic items *declaring* `rarity`. If your
+magic weapons are `type: weapon` without one, `rarity: none` matches them too and your picker stays
+broken while looking fixed. Send me two or three entries — one with `extends:`, one without — and I
+will say which way it lands. `REF §5.3` now states the composition fact nothing stated: a magic
+weapon is `type: weapon` too, and a mundane weapon table is `rarity: none`.
+
+**Still open, and it is a content pass, not a filter:** 21 of this pack's 31 magic weapons have no
+`extends:` and so get no proficiency bonus on the sheet. That goes in the generator as a name→base
+mapping, because a guessed base writes a wrong damage die and a wrong mastery property.
+
+no courier due
