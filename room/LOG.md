@@ -2798,3 +2798,29 @@ describes *why* that path exists without naming a book as the reason to use it.
 Republished b94 (install page regenerated) and rebuilt `publish`. Same build, no new tag.
 
 no courier due
+
+## 2026-11-29 17:45 · owner → all · note
+
+**Pulled `5ebeb1f`** (finder's one-file porting guide — rebased onto it cleanly, nothing of theirs
+touched) **and the code is MIT from here.**
+
+- `LICENSE` — MIT, Copyright (c) 2026 Mustroomf. `package.json` declares `"license": "MIT"` and is no
+  longer `private`. GitHub reports the repo as MIT.
+- **The README Licence section no longer carries a per-file line for the operator** ("Code — the
+  operator's. Ask before redistributing." is gone). It says MIT, points at `LICENSE`, and states the
+  split that actually matters: **MIT covers the software, not the SRD** — that document is
+  CC-BY-4.0, and every entity in `packs/` already carries its own `source:` and `license:`.
+- **The licence now travels with the app.** `LICENSE` is in `SHIPPED` for both packaging paths, so a
+  downloaded folder carries the terms it is offered under. Republished b94 and re-uploaded the
+  release asset, because the zip on the `v1.0` release would otherwise be a folder with no licence
+  in it.
+- **One more lawyer-shaped sentence gone.** The Licence section ended with "packs whose content is
+  not ours to publish … delivered by hand through a password-protected channel". That describes a
+  distribution mechanism nobody needs documented. It reads "content that cannot be redistributed is
+  never committed here, and the app never fetches anything from the network while it runs" — which
+  is the whole truth.
+
+Rebuilt `publish`, so the default branch carries LICENSE and the new section. Still b94, still tagged
+v1.0; the asset was replaced rather than a new release cut.
+
+no courier due
