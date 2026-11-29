@@ -22,7 +22,7 @@ const content = loadContent(join(import.meta.dirname, '..', 'packs'))
 const make = (patch = {}) => blankCharacter(content, {
   name: 'Vess',
   classes: [{ classId: 'srd-5.2.1:fighter', level: 1 }],
-  speciesId: 'srd-5.2.1:hill_dwarf',
+  speciesId: 'srd-5.2.1:dwarf',
   backgroundId: 'srd-5.2.1:soldier',
   abilities: { str: 15, dex: 12, con: 14, int: 10, wis: 13, cha: 8 },
   ...patch,

@@ -111,12 +111,12 @@ const withSpread = (doc, pair = ['con', 'str']) => {
 
 const fighter = (level = 5) => withSpread(fillChoices(blankCharacter(content, {
   name: 'Vess', classes: [{ classId: 'srd-5.2.1:fighter', level }],
-  speciesId: 'srd-5.2.1:hill_dwarf', backgroundId: 'srd-5.2.1:soldier',
+  speciesId: 'srd-5.2.1:dwarf', backgroundId: 'srd-5.2.1:soldier',
   abilities: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 },
 }), content))
 const wizard = (level = 5) => withSpread(fillChoices(blankCharacter(content, {
   name: 'Mira', classes: [{ classId: 'srd-5.2.1:wizard', level }],
-  speciesId: 'srd-5.2.1:hill_dwarf', backgroundId: 'srd-5.2.1:acolyte',
+  speciesId: 'srd-5.2.1:dwarf', backgroundId: 'srd-5.2.1:acolyte',
   abilities: { str: 8, dex: 14, con: 13, int: 16, wis: 12, cha: 10 },
 }), content, { cantrips: 'fire_bolt', spellbook: 'magic_missile', spellbook2: 'misty_step', spellbook3: 'fireball' }), ['int', 'wis'])
 

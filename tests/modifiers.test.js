@@ -36,7 +36,7 @@ function battleMaster11() {
     ruleset: '5.1',
     level: 11,
     classes: [{ classId: FIGHTER, level: 11 }],
-    species: 'srd-5.2.1:hill_dwarf',
+    species: 'srd-5.2.1:dwarf',
     background: 'srd-5.2.1:soldier',
     abilities: { str: 15, dex: 12, con: 14, int: 10, wis: 13, cha: 8 },
     picks: {
@@ -51,7 +51,7 @@ function battleMaster11() {
       'fighter.l6.asi': ['plus_two'],
       'fighter.l6.asi/plus_two': ['str'],
       'fighter.l8.asi': ['feat'],
-      'fighter.l8.asi/feat': ['great_weapon_master'],
+      'fighter.l8.asi/feat': ['savage_attacker'],
     },
     items: [
       { uid: 'i_armour', itemId: 'srd-5.2.1:chain_mail', qty: 1 },

@@ -52,15 +52,6 @@
   source: srd-5.2.1
   license: CC-BY-4.0
   description: Attack four times instead of once when you take the Attack action.
-- id: fighter_mastery
-  kind: feature
-  name: Martial Mastery
-  source: srd-5.1
-  license: CC-BY-4.0
-  edition: '5.1'
-  deprecated: true
-  description: 5.1 Fighter capstone. The printed 5.2.1 fighter reaches Action Surge (two uses) and Indomitable (three uses) at level 17 instead.
-
 - id: action_surge_2
   kind: feature
   name: Action Surge (two uses)

@@ -50,7 +50,7 @@ test('check: the shipped packs load and every class derives without a warning', 
   // A tripwire, not a target: if a pack change moves these, the change is deliberate
   // or it is a bug, and either way somebody has to say which. Everything else about
   // the pack's size is answered by running the checker (`docs/content/IMPORTING.md` §12).
-  assert.equal(report.entityCount, 1040)
+  assert.equal(report.entityCount, 1029) // b88 deleted eleven 5.1 entities
   assert.equal(report.byKind.class, 12)
   assert.equal(report.byKind.spell, 339)
   assert.equal(report.byKind.item, 325)
@@ -326,8 +326,8 @@ test('check: the checker reports an unknown field, and the shipped pack has none
 /**
  * Values that are references, not words.
  *
- * The operator's own novice pack declared `feat: feat_tough` (the SRD's feat is `toughness`, and
- * it is gone in b83 anyway) and `proficiencies.tools: ["Carpenter's Tools"]` (tool ids are
+ * The operator's own novice pack declared `feat: feat_tough`, an id no pack has ever printed,
+ * and `proficiencies.tools: ["Carpenter's Tools"]` (tool ids are
  * `carpenters_tools`). Both loaded silently, both did nothing. The b82 field check cannot see
  * these — the *field* was spelled correctly; the *value* was not a thing.
  *

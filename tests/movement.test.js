@@ -126,16 +126,13 @@ test('capacity: carrying more than the limit is reported, not silently allowed',
 /**
  * The species prints a base speed, and it is not always 30.
  *
- * `derive` hardcoded `30 + bonuses`, so a Goliath (35) walked 30 and the legacy
- * Hill Dwarf (25) walked 30 — a number the sheet showed and the book did not
- * agree with. The base is the species' own row now.
+ * `derive` hardcoded `30 + bonuses`, so a Goliath (35) walked 30 — a number the
+ * sheet showed and the book did not agree with. The base is the species' own row
+ * now, in both directions: the fixture species below is slower than 30.
  */
 test('speeds: the species is the base, not a bonus on top of 30', () => {
   const goliath = derive(character({ species: 'goliath', klass: 'fighter', level: 5 }), content)
   assert.equal(goliath.speeds.walk, 35, 'Goliath: Speed 35 feet')
-
-  const dwarf = derive(character({ species: 'hill_dwarf', klass: 'fighter', level: 5 }), content)
-  assert.equal(dwarf.speeds.walk, 25, 'Hill Dwarf: Speed 25 feet')
 
   // ...and a class bonus still adds to it (Monk's Unarmored Movement).
   const monk = derive(character({ species: 'goliath', klass: 'monk', level: 10 }), content)

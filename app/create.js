@@ -17,7 +17,7 @@ export const DEFAULTS = {
   asi: 'plus_two',
   plus_two: 'str',
   plus_one: 'str',
-  feat: 'great_weapon_master',
+  feat: 'alert',
   maneuvers: 'trip_attack',
   skills: 'acrobatics',
 }

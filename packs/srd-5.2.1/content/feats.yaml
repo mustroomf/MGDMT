@@ -1,38 +1,16 @@
 # Feats.
 #
-# The first block is 5.1 content that predates the 5.2.1 port: Great Weapon Master,
-# Tough, Lucky, Resilient and Sentinel are not in this SRD's feat chapter, and the
-# two Magic Initiate entries are the 5.1 split (5.2.1 prints one repeatable feat
-# whose spell list is chosen when it is taken). They are kept so existing saves
-# still resolve their picks; see docs for the 5.1 import that will own them.
+# Every entity in this file is printed in SRD 5.2.1: four Origin feats (Alert,
+# Magic Initiate, Savage Attacker, Skilled), Grappler, and the seven Epic Boons.
+# Ability Score Improvement is printed as a General feat but is modelled as the
+# +2/+1 branch of every ASI node instead, so it has no entity here.
 #
-# Everything below "# printed in SRD 5.2.1" is the printed chapter: 4 Origin feats,
-# Grappler, and the 7 Epic Boons. Ability Score Improvement is printed as a General
-# feat but is modelled as the +2/+1 branch of every ASI node instead, so it has no
-# entity here.
+# 5.1's Great Weapon Master, Tough, Lucky, Resilient and Sentinel are not in this
+# SRD's feat chapter, and Magic Initiate is one repeatable feat whose spell list is
+# chosen each time it is taken rather than the 5.1 split into a Cleric and a Wizard
+# feat. All of them used to sit here marked `deprecated`, kept only so an old save
+# could resolve a pick; they are removed (b88).
 
-- id: great_weapon_master
-  kind: feat
-  name: Great Weapon Master
-  source: srd-5.1
-  license: CC-BY-4.0
-  edition: '5.1'
-  deprecated: true
-  proseOnly: true
-  proseOnlyReason: 'every benefit is a reaction to a hit or a kill, which the tracker resolves at the table, not on the sheet'
-  prerequisite: proficiency with a heavy weapon
-  description: |
-    On a critical hit or a kill with a melee weapon, make one more melee attack
-    as a bonus action. You may take -5 to hit for +10 damage with a heavy weapon.
-- id: toughness
-  kind: feat
-  name: Tough
-  source: srd-5.1
-  license: CC-BY-4.0
-  edition: '5.1'
-  deprecated: true
-  effects: { hpPerLevel: 2 }
-  description: Your hit point maximum increases by 2 for every level you have.
 - id: alert
   kind: feat
   category: origin
@@ -44,47 +22,6 @@
   source: srd-5.2.1
   license: CC-BY-4.0
   description: Gain +5 initiative, cannot be surprised while conscious, and unseen attackers gain no advantage against you.
-- id: lucky
-  kind: feat
-  name: Lucky
-  source: srd-5.1
-  license: CC-BY-4.0
-  edition: '5.1'
-  deprecated: true
-  uses: { max: 3, reset: long_rest }
-  description: Spend a luck point to roll an extra d20 on an attack, ability check, or save, or to force an attacker to reroll.
-- id: resilient
-  kind: feat
-  nodes:
-    - id: ability
-      kind: choice
-      label: Ability increased by 1
-      from: { category: ability }
-      count: 1
-      apply: { to: ability, amount: 1 }
-    - id: save
-      kind: choice
-      label: Saving throw proficiency
-      from: { category: ability }
-      count: 1
-      apply: { to: save }
-  name: Resilient
-  source: srd-5.1
-  license: CC-BY-4.0
-  edition: '5.1'
-  deprecated: true
-  description: Increase one ability score by 1 and gain proficiency in saving throws with that ability.
-- id: sentinel
-  kind: feat
-  name: Sentinel
-  source: srd-5.1
-  license: CC-BY-4.0
-  edition: '5.1'
-  deprecated: true
-  proseOnly: true
-  proseOnlyReason: 'its benefits change what a creature may do, not what this character rolls'
-  description: Your opportunity attacks stop movement, and creatures provoke them even when they disengage.
-
 - id: magic_initiate
   kind: feat
   name: Magic Initiate
@@ -173,35 +110,6 @@
       from: { category: ability, of: [int, wis, cha] }
       count: 1
       apply: { to: ability, amount: 0 }
-
-- id: magic_initiate_cleric
-  kind: feat
-  name: Magic Initiate (Cleric)
-  source: srd-5.1
-  license: CC-BY-4.0
-  edition: '5.1'
-  deprecated: true
-  origin: true
-  description: |
-    Choose two Cleric cantrips and one level 1 Cleric spell. You learn the
-    cantrips and always have the spell prepared; you can cast it once without a
-    slot, and regain that use on a Long Rest. Intelligence, Wisdom or Charisma is
-    your spellcasting ability for these spells.
-
-- id: magic_initiate_wizard
-  kind: feat
-  name: Magic Initiate (Wizard)
-  source: srd-5.1
-  license: CC-BY-4.0
-  edition: '5.1'
-  deprecated: true
-  origin: true
-  description: |
-    Choose two Wizard cantrips and one level 1 Wizard spell. You learn the
-    cantrips and always have the spell prepared; you can cast it once without a
-    slot, and regain that use on a Long Rest. Intelligence, Wisdom or Charisma is
-    your spellcasting ability for these spells.
-
 - id: savage_attacker
   kind: feat
   name: Savage Attacker

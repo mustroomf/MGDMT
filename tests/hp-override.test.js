@@ -63,12 +63,10 @@ test('hp: a maximum of zero or a fraction is refused at validation', () => {
   assert.throws(() => validateCharacter(fighter({ hp: { current: 1, max: -3 } }), content), /hp\.max/)
 })
 
-test('hp: a Tough character keeps the feat in the derived number, not the override', () => {
-  const doc = fighter({
-    picks: { 'fighter.l4.asi': ['feat'], 'fighter.l4.asi/feat': ['toughness'] },
-    hp: { current: 1 },
-  })
+test('hp: a species hit point grant stays in the derived number, not the override', () => {
+  // Dwarven Toughness is +1 per level, so five levels carry five hit points the
+  // class row never mentions. They belong to the derived total, not to hp.max.
+  const doc = fighter({ species: 'srd-5.2.1:dwarf', hp: { current: 1 } })
   const sheet = derive(doc, content)
-  // five levels of Tough: +2 each
-  assert.equal(sheet.hpMaxDerived, 44 + 10)
+  assert.equal(sheet.hpMaxDerived, 44 + 5)
 })

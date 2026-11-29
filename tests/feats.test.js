@@ -195,30 +195,10 @@ test('Grappler marks where advantage would apply and changes no number', () => {
   assert.equal(flat(sheet, 'attack'), sheet.attacks[0].toHit.total)
 })
 
-test('Lucky turns its uses into a resource you can actually spend', () => {
-  const doc = fighter(4, { 'fighter.l4.asi': ['feat'], 'fighter.l4.asi/feat': ['lucky'] })
-  const sheet = derive(doc, content)
-  const lucky = sheet.resources.find((r) => /luck/i.test(r.id) || /luck/i.test(r.name))
-  assert.ok(lucky, `expected a luck pool, got: ${sheet.resources.map((r) => r.id).join(', ')}`)
-  assert.equal(lucky.max, 3)
-  assert.equal(lucky.reset, 'long_rest')
-})
-
-test('Resilient raises the ability and grants the save, as two answers', () => {
-  const doc = fighter(4, { 'fighter.l4.asi': ['feat'], 'fighter.l4.asi/feat': ['resilient'] })
-  const opened = childOf(doc, 'fighter.l4.asi/feat/resilient')
-  assert.equal(opened.length, 2, 'which ability, and which save')
-
-  const abilityNode = opened.find((n) => n.id.endsWith('/ability'))
-  const saveNode = opened.find((n) => n.id.endsWith('/save'))
-  let answered = applyPick(doc, abilityNode.id, ['wis'], content)
-  answered = applyPick(answered, saveNode.id, ['wis'], content)
-
-  const sheet = derive(answered, content)
-  assert.equal(sheet.abilities.wis.score, 14, 'WIS 13 + 1')
-  assert.equal(sheet.saves.wis.proficient, true, 'WIS save proficiency from the feat')
-  assert.equal(flat(sheet, 'save:wis'), sheet.saves.wis.mod)
-})
+// Lucky and Resilient are 5.1 feats and no longer exist, so the two shapes they
+// demonstrated moved: a `uses:` pool is a class feature's shape (Second Wind, spent and
+// refunded in vitals.test.js), and `apply: { to: save }` has no shipped user left — it
+// stays supported and documented in REF-PACK-FORMAT for packs that want it.
 
 // --------------------------------------------------------------- Epic Boons
 

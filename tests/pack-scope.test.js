@@ -592,7 +592,9 @@ test('packs: an open list accepts a pack’s styles, a closed one keeps its memb
 
   const open = content.optionsFor({ id: 'fighter.l1.fighting_style', from: 'fighting_styles' })
   assert.ok(open.includes('blind_fighting_2024'), `the pack’s style is offered: ${open.join(', ')}`)
-  assert.ok(!open.includes('duelist'), 'and the 5.1 styles stay out of the picker')
+  assert.ok(!open.includes('duelist'), 'and the 5.1 Dueling style is not in the pack')
+  assert.equal(content.get('srd-5.2.1:duelist'), undefined, 'removed, not filtered out of the picker')
+  assert.equal(content.get('srd-5.2.1:protection'), undefined)
 
   const closed = content.optionsFor({ id: 'x', from: 'closed_styles' })
   assert.deepEqual(closed, ['archery'], 'a list without `open: true` is exactly its members')

@@ -37,7 +37,7 @@ test('species: the nine printed species are offered and the 5.1 subrace is not',
     'dragonborn', 'dwarf', 'elf', 'gnome', 'goliath', 'halfling', 'human', 'orc', 'tiefling',
   ])
   assert.equal(offered.includes('hill_dwarf'), false, 'no 5.1 subrace')
-  assert.ok(content.get(`${PACK}:hill_dwarf`), 'but an old save still resolves it')
+  assert.equal(content.get(`${PACK}:hill_dwarf`), undefined, 'and not in the pack at all')
 })
 
 test('species: a dwarf is +1 hit point per level, 120 feet of sight and stone-sense', () => {

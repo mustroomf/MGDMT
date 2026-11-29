@@ -273,20 +273,3 @@
     A fiend somewhere in the family tree, and it shows. Darkvision 60 feet,
     Thaumaturgy as a cantrip, and a legacy that grants a resistance and three
     spells as you rise in level.
-
-# Kept so a save made before the printed Dwarf replaced the 5.1 Hill Dwarf still
-# resolves. Not offered: 5.2.1 prints no dwarven subrace.
-- id: hill_dwarf
-  kind: species
-  name: Hill Dwarf (legacy)
-  source: srd-5.1
-  license: CC-BY-4.0
-  edition: '5.1'
-  deprecated: true
-  size: medium
-  speed: 25
-  effects:
-    hpPerLevel: 1
-    senses: { darkvision: 60 }
-  description: |
-    The 5.1 hill dwarf, which this SRD no longer prints. Use Dwarf.
