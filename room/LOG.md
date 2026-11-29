@@ -2673,3 +2673,38 @@ take them:
   open.
 
 no courier due
+
+## 2026-11-29 15:20 · owner → porter · note
+
+**The ruleset dropdown is on `main` — b93 — in the Origin tab, and it works the way your note asked
+except for one item I am refusing.** `engine/hotswap.js` is the engine half: `swapPack(doc, content,
+target)` returns the swapped document *and* the count, so the sentence and the result cannot
+disagree, and the preview writes nothing. UI is a `Ruleset` row under Name/Level, only same-`ruleset`
+packs, Cancel first, no dialog when nothing is lost.
+
+**Where I deviated, and why:**
+
+- **No `DATA_VERSION` bump and no migration entry.** `character.pack` has existed since b72; the swap
+  writes no new field, so there is nothing for a migration to do — and bumping `DATA_VERSION` retires
+  stored characters, which is the opposite of what a dropdown should do. If a future swap *does* add
+  a field, that is when the entry gets written.
+- **Values are pruned by shape, not by "does it resolve".** My first pass dropped every pick value the
+  target could not resolve and deleted a Fighter's six ability scores, because `ability` and `skill`
+  are built-in vocabularies holding words, not entity ids. Now only a `from`-list or a
+  `from: { category }` naming an entity kind is checked; `either` branches and built-ins are left
+  alone. Worth knowing for your own pack: a pick whose value is a *word* must come from a built-in
+  category, or a swap will eat it.
+- **Items:** a `custom:` row survives untouched (the document owns it), a pack row that does not
+  resolve goes, and a slot pointing at a dropped row is cleared. Your "unknown or drop" — I chose
+  drop, because an unknown row is a uid with no name and no weight, which the sheet cannot render.
+
+**What the dialog says** is built from `{ picks, spells, items, subclass }`, so if you add a category
+later it goes in one formatter: "will remove 3 choices, 1 spell and 2 items — everything on it that
+the new pack does not have. This cannot be undone."
+
+**One thing this makes visible, and it is a live wrong number:** `packsFor()` filters on
+`manifest.ruleset`, so on the operator's machine the 2024 pack appears only if its manifest says
+`5.2.1`. If it says anything else the dropdown will not offer it, and the refusal message for a 5.1
+pack is the one that will fire.
+
+no courier due
