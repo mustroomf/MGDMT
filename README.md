@@ -1,14 +1,15 @@
-# Goobable Dungeon Tool
+# Mustroomf's Goobable Dungeon Master Tools — V1.0
 
 [![checks](https://github.com/mustroomf/MGDMT/actions/workflows/checks.yml/badge.svg)](https://github.com/mustroomf/MGDMT/actions/workflows/checks.yml)
 
 A D&D 5.2.1 character builder and sheet that runs in a window on your desktop. No account, no
-server, no telemetry: a folder, one executable, and your characters in your own browser storage.
+server, no telemetry: **a folder, one executable, and your characters in your own browser storage.**
+Copy the folder anywhere and it still runs — that is the whole idea, not a side effect.
 
 ![The sheet, mid-level-up](docs/img/sheet.png)
 
-**[Download](#download)** · [What it does](#what-it-does) · [Run from source](#run-from-source) ·
-[Documentation](#documentation) · [Licence](#licence)
+**[Download](#download)** · [Portability](#portability) · [What it does](#what-it-does) ·
+[Run from source](#run-from-source) · [Documentation](#documentation) · [Licence](#licence)
 
 ## Download
 
@@ -26,6 +27,28 @@ want a backup.
 
 Windows will warn about an unsigned executable the first time. That is what an unsigned binary
 gets; the source is all here.
+
+## Portability
+
+The whole application is a folder, and everything below follows from that:
+
+- **No install, no build, no dependencies.** Plain HTML, one stylesheet, ES modules. No
+  `node_modules`, no toolchain, no runtime to install, no `npm install` before it will start. Unzip
+  it and it runs.
+- **Anywhere with a file system.** A USB stick, a network share, a school laptop, three copies on
+  the same disk. `MGDMT.exe` is a window plus a file server for the folder beside it, so the same
+  files run as a desktop app; point any static server at the same folder and the same files run in
+  a browser.
+- **Offline by default.** Nothing is fetched while you play. The SRD, all 339 spells, the 264-item
+  magic catalogue, the fonts and the icons are in the folder already.
+- **Content is folders too.** A book, a homebrew class or your own species is a directory with a
+  `manifest.json`, dropped into `packs/`. No code, no rebuild, no fork — refresh the window and it
+  is offered on the create screen. That is the difference between a builder you can extend and one
+  you can only wait on.
+- **Updating is replacing files.** The executable holds no application code, so a new build is a new
+  folder; nothing to uninstall first. Your characters are not in that folder at all — they live in
+  the window's own storage — so moving, replacing or copying the folder cannot lose them.
+  **Characters → Export all** is the backup that travels with you.
 
 ## What it does
 
@@ -57,6 +80,10 @@ whole registration ritual.
 Adding a book takes no JavaScript: [`docs/content/IMPORTING.md`](docs/content/IMPORTING.md) is the
 guide, [`docs/content/REF-PACK-FORMAT.md`](docs/content/REF-PACK-FORMAT.md) is the reference (every
 key, plus a complete minimal entity for all twenty kinds, each one loaded by the test suite).
+
+A pack is also **self-contained in the same way the app is**: a folder of YAML, no code, nothing to
+compile, and nothing that reaches outside itself — a character built under one pack never silently
+takes a subclass from another, which is what makes copying a file and editing it safe.
 
 ## Run from source
 

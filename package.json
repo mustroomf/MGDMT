@@ -1,8 +1,9 @@
 {
-  "name": "goobable-dungeon-tool",
+  "name": "mustroomfs-goobable-dungeon-master-tools",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Local offline character builder + table-side tracker. No dependencies, no build step.",
+  "description": "A D&D 5.2.1 character builder and sheet in one portable folder: no install, no dependencies, no build step, no server.",
   "scripts": {
     "test": "node --test",
     "start": "node dev/serve.mjs",
