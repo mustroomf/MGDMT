@@ -45,7 +45,7 @@ export const KIND_SURFACES = {
   action: {
     what: 'A generic action row — Dash, Dodge, Help, Ready',
     screen: 'Spellbook · Actions',
-    trigger: 'the pack ships any `kind: action` at all: an authored list **replaces** the built-in four rather than adding to them',
+    trigger: 'shipping any `kind: action` adds it to what every other pack in scope declares (it does not replace them); the four built-ins appear only when **no** pack ships one. There is no class or level scope on this kind: the row shows for **every** character',
   },
   ancestry: {
     what: 'A species heritage row; carries a breath weapon’s damage type',
@@ -70,7 +70,7 @@ export const KIND_SURFACES = {
   feature: {
     what: 'One row of a class, subclass or species level table',
     screen: 'Character',
-    trigger: 'the level table grants it by a `ref:` node. With `uses` it **also** becomes a spendable row in Spellbook · Actions',
+    trigger: 'the level table grants it by a `ref:` node. With `uses` it **also** becomes a spendable row, and any `actions:` it names become rows of their own, both in Spellbook · Actions',
   },
   invocation: {
     what: 'A pickable named option with a `requires:` gate',

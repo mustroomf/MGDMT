@@ -155,6 +155,38 @@ function resourceRows(sheet, doc) {
   })
 }
 
+/**
+ * A feature's own named options, as rows.
+ *
+ * Cunning Action's three options and Cunning Strike's six are *one* feature each, not picks: they
+ * are printed under a single heading and cost the same action. So the entity carries them, and the
+ * rows appear when the feature reaches the sheet — which is what gives them their scope for free.
+ * A class feature is on the sheet because the level table granted it, so a Fighter never sees a
+ * Rogue's.
+ *
+ * `kind: action` cannot do this job: it is a global catalogue with no class, level or `requires`,
+ * so a row on it shows for every character in the pack.
+ */
+function featureActionRows(sheet, content) {
+  const out = []
+  for (const feature of sheet.features ?? []) {
+    const entity = content.get?.(feature.source) ?? content.get?.(feature.id)
+    const list = entity?.actions
+    if (!Array.isArray(list)) continue
+    for (const action of list) {
+      out.push({
+        id: `feature:${feature.nodeId ?? feature.id}:${action.name}`,
+        kind: 'action',
+        name: action.name,
+        detail: action.detail ?? '',
+        meta: feature.name,
+        cost: action.cost ?? null,
+      })
+    }
+  }
+  return out
+}
+
 function maneuverRows(doc, sheet, content) {
   const out = []
   for (const picks of Object.values(doc.picks ?? {})) {
@@ -195,7 +227,11 @@ export function actionGroups(doc, sheet, content) {
   const speciesActions = speciesRows(doc, sheet, content)
   if (speciesActions.length) groups.push({ key: 'species', label: 'Species actions', entries: speciesActions })
 
-  const classActions = [...resourceRows(sheet, doc), ...maneuverRows(doc, sheet, content)]
+  const classActions = [
+    ...resourceRows(sheet, doc),
+    ...maneuverRows(doc, sheet, content),
+    ...featureActionRows(sheet, content),
+  ]
   if (classActions.length) groups.push({ key: 'class', label: 'Class actions', entries: classActions })
 
   if (sheet.spellcasting) {

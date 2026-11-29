@@ -236,6 +236,22 @@ function validateEntity(raw, packId, where) {
   // at load rather than carried as unreadable labels: rarity is a closed vocabulary, and
   // a charge count is a positive whole number (how it comes back is prose, because
   // "1d3 at dawn" and "1 at dawn" are the same field with different arithmetic).
+  // `actions:` is how a feature puts its named options on the hotbar, and it is validated here
+  // because a malformed entry renders as a row with no name — a content bug with no visible cause.
+  if (raw.actions !== undefined) {
+    if (!Array.isArray(raw.actions)) {
+      throw new ContentError(`entity '${raw.id}' declares actions, which must be a list`, where)
+    }
+    raw.actions.forEach((entry, index) => {
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+        throw new ContentError(`entity '${raw.id}' action ${index + 1} must be a mapping`, where)
+      }
+      if (typeof entry.name !== 'string' || !entry.name.trim()) {
+        throw new ContentError(`entity '${raw.id}' action ${index + 1} needs a non-empty name`, where)
+      }
+    })
+  }
+
   if (raw.rarity !== undefined) {
     const rarity = String(raw.rarity).toLowerCase()
     if (!RARITIES.includes(rarity)) {

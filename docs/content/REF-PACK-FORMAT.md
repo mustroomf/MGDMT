@@ -118,12 +118,12 @@ loader will not tell you — it has no way to know what you meant.
 
 | kind | what it is | appears in | what puts it there |
 |---|---|---|---|
-| `action` | A generic action row — Dash, Dodge, Help, Ready | Spellbook · Actions | the pack ships any `kind: action` at all: an authored list **replaces** the built-in four rather than adding to them |
+| `action` | A generic action row — Dash, Dodge, Help, Ready | Spellbook · Actions | shipping any `kind: action` adds it to what every other pack in scope declares (it does not replace them); the four built-ins appear only when **no** pack ships one. There is no class or level scope on this kind: the row shows for **every** character |
 | `ancestry` | A species heritage row; carries a breath weapon’s damage type | Spellbook · Actions | the species trait that spends it has a `uses` pool — the row is the trait, and the ancestry only names its damage type |
 | `background` | Where the character came from: one feat, skills, a tool, a kit and gold | Build · Origin | `background:` on the character; its `feat` and `equipment` then land on the sheet through that pick |
 | `class` | Hit die, level table, features, resources, proficiencies | Level-up | a level in it — the class itself is never a row, its table is |
 | `feat` | A pick at an Ability Score Improvement, or a background’s printed feat | Character | a `from: { category: feat }` node, or a background’s `feat:`; its `effects` and `nodes` reach the sheet only through that pick |
-| `feature` | One row of a class, subclass or species level table | Character | the level table grants it by a `ref:` node. With `uses` it **also** becomes a spendable row in Spellbook · Actions |
+| `feature` | One row of a class, subclass or species level table | Character | the level table grants it by a `ref:` node. With `uses` it **also** becomes a spendable row, and any `actions:` it names become rows of their own, both in Spellbook · Actions |
 | `invocation` | A pickable named option with a `requires:` gate | nowhere | nothing reads it by itself: only a `from: { category: invocation }` node can offer it, and then it is a pick, not a row |
 | `item` | Weapon, armour, gear, consumable | Inventory | the character carries it; equipping it is what adds a row to the Attacks list |
 | `land` | A Circle of the Land table | nowhere | nothing reads it — write the land’s spells on the node as `alwaysPrepared` with `restEditable` instead |
@@ -162,7 +162,7 @@ one list a typo cannot hide from: it is generated from the same table the loader
 | `background` | `equipment` `feat` `nodes` `tool` |
 | `class` | `alwaysPrepared` `attackCount` `casting` `hitDie` `levels` `multiclassProficiencies` `primaryAbility` `primaryAny` `proficiencies` `resources` `saves` `speedBonus` `speedBonusWhen` `unarmoredDefense` |
 | `feat` | `category` `nodes` `origin` `prerequisite` `proseOnly` `proseOnlyReason` `repeatable` `requires` `uses` |
-| `feature` | `activation` `uses` |
+| `feature` | `actions` `activation` `uses` |
 | `invocation` | `repeatable` `requires` |
 | `item` | `armorBase` `armorCategory` `attunement` `attunementBy` `charges` `damage` `dexCap` `mastery` `note` `price` `properties` `range` `rarity` `recipe` `shieldBonus` `slot` `type` `use` `value` `versatile` `weaponClass` `weight` |
 | `land` | `alwaysPrepared` `of` |
@@ -748,6 +748,8 @@ difference is the one thing this section exists to state:
 - `feature` — reached by a `kind: feature` node with `ref:`. Its text is the row on the
   Character tab, **and if it carries `uses` the same entity is also a spendable row in**
   `Spellbook · Actions`. `activation` does **not** create a row; it is a label on the text.
+  If the feature names several options under one heading, it carries **`actions:`** and each
+  entry becomes a row of its own — see the example below.
 - `maneuver` — reached by **a node that picks it** (`from: { category: maneuver }`). The pick
   is what puts it in `Class actions`; an entity nobody picks appears nowhere.
 - `invocation`, `metamagic` — reached through their lists. A pick, not a row.
@@ -772,6 +774,33 @@ for these eight, kept because the traps are here.
 
 That example shows the trap in its own body: `activation: bonus` and `uses:` sit side by side,
 and only one of them reaches a screen. `uses` makes the pool row; `activation` is printed text.
+
+**`actions:` — one feature, several options, several rows.** Cunning Action prints three options
+that all cost one Bonus Action, and Cunning Strike prints three that cost Sneak Attack dice. They
+are not picks: there is nothing to choose between, so no `choice` node can express them. They are
+part of the feature:
+
+```yaml
+- id: cunning_action
+  kind: feature
+  name: Cunning Action
+  activation: bonus
+  description: Take the Dash, Disengage or Hide action as a Bonus Action.
+  actions:
+    - name: Dash
+      cost: bonus
+    - name: Disengage
+      cost: bonus
+    - name: Hide
+      cost: bonus
+```
+
+`name` is required; `cost` is the chip the row prints (`bonus`, `reaction`, or a die for a rule
+that pays in dice — Cunning Strike's `1d6`), and `detail` is optional body text. Each row goes to
+**Class actions**, and it appears when the feature does — so a Fighter never sees a Rogue's, and
+`Devious Strikes` waits until level 14 with the feature that brings it. That scoping is the reason
+this field exists rather than `kind: action`: an action entity is a **global** row with no class,
+level or `requires`, so it shows for every character in the pack.
 
 ### 5.11 Minimal examples, one per kind
 

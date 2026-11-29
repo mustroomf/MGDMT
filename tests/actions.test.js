@@ -302,3 +302,50 @@ test('actions: a species resource with no matching trait gets no invented text',
   const species = groups.find((g) => g.label.toLowerCase().includes('species'))
   assert.equal(species, undefined, 'a Dwarf has no species action at all')
 })
+
+/**
+ * A feature's named options, and why they live on the feature instead of on `kind: action`.
+ *
+ * `kind: action` is a global catalogue: no class, no level, no `requires`. A porter found that out
+ * by shipping three Cunning Action rows and watching every character in the pack get them. A
+ * feature is already scoped — it is on the sheet because a level table granted it — so its options
+ * inherit the scope, the level gate and the subclass for free.
+ */
+test('actions: a feature lists its own options, and only for whoever it was granted to', () => {
+  const rogue = fillChoices(blankCharacter(content, {
+    name: 'Sable', classes: [{ classId: 'srd-5.2.1:rogue', level: 11 }],
+    abilities: { str: 10, dex: 16, con: 12, int: 12, wis: 10, cha: 8 },
+  }), content)
+
+  const rows = actionGroups(rogue, derive(rogue, content), content)
+    .find((g) => g.key === 'class').entries
+
+  const cunning = rows.filter((e) => e.meta === 'Cunning Action').map((e) => e.name)
+  assert.deepEqual(cunning, ['Dash', 'Disengage', 'Hide'], 'the three printed options')
+  for (const row of rows.filter((e) => e.meta === 'Cunning Action')) {
+    assert.equal(row.cost, 'bonus', 'all three cost a Bonus Action')
+  }
+
+  const strikes = rows.filter((e) => e.meta === 'Cunning Strike').map((e) => e.name)
+  assert.deepEqual(strikes, ['Poison', 'Trip', 'Withdraw'], 'and the strike pays in dice, not actions')
+  assert.equal(rows.find((e) => e.name === 'Trip').cost, '1d6')
+
+  // The same sheet a Fighter builds must not carry a Rogue's options.
+  const fighterRows = actionGroups(fighter(), derive(fighter(), content), content)
+    .find((g) => g.key === 'class').entries.map((e) => e.name)
+  for (const name of ['Dash', 'Poison', 'Trip']) {
+    assert.equal(fighterRows.includes(name), false, `${name} is not a Fighter's`)
+  }
+})
+
+test('actions: a level gate still applies to the options it brings', () => {
+  const atFive = fillChoices(blankCharacter(content, {
+    name: 'Early', classes: [{ classId: 'srd-5.2.1:rogue', level: 5 }],
+    abilities: { str: 10, dex: 16, con: 12, int: 12, wis: 10, cha: 8 },
+  }), content)
+  const named = actionGroups(atFive, derive(atFive, content), content)
+    .find((g) => g.key === 'class').entries.map((e) => e.meta)
+  assert.ok(named.includes('Cunning Action'), 'granted at 2')
+  assert.ok(named.includes('Cunning Strike'), 'granted at 5')
+  assert.equal(named.includes('Devious Strikes'), false, 'granted at 14, so not yet')
+})

@@ -173,6 +173,13 @@
   license: CC-BY-4.0
   activation: bonus
   description: Take the Dash, Disengage or Hide action as a Bonus Action.
+  actions:
+    - name: Dash
+      cost: bonus
+    - name: Disengage
+      cost: bonus
+    - name: Hide
+      cost: bonus
 
 - id: uncanny_dodge
   kind: feature
@@ -1721,6 +1728,18 @@
     or Prone. Withdraw (1d6): move up to half your Speed without provoking
     Opportunity Attacks. The save DC is 8 plus your Dexterity modifier and
     Proficiency Bonus.
+  actions:
+    - name: Poison
+      cost: 1d6
+      detail: >-
+        Constitution save or Poisoned for 1 minute. The kit is part of the cost: this
+        effect needs a Poisoner's Kit.
+    - name: Trip
+      cost: 1d6
+      detail: Dexterity save or Prone.
+    - name: Withdraw
+      cost: 1d6
+      detail: Move up to half your Speed without provoking Opportunity Attacks.
 
 - id: reliable_talent
   kind: feature
@@ -1750,6 +1769,18 @@
     action or a Bonus Action on its next turn. Knock Out (Cost 6d6): Constitution
     save or Unconscious for 1 minute. Obscure (Cost 3d6): Dexterity save or
     Blinded until the end of its next turn.
+  actions:
+    - name: Daze
+      cost: 2d6
+      detail: >-
+        Constitution save, or the target can only move or take an action or a Bonus
+        Action on its next turn.
+    - name: Knock Out
+      cost: 6d6
+      detail: Constitution save or Unconscious for 1 minute.
+    - name: Obscure
+      cost: 3d6
+      detail: Dexterity save or Blinded until the end of its next turn.
 
 - id: slippery_mind
   kind: feature

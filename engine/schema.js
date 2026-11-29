@@ -129,7 +129,7 @@ export const ENTITY_FIELDS = {
       'requires', 'source', 'uses',
   ],
   feature: [
-      'activation', 'deprecated', 'description', 'edition', 'effects', 'id', 'kind', 'license',
+      'actions', 'activation', 'deprecated', 'description', 'edition', 'effects', 'id', 'kind', 'license',
       'name', 'source', 'uses',
   ],
   invocation: [
