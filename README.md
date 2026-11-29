@@ -82,9 +82,10 @@ That is what "the content is data" buys you:
 - **No JavaScript and no rebuild.** The engine reads entities; a class is a YAML file, a subclass is
   a file with `of: wizard` in it, a spell is a file with `level:` and `school:`. Every number the
   sheet prints is derived from those files on demand, so a house rule is an edit and a refresh.
-- **A book you own can live here too.** `source: private` is the one provenance that is not a
-  distribution claim, so a licensed pack can sit in a folder of your own, outside the repository,
-  and never be committed — the release step refuses to stage a pack that carries it.
+- **Your own homebrew is a first-class pack.** `source: private` is the provenance for content that
+  is not ours to distribute: a class you wrote, a house-ruled species, a table's own rules. It can
+  sit in a folder of your own, outside the repository, and never be committed — the release step
+  refuses to stage a pack that carries it.
 - **It is checked, not hoped for.** `node dev/check-content.mjs --sample` loads every installed pack
   and derives a character from every class and subclass: a misspelled *field* warns, a broken
   *reference* refuses to load, and both name the file and the entity. In the app the same warnings
@@ -104,6 +105,14 @@ That is what "the content is data" buys you:
 
 **Scope, honestly:** packs speak the 5.2.1 ruleset. A 5.1 book is not an import — its class tables
 change shape — so the app will refuse to move a character onto one rather than half-convert it.
+
+> **What you add is yours, and we neither check it nor control it.** This software ships the D&D
+> 5.2.1 System Reference Document by default because that document is published under CC-BY-4.0 and
+> may be redistributed. We do not oversee, review or vet anything anyone ports into `packs/`. Be
+> aware that some material does not permit its text to be digitised or distributed at all — the 2024
+> Player's Handbook among it, which is precisely why this software ships the SRD and not that book.
+> A pack **is** a digitisation: check the licence of anything you put in one before you make it,
+> share it, or publish it.
 
 ## Run from source
 
@@ -158,6 +167,8 @@ change is a YAML edit and a refresh, not a migration. The reasoning lives in
 - **Code** — the operator's. Ask before redistributing.
 - **SRD content** — the System Reference Document 5.2.1, CC-BY-4.0. The full text is in `refs/`,
   and every entity in `packs/` carries its own `source:` and `license:` line.
+- **Content you add** — yours, and your responsibility. Nothing in this repository grants you a
+  licence to any book; see the note in [Bring your own 5.2.1 content](#bring-your-own-521-content).
 - **Inter** — SIL Open Font License, vendored in `assets/fonts/`.
 
 Packs whose content is *not* ours to publish are never committed here; they are delivered by hand

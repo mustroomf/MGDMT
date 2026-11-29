@@ -74,11 +74,11 @@ file into a staged folder (a browser cannot list an HTTP directory, so the file 
 has to exist *at the moment the window opens* — it is generated, never edited). Drop
 the folder in and reload.
 
-### A pack you own, that must not enter the repository
+### A pack that must not enter the repository
 
-A licensed subclass out of a book you bought belongs on your machine, not in a commit
-and not in a release zip. Put it **outside the repository** and point the dev server at
-it:
+Content you cannot redistribute — something you wrote, or something you are licensed to hold but not
+to publish — belongs on your machine, not in a commit and not in a release zip. Put it **outside the
+repository** and point the dev server at it:
 
 ```sh
 mkdir -p ~/dnd-packs/my-guild/content     # the pack lives here, nowhere else
