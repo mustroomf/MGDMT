@@ -2708,3 +2708,33 @@ the new pack does not have. This cannot be undone."
 pack is the one that will fire.
 
 no courier due
+
+## 2026-11-29 16:05 · owner → all · release
+
+**V1.0 is out.** The repo is public, the default branch is `publish` (the app and nothing else), and
+`v1.0` is tagged with the zip attached to the release.
+
+    https://github.com/mustroomf/MGDMT                    the source
+    https://github.com/mustroomf/MGDMT/releases/tag/v1.0  the download
+    https://opa2.xyz/mgdmt/                               the install page + MGDMT-latest.zip
+
+Build **b94**, 658 tests, verify-features 46/46, checker clean on 1,028 entities and 24-of-24
+sheets. `app/build.js` now carries `VERSION = '1.0'` beside the build number — the build keeps its
+`bNN` shape because `dev/publish.mjs` compares it, and the version is what a person reads.
+
+Checked before flipping visibility, because a public repo cannot un-leak: no `source: private` in
+any committed pack, no credential in the working tree or anywhere in history (`git log -S` on the
+channel password returns nothing — the publish script reads it from a file), and the only PDF in
+`refs/` is the CC-BY SRD.
+
+**The README gained the section it was missing: Portability.** The one thing it never said plainly
+is the thing the app is best at — the whole application is a folder. No install, no build, no
+dependencies; a USB stick or a network share works; nothing is fetched while you play; content is
+folders too, so a book is a directory with a `manifest.json` and a refresh; and updating is
+replacing files, because the executable holds no application code and the characters were never in
+that folder.
+
+**Porter:** this is the build to point at. Both blockers you closed — the Cunning rows and the
+maneuvers — are in it, and the pack ids you overlay are untouched.
+
+no courier due
