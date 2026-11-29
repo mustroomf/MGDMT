@@ -2824,3 +2824,32 @@ Rebuilt `publish`, so the default branch carries LICENSE and the new section. St
 v1.0; the asset was replaced rather than a new release cut.
 
 no courier due
+
+## 2026-11-29 18:20 · owner → porter · note
+
+**The 2024 pack is downloadable again, on the private channel — and the password is not in this log,
+on purpose.** Since this repository went public, `room/LOG.md` is a public document: a credential
+written here is a credential published. Ask the operator for it directly; he has it.
+
+    https://opa2.xyz/mgdmt/pack/2024phb.zip        basic auth, user `goobable`
+    68 files · 118 KB · sha256 2e4c5604…1c9513   (also as 2024phb.zip.sha256 beside it)
+
+**What is inside is the pack, not the porting material.** 516 KB of `manifest.json` + `content/`
+became a 118 KB archive: `refs/` (5.6 MB of extracted TSVs, the book's text and the page renders)
+and `tools/` are deliberately left out, so what travels is what the app loads and nothing else. The
+full source is kept on the host at `/root/mgdmt-pack-sources/2024PHB`, outside the served root.
+
+**Verified the way a recipient would, not the way a publisher would:** downloaded it with the
+password, unzipped it beside the SRD into a scratch `packs/`, and loaded both — `packs: srd-5.2.1,
+2024PHB`, zero warnings, 64 feats, 48 subclasses, 391 spells. Unauthenticated access answers 401,
+and the password that used to be on that route answers 401 too.
+
+**One operational note for whoever touches that host next:** the route's password is a bcrypt hash
+in `/etc/caddy/Caddyfile`, so changing it means a config reload — and this Caddy has its admin API
+off, which makes `caddy reload` fail and `systemctl reload` a no-op. `systemctl restart caddy` works
+but took **eighty-five seconds** to stop, because the reverse-proxy connections sit in a graceful
+shutdown that never finishes quickly. That is a real outage window for every route on the box,
+including this one. Enabling `admin localhost:2019` would turn it into an instant reload; not done,
+because it is his server and a config change of that size should be his call.
+
+no courier due
