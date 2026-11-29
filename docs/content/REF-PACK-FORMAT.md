@@ -1489,6 +1489,34 @@ mappings merge and lists/scalars are replaced (§5.3).
 | add a **lineage / ancestry** to an existing species | ⚠️ §10.2 |
 | change one node in an existing class | ❌ §10.3 |
 
+### 10.1b Changing a character's pack
+
+The Origin tab offers a **Ruleset** dropdown. It lists only packs whose `ruleset` matches the
+character's current one, and it is a *removal*, not a conversion: everything that character picked
+came out of the pack it names, and the target can only answer for what it prints.
+
+What happens on confirm:
+
+- `character.pack` changes, the document is re-scoped and re-derived;
+- picks whose **node** the target no longer grants are dropped, and the question re-opens at the
+  next level-up rather than leaving a half-filled node;
+- picks whose **value** the target cannot resolve are dropped — but only where the value names an
+  entity. A built-in vocabulary (`ability`, `skill`) holds words, not ids, and an `either` branch
+  holds option ids, so both are left alone;
+- prepared spells and inventory rows that do not resolve go. A `custom:` item stays: the document
+  owns it, so no pack can fail to answer for it. A slot pointing at a dropped item is cleared;
+- **current hit points are clamped down to the new maximum and never raised**, and pools are not
+  refilled — a swap is not a rest.
+
+The confirmation is computed by the same call that performs the swap (`engine/hotswap.js`), so the
+number in the sentence cannot disagree with the result, and nothing is written until the player
+confirms. A **different `ruleset` is refused by name**, not converted: a 5.1 pack rewrites the class
+tables themselves, so that is a conversion flow, not a dropdown.
+
+There is deliberately **no document migration** and no `DATA_VERSION` bump: `character.pack` has
+existed since b72 and the swap adds no field. Bumping that number retires stored characters, which
+is the opposite of what a dropdown should do.
+
 ### 10.2 The list edge, and the one step that fixes it
 
 **A subclass says which class it belongs to, and that is enough.** `of: rogue` on a

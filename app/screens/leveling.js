@@ -15,6 +15,7 @@ import { allNodes, applyPick, availableOptions, optionStates, picksOf, pendingNo
 import { ALIGNMENTS, validateCharacter } from '../../engine/schema.js'
 import { maxAtLevel } from '../../engine/derive.js'
 import { setLevel, kitFor } from '../create.js'
+import { packsFor, swapPack } from '../../engine/hotswap.js'
 
 export const LEVELING_TABS = [
   { id: 'classes', label: 'Classes' },
@@ -613,6 +614,10 @@ function originBody(store, doc, sheet, inspector) {
       h('div', { class: 'origin__id' }, nameField, levelField)),
 
     h('div', { style: { marginTop: '6px' } },
+      section('Ruleset', null),
+      rulesetBody(store, doc)),
+
+    h('div', { style: { marginTop: '6px' } },
       section('Origin', null),
       h('div', { class: 'fieldrow' }, speciesField, backgroundField),
       ...originChoices(store, doc, sheet, inspector)),
@@ -648,6 +653,93 @@ function originBody(store, doc, sheet, inspector) {
         },
       }, doc.bio ?? '')),
   )
+}
+
+/**
+ * Which pack answers for this character — and the only honest way to change it.
+ *
+ * A character belongs to one pack (b72), so pointing it at another is a removal, not a
+ * conversion: everything it picked came out of the pack it names. Two things keep that from being
+ * a trapdoor. The count is computed by the same call that does the swap, so the sentence cannot
+ * disagree with the result; and nothing is written until the player presses the second button,
+ * which is why Cancel is first and unchanged-by-default.
+ *
+ * Only packs with the same `ruleset` are offered. A 5.1 pack rewrites the class tables themselves,
+ * which is a conversion — and a conversion is a flow, not a dropdown.
+ */
+function rulesetBody(store, doc) {
+  const content = store.content
+  const packs = packsFor(doc, content)
+  const currentId = doc.pack ?? content.packs[0]?.id
+  const current = content.packs.find((pack) => pack.id === currentId)
+  const label = (pack) => `${pack.name}${pack.id === currentId ? ' — current' : ''}`
+
+  if (packs.length < 2) {
+    return h('div', { class: 'field-block' },
+      h('span', { class: 'field-block__label' }, 'Ruleset'),
+      h('span', { class: 'field-block__hint' },
+        `${current?.name ?? currentId} is the only ${current?.ruleset ?? ''} pack installed.`))
+  }
+
+  const select = h('select', { class: 'field', 'aria-label': 'Ruleset' },
+    packs.map((pack) => h('option', { value: pack.id, selected: pack.id === currentId }, label(pack))))
+
+  select.addEventListener('change', () => {
+    const target = select.value
+    if (target === currentId) return
+    const result = swapPack(doc, content, target)
+    if (result.error) {
+      store.flash?.(result.error)
+      select.value = currentId
+      return
+    }
+    const name = content.packs.find((pack) => pack.id === target)?.name ?? target
+    if (!result.total) {
+      // Nothing to lose — say so and do it. A dialog that always appears is a dialog nobody reads.
+      commit(store, result.character)
+      return
+    }
+    store.overlay.open({
+      title: `Change the ruleset to ${name}?`,
+      body: `Switching this character to ${name} will remove ${describeLoss(result.removed)} — `
+        + 'everything on it that the new pack does not have. This cannot be undone.',
+      actions: [
+        {
+          label: 'Cancel',
+          onClick: () => {
+            store.overlay.close()
+            select.value = currentId
+          },
+        },
+        {
+          label: 'Change ruleset',
+          primary: true,
+          onClick: () => {
+            store.overlay.close()
+            commit(store, result.character)
+          },
+        },
+      ],
+    })
+  })
+
+  return h('label', { class: 'field-block' },
+    h('span', { class: 'field-block__label' }, 'Ruleset'),
+    h('span', { class: 'field-block__hint' },
+      'What this character is built from. Changing it keeps only what the new pack also prints.'),
+    select)
+}
+
+/** "3 picks, 1 spell and 2 items" — the sentence the confirmation reads. */
+function describeLoss(removed) {
+  const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`
+  const parts = []
+  if (removed.picks) parts.push(plural(removed.picks, 'choice', 'choices'))
+  if (removed.subclass && removed.picks === 0) parts.push('its subclass')
+  if (removed.spells) parts.push(plural(removed.spells, 'spell', 'spells'))
+  if (removed.items) parts.push(plural(removed.items, 'item', 'items'))
+  if (parts.length <= 1) return parts[0] ?? 'nothing'
+  return `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`
 }
 
 /**
