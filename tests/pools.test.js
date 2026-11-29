@@ -24,7 +24,7 @@ import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { loadContent } from '../dev/load.js'
 import { blankCharacter, fillChoices } from '../app/create.js'
-import { derive } from '../engine/derive.js'
+import { derive, resourceMax } from '../engine/derive.js'
 import { validateCharacter } from '../engine/schema.js'
 import { actionGroups } from '../engine/actions.js'
 
@@ -106,4 +106,35 @@ test('pools: the validator keeps the shape honest', () => {
   assert.throws(() => validateCharacter({ ...base, pools: [{ id: 'a', max: 1, reset: 'noon' }] }, content), /pool/i)
   assert.throws(() => validateCharacter({ ...base, pools: [{ id: 'a', max: 1, unit: 'slot' }] }, content), /pool/i)
   assert.throws(() => validateCharacter({ ...base, pools: [{ id: 'a', max: 1 }, { id: 'a', max: 2 }] }, content), /pool/i)
+})
+
+/**
+ * Proficiency Bonus is a pool size in the 2024 book, and it was the one term `resourceMax` could
+ * not say: "a number of times equal to your Proficiency Bonus" covers Lucky's Luck Points, Healing
+ * Hands' d4s, Healing Light, Bardic Inspiration at high level, and a dozen more. Every one of them
+ * was prose with no counter on the sheet.
+ *
+ * `proficiency: true` is one lot, `proficiency: 2` is two, and it adds to `ability`/`flat`/`perLevel`
+ * rather than replacing them — so "your Wisdom modifier plus your Proficiency Bonus" is one object.
+ */
+test('pools: a pool sized by Proficiency Bonus, alone and on top of an ability', () => {
+  const prof = (level) => 2 + Math.floor((level - 1) / 4)
+
+  assert.equal(resourceMax({ proficiency: true }, 5, {}, prof(5)), 3, 'PB at 5 is +3')
+  assert.equal(resourceMax({ proficiency: true }, 17, {}, prof(17)), 6, 'and +6 at 17')
+  assert.equal(resourceMax({ proficiency: 2 }, 5, {}, prof(5)), 6, 'twice the bonus')
+  assert.equal(
+    resourceMax({ ability: 'wis', proficiency: true }, 5, { wis: 2 }, prof(5)),
+    5,
+    'Wisdom modifier plus Proficiency Bonus — the two terms add, they do not choose',
+  )
+  assert.equal(resourceMax({ proficiency: true, min: 1 }, 1, {}, prof(1)), 2, 'and `min` still floors it')
+  assert.equal(resourceMax({ at: 6, proficiency: true }, 5, {}, prof(5)), 0, 'a level gate still applies')
+
+  // It reaches a real sheet: the Rogue's Sneak Attack is not a pool, so this is checked against a
+  // class feature that is — and against the number the book prints for it.
+  const fighter = derive(character([['fighter', 5]]), content)
+  const wind = fighter.resources.find((r) => r.id === 'second_wind')
+  assert.ok(wind, 'Second Wind is a pool')
+  assert.equal(wind.max, 3, 'the printed count, unchanged by the new term')
 })

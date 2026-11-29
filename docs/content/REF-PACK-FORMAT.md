@@ -159,7 +159,7 @@ one list a typo cannot hide from: it is generated from the same table the loader
 |---|---|
 | `action` | `cost` `detail` `icon` |
 | `ancestry` | `breath` `damageType` |
-| `background` | `equipment` `feat` `nodes` `tool` |
+| `background` | `equipment` `feat` `gold` `nodes` `tool` |
 | `class` | `alwaysPrepared` `attackCount` `casting` `hitDie` `levels` `multiclassProficiencies` `primaryAbility` `primaryAny` `proficiencies` `resources` `saves` `speedBonus` `speedBonusWhen` `unarmoredDefense` |
 | `feat` | `category` `nodes` `origin` `prerequisite` `proseOnly` `proseOnlyReason` `repeatable` `requires` `uses` |
 | `feature` | `actions` `activation` `uses` |
@@ -286,6 +286,12 @@ category, not a guess.
     max: { ability: wis, min: 1 }     # "Wisdom modifier (minimum of once)" — the 2024 wording
     reset: long_rest
 ```
+
+`proficiency:` adds the character's **Proficiency Bonus**: `true` is one lot, `2` is twice, and it
+adds to `ability`, `flat` and `perLevel` rather than replacing them — so "your Wisdom modifier plus
+your Proficiency Bonus" is one object. This is the term the 2024 book uses for pool sizes more than
+any other ("a number of times equal to your Proficiency Bonus"), and it was the one thing a pool
+could not say.
 
 `ability:` is the modifier of that ability (the book's word for it); `mod:` is the same thing under
 its older name, and both are accepted. `flat` adds a base, `perLevel` adds once per class level,
@@ -1332,7 +1338,7 @@ hands over when it is *not* the starting class.
 
 ```js
 MODIFIER_SCOPES = [
-  'attack', 'damage', 'initiative', 'ac', 'heal',
+  'attack', 'damage', 'initiative', 'ac', 'heal', 'dc',
   'save:str', …, 'save:cha',
   'check:acrobatics', …, 'check:survival',
 ]
@@ -1349,11 +1355,11 @@ MODIFIER_KINDS = ['flat', 'dice', 'advantage', 'disadvantage']
 | `for` | — | a weapon slot, to make it weapon-specific |
 | `condition` | — | printed beside the marker ("against a grappled creature") |
 
-A **+1 to spell save DC is not expressible**: there is no `dc` scope, and an item
-that declares one is warned about and does nothing. It used to be in this list, which
-was worse than an omission — the entry loaded clean, so the modifier was accepted and
-then silently never read. The same is true of any roll the registry has no scope for:
-the sheet prints the label and not the number.
+**`dc` moves a spell save DC, and only that.** It is character-wide — one sheet, one number —
+so an item that raises it raises every casting class's DC, and the per-class lanes each show the
+raised number. The spell *attack* bonus is a different roll and is untouched: a rule that raises
+both writes two modifiers. It was removed in b72 because nothing read it (a bonus that loads and
+does nothing is worse than a warning) and came back in b91 with a reader in `deriveCasting`.
 
 A `flat` modifier on `save:str` or `check:stealth` is **a number, and it moves the number
 the sheet prints** — not just the row that explains it. That sounds obvious and was not:

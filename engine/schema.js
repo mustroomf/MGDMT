@@ -115,7 +115,7 @@ export const ENTITY_FIELDS = {
       'breath', 'damageType', 'effects', 'id', 'kind', 'license', 'name', 'source',
   ],
   background: [
-      'description', 'effects', 'equipment', 'feat', 'id', 'kind', 'license', 'name', 'nodes',
+      'description', 'effects', 'equipment', 'feat', 'gold', 'id', 'kind', 'license', 'name', 'nodes',
       'source', 'tool',
   ],
   class: [

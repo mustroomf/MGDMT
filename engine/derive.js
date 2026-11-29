@@ -40,6 +40,10 @@ export const profBonus = (level) => 2 + Math.floor((level - 1) / 4)
  */
 export const MODIFIER_SCOPES = [
   'attack', 'damage', 'initiative', 'ac', 'heal',
+  // `dc` was removed in b72 because nothing read it: a +1 to spell save DC loaded clean and
+  // did nothing, which is worse than a warning. It is back because `deriveCasting` reads it now —
+  // a Rod of the Pact Keeper has to move the number on the sheet, not just be a sentence.
+  'dc',
   ...ABILITIES.map((a) => `save:${a}`),
   ...SKILLS.map((s) => `check:${s}`),
 ]
@@ -641,7 +645,7 @@ export function derive(character, content) {
   // separately but they behave the same.
   const speciesDef = character.species ? content.get(character.species) : null
   for (const res of speciesDef?.resources ?? []) {
-    const max = resourceMax(res.max, placed, mods)
+    const max = resourceMax(res.max, placed, mods, prof)
     if (max <= 0 || seenResources.has(res.id)) continue
     seenResources.add(res.id)
     resources.push({
@@ -658,7 +662,7 @@ export function derive(character, content) {
   // three existing pool shapes all work without a feat-specific branch.
   for (const entity of taken) {
     if (!entity.uses) continue
-    const max = resourceMax(entity.uses.max, placed, mods)
+    const max = resourceMax(entity.uses.max, placed, mods, prof)
     if (max <= 0 || seenResources.has(entity.id)) continue
     seenResources.add(entity.id)
     resources.push({
@@ -678,7 +682,7 @@ export function derive(character, content) {
     }
     for (const res of def.resources ?? []) {
       if (seenResources.has(res.id)) continue
-      const max = resourceMax(res.max, entry.level, mods)
+      const max = resourceMax(res.max, entry.level, mods, prof)
       if (max <= 0) continue
       seenResources.add(res.id)
       resources.push({
@@ -699,7 +703,7 @@ export function derive(character, content) {
   // of them; `unit: 'slot'` is the only one the engine treats specially.
   for (const pool of character.pools ?? []) {
     if (seenResources.has(pool.id)) continue
-    const max = resourceMax(pool.max, character.level ?? placed, mods)
+    const max = resourceMax(pool.max, character.level ?? placed, mods, prof)
     if (max <= 0) continue
     seenResources.add(pool.id)
     resources.push({
@@ -714,7 +718,7 @@ export function derive(character, content) {
     })
   }
 
-  const spellcasting = deriveCasting(character, content, mods, prof)
+  const spellcasting = deriveCasting(character, content, mods, prof, effects)
   if (spellcasting) foldSlotPools(spellcasting, resources)
 
   const features = []
@@ -1221,7 +1225,7 @@ function computeAc(worn, mods, acParts, unarmored = [], training = { shieldAllow
  *   `{ mod: 'cha', min: 1 }`     the ability modifier, floored (Bardic Inspiration)
  * Expressions are detected by key: a table is all-numeric, an expression is not.
  */
-export function resourceMax(spec, level, mods = {}) {
+export function resourceMax(spec, level, mods = {}, prof = 0) {
   if (spec && typeof spec === 'object' && Object.keys(spec).some((k) => !Number.isFinite(Number(k)))) {
     // `at: 2` means the pool does not exist yet — Focus Points are a level-2
     // feature but grow one per level thereafter.
@@ -1233,6 +1237,14 @@ export function resourceMax(spec, level, mods = {}) {
     // that way. Both are accepted so a porter can transcribe the sentence instead of translating it.
     const ability = typeof spec.ability === 'string' ? spec.ability : spec.mod
     if (typeof ability === 'string') value += mods[ability] ?? 0
+    // Proficiency Bonus is the 2024 book's favourite pool size: "a number of times equal to
+    // your Proficiency Bonus". `proficiency: true` is one lot, `proficiency: 2` is twice,
+    // and either adds to `ability`/`flat`/`perLevel` rather than replacing them, so
+    // "Wisdom modifier plus your Proficiency Bonus" is one object and no new key.
+    if (spec.proficiency) {
+      const lots = spec.proficiency === true ? 1 : Number(spec.proficiency)
+      if (Number.isFinite(lots)) value += lots * prof
+    }
     if (typeof spec.min === 'number') value = Math.max(spec.min, value)
     return Math.max(0, value)
   }
@@ -1292,7 +1304,7 @@ function contribution(caster) {
   return caster.level
 }
 
-function deriveCasting(character, content, mods, prof) {
+function deriveCasting(character, content, mods, prof, effects) {
   const casters = []
   for (const entry of character.classes) {
     const def = content.get(entry.classId)
@@ -1359,6 +1371,11 @@ function deriveCasting(character, content, mods, prof) {
     }
   }
 
+  // A bonus to spell save DC is a character-wide number: an item that raises it raises every
+  // class's DC, because there is one sheet. The attack bonus is a different roll and is not
+  // touched by a `dc` modifier.
+  const dcBonus = flatExtra(effects, 'dc')
+
   const header = [...casters].sort((a, b) => b.level - a.level || a.classId.localeCompare(b.classId))[0]
   const ability = header.casting.ability
 
@@ -1369,7 +1386,7 @@ function deriveCasting(character, content, mods, prof) {
     progression: c.progression,
     ability: c.casting.ability,
     mod: mods[c.casting.ability],
-    saveDC: 8 + prof + mods[c.casting.ability],
+    saveDC: 8 + prof + mods[c.casting.ability] + dcBonus,
     attackBonus: prof + mods[c.casting.ability],
     // `rest` — re-choose after a Long Rest; `level` — only when a level is
     // gained; absent — spellbook, also re-chosen after a rest.
@@ -1382,7 +1399,7 @@ function deriveCasting(character, content, mods, prof) {
   return {
     ability,
     mod: mods[ability],
-    saveDC: 8 + prof + mods[ability],
+    saveDC: 8 + prof + mods[ability] + dcBonus,
     attackBonus: prof + mods[ability],
     source: header.classId,
     // one entry per casting class: prepared caps and DCs are per class, not per
