@@ -775,21 +775,27 @@
 
 # --- Magic weapons, declared on top of a mundane template -----------------
 
-- id: flametongue
+- id: flame_tongue
   extends: longsword
   kind: item
   source: srd-5.2.1
   license: CC-BY-4.0
-  name: Flametongue
-  description: >-
-    A sword of good steel with a rune-scored fuller. Spoken to, the blade sheathes itself in fire that gives no heat to the hand holding it.
-  slot: main_hand
+  name: Flame Tongue
+  # "Weapon (Any Melee Weapon), Rare (Requires Attunement)" — refs/srd-columns.txt. The
+  # rarity is not decoration: it is what tells a Weapon Mastery picker that this is not a
+  # longsword. Without it the item was indistinguishable from the base weapon in the one
+  # place the distinction is asked for.
+  rarity: rare
+  attunement: true
   damage:
     - { dice: 1d8, type: slashing }
     - { dice: 2d6, type: fire }
-  attunement: true
-  weight: 3
-  value: { gp: 5000 }
+  description: |
+    While holding this magic weapon, you can take a Bonus Action and use a command word to
+    cause flames to engulf the damage-dealing part of the weapon. These flames shed Bright
+    Light in a 40-foot radius and Dim Light for an additional 40 feet. While the weapon is
+    ablaze, it deals an extra 2d6 Fire damage on a hit. The flames last until you take a
+    Bonus Action to issue the command again or until you drop, stow, or sheathe the weapon.
 
 # Armour speaks in four voices, not thirteen: the family is the thing a player
 # recognises ("that is plate") and the row in the table is the number. This is the

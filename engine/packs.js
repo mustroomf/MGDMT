@@ -33,6 +33,10 @@ import {
  */
 const RENAMED = new Map([
   ['stone', 'meld_into_stone'],
+  // Two ids carried one printed item until b91: the hand-written `flametongue` on the
+  // longsword, and a generated `flame_tongue` from the A–Z chapter with no base weapon. The
+  // generated id wins because it is the book's name; the old one still resolves.
+  ['flametongue', 'flame_tongue'],
 ])
 
 /** `pack:entity` -> `pack:new`, or `entity` -> `new`; null when nothing moved. */

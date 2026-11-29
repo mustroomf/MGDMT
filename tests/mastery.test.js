@@ -69,7 +69,7 @@ test('mastery: every printed weapon is in the pack and prints a mastery property
 
 test('mastery: a templated weapon inherits the mundane one it is built on', () => {
   const sword = content.get(`${PACK}:longsword`)
-  const flame = content.get(`${PACK}:flametongue`)
+  const flame = content.get(`${PACK}:flame_tongue`)
   assert.equal(flame.$base, sword.$id, 'the loader recorded what it extended')
   assert.deepEqual(flame.properties, sword.properties, 'properties are inherited')
   assert.equal(flame.mastery, sword.mastery, 'a +0 template still prints Sap')
@@ -78,7 +78,7 @@ test('mastery: a templated weapon inherits the mundane one it is built on', () =
     { dice: '1d8', type: 'slashing' },
     { dice: '2d6', type: 'fire' },
   ], 'the child replaces damage wholesale rather than merging a list')
-  assert.equal(flame.name, 'Flametongue', 'and keeps its own name')
+  assert.equal(flame.name, 'Flame Tongue', 'and keeps its own name')
 })
 
 // ------------------------------------------------------------------ the pick
@@ -164,6 +164,25 @@ test('mastery: the pick excludes what is already mastered at an earlier level', 
  * a magic one always does. The first test is the tripwire — any future item picker that forgets
  * the filter fails here — and the second pins the filter itself in both directions.
  */
+/**
+ * "Magic" has to be defined without asking the field the filter uses, or the check proves nothing.
+ *
+ * The first version of this test asked `item.rarity` and then filtered on `rarity`, so it reported
+ * a clean 39 while Flametongue was sitting in the list: a magic weapon that declares no rarity is
+ * indistinguishable from the longsword it is built on. The invariant below is the real one — a
+ * weapon that extends *another weapon* is that weapon plus a difference, which is what a magic
+ * weapon is; a mundane weapon extends a `prose_*` template instead.
+ */
+const look = (id) => content.get(`srd-5.2.1:${id}`) ?? content.get(id)
+
+function builtOnAWeapon(item) {
+  if (!item?.extends) return false
+  const base = look(item.extends)
+  return Boolean(base && base.kind === 'item' && base.type === 'weapon')
+}
+
+const isMagicWeapon = (item) => Boolean(item && (item.rarity || builtOnAWeapon(item)))
+
 test('mastery: no class picker offers a magic weapon to master', () => {
   const offenders = []
   for (const klass of content.list('class')) {
@@ -171,17 +190,25 @@ test('mastery: no class picker offers a magic weapon to master', () => {
       for (const node of level.nodes ?? []) {
         if (node.from?.category !== 'item') continue
         for (const id of content.optionsFor(node)) {
-          const item = content.get(`srd-5.2.1:${id}`) ?? content.get(id)
-          if (!item) {
-            offenders.push(`${node.id} offers ${id}, which resolves to nothing`)
-            continue
-          }
-          if (item.rarity) offenders.push(`${node.id} offers ${id} (${item.rarity})`)
+          const item = look(id)
+          if (!item) offenders.push(`${node.id} offers ${id}, which resolves to nothing`)
+          else if (isMagicWeapon(item)) offenders.push(`${node.id} offers ${id}`)
         }
       }
     }
   }
   assert.deepEqual(offenders, [], 'a weapon picker is handing out magic items')
+})
+
+test('mastery: a weapon built on another weapon prints its rarity', () => {
+  // The mundane line is `rarity: none`, so a magic weapon that forgets to declare one is
+  // offered to every Weapon Mastery picker. This is the assertion that would have caught
+  // Flametongue before a porter found it twice.
+  const offenders = content
+    .list('item', { includeDeprecated: true })
+    .filter((item) => item.type === 'weapon' && builtOnAWeapon(item) && !item.rarity)
+    .map((item) => `${item.id} extends ${item.extends} but declares no rarity`)
+  assert.deepEqual(offenders, [])
 })
 
 test('mastery: `rarity: none` means "declares no rarity", and the same key asks the other way', () => {
@@ -206,4 +233,30 @@ test('mastery: `rarity: none` means "declares no rarity", and the same key asks 
     [],
     'the two halves do not overlap',
   )
+})
+
+/**
+ * One printed thing, one id.
+ *
+ * `Flametongue` (hand-written, on a longsword) and `flame_tongue` (generated from the A–Z chapter)
+ * were two entities for one printed item, and they disagreed: the generated one had the rarity and
+ * no base weapon, the hand-written one had the base weapon and no rarity. Neither half worked, the
+ * generator's skip list could not see it because it matches on id, and a porter found the symptom
+ * twice before anyone found the pair.
+ *
+ * Duplicate *ids across packs* are the overlay mechanism and stay legal (§10.1). A duplicate
+ * *name inside one pack* is not a rule, it is one thing split in two — so names are compared with
+ * the punctuation and spacing removed, which is the check that would have caught this.
+ */
+test('catalogue: no two items answer to the same printed name', () => {
+  const normal = (name) => String(name ?? '').toLowerCase().replace(/[^a-z0-9]/g, '')
+  const byName = new Map()
+  for (const item of content.list('item', { includeDeprecated: true })) {
+    const key = normal(item.name)
+    if (!key) continue
+    if (!byName.has(key)) byName.set(key, [])
+    byName.get(key).push(item.id)
+  }
+  const split = [...byName.entries()].filter(([, ids]) => ids.length > 1)
+  assert.deepEqual(split, [], 'one printed item, one id')
 })

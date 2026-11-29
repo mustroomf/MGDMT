@@ -1029,18 +1029,6 @@
     Serpentine Owl (Rare). This serpentine statuette of an owl can become a Giant Owl for up to 8 hours. The owl can communicate telepathically with you at any range if you and it are on the same plane of existence. Once it has been used, it can’t be used again until 2 days have passed.
     Silver Raven (Uncommon). This silver statuette of a raven can become a Raven for up to 12 hours. Once it has been used, it can’t be used again until 2 days have passed. While in raven form, the figurine grants you the ability to cast Animal Messenger on it.
 
-- id: flame_tongue
-  kind: item
-  source: srd-5.2.1
-  license: CC-BY-4.0
-  name: Flame Tongue
-  type: weapon
-  slot: main_hand
-  rarity: rare
-  attunement: true
-  description: |
-    While holding this magic weapon, you can take a Bonus Action and use a command word to cause flames to engulf the damage-dealing part of the weapon. These flames shed Bright Light in a 40foot radius and Dim Light for an additional 40 feet. While the weapon is ablaze, it deals an extra 2d6 Fire damage on a hit. The flames last until you take a Bonus Action to issue the command again or until you drop, stow, or sheathe the weapon.
-
 - id: folding_boat
   kind: item
   source: srd-5.2.1

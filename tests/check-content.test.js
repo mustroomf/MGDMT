@@ -50,10 +50,10 @@ test('check: the shipped packs load and every class derives without a warning', 
   // A tripwire, not a target: if a pack change moves these, the change is deliberate
   // or it is a bug, and either way somebody has to say which. Everything else about
   // the pack's size is answered by running the checker (`docs/content/IMPORTING.md` §12).
-  assert.equal(report.entityCount, 1029) // b88 deleted eleven 5.1 entities
+  assert.equal(report.entityCount, 1028) // b88 deleted eleven 5.1 entities; b91 merged two Flame Tongues into one
   assert.equal(report.byKind.class, 12)
   assert.equal(report.byKind.spell, 339)
-  assert.equal(report.byKind.item, 325)
+  assert.equal(report.byKind.item, 324) // b91: one Flame Tongue, not two
   // b83 removed the 5.1 relics: two deprecated subclasses, their maneuver list and 32 maneuvers.
   assert.equal(report.byKind.subclass, 12)
   assert.equal(report.byKind.maneuver, undefined, 'no 5.1 maneuvers ship')
