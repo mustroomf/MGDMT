@@ -13,6 +13,11 @@
  *     node dev/publish-branch.mjs             # build and push origin/publish
  *     node dev/publish-branch.mjs --dry-run   # build into a temp dir, push nothing
  *
+ * **When to run it: at a release, not on every push.** `main` being ahead of `publish` is the
+ * normal state and not a defect — the newest commits are the ones no table has played yet, and the
+ * public front page is the wrong place to find that out. So this script is deliberately manual, and
+ * wiring it to a push hook would defeat the reason the branch exists.
+ *
  * `main` is untouched: this script only writes `/tmp` and then pushes a ref.
  */
 

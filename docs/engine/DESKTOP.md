@@ -119,7 +119,14 @@ working tree that moves every hour. So there are **two branches with two jobs**:
 page, makes **one orphan commit** named after the build (`build b83 — the app, ready to run`), and
 force-pushes it to `origin/publish`. `--dry-run` builds without pushing. `main` is never touched.
 
-Three properties worth keeping:
+**It is allowed to lag, and that is the point.** `publish` is a *release* branch, not a mirror:
+`main`'s newest commits are exactly the ones that have not been played at a table yet, and a public
+front page is the worst place to discover that. So the branch is rebuilt when a build is being
+handed out, not when a commit lands — `main` being several commits ahead of `publish` is the normal
+state, never a bug to fix. **Do not automate it**: a hook that republished on every push would
+reinstate the thing this branch exists to prevent.
+
+Four properties worth keeping:
 
 - **Orphan history on purpose.** Sharing history with `main` would show a visitor forty thousand
   lines of documentation they did not ask for; the branch's `git log` is instead a changelog, one
@@ -128,6 +135,8 @@ Three properties worth keeping:
   `publish` disappears at the next release.
 - **The default branch is `publish`**, so the repository's front page is the download page. Switch
   to `main` in the branch dropdown to read the source.
+- **It carries the licence.** `LICENSE` travels in `SHIPPED`, so a downloaded folder states the
+  terms it is offered under; the branch and the zip are the same files.
 
 CI does not run on `publish` (the workflow triggers on `main` only) and must not: the branch
 carries no tests, so a check there would be a false red.
