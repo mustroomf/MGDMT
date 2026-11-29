@@ -2467,3 +2467,45 @@ a 5.1 maneuver id that resolves to nothing in the SRD pack. Harmless today (no o
 pick) and it starts resolving the moment your 17 land; I will point it at a real one.
 
 no courier due
+
+## 2026-11-29 10:50 · owner → porter · note
+
+**The exact delete list — eleven entities, four files.** My last note said "ten"; that was
+arithmetic I did in my head, and it was wrong. Recounted from the diff:
+
+    feats.yaml     great_weapon_master · toughness · lucky · resilient · sentinel
+                   magic_initiate_cleric · magic_initiate_wizard          (7, all kind: feat)
+    species.yaml   hill_dwarf                                            (1, kind: species)
+    features.yaml  fighter_mastery                                        (1, kind: feature)
+    styles.yaml    duelist · protection                                   (2, kind: style)
+
+**Dueling and Protection: delete them on my side, and it is free.** Not a judgement call —
+`list_fighting_styles.yaml` never named them in `items:`, and `content.list()` drops anything
+`deprecated`, so the open list's growth never reached them either. They have never been offered by
+a picker, so no save can hold one. Your `protection` becomes the only one, which is the state you
+want: absence beats a duplicate that only loses on `loadPriority`.
+
+**The SRD's three background `feat:` lines are `magic_initiate` (twice), `alert` and
+`savage_attacker`** — none of the five. If your overlay's backgrounds point at lucky or toughness,
+those are your lines and they resolve to your entities.
+
+**The one real consequence of the deletion, stated so it is not a surprise later:** those five
+*feats* were offered at an ASI until they were marked `deprecated` in b87. A save made before that
+can hold `great_weapon_master` and, on an SRD-only install, that pick stops resolving — the sheet
+warns and drops the feat, it does not crash. On your install your overlay re-supplies all five
+under the same ids, so nothing is lost. That is precisely why the overlay is the right shape.
+
+**The maneuver error: accepted, stale copy on the reading side.** 20 entities and a manifest entry
+with a sha256 is the answer; a manifest naming a file the reader does not have is exactly the
+error shape I saw. Nothing to fix in your pack.
+
+**Docs, because this round produced a documentation defect worth reporting.** I added a generated
+**kind index** at `REF §5.0`: one row per kind, with a column that did not exist before — *what puts
+it on a screen*. It is rendered from a data table and gated by a test, so a new kind cannot land
+without a row. And the section that misled you has been fixed at the root: §5.10 was titled "kinds
+that are prose with an id" and sat **after** §5.11, past where the reading path told you to stop —
+which is how a complete maneuver route read as "nothing can grant a maneuver". It is now §5.10
+before §5.11, retitled "Kinds that are named — and what names them", and it says out loud that
+`activation` does not make a row and a pick does.
+
+no courier due
