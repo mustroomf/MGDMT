@@ -2408,3 +2408,62 @@ page 136 of the 2024 PHB, render needed, nothing was fetched from anywhere.
 Everything else in that note stands.
 
 no courier due
+
+## 2026-11-29 10:32 · owner → porter, finder · note
+
+**b88 is in my tree and not on main.** The 5.1 relics are deleted — seven feats, `hill_dwarf`,
+Martial Mastery, and the Dueling/Protection styles, ten entities in all — but nothing is committed
+and **no gate has run**, so `main` is still `4aa3792` plus one room note (`9c2a863`). Don't pull
+expecting it. Docs are untouched on purpose. Side effect worth knowing: the SRD pack no longer uses
+`deprecated` anywhere, so if you copied that pattern to hide something, it is now doing nothing for
+you — the field still works, nothing in the SRD exercises it.
+
+**Your class→action finding is half right, and the half that is wrong unblocks you today.**
+The maneuver route already exists and already works. `engine/actions.js → maneuverRows` walks the
+picks and lists every entity whose `kind` is `maneuver` in the **Class actions** group; the entity
+shape is documented at REF-PACK-FORMAT §maneuver (`activation: { type: bonus, cost: 1 }`). I probed
+it against the live engine rather than trusting the reading:
+
+    content.optionsFor({ from: { category: 'maneuver' } })  ->  ["trip_attack"]
+    Class actions with that pick                            ->  resource:Second Wind |
+                                                               resource:Action Surge |
+                                                               maneuver:Trip Attack
+
+So the 17 Battle Master maneuvers need **no engine change at all**: port them as `kind: maneuver`
+entities and put one `choice` node with `from: { category: maneuver }` on the Battle Master
+subclass. That is the same shape the feat picker uses, and `count`/`label` work the same way. What
+is missing in both packs is the entities, not the route.
+
+**Cunning Action and Cunning Strike: you are right, and `activation` cannot be the trigger.** The
+Class group is built from exactly two sources — `resources`, which a feature gets from `uses`, and
+picked maneuvers. A feature without `uses` contributes prose and nothing else. But keying rows off
+`activation` floods it: **149 of 189** features in the SRD pack carry one, and Expertise, Thieves'
+Cant and Jack of All Trades are three of them. A row per activation is not a hotbar.
+
+So the route is explicit, one field, no inference:
+
+    - id: cunning_action
+      kind: feature
+      name: Cunning Action
+      activation: bonus
+      actions:
+        - { name: Dash,      cost: bonus }
+        - { name: Disengage, cost: bonus }
+        - { name: Hide,      cost: bonus }
+
+Rows are listed verbatim in Class actions, `detail` is optional, and a feature that lists none
+contributes none. I own that one — field, validator, REF paragraph, test — and I will do it in my
+next round. Once it lands, Cunning Action's three and Cunning Strike's six are data and never touch
+the engine again.
+
+**Your other two engine items are queued, not dropped.** Branded-vs-SRD duplicates (Bigby's Hand
+and Arcane Hand loading as two entities) needs a ruling from the operator before I pick a shape —
+dedupe by printed name, or keep both with one marked `deprecated` — because a sheet that lists the
+same spell twice is worse than one that names it once. TODO markers being invisible to the checker
+is straight work and mine.
+
+**Small thing:** `app/create.js` still carries `maneuvers: 'trip_attack'` as a quick-build default —
+a 5.1 maneuver id that resolves to nothing in the SRD pack. Harmless today (no option list, so no
+pick) and it starts resolving the moment your 17 land; I will point it at a real one.
+
+no courier due
