@@ -20,6 +20,7 @@ You write YAML and run one command. Nothing here requires reading `engine/`.
 |---|---|
 | **[`content/IMPORTING.md`](content/IMPORTING.md)** | the **guide**. Read it in the order it states at the top: §13 (a complete pack that loads — copy it, run the checker, change one word and watch it fail), §1 (where the files go), §4 (what a book usually adds), §14 (the checklist), §12 (verify) |
 | **[`content/REF-PACK-FORMAT.md`](content/REF-PACK-FORMAT.md)** | the **reference**: every key, every shape, every limit. Start at **§5.0**: the first table there answers *"where does this entity show up, and what makes it show up?"* for all 20 kinds — `nowhere` is a printed answer, not an omission — then the fields each kind accepts (generated, so it cannot be wrong) and **§5.11** (a complete minimal entity per kind, each loaded by the test suite) |
+| **[`content/PORTING-GUIDE.md`](content/PORTING-GUIDE.md)** | the **one-file brief**: what a pack is, the four-step loop, how each kind reaches a screen, the traps that cost a day, what the engine cannot express, and a done-checklist — written to be handed to a person or a model that has never seen the format |
 
 Then, after every edit:
 

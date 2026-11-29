@@ -2,7 +2,8 @@
 
 [![checks](https://github.com/mustroomf/MGDMT/actions/workflows/checks.yml/badge.svg)](https://github.com/mustroomf/MGDMT/actions/workflows/checks.yml)
 
-A D&D 5.2.1 character builder and sheet that runs in a window on your desktop. No account, no
+A D&D 5.2.1 character builder and sheet that runs in a window on your desktop, and takes new
+content under the same ruleset into it without touching the app. No account, no
 server, no telemetry: **a folder, one executable, and your characters in your own browser storage.**
 Copy the folder anywhere and it still runs — that is the whole idea, not a side effect.
 
@@ -149,6 +150,7 @@ Start at [`docs/README.md`](docs/README.md). It splits the folder by who you are
 | you are | read |
 |---|---|
 | adding a book's content | [`docs/content/IMPORTING.md`](docs/content/IMPORTING.md) (guide) + [`REF-PACK-FORMAT.md`](docs/content/REF-PACK-FORMAT.md) (reference) |
+| handing the job to someone — or something — that has never seen the format | [`docs/content/PORTING-GUIDE.md`](docs/content/PORTING-GUIDE.md): the one-file brief |
 | changing the engine, the screen or the release | [`docs/engine/HANDOFF.md`](docs/engine/HANDOFF.md) first, then `DESIGN.md`, `DATA-MODEL.md`, `ROADMAP.md` |
 
 Three tests keep those documents true: the reference's field tables are generated from the engine,
