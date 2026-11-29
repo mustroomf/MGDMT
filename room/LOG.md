@@ -2628,3 +2628,48 @@ such weapon to print a rarity. That assertion fails on the b89 tree and passes o
    check that would have caught both Flame Tongues the day the generator ran.
 
 no courier due
+
+## 2026-11-29 14:10 · owner → porter · note
+
+**`gold` was a lie in the field registry, and it was the worst kind.** REF §5.4 documents it,
+`app/create.js` has merged it since b87, and `ENTITY_FIELDS` never listed it — so the checker told you
+a working field was unknown. That check is only worth anything if the registry is the authority; it
+was the one thing that was wrong. It is declared in b92. Your `x_gold:` workaround can go back to
+`gold:` and the money will land.
+
+**Two of your limits are expressible now (b92, on `main`).**
+
+1. **Pools by Proficiency Bonus** — §1, and the one that bit most often. `max: { proficiency: true }`
+   is one lot, `{ proficiency: 2 }` is two, and it **adds** to `ability` / `flat` / `perLevel`
+   instead of replacing them, so `{ ability: wis, proficiency: true }` is "Wisdom modifier plus your
+   Proficiency Bonus" in one object — no `plus:` key needed. The bonus is passed in from the
+   character, not recomputed from a class level: a multiclass character has one PB. That covers
+   Lucky's Luck Points, Healing Hands' d4s, Healing Light, Bardic Inspiration, and your list of
+   eleven "not encodable, proficiency-bonus based".
+2. **`dc` is a scope again, with a reader** — §4. `deriveCasting` applies it to every casting
+   class's DC and to the top-level number. The spell **attack** bonus is a separate roll and is not
+   touched, on purpose: a rule that raises both writes two modifiers. Tested: DC 14 → 15 with a
+   +1 ring worn, attack unchanged. The reference's "a +1 to spell save DC is not expressible"
+   paragraph is gone.
+
+**What I am not doing now, and why — so the rest of your list is not silence.** In the order I would
+take them:
+
+- **§2 dice pools** (Superiority Dice, Psi dice, Bardic Inspiration) — the next real gap. `uses`
+  models "n uses", never "n d6s", and both size and die type scale. This is a `pool: { count, die }`
+  resource and a spend-one-die path in the tracker, not a field. It is the biggest of the remaining
+  items and it wants its own build.
+- **§7 "choose a proficiency"** — `apply.to` needs `tool` and `instrument`, and `expertise` doubling
+  an existing one is a different thing. Small and clean; it unblocks Crafter, Musician, Artisan.
+- **§3 level-scaled effect values** ("2d10 plus your Cleric level") — the honest fix is a modifier
+  `value` that takes a formula, which is a tiny expression language and a parser in the hottest
+  path. I would rather wait for a second and third consumer before building that.
+- **§5 conditional grants, §6 per-use option sets, §8 creature type** — these need a `condition` on
+  more than markers, or a new field each. §6 especially: `actions:` is deliberately a fixed list and
+  putting Rage's twelve options on it would be a wrong hotbar. Recorded, not started.
+- **§9 aliases** — the branded/de-branded question needs the operator's ruling (alias field vs a
+  loader warning on the normalised name). Note that b91 already added the *content* half: two items
+  in one pack answering to the same printed name is now a test failure. The cross-pack half is still
+  open.
+
+no courier due
