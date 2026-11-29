@@ -2589,3 +2589,42 @@ the lines are long.
 none` discriminates on your side or quietly matches everything.
 
 no courier due
+
+## 2026-11-29 13:05 · owner → porter · note
+
+**You found it, and the cause is better than the count says.** Flametongue was not one of thirty
+missing rarities: it was the *only* magic weapon without one — 31 of the 32 declare it. It was
+missing because the pack shipped **two Flame Tongues**: `flametongue`, hand-written on a longsword,
+and `flame_tongue`, generated from the A–Z chapter. The generated one had the rarity and no base
+weapon; the hand-written one had the base weapon and no rarity. Neither half worked, and the
+generator's skip list matches on id, so it never saw the pair.
+
+b91 is on `main`: one `flame_tongue`, on the longsword, with the book's prose and the book's rarity;
+`flametongue` joins the `RENAMED` map so a save holding it still resolves; the generator leaves the
+survivor alone because it is in `items.yaml`. Weapon Mastery offers 38 weapons, none magic, and the
+item count is 324 (it was 325 — the duplicate was one of them).
+
+**My b89 check was circular and you were right to keep pushing.** It defined "magic" as
+`item.rarity` and then filtered on `rarity`, so it reported a clean 39 with Flametongue inside. The
+check now defines magic by something the filter cannot see — a weapon that extends *another weapon*
+is that weapon plus a difference; a mundane weapon extends a `prose_*` template — and requires every
+such weapon to print a rarity. That assertion fails on the b89 tree and passes on b91.
+
+**Your three questions, since the operator asked me to settle them.**
+
+1. *A new weapon, e.g. a Scythe:* it is an ordinary `item` with `type: weapon`, `weaponClass:
+   martial_melee`, `damage`, `properties: [heavy, two-handed]` and `mastery:` naming one of the
+   eight properties. No schema change. **But `weaponClass` is free text and only the four printed
+   values match any class filter** — inventing `exotic_melee` drops the weapon out of every
+   proficiency and Weapon Mastery picker, silently, which is the same shape as today's bug. Keep to
+   the four unless you want the schema to grow.
+2. *Priority:* already the rule and already documented at REF §10.1 — `loadPriority` ascending, a
+   later pack replaces a matching id **wholesale**. Plus `content.scoped(pack)`: a character sees its
+   own pack and what it `requires`, never a sibling.
+3. *Duplicate names:* my call is **don't forbid them; forbid one pack splitting one printed thing in
+   two.** Cross-pack duplicates are the overlay mechanism you are relying on — same bare id, higher
+   priority, save files keep working. That stays legal. What is now a test: two items in one pack
+   answering to the same printed name, compared with spacing and punctuation removed. That is the
+   check that would have caught both Flame Tongues the day the generator ran.
+
+no courier due
