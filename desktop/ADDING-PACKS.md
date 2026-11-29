@@ -58,14 +58,16 @@ else on your machine — the app only needs a folder with a manifest in it. Do n
 give a link to anyone else: it points at a path on your disk, not at the files.
 Copy the folder when you hand a pack over.
 
-An older window, or a folder served by a plain static web server, needs the pack id
-added to `packs/index.json` by hand:
+In the window that ships here, `packs/index.json` is **generated from the folder** every time the
+page asks for it — a directory holding a `manifest.json` is a pack, and that is the whole rule. A
+dropped folder appears with nothing else to do.
+
+A folder served by a plain static web server is the exception: it cannot list a directory, so there
+the pack id has to be written into `packs/index.json` by hand.
 
 ```json
 { "packs": ["srd-5.2.1", "my-book"] }
 ```
-
-If the pack does not appear after F5, that file is the first thing to check.
 
 ## 4. Create a character on it
 
