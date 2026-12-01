@@ -5,6 +5,10 @@ Double-click  MGDMT.exe  (Windows) or  MGDMT.app  (macOS) in this folder.
 That is the whole install. On macOS the app must stay beside these folders:
 Dragging it to /Applications is the one way to break it.
 
+Extract this folder before running anything. Running the launcher from inside the
+zip starts it from a temporary folder on its own, and the window then has nothing
+to show.
+
 Everything the app shows is in this folder, as plain files:
   index.html  app/  engine/  app.css   the tool itself
   packs/                                the SRD content, as YAML

@@ -21,6 +21,8 @@ Copy the folder anywhere and it still runs — that is the whole idea, not a sid
    keep `MGDMT.app` beside `app/`, `packs/` and `index.html`, because that is where the window
    reads them from. Dragging it to `/Applications` is the one way to break it.
 2. Double-click `MGDMT.exe` — or `MGDMT.app` on macOS. The window that opens **is** the app.
+   Extract the archive first: running the executable from inside the zip copies it to a temporary
+   folder on its own, and the window then has nothing to show.
 3. That's it. No installer, no admin rights, nothing to install, no network needed to play.
 
 The archive contains the app, the whole SRD, and the window that serves it. Updates are a new

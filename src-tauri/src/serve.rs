@@ -207,26 +207,45 @@ pub fn respond(app_dir: &Path, uri_path: &str) -> (u16, &'static str, Vec<u8>) {
 
 /// What the window shows when it cannot find the folder it lives in.
 ///
-/// Two causes, and they are indistinguishable from the outside: the bundle was moved away
-/// from `app/`, `packs/` and `index.html`, or macOS is running it from an App Translocation
-/// shadow because the download is still quarantined (a randomised read-only path under
-/// `/private/var/folders/…/AppTranslocation/`). The path is printed, because it names which
-/// one happened without anybody having to ask a question.
+/// Three ways to get here, and they look identical from the outside:
+///   * the launcher was run **from inside the archive** — Explorer extracts the executable
+///     alone into `%Temp%\Temp1_<name>.zip\`, so its sibling folders were never there;
+///   * the bundle was **moved away** from `app/`, `packs/` and `index.html`;
+///   * macOS is running it from an **App Translocation** shadow, because the download is
+///     still quarantined and the shadow has no siblings either.
+///
+/// The path it looked in separates the first two from the third without anybody having to
+/// ask a question, so it is printed. This used to be `not found: /index.html`, which is
+/// accurate and useless.
 fn no_app_folder(app_dir: &Path) -> (u16, &'static str, Vec<u8>) {
+    // Windows and macOS differ only in what the thing is called.
+    let launcher = if cfg!(target_os = "macos") { "MGDMT.app" } else { "MGDMT.exe" };
+    app_folder_page(app_dir, launcher)
+}
+
+/// The page itself, with the launcher named — split out so the tests can check both
+/// platforms' wording on whichever one `cargo test` happens to run.
+fn app_folder_page(app_dir: &Path, launcher: &str) -> (u16, &'static str, Vec<u8>) {
     let here = app_dir.display().to_string();
-    let translocated = here.contains("AppTranslocation");
-    let advice = if translocated {
+    let lower = here.to_lowercase();
+    let advice = if lower.contains("apptranslocation") {
         "<p>macOS is running this copy from a temporary location, because the folder was\
          downloaded and has not been approved yet. Quit the app, then run this in Terminal in\
          the folder you unzipped:</p>\
          <p><code>xattr -dr com.apple.quarantine MGDMT.app</code></p>\
          <p>and open it again. It runs from where it sits after that.</p>"
+    } else if lower.contains(".zip") {
+        "<p><strong>This is running from inside the zip.</strong> Opening the executable\
+         straight out of the archive copies <em>only that file</em> to a temporary folder, so the\
+         folders the window needs are not beside it.</p>\
+         <p>Right-click the download → <strong>Extract All</strong> → then run it from the folder\
+         that appears. That folder is the install.</p>"
     } else {
-        "<p><strong><code>MGDMT.app</code> has to stay in the folder it came in</strong> — the one\
-         with <code>app/</code>, <code>packs/</code> and <code>index.html</code> in it. Moving it\
-         to <code>/Applications</code> is the usual cause: this window reads all of its files\
-         from the folder beside the app, so a bundle on its own has nothing to show.</p>\
-         <p>Put it back, or unzip the download again and run it from there.</p>"
+        "<p><strong>It has to stay in the folder it came from</strong> — the one with\
+         <code>app/</code>, <code>packs/</code> and <code>index.html</code> in it. This window\
+         reads every file it shows from the folder beside the launcher, so a launcher on its own\
+         has nothing to display.</p>\
+         <p>Put it back, or extract the download again and run it from there.</p>"
     };
     let html = format!(
         "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Goobable</title>\
@@ -240,11 +259,14 @@ fn no_app_folder(app_dir: &Path) -> (u16, &'static str, Vec<u8>) {
          .path{{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:#d9a752;\
          word-break:break-all}}</style></head><body><main>\
          <h1>This window could not find its files</h1>\
-         <div class=\"box\"><p style=\"margin:0\">Looked in:<br><span class=\"path\">{here}</span></p></div>\
+         <div class=\"box\"><p style=\"margin:0\">{launcher} looked in:<br>\
+         <span class=\"path\">{here}</span></p></div>\
          {advice}\
          <p>If that does not explain it, this prints exactly what is missing:</p>\
-         <p><code>MGDMT.app/Contents/MacOS/mgdmt --selftest</code></p>\
+         <p><code>MGDMT.app/Contents/MacOS/mgdmt --selftest</code> (macOS) or\
+         <code>MGDMT.exe --selftest</code> (Windows)</p>\
          </main></body></html>",
+        launcher = launcher,
         here = here,
         advice = advice
     );
@@ -393,7 +415,20 @@ mod tests {
         let text = String::from_utf8(body).unwrap();
         assert!(text.contains("could not find its files"));
         assert!(text.contains("/nonexistent-app-dir"), "the path is the diagnosis");
-        assert!(text.contains("stay in the folder it came in"));
+        assert!(text.contains("stay in the folder it came from"));
+    }
+
+    #[test]
+    fn running_it_out_of_the_zip_is_named_as_the_cause() {
+        // What Explorer does when an executable is opened straight from the archive.
+        let temp = Path::new("C:/Users/x/AppData/Local/Temp/Temp1_MGDMT-latest.zip/MGDMT");
+        let (status, _ctype, body) = app_folder_page(temp, "MGDMT.exe");
+        assert_eq!(status, 200);
+        let text = String::from_utf8(body).unwrap();
+        assert!(text.contains("running from inside the zip"));
+        assert!(text.contains("Extract All"));
+        // The moved-bundle paragraph would be the wrong advice: nothing was moved.
+        assert!(!text.contains("stay in the folder it came from"));
     }
 
     #[test]
@@ -404,8 +439,18 @@ mod tests {
         let text = String::from_utf8(body).unwrap();
         assert!(text.contains("temporary location"));
         assert!(text.contains("xattr -dr com.apple.quarantine"));
-        // The moved-bundle advice would be wrong here: the files never moved.
-        assert!(!text.contains("stay in the folder it came in"));
+        assert!(!text.contains("stay in the folder it came from"));
+    }
+
+    #[test]
+    fn the_page_names_the_launcher_of_the_platform_it_runs_on() {
+        let dir = Path::new("/nonexistent-app-dir");
+        let windows = String::from_utf8(app_folder_page(dir, "MGDMT.exe").2).unwrap();
+        let macos = String::from_utf8(app_folder_page(dir, "MGDMT.app").2).unwrap();
+        assert!(windows.contains("MGDMT.exe looked in"));
+        assert!(macos.contains("MGDMT.app looked in"));
+        // Neither page should tell the other platform's user what to do.
+        assert!(!windows.contains("xattr"));
     }
 
     #[test]
