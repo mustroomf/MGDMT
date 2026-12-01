@@ -47,7 +47,7 @@
 <main>
 
 <h1>Goobable</h1>
-<p class="sub">A D&amp;D 5.2.1 character builder and sheet · Windows</p>
+<p class="sub">A D&amp;D 5.2.1 character builder and sheet · Windows and macOS</p>
 
 <p class="big">
   Your characters are <strong>not</strong> in the folder you unzip. Replacing that folder
@@ -56,24 +56,45 @@
 
 <h2>Install</h2>
 <ol>
-  <li>Download <a href="https://opa2.xyz/mgdmt/MGDMT-latest.zip">MGDMT-latest.zip</a>.
-      It is the whole thing — the app and the window that runs it.</li>
+  <li>Download the one for your computer:
+      <a href="https://opa2.xyz/mgdmt/MGDMT-latest.zip">MGDMT-latest.zip</a> for Windows<!-- macos:begin -->, or
+      <a href="https://opa2.xyz/mgdmt/MGDMT-macos.zip">MGDMT-macos.zip</a> for macOS<!-- macos:end -->.
+      Each is the whole thing — the app and the window that runs it.</li>
   <li>Unzip it anywhere you like — your desktop, a folder on <code>D:\</code>, a USB
       stick. It installs nothing and needs no administrator rights.</li>
-  <li>Double-click <code>MGDMT.exe</code> inside that folder. A window opens with the app
-      in it.</li>
+  <li>Double-click <code>MGDMT.exe</code><!-- macos:begin --> (Windows) or
+      <code>MGDMT.app</code> (macOS)<!-- macos:end --> inside that folder. A window opens
+      with the app in it.</li>
 </ol>
 <div class="box">
   <p><strong>Do not open <code>index.html</code> by double-clicking it.</strong> It will
   load a blank page — the app has to be served, and <code>MGDMT.exe</code> is what serves
   it. Keep the exe in the folder it came in.</p>
 </div>
+<!-- macos:begin -->
+<div class="box">
+  <p><strong>Keep <code>MGDMT.app</code> beside its folders.</strong> Dragging it to
+  <code>/Applications</code> is the macOS habit and it breaks this app: the window reads
+  <code>app/</code>, <code>packs/</code> and <code>index.html</code> from the folder it sits
+  in, so a <code>MGDMT.app</code> on its own opens empty. The folder you unzipped <em>is</em>
+  the install.</p>
+</div>
+<p><strong>The first launch is refused.</strong> The archive is not notarised, so macOS says it
+cannot check it for malicious software. That is what an unsigned app gets. Right-click
+<code>MGDMT.app</code> → <strong>Open</strong> → <strong>Open</strong>, once, or clear the flag
+from Terminal in that folder:</p>
+<p><code>xattr -dr com.apple.quarantine MGDMT.app</code></p>
+<p>macOS and Windows keep their characters in different stores, so a character made in one does
+not appear in the other — <strong>Export all</strong> before you switch.</p>
+<!-- macos:end -->
 
 <h2>Update</h2>
 <ol>
-  <li>Download <a href="https://opa2.xyz/mgdmt/MGDMT-latest.zip">MGDMT-latest.zip</a>.</li>
-  <li>Unzip it <strong>over</strong> your existing folder, replacing files when asked.
-      <code>MGDMT.exe</code> is inside it, so it stays up to date too.</li>
+  <li>Download the archive for your computer again —
+      <a href="https://opa2.xyz/mgdmt/MGDMT-latest.zip">MGDMT-latest.zip</a><!-- macos:begin --> or
+      <a href="https://opa2.xyz/mgdmt/MGDMT-macos.zip">MGDMT-macos.zip</a><!-- macos:end -->.</li>
+  <li>Unzip it <strong>over</strong> your existing folder, replacing files when asked. The
+      launcher is inside it, so it stays up to date too.</li>
   <li>Close and reopen the app. Nothing else to do.</li>
 </ol>
 <div class="box">

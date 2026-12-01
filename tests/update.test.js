@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { buildNumber, checkForUpdate, describeResult } from '../app/update.js'
+import { buildNumber, checkForUpdate, describeResult, osName } from '../app/update.js'
 
 const manifest = (over = {}) => ({
   build: 69,
@@ -168,4 +168,64 @@ test('describeResult says what the dev screen should show', () => {
   assert.equal(describeResult({ state: 'unconfigured' }), 'No update manifest configured')
   assert.equal(describeResult({ state: 'unavailable', reason: 'timeout' }), 'Could not check (timeout)')
   assert.equal(describeResult(null), 'Not checked yet')
+})
+
+test('osName reads the two webviews apart', () => {
+  // What WebView2 and WKWebView actually put in front of the app.
+  assert.equal(osName('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/158 Safari/537.36'), 'windows')
+  assert.equal(osName('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15'), 'macos')
+  assert.equal(osName('Mozilla/5.0 (X11; Linux x86_64)'), 'other')
+  assert.equal(osName(''), 'other')
+})
+
+test('a macOS window is offered the macOS archive', async () => {
+  const result = await checkForUpdate({
+    url: 'https://example.invalid/update.json',
+    localBuild: 68,
+    os: 'macos',
+    fetchImpl: async () => response(manifest({
+      macos: { url: 'https://example.invalid/MGDMT-macos-b69.zip', sha256: 'b'.repeat(64) },
+    })),
+  })
+  assert.equal(result.state, 'update')
+  assert.equal(result.url, 'https://example.invalid/MGDMT-macos-b69.zip')
+  assert.equal(result.sha256, 'b'.repeat(64))
+})
+
+test('a Windows window keeps the default archive even when a macos one exists', async () => {
+  const result = await checkForUpdate({
+    url: 'https://example.invalid/update.json',
+    localBuild: 68,
+    os: 'windows',
+    fetchImpl: async () => response(manifest({
+      macos: { url: 'https://example.invalid/MGDMT-macos-b69.zip', sha256: 'b'.repeat(64) },
+    })),
+  })
+  assert.equal(result.url, 'https://example.invalid/MGDMT-b69.zip')
+  assert.equal(result.sha256, 'a'.repeat(64))
+})
+
+test('a manifest written before macOS existed still works', async () => {
+  const result = await checkForUpdate({
+    url: 'https://example.invalid/update.json',
+    localBuild: 68,
+    os: 'macos',
+    fetchImpl: async () => response(manifest()),
+  })
+  assert.equal(result.state, 'update')
+  assert.equal(result.url, 'https://example.invalid/MGDMT-b69.zip')
+})
+
+test('an http macOS archive is not offered, and the default is used instead', async () => {
+  const result = await checkForUpdate({
+    url: 'https://example.invalid/update.json',
+    localBuild: 68,
+    os: 'macos',
+    fetchImpl: async () => response(manifest({
+      macos: { url: 'http://example.invalid/MGDMT-macos-b69.zip', sha256: 'b'.repeat(64) },
+    })),
+  })
+  assert.equal(result.state, 'update')
+  assert.equal(result.url, 'https://example.invalid/MGDMT-b69.zip')
+  assert.equal(result.sha256, 'a'.repeat(64))
 })

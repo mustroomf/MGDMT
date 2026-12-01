@@ -33,6 +33,24 @@ Only `build` and `url` are required. `build` is the integer from
 `BUILD.txt`/`app/build.js` (`b68` → `68`). `url` must be `http(s)`; it is opened
 in the real browser, never fetched into this window.
 
+One release ships two folders, so the manifest may carry the second as an addition:
+
+```json
+{
+  "build": 94,
+  "url": "https://example.com/mgdmt/MGDMT-b94.zip",
+  "sha256": "…",
+  "macos": { "url": "https://example.com/mgdmt/MGDMT-macos-b94.zip", "sha256": "…" }
+}
+```
+
+`url` stays the default archive (Windows) and is what a client written before `macos`
+existed keeps using; a Windows window ignores the extra key entirely. `pickDownload()`
+in `app/update.js` takes `macos` only when the user agent says `Macintosh` **and** the
+alternate url passes the same https rule — a broken or insecure entry falls back to the
+default rather than offering a link nobody can verify. `osName()` is the whole platform
+detection: WebView2 says `Windows NT`, WKWebView says `Macintosh`.
+
 ## The endpoint (live)
 
 `index.html` carries it:

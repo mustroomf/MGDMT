@@ -5,10 +5,12 @@
  * The shape is Simple Mod Framework's `updateCheck`: one static JSON document
  * says what the newest build is and where its archive lives. No API, no auth.
  *
- * The manifest is `{ build, version, notes, url, sha256 }`. Only `build` and
+ * The manifest is `{ build, version, notes, url, sha256, macos? }`. Only `build` and
  * `url` are required; `url` must be http(s) and is opened in the real browser
  * rather than fetched here, because this window must never replace its own
- * files while it is running.
+ * files while it is running. `macos` is the exception to "one archive": the
+ * same build ships two folders, and `{ url, sha256 }` under that key is the
+ * one this machine should be offered.
  */
 import { h } from './dom.js'
 import { BUILD } from './build.js'
@@ -30,6 +32,43 @@ export function manifestUrl(doc = globalThis.document) {
 }
 
 const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]', '::1'])
+
+/**
+ * Which archive this window should be offered.
+ *
+ * One shell runs on two platforms: WebView2 says "Windows NT" in the user agent,
+ * WKWebView says "Macintosh". Nothing here needs to be cleverer than that — the
+ * only thing it decides is which of two files a banner links to, and a wrong
+ * guess costs a person one wasted download, not a broken app.
+ */
+export function osName(agent = globalThis.navigator?.userAgent ?? '') {
+  const text = String(agent)
+  if (text.includes('Macintosh')) return 'macos'
+  if (text.includes('Windows')) return 'windows'
+  return 'other'
+}
+
+/**
+ * The `{ url, sha256 }` for this platform, out of one manifest.
+ *
+ * `url` stays the default archive (Windows) so a client written before `macos`
+ * existed keeps working unchanged. A `macos` entry that is missing, or whose url
+ * fails the same https rule as everything else, falls back to the default rather
+ * than offering a link nobody can verify.
+ */
+export function pickDownload(doc, os = 'other') {
+  const alternate = os === 'macos' ? doc?.macos : null
+  if (alternate && isSecureUrl(alternate.url)) {
+    return {
+      url: String(alternate.url),
+      sha256: typeof alternate.sha256 === 'string' ? alternate.sha256 : null,
+    }
+  }
+  return {
+    url: String(doc?.url ?? ''),
+    sha256: typeof doc?.sha256 === 'string' ? doc.sha256 : null,
+  }
+}
 
 /**
  * The manifest must be https. An unsigned http manifest is trivially spoofed,
@@ -64,6 +103,7 @@ export async function checkForUpdate({
   timeoutMs = DEFAULT_TIMEOUT,
   localBuild = buildNumber(BUILD),
   now = () => Date.now(),
+  os = osName(),
 } = {}) {
   if (!url) return { state: 'unconfigured' }
   if (!isSecureUrl(url)) return { state: 'unavailable', reason: 'insecure (https required)' }
@@ -85,13 +125,14 @@ export async function checkForUpdate({
     if (localBuild != null && remote <= localBuild) {
       return { state: 'current', build: remote }
     }
+    const download = pickDownload(doc, os)
     return {
       state: 'update',
       build: remote,
       version: typeof doc.version === 'string' ? doc.version : null,
       notes: typeof doc.notes === 'string' ? doc.notes : null,
-      url: String(doc.url),
-      sha256: typeof doc.sha256 === 'string' ? doc.sha256 : null,
+      url: download.url,
+      sha256: download.sha256,
     }
   } catch (err) {
     return { state: 'unavailable', reason: err?.name === 'AbortError' ? 'timeout' : 'offline' }

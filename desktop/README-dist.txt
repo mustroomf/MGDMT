@@ -1,7 +1,9 @@
 Goobable Dungeon Tool
 =====================
 
-Double-click  MGDMT.exe  in this folder. That is the whole install.
+Double-click  MGDMT.exe  (Windows) or  MGDMT.app  (macOS) in this folder.
+That is the whole install. On macOS the app must stay beside these folders:
+Dragging it to /Applications is the one way to break it.
 
 Everything the app shows is in this folder, as plain files:
   index.html  app/  engine/  app.css   the tool itself
@@ -52,5 +54,6 @@ YOUR CHARACTERS
 
 IF THE WINDOW IS BLANK
   Press F5 once. If it stays blank, open a terminal in this folder and run
-  MGDMT.exe from there to see anything it says. Send that, plus the build
+  MGDMT.exe (or MGDMT.app/Contents/MacOS/MGDMT) from there to see what it
+  says. Send that, plus the build
   line, and the last thing you changed.

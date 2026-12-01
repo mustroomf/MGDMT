@@ -1,0 +1,89 @@
+# The macOS build, on Apple hardware, because a `.app` cannot be produced anywhere else.
+#
+# Nothing here is macOS application code — the app is the same folder on every platform.
+# What this job proves is the *packaging*: that `MGDMT.app` ends up beside `app/`,
+# `packs/` and `index.html`, because the window reads those from the folder it sits in.
+# Nobody on this project owns a Mac, so the assertion has to be mechanical:
+# `MGDMT --selftest` runs inside the bundle and fails the build if the layout is wrong.
+#
+# Trigger it by hand — Actions → macos → Run workflow — to get a downloadable artifact
+# and no release. Push a `v*` tag and the same archive attaches itself to that release.
+#
+# The Windows folder is not built here. `node dev/publish.mjs` still makes that on the
+# dev machine; `--macos <this job's zip>` merges the two into one manifest.
+
+name: macos
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          # One download for Intel and Apple Silicon.
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      # The shell's only real logic is where the app folder is, which is the thing a
+      # bundle gets wrong. `folder_for` is a pure function, so these run in seconds.
+      - name: Shell tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+
+      # `frontendDist` is `../desktop/dist`, so the folder must exist before the build.
+      - name: Stage the folder
+        run: node desktop/stage.mjs
+
+      - name: Build the bundle
+        working-directory: src-tauri
+        run: npx --yes @tauri-apps/cli@2 build --target universal-apple-darwin --bundles app
+
+      - name: Put the bundle in the folder that ships
+        run: cp -R src-tauri/target/universal-apple-darwin/release/bundle/macos/MGDMT.app desktop/dist/
+
+      # The staged folder still carries the committed Windows launcher. It is dead weight
+      # in a macOS download and it is 2.7 MB of an archive that already has a window.
+      - name: Drop the Windows launcher
+        run: rm -f desktop/dist/MGDMT.exe
+
+      # The whole reason this job exists. A bundle that climbs the wrong number of parents
+      # serves no index.html, and the only symptom is a window that opens empty — which
+      # nobody here would see. This turns that into a red build.
+      - name: The app can find its folder
+        run: ./desktop/dist/MGDMT.app/Contents/MacOS/MGDMT --selftest
+
+      # ditto, not zip: it keeps the symlinks and extended attributes a .app contains.
+      # Without --keepParent the archive's entries sit at the root, so unzipping gives the
+      # folder itself and not a `dist/` wrapper — the same shape as the Windows zip.
+      - name: Zip the folder
+        run: ditto -c -k --sequesterRsrc desktop/dist MGDMT-macos.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MGDMT-macos
+          path: MGDMT-macos.zip
+
+      - name: Attach to the release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: MGDMT-macos.zip

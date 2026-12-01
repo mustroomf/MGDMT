@@ -14,20 +14,25 @@ Copy the folder anywhere and it still runs — that is the whole idea, not a sid
 
 ## Download
 
-**[MGDMT-latest.zip](https://opa2.xyz/mgdmt/MGDMT-latest.zip)** — about 2.6 MB.
+**[MGDMT-latest.zip](https://opa2.xyz/mgdmt/MGDMT-latest.zip)** — Windows, about 2.6 MB.
+**[MGDMT-macos.zip](https://opa2.xyz/mgdmt/MGDMT-macos.zip)** — macOS, about 3 MB.
 
-1. Unzip it anywhere. Desktop is fine.
-2. Double-click `MGDMT.exe`. The window that opens **is** the app.
+1. Unzip it anywhere. Desktop is fine. On macOS the folder you unzipped *is* the install:
+   keep `MGDMT.app` beside `app/`, `packs/` and `index.html`, because that is where the window
+   reads them from. Dragging it to `/Applications` is the one way to break it.
+2. Double-click `MGDMT.exe` — or `MGDMT.app` on macOS. The window that opens **is** the app.
 3. That's it. No installer, no admin rights, nothing to install, no network needed to play.
 
-The archive contains the app, the whole SRD, and the executable that serves it. Updates are a new
+The archive contains the app, the whole SRD, and the window that serves it. Updates are a new
 download; the app tells you when one exists and never installs anything by itself. Characters are
 *yours* — they live in the window's own storage, not in that folder, so replacing or moving the
 folder does not touch them. **Characters → Export all** writes them to a single JSON file if you
 want a backup.
 
-Windows will warn about an unsigned executable the first time. That is what an unsigned binary
-gets; the source is all here.
+Windows will warn about an unsigned executable, and macOS refuses the first launch outright —
+the archive is not notarised either. Right-click `MGDMT.app` → **Open** once, or
+`xattr -dr com.apple.quarantine MGDMT.app`. That is what an unsigned app gets; the source is
+all here.
 
 ## Portability
 

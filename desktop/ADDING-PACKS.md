@@ -3,7 +3,8 @@
 A **pack** is a folder inside `packs/` that has a `manifest.json`. There is no
 installer and no code to write: the window reads the pack list when the page
 loads, so dropping the folder in and pressing **F5** is enough. Only replacing
-`MGDMT.exe` itself needs the window closed and reopened.
+the launcher itself (`MGDMT.exe`, or `MGDMT.app` on macOS) needs the window
+closed and reopened.
 
 ## 1. Make the folder
 

@@ -196,6 +196,55 @@ Without `-Publish` it only builds and prints the `gh` command it would run; the
 release notes live in `desktop/RELEASE-NOTES.md`, so the text is a text file and
 not a PowerShell string.
 
+## macOS
+
+The same folder runs on macOS; only the window changes shape. A `.app` is a directory, and
+its executable lives at `MGDMT.app/Contents/MacOS/MGDMT` — three levels below the folder a
+person unzipped. `folder_for()` in `src-tauri/src/main.rs` climbs out of the bundle for
+exactly that reason, and it is a pure function so the macOS branch is tested on Linux, where
+the tests actually run.
+
+**It cannot be built here.** A `.app` needs Apple's toolchain, so that build happens on
+GitHub's `macos-latest` runner:
+
+```
+Actions -> macos -> Run workflow      # a downloadable artifact, no release
+git push origin v1.1                  # the same zip attaches to that release
+```
+
+That job does five things worth knowing: `cargo test`, stage the folder, build a **universal**
+binary (`--target universal-apple-darwin`, so one download covers Intel and Apple Silicon),
+drop the committed `MGDMT.exe` out of the staged folder, and then run
+
+```
+./desktop/dist/MGDMT.app/Contents/MacOS/MGDMT --selftest
+```
+
+`--selftest` is the point of the job. It resolves the app folder exactly as the window does
+and checks that `index.html`, `app.css`, `app/`, `engine/` and `packs/` are there. A bundle
+that climbs the wrong number of parents serves nothing, and the only symptom is a window that
+opens empty — which nobody on this project would ever see. It is also the command to ask a Mac
+user for when something looks blank.
+
+The archive is zipped with `ditto`, never `zip`, so the bundle's symlinks and extended
+attributes survive. It ships as a **zip and never a dmg**: the usual dmg invites people to drag
+the app into `/Applications`, and that separates `MGDMT.app` from `packs/` — the one mistake
+that breaks the design.
+
+|  | Windows | macOS |
+|---|---|---|
+| launcher | `MGDMT.exe`, beside the folders | `MGDMT.app`, beside the folders |
+| unsigned | SmartScreen warning | first launch refused: right-click -> Open, or `xattr -dr com.apple.quarantine MGDMT.app` |
+| characters | WebView2 profile | WKWebView store — **not** shared; export and import |
+
+`node dev/publish.mjs --macos <zip>` publishes both. It opens the archive and refuses it unless
+its `BUILD.txt` names the build being published, copies it to `MGDMT-macos-bNN.zip` and
+`MGDMT-macos.zip`, and adds a `macos` block to `update.json`, so a macOS window is offered the
+macOS folder. The install page's macOS paragraphs sit between `<!-- macos:begin -->` markers,
+and a publish without `--macos` removes them — the page never advertises a file nobody
+uploaded. The README is static on two branches, so a Windows-only publish leaves its macOS
+link dead; `publish.mjs` says so out loud rather than pretend.
+
 ## What is verified here, and what is not
 
 `serve.rs` is pure and std-only, so it is verified on any machine with a Rust
