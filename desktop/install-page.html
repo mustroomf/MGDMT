@@ -79,11 +79,19 @@
   in, so a <code>MGDMT.app</code> on its own opens empty. The folder you unzipped <em>is</em>
   the install.</p>
 </div>
-<p><strong>The first launch is refused.</strong> The archive is not notarised, so macOS says it
-cannot check it for malicious software. That is what an unsigned app gets. Right-click
-<code>MGDMT.app</code> → <strong>Open</strong> → <strong>Open</strong>, once, or clear the flag
-from Terminal in that folder:</p>
-<p><code>xattr -dr com.apple.quarantine MGDMT.app</code></p>
+<p><strong>The first launch needs your permission.</strong> The app is signed, but by nobody Apple
+knows: there is no Developer ID behind it and it is not notarised, so macOS asks once. Any one of
+these is enough, and it never asks again:</p>
+<ul>
+  <li><strong>macOS 14 or earlier</strong> — right-click <code>MGDMT.app</code> →
+      <strong>Open</strong> → <strong>Open</strong>. A plain double-click will not do; the
+      right-click is the whole trick.</li>
+  <li><strong>macOS 15 or later</strong> — double-click, dismiss the dialog, then
+      <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>. Apple removed the
+      right-click shortcut in Sequoia.</li>
+  <li><strong>Or neither</strong> — in Terminal, in that folder:
+      <code>xattr -dr com.apple.quarantine MGDMT.app</code></li>
+</ul>
 <p>macOS and Windows keep their characters in different stores, so a character made in one does
 not appear in the other — <strong>Export all</strong> before you switch.</p>
 <!-- macos:end -->

@@ -29,10 +29,10 @@ download; the app tells you when one exists and never installs anything by itsel
 folder does not touch them. **Characters → Export all** writes them to a single JSON file if you
 want a backup.
 
-Windows will warn about an unsigned executable, and macOS refuses the first launch outright —
-the archive is not notarised either. Right-click `MGDMT.app` → **Open** once, or
-`xattr -dr com.apple.quarantine MGDMT.app`. That is what an unsigned app gets; the source is
-all here.
+Windows will warn about an unsigned executable, and macOS asks once before it will run an app
+signed by nobody Apple knows. On macOS 14 or earlier, right-click `MGDMT.app` → **Open**; on 15
+and later, **System Settings → Privacy & Security → Open Anyway**. Either way, or with
+`xattr -dr com.apple.quarantine MGDMT.app`, that is the last time it asks. The source is all here.
 
 ## Portability
 
