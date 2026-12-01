@@ -15,7 +15,7 @@ Copy the folder anywhere and it still runs — that is the whole idea, not a sid
 ## Download
 
 **[MGDMT-latest.zip](https://opa2.xyz/mgdmt/MGDMT-latest.zip)** — Windows, about 2.6 MB.
-**[MGDMT-macos.zip](https://opa2.xyz/mgdmt/MGDMT-macos.zip)** — macOS, about 3 MB.
+**[MGDMT-macos.zip](https://opa2.xyz/mgdmt/MGDMT-macos.zip)** — macOS, about 9 MB.
 
 1. Unzip it anywhere. Desktop is fine. On macOS the folder you unzipped *is* the install:
    keep `MGDMT.app` beside `app/`, `packs/` and `index.html`, because that is where the window
