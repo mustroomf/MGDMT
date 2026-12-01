@@ -54,6 +54,6 @@ YOUR CHARACTERS
 
 IF THE WINDOW IS BLANK
   Press F5 once. If it stays blank, open a terminal in this folder and run
-  MGDMT.exe (or MGDMT.app/Contents/MacOS/MGDMT) from there to see what it
+  MGDMT.exe (or MGDMT.app/Contents/MacOS/mgdmt) from there to see what it
   says. Send that, plus the build
   line, and the last thing you changed.

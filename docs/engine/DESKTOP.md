@@ -199,7 +199,7 @@ not a PowerShell string.
 ## macOS
 
 The same folder runs on macOS; only the window changes shape. A `.app` is a directory, and
-its executable lives at `MGDMT.app/Contents/MacOS/MGDMT` — three levels below the folder a
+its executable lives at `MGDMT.app/Contents/MacOS/mgdmt` — three levels below the folder a
 person unzipped. `folder_for()` in `src-tauri/src/main.rs` climbs out of the bundle for
 exactly that reason, and it is a pure function so the macOS branch is tested on Linux, where
 the tests actually run.
@@ -217,7 +217,7 @@ binary (`--target universal-apple-darwin`, so one download covers Intel and Appl
 drop the committed `MGDMT.exe` out of the staged folder, and then run
 
 ```
-./desktop/dist/MGDMT.app/Contents/MacOS/MGDMT --selftest
+./desktop/dist/MGDMT.app/Contents/MacOS/mgdmt --selftest
 ```
 
 `--selftest` is the point of the job. It resolves the app folder exactly as the window does

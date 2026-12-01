@@ -79,7 +79,7 @@ jobs:
       # serves no index.html, and the only symptom is a window that opens empty — which
       # nobody here would see. This turns that into a red build.
       - name: The app can find its folder
-        run: ./desktop/dist/MGDMT.app/Contents/MacOS/MGDMT --selftest
+        run: ./desktop/dist/MGDMT.app/Contents/MacOS/mgdmt --selftest
 
       # ditto, not zip: it keeps the symlinks and extended attributes a .app contains.
       # Without --keepParent the archive's entries sit at the root, so unzipping gives the
