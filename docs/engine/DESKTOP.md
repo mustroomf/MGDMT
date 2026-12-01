@@ -226,6 +226,12 @@ that climbs the wrong number of parents serves nothing, and the only symptom is 
 opens empty — which nobody on this project would ever see. It is also the command to ask a Mac
 user for when something looks blank.
 
+If the window cannot find them it no longer says `not found: /index.html` — that page is
+replaced by an explanation that prints the folder it looked in, which distinguishes the two
+causes without anybody having to ask: a bundle moved away from its folders, or macOS running a
+quarantined download from an `AppTranslocation` shadow. Every other 404 stays a plain 404, so a
+missing module still looks like a missing module.
+
 The archive is zipped with `ditto`, never `zip`, so the bundle's symlinks and extended
 attributes survive. It ships as a **zip and never a dmg**: the usual dmg invites people to drag
 the app into `/Applications`, and that separates `MGDMT.app` from `packs/` — the one mistake

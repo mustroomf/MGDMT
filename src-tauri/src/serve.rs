@@ -180,6 +180,14 @@ pub fn respond(app_dir: &Path, uri_path: &str) -> (u16, &'static str, Vec<u8>) {
         );
     }
 
+    // The window cannot work without `index.html`, and the two ways that happens both
+    // arrive as `not found: /index.html`, which is the app failing to find *itself* rather
+    // than one broken file. Replacing that one 404 with an explanation is the difference
+    // between a support conversation and a sentence the person can act on.
+    if (path_only.is_empty() || path_only == "index.html") && !app_dir.join("index.html").exists() {
+        return no_app_folder(app_dir);
+    }
+
     let not_found = || {
         (
             404,
@@ -195,6 +203,54 @@ pub fn respond(app_dir: &Path, uri_path: &str) -> (u16, &'static str, Vec<u8>) {
         Ok(body) => (200, mime_for(&file), body),
         Err(_) => not_found(),
     }
+}
+
+/// What the window shows when it cannot find the folder it lives in.
+///
+/// Two causes, and they are indistinguishable from the outside: the bundle was moved away
+/// from `app/`, `packs/` and `index.html`, or macOS is running it from an App Translocation
+/// shadow because the download is still quarantined (a randomised read-only path under
+/// `/private/var/folders/…/AppTranslocation/`). The path is printed, because it names which
+/// one happened without anybody having to ask a question.
+fn no_app_folder(app_dir: &Path) -> (u16, &'static str, Vec<u8>) {
+    let here = app_dir.display().to_string();
+    let translocated = here.contains("AppTranslocation");
+    let advice = if translocated {
+        "<p>macOS is running this copy from a temporary location, because the folder was\
+         downloaded and has not been approved yet. Quit the app, then run this in Terminal in\
+         the folder you unzipped:</p>\
+         <p><code>xattr -dr com.apple.quarantine MGDMT.app</code></p>\
+         <p>and open it again. It runs from where it sits after that.</p>"
+    } else {
+        "<p><strong><code>MGDMT.app</code> has to stay in the folder it came in</strong> — the one\
+         with <code>app/</code>, <code>packs/</code> and <code>index.html</code> in it. Moving it\
+         to <code>/Applications</code> is the usual cause: this window reads all of its files\
+         from the folder beside the app, so a bundle on its own has nothing to show.</p>\
+         <p>Put it back, or unzip the download again and run it from there.</p>"
+    };
+    let html = format!(
+        "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Goobable</title>\
+         <style>body{{margin:0;padding:56px 24px;background:#35363a;color:#f5f3ee;\
+         font:16px/1.65 system-ui,-apple-system,'Segoe UI',sans-serif}}\
+         main{{max-width:620px;margin:0 auto}}h1{{font-size:22px;margin:0 0 6px}}\
+         p{{color:#c9c6bf;margin:0 0 14px}}strong{{color:#f5f3ee}}\
+         code{{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;color:#f5f3ee;\
+         background:#3f4045;border:1px solid #141518;padding:1px 5px}}\
+         .box{{border:1px solid #141518;background:#3f4045;padding:12px 14px;margin:0 0 16px}}\
+         .path{{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:#d9a752;\
+         word-break:break-all}}</style></head><body><main>\
+         <h1>This window could not find its files</h1>\
+         <div class=\"box\"><p style=\"margin:0\">Looked in:<br><span class=\"path\">{here}</span></p></div>\
+         {advice}\
+         <p>If that does not explain it, this prints exactly what is missing:</p>\
+         <p><code>MGDMT.app/Contents/MacOS/mgdmt --selftest</code></p>\
+         </main></body></html>",
+        here = here,
+        advice = advice
+    );
+    // 200, not 404: this is the page the window is supposed to show, and a webview given a
+    // non-200 for the main document may replace it with its own error screen.
+    (200, "text/html; charset=utf-8", html.into_bytes())
 }
 
 #[cfg(test)]
@@ -326,5 +382,50 @@ mod tests {
     fn a_malformed_escape_is_not_answered() {
         assert_eq!(resolve(Path::new("/app"), "/packs/%zz.yaml"), None);
         assert_eq!(resolve(Path::new("/app"), "/packs/%e6.yaml"), None);
+    }
+
+    #[test]
+    fn a_window_that_cannot_find_itself_explains_itself() {
+        let (status, ctype, body) = respond(Path::new("/nonexistent-app-dir"), "/index.html");
+        // 200, so the webview renders this instead of its own error screen.
+        assert_eq!(status, 200);
+        assert_eq!(ctype, "text/html; charset=utf-8");
+        let text = String::from_utf8(body).unwrap();
+        assert!(text.contains("could not find its files"));
+        assert!(text.contains("/nonexistent-app-dir"), "the path is the diagnosis");
+        assert!(text.contains("stay in the folder it came in"));
+    }
+
+    #[test]
+    fn translocation_is_named_as_the_cause_when_it_is_the_cause() {
+        let shadow = Path::new("/private/var/folders/xy/AppTranslocation/ABCD-1234/d");
+        let (status, _ctype, body) = respond(shadow, "/");
+        assert_eq!(status, 200);
+        let text = String::from_utf8(body).unwrap();
+        assert!(text.contains("temporary location"));
+        assert!(text.contains("xattr -dr com.apple.quarantine"));
+        // The moved-bundle advice would be wrong here: the files never moved.
+        assert!(!text.contains("stay in the folder it came in"));
+    }
+
+    #[test]
+    fn a_missing_module_is_still_a_plain_404() {
+        let (status, ctype, body) = respond(Path::new("/nonexistent-app-dir"), "/app/boot.js");
+        assert_eq!(status, 404);
+        assert_eq!(ctype, "text/plain; charset=utf-8");
+        assert_eq!(String::from_utf8(body).unwrap(), "not found: /app/boot.js");
+    }
+
+    #[test]
+    fn a_working_folder_serves_the_app_not_the_explanation() {
+        let dir = std::env::temp_dir().join("mgdmt-serve-index-ok");
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("index.html"), "<p>app</p>").unwrap();
+        let (status, ctype, body) = respond(&dir, "/index.html");
+        assert_eq!(status, 200);
+        assert_eq!(ctype, "text/html; charset=utf-8");
+        assert_eq!(String::from_utf8(body).unwrap(), "<p>app</p>");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
