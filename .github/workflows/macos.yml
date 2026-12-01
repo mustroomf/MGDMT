@@ -70,6 +70,16 @@ jobs:
       - name: Put the bundle in the folder that ships
         run: cp -R src-tauri/target/universal-apple-darwin/release/bundle/macos/MGDMT.app desktop/dist/
 
+      # Ad-hoc, because nobody here has a Developer ID — but signed, because an unsigned
+      # bundle is "damaged" to Gatekeeper and that dialog has no Open button at all: a person
+      # cannot get past it. An ad-hoc signature gives them the ordinary "unidentified
+      # developer" flow instead, which one right-click or one xattr command dismisses.
+      - name: Ad-hoc sign the bundle
+        run: codesign --force --sign - desktop/dist/MGDMT.app
+
+      - name: The signature verifies
+        run: codesign --verify --strict --verbose=2 desktop/dist/MGDMT.app
+
       # The staged folder still carries the committed Windows launcher. It is dead weight
       # in a macOS download and it is 2.7 MB of an archive that already has a window.
       - name: Drop the Windows launcher

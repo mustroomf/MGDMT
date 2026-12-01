@@ -28,6 +28,9 @@
   "bundle": {
     "active": true,
     "targets": ["nsis"],
+    "macOS": {
+      "signingIdentity": "-"
+    },
     "icon": ["icons/icon.ico", "icons/icon.icns", "icons/128x128.png"],
     "shortDescription": "Goobable Dungeon Tool",
     "longDescription": "A character builder and DM notebook for D&D 5.2.1. The app is the folder it ships in: packs are plain YAML, and F5 reloads them."
