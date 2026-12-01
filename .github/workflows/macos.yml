@@ -16,7 +16,17 @@ name: macos
 
 on:
   push:
+    # `publish` is the default branch and carries the app, not `.github/`, so
+    # `workflow_dispatch` can never appear in the UI — GitHub only offers it for a
+    # workflow that exists on the default branch. Tags therefore remain the release
+    # trigger, and this path filter is what makes a build possible *without* cutting
+    # a release: touch the shell, get a bundle.
+    branches: [main]
     tags: ['v*']
+    paths:
+      - 'src-tauri/**'
+      - 'desktop/stage.mjs'
+      - '.github/workflows/macos.yml'
   workflow_dispatch:
 
 concurrency:
