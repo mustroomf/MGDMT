@@ -1,0 +1,6 @@
+- id: eldritch_invocations
+  kind: list
+  name: Eldritch Invocations
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  items: [agonizing_blast, armor_of_shadows, ascendant_step, devil_sight, devouring_blade, eldritch_mind, eldritch_smite, eldritch_spear, fiendish_vigor, gaze_of_two_minds, gift_of_the_depths, gift_of_the_protectors, investment_of_the_chain_master, lessons_of_the_first_ones, lifedrinker, mask_of_many_faces, master_of_myriad_forms, misty_visions, one_with_shadows, otherworldly_leap, pact_of_the_blade, pact_of_the_chain, pact_of_the_tome, repelling_blast, thirsting_blade, visions_of_distant_realms, whispers_of_the_grave, witch_sight]

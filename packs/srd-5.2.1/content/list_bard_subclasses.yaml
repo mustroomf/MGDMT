@@ -1,0 +1,6 @@
+- id: bard_subclasses
+  kind: list
+  name: Bard Subclasses
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  items: [lore]

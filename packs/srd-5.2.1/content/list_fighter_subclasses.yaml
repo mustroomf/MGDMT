@@ -1,0 +1,11 @@
+id: fighter_subclasses
+kind: list
+name: Fighter Subclasses
+source: srd-5.2.1
+license: CC-BY-4.0
+# The printed SRD gives every class exactly one subclass, and it is offered here.
+# The 5.1 relics (Battle Master, Eldritch Knight) were removed in b83: they were
+# `deprecated: true`, never offered, and they held the node ids a 2024 pack needs
+# for its own versions — `eldritch_knight.l3.*` and `battlemaster.l3.*` were
+# taken by entities no character could pick.
+items: [champion]

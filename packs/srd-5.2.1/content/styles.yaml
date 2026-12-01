@@ -1,0 +1,30 @@
+- id: defense
+  kind: style
+  name: Defense
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  effects: { ac: 1 }
+  description: |
+    While you are wearing armor, you gain a +1 bonus to AC.
+- id: archery
+  kind: style
+  name: Archery
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: |
+    You gain a +2 bonus to attack rolls you make with ranged weapons.
+- id: great_weapon_fighting
+  kind: style
+  name: Great Weapon Fighting
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: |
+    When you roll a 1 or 2 on a damage die for an attack with a two-handed or
+    versatile weapon, you may reroll the die.
+- id: two_weapon_fighting
+  kind: style
+  name: Two-Weapon Fighting
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  description: |
+    You add your ability modifier to the damage of your off-hand attack.

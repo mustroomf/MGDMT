@@ -1,0 +1,32 @@
+id: thief
+kind: subclass
+of: rogue
+name: Thief
+source: srd-5.2.1
+license: CC-BY-4.0
+# Steady Aim is a Rogue *class* feature in 5.2.1 (Rogue table, level 3), so it
+# lives on the class node, not here. This file is only the archetype's own rows.
+levels:
+  - level: 3
+    nodes:
+      - id: thief.l3.fast_hands
+        kind: feature
+        ref: fast_hands
+      - id: thief.l3.second_story_work
+        kind: feature
+        ref: second_story_work
+  - level: 9
+    nodes:
+      - id: thief.l9.supreme_sneak
+        kind: feature
+        ref: supreme_sneak
+  - level: 13
+    nodes:
+      - id: thief.l13.use_magic_device
+        kind: feature
+        ref: use_magic_device
+  - level: 17
+    nodes:
+      - id: thief.l17.thiefs_reflexes
+        kind: feature
+        ref: thiefs_reflexes

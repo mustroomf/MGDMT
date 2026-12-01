@@ -1,0 +1,34 @@
+id: champion
+kind: subclass
+of: fighter
+name: Champion
+source: srd-5.2.1
+license: CC-BY-4.0
+
+levels:
+  - level: 3
+    nodes:
+      - id: champion.l3.improved_critical
+        kind: feature
+        ref: improved_critical
+  - level: 7
+    nodes:
+      - id: champion.l7.remarkable_athlete
+        kind: feature
+        ref: remarkable_athlete
+  - level: 10
+    nodes:
+      - id: champion.l10.fighting_style
+        kind: choice
+        from: fighting_styles
+        count: 1
+  - level: 15
+    nodes:
+      - id: champion.l15.superior_critical
+        kind: feature
+        ref: superior_critical
+  - level: 18
+    nodes:
+      - id: champion.l18.survivor
+        kind: feature
+        ref: survivor

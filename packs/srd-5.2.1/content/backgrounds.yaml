@@ -1,0 +1,178 @@
+# Backgrounds, SRD 5.2.1.
+#
+# A background gives three things that change the sheet: the ability score
+# increase (a real choice — +2/+1 or +1/+1/+1 among its three named scores), a
+# skill pair, and an origin feat. The tool and the equipment package are printed
+# on the card for the table; they do not move a number.
+#
+# The +2 and the +1 are two separate questions, not one question answered twice:
+# a single two-pick node cannot say which pick gets which amount, and the reader
+# has no way to check the arithmetic. Each excludes what the other took, so the
+# same score cannot be raised twice.
+
+- id: acolyte
+  kind: background
+  name: Acolyte
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  effects: { skills: [insight, religion] }
+  tool: Calligrapher’s Supplies
+  feat: magic_initiate
+  equipment: (A) Calligrapher’s Supplies, Book (prayers), Holy Symbol, Parchment (10 sheets), Robe, 8 GP; or (B) 50 GP
+  nodes:
+    - id: acolyte.l1.ability
+      kind: either
+      label: Ability Scores
+      options:
+        - id: two_one
+          label: +2 / +1
+          nodes:
+            - id: plus2
+              kind: choice
+              label: Ability +2
+              count: 1
+              from: { category: ability, of: [int, wis, cha], exclude: plus1 }
+              apply: { to: ability, amount: 2, max: 20 }
+            - id: plus1
+              kind: choice
+              label: Ability +1
+              count: 1
+              from: { category: ability, of: [int, wis, cha], exclude: plus2 }
+              apply: { to: ability, amount: 1, max: 20 }
+        - id: three_ones
+          label: +1 / +1 / +1
+          node:
+            kind: choice
+            label: Ability +1 ×3
+            count: 3
+            from: { category: ability, of: [int, wis, cha] }
+            apply: { to: ability, amount: 1, max: 20 }
+  description: |
+    You spent your early life in a temple, in service to a power you still pray
+    to. You know the rites, the calendar of the faithful, and who to ask in a
+    strange town.
+
+- id: criminal
+  kind: background
+  name: Criminal
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  effects: { skills: [sleight_of_hand, stealth] }
+  tool: Thieves’ Tools
+  feat: alert
+  equipment: (A) 2 Daggers, Thieves’ Tools, Crowbar, 2 Pouches, Traveler’s Clothes, 16 GP; or (B) 50 GP
+  nodes:
+    - id: criminal.l1.ability
+      kind: either
+      label: Ability Scores
+      options:
+        - id: two_one
+          label: +2 / +1
+          nodes:
+            - id: plus2
+              kind: choice
+              label: Ability +2
+              count: 1
+              from: { category: ability, of: [dex, con, int], exclude: plus1 }
+              apply: { to: ability, amount: 2, max: 20 }
+            - id: plus1
+              kind: choice
+              label: Ability +1
+              count: 1
+              from: { category: ability, of: [dex, con, int], exclude: plus2 }
+              apply: { to: ability, amount: 1, max: 20 }
+        - id: three_ones
+          label: +1 / +1 / +1
+          node:
+            kind: choice
+            label: Ability +1 ×3
+            count: 3
+            from: { category: ability, of: [dex, con, int] }
+            apply: { to: ability, amount: 1, max: 20 }
+  description: |
+    You learned the trade the hard way: which doors are never locked, which
+    guards can be talked to, and when to leave town. The old associates still
+    answer, for a price.
+
+- id: sage
+  kind: background
+  name: Sage
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  effects: { skills: [arcana, history] }
+  tool: Calligrapher’s Supplies
+  feat: magic_initiate
+  equipment: (A) Quarterstaff, Calligrapher’s Supplies, Book (history), Parchment (8 sheets), Robe, 8 GP; or (B) 50 GP
+  nodes:
+    - id: sage.l1.ability
+      kind: either
+      label: Ability Scores
+      options:
+        - id: two_one
+          label: +2 / +1
+          nodes:
+            - id: plus2
+              kind: choice
+              label: Ability +2
+              count: 1
+              from: { category: ability, of: [con, int, wis], exclude: plus1 }
+              apply: { to: ability, amount: 2, max: 20 }
+            - id: plus1
+              kind: choice
+              label: Ability +1
+              count: 1
+              from: { category: ability, of: [con, int, wis], exclude: plus2 }
+              apply: { to: ability, amount: 1, max: 20 }
+        - id: three_ones
+          label: +1 / +1 / +1
+          node:
+            kind: choice
+            label: Ability +1 ×3
+            count: 3
+            from: { category: ability, of: [con, int, wis] }
+            apply: { to: ability, amount: 1, max: 20 }
+  description: |
+    You have read the books other people only own. You know which archive keeps
+    which register, and you are the person a village sends for when the problem
+    has a footnote.
+
+- id: soldier
+  kind: background
+  name: Soldier
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  effects: { skills: [athletics, intimidation] }
+  tool: Gaming Set
+  feat: savage_attacker
+  equipment: (A) Spear, Shortbow, 20 Arrows, Gaming Set, Healer’s Kit, Quiver, Traveler’s Clothes, 14 GP; or (B) 50 GP
+  nodes:
+    - id: soldier.l1.ability
+      kind: either
+      label: Ability Scores
+      options:
+        - id: two_one
+          label: +2 / +1
+          nodes:
+            - id: plus2
+              kind: choice
+              label: Ability +2
+              count: 1
+              from: { category: ability, of: [str, dex, con], exclude: plus1 }
+              apply: { to: ability, amount: 2, max: 20 }
+            - id: plus1
+              kind: choice
+              label: Ability +1
+              count: 1
+              from: { category: ability, of: [str, dex, con], exclude: plus2 }
+              apply: { to: ability, amount: 1, max: 20 }
+        - id: three_ones
+          label: +1 / +1 / +1
+          node:
+            kind: choice
+            label: Ability +1 ×3
+            count: 3
+            from: { category: ability, of: [str, dex, con] }
+            apply: { to: ability, amount: 1, max: 20 }
+  description: |
+    You have stood a watch that mattered. You know how a line holds, how a camp
+    is laid out, and the rank that lets you talk to a stranger with a spear.

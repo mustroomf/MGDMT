@@ -1,0 +1,275 @@
+# Species, SRD 5.2.1.
+#
+# A species gives four things: a creature type (Humanoid, all of them), a size,
+# a Speed, and a list of special traits. Only the traits that move a number live
+# in `effects`; the rest are `traits`, which the sheet prints verbatim so the
+# table can read the rule without opening the book. Choices the species hands
+# out (a lineage, an ancestry, a free skill) are `nodes`, so they are asked once
+# and stored in `picks` like every other question.
+#
+# `sizeChoice` is printed as "Medium or Small, chosen when you select this
+# species" for Humans and Tieflings; the creator offers both.
+
+- id: dragonborn
+  kind: species
+  name: Dragonborn
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  size: medium
+  speed: 30
+  effects:
+    # the operator's call: this lineage is trained, not merely scaly
+    skills: [intimidation]
+  resources:
+    - id: breath_weapon
+      name: Breath Weapon
+      max: { 1: 2, 5: 3, 9: 4, 13: 5, 17: 6 }
+      reset: long_rest
+  traits:
+    - name: Draconic Ancestry
+      text: Your lineage stems from a dragon progenitor. Choose the kind of dragon from the Draconic Ancestors table; the choice sets your Breath Weapon's damage type and your Damage Resistance.
+    - name: Breath Weapon
+      text: When you take the Attack action, you can replace one attack with an exhalation in a 15-foot Cone or a 30-foot Line 5 feet wide (choose each time). Each creature there makes a Dexterity saving throw (DC 8 + your Constitution modifier + Proficiency Bonus), taking 1d10 damage of your ancestry's type on a failure, half on a success. The damage rises to 2d10 at level 5, 3d10 at 11, and 4d10 at 17. You can use it a number of times equal to your Proficiency Bonus, regaining all uses on a Long Rest.
+    - name: Damage Resistance
+      text: You have Resistance to the damage type determined by your Draconic Ancestry.
+    - name: Darkvision
+      text: You have Darkvision with a range of 60 feet.
+    - name: Draconic Flight
+      text: From character level 5, as a Bonus Action you can sprout spectral wings for 10 minutes, gaining a Fly Speed equal to your Speed. Once you use this trait, you can't use it again until you finish a Long Rest.
+  nodes:
+    - id: dragonborn.l1.ancestry
+      kind: choice
+      from: dragonborn_ancestries
+      count: 1
+      label: Draconic Ancestry
+  description: |
+    Heirs of dragons. You can exhale destructive energy; the shape and the damage
+    type are set by your ancestry, and you regain the breath on a long rest.
+
+- id: dwarf
+  kind: species
+  name: Dwarf
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  size: medium
+  speed: 30
+  effects:
+    hpPerLevel: 1
+    senses: { darkvision: 120 }
+    # Dwarven Resilience's first sentence; the Advantage half is a condition,
+    # which is the tracker's vocabulary, so it stays in the trait text.
+    resistances: [poison]
+  traits:
+    - name: Darkvision
+      text: You have Darkvision with a range of 120 feet.
+    - name: Dwarven Resilience
+      text: You have Resistance to Poison damage. You also have Advantage on saving throws you make to avoid or end the Poisoned condition.
+    - name: Dwarven Toughness
+      text: Your Hit Point maximum increases by 1, and it increases by 1 again whenever you gain a level.
+    - name: Stonecunning
+      text: As a Bonus Action, you gain Tremorsense with a range of 60 feet for 10 minutes while you are on or touching a stone surface. You can use this a number of times equal to your Proficiency Bonus, regaining all uses on a Long Rest.
+  description: |
+    Dwarven toughness. Your hit point maximum increases by 1 for every level you
+    gain, your sight reaches 120 feet, and stone speaks to you when you listen.
+
+- id: elf
+  kind: species
+  name: Elf
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  size: medium
+  speed: 30
+  effects:
+    senses: { darkvision: 60 }
+  traits:
+    - name: Darkvision
+      text: You have Darkvision with a range of 60 feet.
+    - name: Elven Lineage
+      text: Choose a lineage from the Elven Lineages table; you gain its level 1 benefit. At character levels 3 and 5 you learn a higher-level spell from that lineage, always prepared, castable once without a slot per Long Rest — and with your slots at its own level. Intelligence, Wisdom, or Charisma is your spellcasting ability for these spells (choose when you pick the lineage).
+    - name: Fey Ancestry
+      text: You have Advantage on saving throws you make to avoid or end the Charmed condition.
+    - name: Keen Senses
+      text: You have proficiency in Insight, Perception, or Survival.
+    - name: Trance
+      text: You don't need to sleep, and magic can't put you to sleep. You can finish a Long Rest in 4 hours of trancelike meditation, during which you retain consciousness.
+  nodes:
+    - id: elf.l1.lineage
+      kind: choice
+      from: elf_lineages
+      count: 1
+      label: Elven Lineage
+    - id: elf.l1.keen_senses
+      kind: choice
+      from: { category: skill, of: [insight, perception, survival] }
+      count: 1
+      label: Keen Senses
+  description: |
+    Long-lived and keen-sensed. Your lineage decides what the old blood gives you:
+    the drow's deeper sight, a high elf's cantrip, or a wood elf's longer stride.
+
+- id: gnome
+  kind: species
+  name: Gnome
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  size: small
+  speed: 30
+  effects:
+    senses: { darkvision: 60 }
+  traits:
+    - name: Darkvision
+      text: You have Darkvision with a range of 60 feet.
+    - name: Gnomish Cunning
+      text: You have Advantage on Intelligence, Wisdom, and Charisma saving throws.
+    - name: Gnomish Lineage
+      text: Choose Forest Gnome or Rock Gnome; Intelligence, Wisdom, or Charisma is your spellcasting ability for the spells this trait grants (choose when you pick the lineage).
+  nodes:
+    - id: gnome.l1.lineage
+      kind: choice
+      from: gnome_lineages
+      count: 1
+      label: Gnomish Lineage
+  description: |
+    Small, quick-minded and hard to charm. You have Darkvision 60 feet and
+    Advantage on Intelligence, Wisdom and Charisma saving throws; your lineage
+    decides which small magics you carry.
+
+- id: goliath
+  kind: species
+  name: Goliath
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  size: medium
+  speed: 35
+  effects:
+    # Powerful Build: "you count as one size larger when determining your
+    # carrying capacity". Large Form and the ancestry boon are conditional, so
+    # they stay in the trait text.
+    carrySizeUp: 1
+  traits:
+    - name: Giant Ancestry
+      text: Choose one supernatural boon from your ancestry. You can use it a number of times equal to your Proficiency Bonus, regaining all uses on a Long Rest.
+    - name: Large Form
+      text: From character level 5, as a Bonus Action you can become Large for 10 minutes if there is room, gaining Advantage on Strength checks and 10 feet of Speed. Once you use this trait, you can't use it again until you finish a Long Rest.
+    - name: Powerful Build
+      text: You have Advantage on any ability check you make to end the Grappled condition, and you count as one size larger when determining your carrying capacity.
+  nodes:
+    - id: goliath.l1.ancestry
+      kind: choice
+      from: goliath_lineages
+      count: 1
+      label: Giant Ancestry
+  description: |
+    Seven feet of mountain blood. Your Speed is 35 feet, and your ancestry grants
+    one supernatural boon usable a number of times equal to your Proficiency
+    Bonus.
+
+- id: halfling
+  kind: species
+  name: Halfling
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  size: small
+  speed: 30
+  effects: {}
+  traits:
+    - name: Brave
+      text: You have Advantage on saving throws you make to avoid or end the Frightened condition.
+    - name: Halfling Nimbleness
+      text: You can move through the space of any creature a size larger than you, but you can't stop in the same space.
+    - name: Luck
+      text: When you roll a 1 on the d20 of a D20 Test, you can reroll the die and must use the new roll.
+    - name: Naturally Stealthy
+      text: You can take the Hide action even when you are obscured only by a creature at least one size larger than you.
+  description: |
+    Lucky, brave and hard to pin down. When you roll a 1 on a d20 for a D20 Test
+    you can reroll it; you have Advantage on saves against being Frightened; you
+    can move through the space of any larger creature and can Hide behind one.
+
+- id: human
+  kind: species
+  name: Human
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  size: medium
+  sizeChoice: [small, medium]
+  speed: 30
+  effects: {}
+  traits:
+    - name: Resourceful
+      text: You gain Heroic Inspiration whenever you finish a Long Rest.
+    - name: Skillful
+      text: You gain proficiency in one skill of your choice.
+    - name: Versatile
+      text: You gain an Origin feat of your choice. Skilled is recommended.
+  nodes:
+    - id: human.l1.skill
+      kind: choice
+      from: { category: skill }
+      count: 1
+      label: Skillful
+    - id: human.l1.feat
+      kind: choice
+      from: { category: feat }
+      count: 1
+      label: Versatile — Origin feat
+  description: |
+    Resourceful and adaptable. Heroic Inspiration at the start of every day, one
+    skill of your choosing, and an Origin feat to round out the trade.
+
+- id: orc
+  kind: species
+  name: Orc
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  size: medium
+  speed: 30
+  effects:
+    senses: { darkvision: 120 }
+  resources:
+    - id: adrenaline_rush
+      name: Adrenaline Rush
+      max: { 1: 2, 5: 3, 9: 4, 13: 5, 17: 6 }
+      reset: short_rest
+    - id: relentless_endurance
+      name: Relentless Endurance
+      max: { 1: 1 }
+      reset: long_rest
+  traits:
+    - name: Adrenaline Rush
+      text: You can take the Dash action as a Bonus Action, and when you do you gain Temporary Hit Points equal to your Proficiency Bonus. You can use this a number of times equal to your Proficiency Bonus, regaining all uses on a Short or Long Rest.
+    - name: Darkvision
+      text: You have Darkvision with a range of 120 feet.
+    - name: Relentless Endurance
+      text: When you are reduced to 0 Hit Points but not killed outright, you can drop to 1 Hit Point instead. Once you use this trait, you can't do so again until you finish a Long Rest.
+  description: |
+    Built for the charge. Adrenaline Rush buys you a dash and a little padding;
+    Relentless Endurance refuses the ground once per long rest.
+
+- id: tiefling
+  kind: species
+  name: Tiefling
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  size: medium
+  sizeChoice: [small, medium]
+  speed: 30
+  effects:
+    senses: { darkvision: 60 }
+  traits:
+    - name: Darkvision
+      text: You have Darkvision with a range of 60 feet.
+    - name: Fiendish Legacy
+      text: Choose a legacy from the Fiendish Legacies table for its level 1 benefit. At character levels 3 and 5 you learn a higher-level spell from it, always prepared, castable once without a slot per Long Rest — and with your slots at its own level. Intelligence, Wisdom, or Charisma is your spellcasting ability for these spells (choose when you pick the legacy).
+    - name: Otherworldly Presence
+      text: You know the Thaumaturgy cantrip, cast with the same spellcasting ability as your Fiendish Legacy.
+  nodes:
+    - id: tiefling.l1.legacy
+      kind: choice
+      from: tiefling_legacies
+      count: 1
+      label: Fiendish Legacy
+  description: |
+    A fiend somewhere in the family tree, and it shows. Darkvision 60 feet,
+    Thaumaturgy as a cantrip, and a legacy that grants a resistance and three
+    spells as you rise in level.

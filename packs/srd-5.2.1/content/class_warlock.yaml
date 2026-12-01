@@ -1,0 +1,422 @@
+id: warlock
+kind: class
+name: Warlock
+source: srd-5.2.1
+license: CC-BY-4.0
+hitDie: 8
+saves: [wis, cha]
+primaryAbility: [cha]
+
+# From the class table's own rows: Weapon Proficiencies, Tool
+# Proficiencies, Armor Training. A bare word is a category; a
+# `martial:<property>` entry means "martial weapons that have that
+# property" — a rogue's Finesse-or-Light sentence, unsplit.
+proficiencies:
+  weapons: [simple]
+  armour: [light]
+
+# SRD 5.2.1, "As a Multiclass Character": a class you add later grants
+# only this list, never the full table above.
+multiclassProficiencies:
+  armour: [light]
+# Pact Magic: every slot is the same level, the count grows slowly, and they come
+# back on a Short Rest. The table below is written the same way as any other —
+# `{ slot level: count }` keyed by Warlock level.
+casting:
+  # # Pact Magic: its own pool, and it adds NO caster levels
+  progression: pact
+  ability: cha
+  prepares: level
+  slotReset: short_rest
+  cantripsKnown: { 1: 2, 4: 3, 10: 4 }
+  prepared:
+    1: 2
+    2: 3
+    3: 4
+    4: 5
+    5: 6
+    6: 7
+    7: 8
+    8: 9
+    9: 10
+    10: 10
+    11: 11
+    12: 11
+    13: 12
+    14: 12
+    15: 13
+    16: 13
+    17: 14
+    18: 14
+    19: 15
+    20: 15
+  slots:
+    1: { 1: 1 }
+    2: { 1: 2 }
+    3: { 2: 2 }
+    4: { 2: 2 }
+    5: { 3: 2 }
+    6: { 3: 2 }
+    7: { 4: 2 }
+    8: { 4: 2 }
+    9: { 5: 2 }
+    10: { 5: 2 }
+    11: { 5: 3 }
+    12: { 5: 3 }
+    13: { 5: 3 }
+    14: { 5: 3 }
+    15: { 5: 3 }
+    16: { 5: 3 }
+    17: { 5: 4 }
+    18: { 5: 4 }
+    19: { 5: 4 }
+    20: { 5: 4 }
+
+levels:
+  - level: 1
+    nodes:
+      - id: warlock.l1.cantrips
+        kind: grant
+        from: { category: spell, level: 0, class: warlock }
+        count: 2
+        label: Cantrips
+      - id: warlock.l1.prepared
+        kind: grant
+        from: { category: spell, level: { min: 1, max: 1 }, class: warlock }
+        count: 2
+        label: Prepared at level 1
+      - id: warlock.l1.invocations
+        kind: choice
+        from: eldritch_invocations
+        count: 1
+        label: Eldritch Invocations
+
+  - level: 2
+    nodes:
+      - id: warlock.l2.prepared
+        kind: grant
+        from: { category: spell, level: { min: 1, max: 1 }, class: warlock }
+        count: 1
+        label: Prepared at level 2
+      - id: warlock.l2.invocations
+        kind: choice
+        from: eldritch_invocations
+        count: 2
+        label: Eldritch Invocations
+      - id: warlock.l2.magical_cunning
+        kind: feature
+        ref: magical_cunning
+
+  - level: 3
+    nodes:
+      - id: warlock.l3.prepared
+        kind: grant
+        from: { category: spell, level: { min: 1, max: 2 }, class: warlock }
+        count: 1
+        label: Prepared at level 3
+      - id: warlock.l3.subclass
+        kind: subclass
+        from: warlock_subclasses
+        count: 1
+        label: Warlock Subclass
+
+  - level: 4
+    nodes:
+      - id: warlock.l4.prepared
+        kind: grant
+        from: { category: spell, level: { min: 1, max: 2 }, class: warlock }
+        count: 1
+        label: Prepared at level 4
+      - id: warlock.l4.cantrip
+        kind: grant
+        from: { category: spell, level: 0, class: warlock }
+        count: 1
+        label: Cantrip
+      - id: warlock.l4.asi
+        kind: either
+        label: Ability Score Improvement
+        options:
+          # the printed feat: +2 to one score, +1 to two, or another feat
+          - id: plus_two
+            label: +2 to one ability
+            node:
+              kind: choice
+              label: Ability +2
+              from: { category: ability }
+              count: 1
+              apply: { to: ability, amount: 2, max: 20 }
+          - id: two_ones
+            label: +1 to two abilities
+            node:
+              kind: choice
+              label: Ability +1 ×2
+              from: { category: ability }
+              count: 2
+              apply: { to: ability, amount: 1, max: 20 }
+          - id: feat
+            label: Choose a feat
+            node:
+              kind: grant
+              label: Feat
+              from: { category: feat, featCategory: [origin, general] }
+              count: 1
+  - level: 5
+    nodes:
+      - id: warlock.l5.prepared
+        kind: grant
+        from: { category: spell, level: { min: 1, max: 3 }, class: warlock }
+        count: 1
+        label: Prepared at level 5
+      - id: warlock.l5.invocations
+        kind: choice
+        from: eldritch_invocations
+        count: 2
+        label: Eldritch Invocations
+
+  - level: 7
+    nodes:
+      - id: warlock.l7.prepared
+        kind: grant
+        from: { category: spell, level: { min: 1, max: 4 }, class: warlock }
+        count: 1
+        label: Prepared at level 7
+      - id: warlock.l7.invocations
+        kind: choice
+        from: eldritch_invocations
+        count: 1
+        label: Eldritch Invocation
+
+  - level: 8
+    nodes:
+      - id: warlock.l8.prepared
+        kind: grant
+        from: { category: spell, level: { min: 1, max: 4 }, class: warlock }
+        count: 1
+        label: Prepared at level 8
+      - id: warlock.l8.asi
+        kind: either
+        label: Ability Score Improvement
+        options:
+          # the printed feat: +2 to one score, +1 to two, or another feat
+          - id: plus_two
+            label: +2 to one ability
+            node:
+              kind: choice
+              label: Ability +2
+              from: { category: ability }
+              count: 1
+              apply: { to: ability, amount: 2, max: 20 }
+          - id: two_ones
+            label: +1 to two abilities
+            node:
+              kind: choice
+              label: Ability +1 ×2
+              from: { category: ability }
+              count: 2
+              apply: { to: ability, amount: 1, max: 20 }
+          - id: feat
+            label: Choose a feat
+            node:
+              kind: grant
+              label: Feat
+              from: { category: feat, featCategory: [origin, general] }
+              count: 1
+  - level: 9
+    nodes:
+      - id: warlock.l9.prepared
+        kind: grant
+        from: { category: spell, level: { min: 1, max: 5 }, class: warlock }
+        count: 1
+        label: Prepared at level 9
+      - id: warlock.l9.contact_patron
+        kind: feature
+        ref: contact_patron
+      - id: warlock.l9.invocations
+        kind: choice
+        from: eldritch_invocations
+        count: 1
+        label: Eldritch Invocation
+
+  - level: 10
+    nodes:
+      - id: warlock.l10.cantrip
+        kind: grant
+        from: { category: spell, level: 0, class: warlock }
+        count: 1
+        label: Cantrip
+
+  - level: 11
+    nodes:
+      - id: warlock.l11.prepared
+        kind: grant
+        from: { category: spell, level: { min: 1, max: 5 }, class: warlock }
+        count: 1
+        label: Prepared at level 11
+      # Mystic Arcanum: one spell of this level, castable once without a slot
+      - id: warlock.l11.mystic_arcanum
+        kind: feature
+        ref: mystic_arcanum_6
+      - id: warlock.l11.arcanum_spell
+        kind: grant
+        group: mystic_arcanum
+        from: { category: spell, class: warlock, level: { exact: 6 } }
+        count: 1
+        label: Mystic Arcanum — level 6 spell
+
+  - level: 12
+    nodes:
+      - id: warlock.l12.invocations
+        kind: choice
+        from: eldritch_invocations
+        count: 1
+        label: Eldritch Invocation
+      - id: warlock.l12.asi
+        kind: either
+        label: Ability Score Improvement
+        options:
+          # the printed feat: +2 to one score, +1 to two, or another feat
+          - id: plus_two
+            label: +2 to one ability
+            node:
+              kind: choice
+              label: Ability +2
+              from: { category: ability }
+              count: 1
+              apply: { to: ability, amount: 2, max: 20 }
+          - id: two_ones
+            label: +1 to two abilities
+            node:
+              kind: choice
+              label: Ability +1 ×2
+              from: { category: ability }
+              count: 2
+              apply: { to: ability, amount: 1, max: 20 }
+          - id: feat
+            label: Choose a feat
+            node:
+              kind: grant
+              label: Feat
+              from: { category: feat, featCategory: [origin, general] }
+              count: 1
+  - level: 13
+    nodes:
+      - id: warlock.l13.prepared
+        kind: grant
+        from: { category: spell, level: { min: 1, max: 5 }, class: warlock }
+        count: 1
+        label: Prepared at level 13
+      # Mystic Arcanum: one spell of this level, castable once without a slot
+      - id: warlock.l13.mystic_arcanum
+        kind: feature
+        ref: mystic_arcanum_7
+      - id: warlock.l13.arcanum_spell
+        kind: grant
+        group: mystic_arcanum
+        from: { category: spell, class: warlock, level: { exact: 7 } }
+        count: 1
+        label: Mystic Arcanum — level 7 spell
+
+  - level: 15
+    nodes:
+      - id: warlock.l15.prepared
+        kind: grant
+        from: { category: spell, level: { min: 1, max: 5 }, class: warlock }
+        count: 1
+        label: Prepared at level 15
+      # Mystic Arcanum: one spell of this level, castable once without a slot
+      - id: warlock.l15.mystic_arcanum
+        kind: feature
+        ref: mystic_arcanum_8
+      - id: warlock.l15.arcanum_spell
+        kind: grant
+        group: mystic_arcanum
+        from: { category: spell, class: warlock, level: { exact: 8 } }
+        count: 1
+        label: Mystic Arcanum — level 8 spell
+      - id: warlock.l15.invocations
+        kind: choice
+        from: eldritch_invocations
+        count: 1
+        label: Eldritch Invocation
+
+  - level: 16
+    nodes:
+      - id: warlock.l16.asi
+        kind: either
+        label: Ability Score Improvement
+        options:
+          # the printed feat: +2 to one score, +1 to two, or another feat
+          - id: plus_two
+            label: +2 to one ability
+            node:
+              kind: choice
+              label: Ability +2
+              from: { category: ability }
+              count: 1
+              apply: { to: ability, amount: 2, max: 20 }
+          - id: two_ones
+            label: +1 to two abilities
+            node:
+              kind: choice
+              label: Ability +1 ×2
+              from: { category: ability }
+              count: 2
+              apply: { to: ability, amount: 1, max: 20 }
+          - id: feat
+            label: Choose a feat
+            node:
+              kind: grant
+              label: Feat
+              from: { category: feat, featCategory: [origin, general] }
+              count: 1
+  - level: 17
+    nodes:
+      - id: warlock.l17.prepared
+        kind: grant
+        from: { category: spell, level: { min: 1, max: 5 }, class: warlock }
+        count: 1
+        label: Prepared at level 17
+      # Mystic Arcanum: one spell of this level, castable once without a slot
+      - id: warlock.l17.mystic_arcanum
+        kind: feature
+        ref: mystic_arcanum_9
+      - id: warlock.l17.arcanum_spell
+        kind: grant
+        group: mystic_arcanum
+        from: { category: spell, class: warlock, level: { exact: 9 } }
+        count: 1
+        label: Mystic Arcanum — level 9 spell
+
+  - level: 18
+    nodes:
+      - id: warlock.l18.invocations
+        kind: choice
+        from: eldritch_invocations
+        count: 1
+        label: Eldritch Invocation
+
+  - level: 19
+    nodes:
+      - id: warlock.l19.prepared
+        kind: grant
+        from: { category: spell, level: { min: 1, max: 5 }, class: warlock }
+        count: 1
+        label: Prepared at level 19
+      - id: warlock.l19.epic_boon
+        kind: choice
+        from: epic_boons
+        count: 1
+        label: Epic Boon
+
+  - level: 20
+    nodes:
+      - id: warlock.l20.eldritch_master
+        kind: feature
+        ref: eldritch_master
+  - level: 6
+    nodes:
+      - id: warlock.l6.prepared
+        kind: grant
+        from: { category: spell, level: { min: 1, max: 3 }, class: warlock }
+        count: 1
+        label: Prepared at level 6

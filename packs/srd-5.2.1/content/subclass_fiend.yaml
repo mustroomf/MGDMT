@@ -1,0 +1,51 @@
+id: fiend
+kind: subclass
+of: warlock
+name: Fiend Patron
+source: srd-5.2.1
+license: CC-BY-4.0
+# SRD 5.2.1, Fiend Spells: the patron grants its table as the Warlock rises.
+alwaysPrepared:
+  3: [burning_hands, command, scorching_ray, suggestion]
+  5: [fireball, stinking_cloud]
+  7: [fire_shield, wall_of_fire]
+  9: [geas, insect_plague]
+levels:
+  - level: 3
+    nodes:
+      - id: fiend.l3.dark_ones_blessing
+        kind: feature
+        ref: dark_ones_blessing
+      - id: fiend.l3.fiend_spells
+        kind: feature
+        ref: fiend_spells
+  - level: 6
+    nodes:
+      - id: fiend.l6.dark_ones_own_luck
+        kind: feature
+        ref: dark_ones_own_luck
+  - level: 10
+    nodes:
+      - id: fiend.l10.fiendish_resilience
+        kind: feature
+        ref: fiendish_resilience
+      # "Choose a damage type other than Force after each Short or Long Rest: you
+      # have Resistance to it until you choose again." The type is a pick, not
+      # prose, for the same reason Draconic Bloodline's is: the sheet has to know
+      # what it resists. `of:` is the whole vocabulary minus Force, written out
+      # rather than negated, because a filter that says "everything else" would
+      # silently pick up a damage type a later book invents.
+      - id: fiend.l10.resilience
+        kind: choice
+        label: Fiendish Resilience — damage type
+        from:
+          category: damage
+          of: [acid, bludgeoning, cold, fire, lightning, necrotic, piercing, poison, psychic, radiant, slashing, thunder]
+        count: 1
+        apply: { to: resistance }
+        restEditable: defences
+  - level: 14
+    nodes:
+      - id: fiend.l14.hurl_through_hell
+        kind: feature
+        ref: hurl_through_hell

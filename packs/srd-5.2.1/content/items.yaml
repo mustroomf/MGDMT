@@ -1,0 +1,1322 @@
+# SRD 5.2.1 items. `slot: null` means it cannot be equipped.
+# `damage` is a list so one hit can carry several types. `use.cost` is the 5e
+# action cost of using the thing at the table.
+#
+# Weapons carry the printed table's columns: `weaponClass` (which of the four
+# proficiency buckets it belongs to, so a Barbarian's mastery pick can be kept
+# to melee weapons), `properties` and `mastery` — the ONE property that weapon
+# unlocks (see masteries.yaml). A magic weapon is declared as a template on top
+# of a mundane one: `extends:` is merged by the loader, so `+1 longsword` does
+# not restate the damage dice, the mastery or the weight.
+
+# --- Prose -----------------------------------------------------------------
+#
+# Items state what they *are* here, in one voice per family, and the loader
+# merges the text into every member through `extends:` (see "Entity inheritance"
+# in docs/DATA-MODEL.md). `kind: prose` is deliberate: a template is not gear, so
+# it never appears in a shop, a starting kit or an inventory — it only exists to
+# be inherited.
+#
+# Dice, to-hit numbers and property rules are NOT written here. Those come from
+# the data (`damage`, `properties`, `range`) at render time, so prose cannot
+# drift from it.
+
+- id: prose_sword
+  kind: prose
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Sword prose
+  description: >-
+    A straight blade of decent steel, ground sharp along both edges and balanced
+    just above the guard. No ornament: a soldier's tool, repaired more than once
+    and still true.
+
+- id: prose_axe
+  kind: prose
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Axe prose
+  description: >-
+    A wedge of iron on a haft of ash. All the weight sits at the far end, so the
+    swing does most of the work and leaves a rough, ugly wound behind it.
+
+- id: prose_haft
+  kind: prose
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Blunt weapon prose
+  description: >-
+    A length of seasoned wood with an iron head bound to it. No edge to lose and
+    no technique to learn — it simply breaks whatever it lands on.
+
+- id: prose_polearm
+  kind: prose
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Polearm prose
+  description: >-
+    A long haft with an iron head at the end of it. It keeps an enemy at arm's
+    length, and it rewards a steady hand far more than a strong one.
+
+- id: prose_bow
+  kind: prose
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Bow prose
+  description: >-
+    Laminated wood, strung with sinew and tillered by hand. Silent, quick to
+    draw, and useless the moment the quiver runs dry.
+
+- id: prose_crossbow
+  kind: prose
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Crossbow prose
+  description: >-
+    A short bow lashed across a wooden stock, with a nut and a trigger to hold
+    the string back. Slower than a bow, and much easier to aim.
+
+- id: prose_firearm
+  kind: prose
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Firearm prose
+  description: >-
+    A barrel of forged steel on a wooden stock. It roars, it smokes, and it hits
+    like a hammer — then it has to be loaded again by hand.
+
+- id: prose_sling
+  kind: prose
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Sling prose
+  description: >-
+    A strip of leather with a pouch at its middle. A stone, two turns overhead,
+    and a release.
+
+- id: prose_dart
+  kind: prose
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Dart prose
+  description: >-
+    A weighted needle, fletched so that it flies true. Meant to be thrown away,
+    not kept.
+
+- id: prose_knife
+  kind: prose
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Knife prose
+  description: >-
+    A short blade of cheap steel that fits in a fist or a boot. Nobody wins a
+    duel with one; everybody carries one.
+
+- id: prose_whip
+  kind: prose
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Whip prose
+  description: >-
+    A tapered length of braided hide. It reaches further than any blade and lands
+    like a snapped rope.
+
+# --- Simple Melee ---------------------------------------------------------
+
+- id: club
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Club
+  extends: prose_haft
+  type: weapon
+  weaponClass: simple_melee
+  slot: [main_hand, off_hand]
+  damage:
+    - { dice: 1d4, type: bludgeoning }
+  properties: [light]
+  mastery: slow
+  weight: 2
+  value: { sp: 1 }
+
+- id: dagger
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Dagger
+  extends: prose_knife
+  type: weapon
+  weaponClass: simple_melee
+  slot: [main_hand, off_hand]
+  damage:
+    - { dice: 1d4, type: piercing }
+  properties: [finesse, light, thrown]
+  range: { normal: 20, long: 60 }
+  mastery: nick
+  weight: 1
+  value: { gp: 2 }
+
+- id: greatclub
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Greatclub
+  extends: prose_haft
+  type: weapon
+  weaponClass: simple_melee
+  slot: main_hand
+  damage:
+    - { dice: 1d8, type: bludgeoning }
+  properties: [two-handed]
+  mastery: push
+  weight: 10
+  value: { sp: 2 }
+
+- id: handaxe
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Handaxe
+  extends: prose_axe
+  type: weapon
+  weaponClass: simple_melee
+  slot: [main_hand, off_hand]
+  damage:
+    - { dice: 1d6, type: slashing }
+  properties: [light, thrown]
+  range: { normal: 20, long: 60 }
+  mastery: vex
+  weight: 2
+  value: { gp: 5 }
+
+- id: javelin
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Javelin
+  extends: prose_polearm
+  type: weapon
+  weaponClass: simple_melee
+  slot: main_hand
+  damage:
+    - { dice: 1d6, type: piercing }
+  properties: [thrown]
+  range: { normal: 30, long: 120 }
+  mastery: slow
+  weight: 2
+  value: { sp: 5 }
+
+- id: light_hammer
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Light Hammer
+  extends: prose_haft
+  type: weapon
+  weaponClass: simple_melee
+  slot: [main_hand, off_hand]
+  damage:
+    - { dice: 1d4, type: bludgeoning }
+  properties: [light, thrown]
+  range: { normal: 20, long: 60 }
+  mastery: nick
+  weight: 2
+  value: { gp: 2 }
+
+- id: mace
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Mace
+  extends: prose_haft
+  type: weapon
+  weaponClass: simple_melee
+  slot: main_hand
+  damage:
+    - { dice: 1d6, type: bludgeoning }
+  properties: []
+  mastery: sap
+  weight: 4
+  value: { gp: 5 }
+
+- id: quarterstaff
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  extends: prose_haft
+  name: Quarterstaff
+  description: >-
+    A length of hardwood taller than the person carrying it, worn smooth at both ends. Humble, cheap, and quicker in the right hands than it has any business being.
+  type: weapon
+  weaponClass: simple_melee
+  slot: main_hand
+  damage:
+    - { dice: 1d6, type: bludgeoning }
+  versatile: { dice: 1d8, type: bludgeoning }
+  properties: [versatile]
+  mastery: topple
+  weight: 4
+  value: { sp: 2 }
+
+- id: sickle
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Sickle
+  extends: prose_knife
+  type: weapon
+  weaponClass: simple_melee
+  slot: [main_hand, off_hand]
+  damage:
+    - { dice: 1d4, type: slashing }
+  properties: [light]
+  mastery: nick
+  weight: 2
+  value: { gp: 1 }
+
+- id: spear
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Spear
+  extends: prose_polearm
+  type: weapon
+  weaponClass: simple_melee
+  slot: main_hand
+  damage:
+    - { dice: 1d6, type: piercing }
+  versatile: { dice: 1d8, type: piercing }
+  properties: [thrown, versatile]
+  range: { normal: 20, long: 60 }
+  mastery: sap
+  weight: 3
+  value: { gp: 1 }
+
+# --- Simple Ranged --------------------------------------------------------
+
+- id: dart
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Dart
+  extends: prose_dart
+  type: weapon
+  weaponClass: simple_ranged
+  slot: [main_hand_ranged, off_hand_ranged]
+  damage:
+    - { dice: 1d4, type: piercing }
+  properties: [finesse, thrown, ranged]
+  range: { normal: 20, long: 60 }
+  mastery: vex
+  weight: 0.25
+  value: { cp: 5 }
+
+- id: light_crossbow
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Light Crossbow
+  extends: prose_crossbow
+  type: weapon
+  weaponClass: simple_ranged
+  slot: main_hand_ranged
+  damage:
+    - { dice: 1d8, type: piercing }
+  properties: [ammunition, loading, two-handed, ranged]
+  range: { normal: 80, long: 320 }
+  mastery: slow
+  weight: 5
+  value: { gp: 25 }
+
+- id: shortbow
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Shortbow
+  extends: prose_bow
+  type: weapon
+  weaponClass: simple_ranged
+  slot: main_hand_ranged
+  damage:
+    - { dice: 1d6, type: piercing }
+  properties: [ammunition, two-handed, ranged]
+  range: { normal: 80, long: 320 }
+  mastery: vex
+  weight: 2
+  value: { gp: 25 }
+
+- id: sling
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Sling
+  extends: prose_sling
+  type: weapon
+  weaponClass: simple_ranged
+  slot: main_hand_ranged
+  damage:
+    - { dice: 1d4, type: bludgeoning }
+  properties: [ammunition, ranged]
+  range: { normal: 30, long: 120 }
+  mastery: slow
+  weight: 0
+  value: { sp: 1 }
+
+# --- Martial Melee --------------------------------------------------------
+
+- id: battleaxe
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Battleaxe
+  extends: prose_axe
+  type: weapon
+  weaponClass: martial_melee
+  slot: main_hand
+  damage:
+    - { dice: 1d8, type: slashing }
+  versatile: { dice: 1d10, type: slashing }
+  properties: [versatile]
+  mastery: topple
+  weight: 4
+  value: { gp: 10 }
+
+- id: flail
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Flail
+  extends: prose_haft
+  type: weapon
+  weaponClass: martial_melee
+  slot: main_hand
+  damage:
+    - { dice: 1d8, type: bludgeoning }
+  properties: []
+  mastery: sap
+  weight: 2
+  value: { gp: 10 }
+
+- id: glaive
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Glaive
+  extends: prose_polearm
+  type: weapon
+  weaponClass: martial_melee
+  slot: main_hand
+  damage:
+    - { dice: 1d10, type: slashing }
+  properties: [heavy, reach, two-handed]
+  mastery: graze
+  weight: 6
+  value: { gp: 20 }
+
+- id: greataxe
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Greataxe
+  extends: prose_axe
+  type: weapon
+  weaponClass: martial_melee
+  slot: main_hand
+  damage:
+    - { dice: 1d12, type: slashing }
+  properties: [heavy, two-handed]
+  mastery: cleave
+  weight: 7
+  value: { gp: 30 }
+
+- id: greatsword
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Greatsword
+  extends: prose_sword
+  type: weapon
+  weaponClass: martial_melee
+  slot: main_hand
+  damage:
+    - { dice: 2d6, type: slashing }
+  properties: [heavy, two-handed]
+  mastery: graze
+  weight: 6
+  value: { gp: 50 }
+
+- id: halberd
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Halberd
+  extends: prose_polearm
+  type: weapon
+  weaponClass: martial_melee
+  slot: main_hand
+  damage:
+    - { dice: 1d10, type: slashing }
+  properties: [heavy, reach, two-handed]
+  mastery: cleave
+  weight: 6
+  value: { gp: 20 }
+
+- id: lance
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  extends: prose_polearm
+  name: Lance
+  description: >-
+    A long spear made for the charge, with a hand guard and a counterweight behind the grip. Useless in a scuffle, ruinous from a saddle.
+  type: weapon
+  weaponClass: martial_melee
+  slot: main_hand
+  damage:
+    - { dice: 1d10, type: piercing }
+  properties: [heavy, reach, two-handed]
+  mastery: topple
+  weight: 6
+  value: { gp: 10 }
+  note: Two-Handed unless you are mounted.
+
+- id: longsword
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Longsword
+  extends: prose_sword
+  type: weapon
+  weaponClass: martial_melee
+  slot: main_hand
+  damage:
+    - { dice: 1d8, type: slashing }
+  versatile: { dice: 1d10, type: slashing }
+  properties: [versatile]
+  mastery: sap
+  weight: 3
+  value: { gp: 15 }
+
+- id: maul
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Maul
+  extends: prose_haft
+  type: weapon
+  weaponClass: martial_melee
+  slot: main_hand
+  damage:
+    - { dice: 2d6, type: bludgeoning }
+  properties: [heavy, two-handed]
+  mastery: topple
+  weight: 10
+  value: { gp: 10 }
+
+- id: morningstar
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Morningstar
+  extends: prose_haft
+  type: weapon
+  weaponClass: martial_melee
+  slot: main_hand
+  damage:
+    - { dice: 1d8, type: piercing }
+  properties: []
+  mastery: sap
+  weight: 4
+  value: { gp: 15 }
+
+- id: pike
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Pike
+  extends: prose_polearm
+  type: weapon
+  weaponClass: martial_melee
+  slot: main_hand
+  damage:
+    - { dice: 1d10, type: piercing }
+  properties: [heavy, reach, two-handed]
+  mastery: push
+  weight: 18
+  value: { gp: 5 }
+
+- id: rapier
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  extends: prose_sword
+  name: Rapier
+  description: >-
+    A narrow blade with a swept guard, built to slip past a guard and thrust rather than cut. It wants a quick wrist and an open floor.
+  type: weapon
+  weaponClass: martial_melee
+  slot: main_hand
+  damage:
+    - { dice: 1d8, type: piercing }
+  properties: [finesse]
+  mastery: vex
+  weight: 2
+  value: { gp: 25 }
+
+- id: scimitar
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  extends: prose_sword
+  name: Scimitar
+  description: >-
+    A curved blade with a single edge, light enough to keep moving from one cut straight into the next. Made for a rider, and just as good on foot.
+  type: weapon
+  weaponClass: martial_melee
+  slot: [main_hand, off_hand]
+  damage:
+    - { dice: 1d6, type: slashing }
+  properties: [finesse, light]
+  mastery: nick
+  weight: 3
+  value: { gp: 25 }
+
+- id: shortsword
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Shortsword
+  extends: prose_sword
+  type: weapon
+  weaponClass: martial_melee
+  slot: [main_hand, off_hand]
+  damage:
+    - { dice: 1d6, type: piercing }
+  properties: [finesse, light]
+  mastery: vex
+  weight: 2
+  value: { gp: 10 }
+
+- id: trident
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Trident
+  extends: prose_polearm
+  type: weapon
+  weaponClass: martial_melee
+  slot: main_hand
+  damage:
+    - { dice: 1d8, type: piercing }
+  versatile: { dice: 1d10, type: piercing }
+  properties: [thrown, versatile]
+  range: { normal: 20, long: 60 }
+  mastery: topple
+  weight: 4
+  value: { gp: 5 }
+
+- id: warhammer
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Warhammer
+  extends: prose_haft
+  type: weapon
+  weaponClass: martial_melee
+  slot: main_hand
+  damage:
+    - { dice: 1d8, type: bludgeoning }
+  versatile: { dice: 1d10, type: bludgeoning }
+  properties: [versatile]
+  mastery: push
+  weight: 5
+  value: { gp: 15 }
+
+- id: war_pick
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  extends: prose_haft
+  name: War Pick
+  description: >-
+    A spike of steel on a haft, with a hammer face behind it. It puts the whole swing into one point, which is either clever or unkind, depending on which end lands.
+  type: weapon
+  weaponClass: martial_melee
+  slot: main_hand
+  damage:
+    - { dice: 1d8, type: piercing }
+  versatile: { dice: 1d10, type: piercing }
+  properties: [versatile]
+  mastery: sap
+  weight: 2
+  value: { gp: 5 }
+
+- id: whip
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Whip
+  extends: prose_whip
+  type: weapon
+  weaponClass: martial_melee
+  slot: main_hand
+  damage:
+    - { dice: 1d4, type: slashing }
+  properties: [finesse, reach]
+  mastery: slow
+  weight: 3
+  value: { gp: 2 }
+
+# --- Martial Ranged -------------------------------------------------------
+
+- id: blowgun
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  extends: prose_dart
+  name: Blowgun
+  description: >-
+    A hollow tube of hardened wood. A needle, a breath, and the target never hears where it came from.
+  type: weapon
+  weaponClass: martial_ranged
+  slot: main_hand_ranged
+  damage:
+    - { dice: 1, type: piercing }
+  properties: [ammunition, loading, two-handed, ranged]
+  range: { normal: 25, long: 100 }
+  mastery: vex
+  weight: 1
+  value: { gp: 10 }
+
+- id: hand_crossbow
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Hand Crossbow
+  extends: prose_crossbow
+  type: weapon
+  weaponClass: martial_ranged
+  slot: [main_hand_ranged, off_hand_ranged]
+  damage:
+    - { dice: 1d6, type: piercing }
+  properties: [ammunition, light, loading, ranged]
+  range: { normal: 30, long: 120 }
+  mastery: vex
+  weight: 3
+  value: { gp: 75 }
+
+- id: heavy_crossbow
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Heavy Crossbow
+  extends: prose_crossbow
+  type: weapon
+  weaponClass: martial_ranged
+  slot: main_hand_ranged
+  damage:
+    - { dice: 1d10, type: piercing }
+  properties: [ammunition, heavy, loading, two-handed, ranged]
+  range: { normal: 100, long: 400 }
+  mastery: push
+  weight: 18
+  value: { gp: 50 }
+
+- id: longbow
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Longbow
+  extends: prose_bow
+  type: weapon
+  weaponClass: martial_ranged
+  slot: main_hand_ranged
+  damage:
+    - { dice: 1d8, type: piercing }
+  properties: [ammunition, heavy, two-handed, ranged]
+  range: { normal: 150, long: 600 }
+  mastery: slow
+  weight: 2
+  value: { gp: 50 }
+
+- id: musket
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Musket
+  extends: prose_firearm
+  type: weapon
+  weaponClass: martial_ranged
+  slot: main_hand_ranged
+  damage:
+    - { dice: 1d12, type: piercing }
+  properties: [ammunition, loading, two-handed, ranged]
+  range: { normal: 40, long: 120 }
+  mastery: slow
+  weight: 10
+  value: { gp: 500 }
+
+- id: pistol
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Pistol
+  extends: prose_firearm
+  type: weapon
+  weaponClass: martial_ranged
+  slot: main_hand_ranged
+  damage:
+    - { dice: 1d10, type: piercing }
+  properties: [ammunition, loading, ranged]
+  range: { normal: 30, long: 90 }
+  mastery: vex
+  weight: 3
+  value: { gp: 250 }
+
+# --- Magic weapons, declared on top of a mundane template -----------------
+
+- id: flame_tongue
+  extends: longsword
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Flame Tongue
+  # "Weapon (Any Melee Weapon), Rare (Requires Attunement)" — refs/srd-columns.txt. The
+  # rarity is not decoration: it is what tells a Weapon Mastery picker that this is not a
+  # longsword. Without it the item was indistinguishable from the base weapon in the one
+  # place the distinction is asked for.
+  rarity: rare
+  attunement: true
+  damage:
+    - { dice: 1d8, type: slashing }
+    - { dice: 2d6, type: fire }
+  description: |
+    While holding this magic weapon, you can take a Bonus Action and use a command word to
+    cause flames to engulf the damage-dealing part of the weapon. These flames shed Bright
+    Light in a 40-foot radius and Dim Light for an additional 40 feet. While the weapon is
+    ablaze, it deals an extra 2d6 Fire damage on a hit. The flames last until you take a
+    Bonus Action to issue the command again or until you drop, stow, or sheathe the weapon.
+
+# Armour speaks in four voices, not thirteen: the family is the thing a player
+# recognises ("that is plate") and the row in the table is the number. This is the
+# same discipline the weapons above follow — one voice per family, never per item.
+#
+# Nothing here states a rule. AC, the Dexterity cap, the Stealth column and being
+# untrained are data (`armorBase`, `dexCap`, `effects.modifiers`) so the sentences
+# cannot drift away from the numbers the sheet computes.
+
+- id: prose_armour_light
+  kind: prose
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Light armour prose
+  description: >-
+    Quilted, studded, or simply a good hide tanned stiff. A layer that turns a knife
+    and follows the shoulder, worn by people who intend to be somewhere else before
+    the second blow lands.
+
+- id: prose_armour_medium
+  kind: prose
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Medium armour prose
+  description: >-
+    Mail, scales, or worked plates over padding. Heavy enough that you know you are
+    wearing it and light enough to run in, which is the trade every soldier makes
+    once and then stops arguing about.
+
+- id: prose_armour_heavy
+  kind: prose
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Heavy armour prose
+  description: >-
+    Interlocking iron built for a line that holds. Straps, buckles and a weight that
+    settles on the hips rather than the shoulders; the good harnesses are plain
+    because ornament is where a hammer finds a purchase.
+
+- id: prose_shield
+  kind: prose
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Shield prose
+  description: >-
+    A board, a boss, and a strap across the forearm. Painted with whatever the
+    bearer wants the other side to read, and scorched along one edge from the time
+    it was used as a lid.
+
+# --- Armour, gear, consumables -------------------------------------------
+
+- id: shield
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Shield
+  extends: prose_shield
+  type: armour
+  slot: off_hand
+  shieldBonus: 2
+  weight: 6
+  value: { gp: 10 }
+
+- id: chain_mail
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Chain Mail
+  extends: prose_armour_heavy
+  type: armour
+  armorCategory: heavy
+  slot: torso
+  armorBase: 16
+  dexCap: 0
+  weight: 55
+  value: { gp: 75 }
+  properties: [heavy]
+  # SRD 5.2.1, Armor table, Stealth column: "If the table shows 'Disadvantage' in
+  # the Stealth column for an armor type, the wearer has Disadvantage on Dexterity
+  # (Stealth) checks." It is a property of the armour, not of being untrained.
+  effects:
+    modifiers:
+      - { scope: check:stealth, kind: disadvantage, label: Chain Mail }
+
+- id: studded_leather
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Studded Leather
+  extends: prose_armour_light
+  type: armour
+  armorCategory: light
+  slot: torso
+  armorBase: 12
+  dexCap: 99
+  weight: 13
+  value: { gp: 45 }
+  properties: [light]
+
+- id: leather_armor
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Leather Armor
+  extends: prose_armour_light
+  type: armour
+  armorCategory: light
+  slot: torso
+  armorBase: 11
+  dexCap: 99
+  weight: 10
+  value: { gp: 10 }
+  properties: [light]
+
+- id: chain_shirt
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Chain Shirt
+  extends: prose_armour_medium
+  type: armour
+  armorCategory: medium
+  slot: torso
+  armorBase: 13
+  dexCap: 2
+  weight: 20
+  value: { gp: 50 }
+  properties: [medium]
+
+- id: padded_armor
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Padded Armor
+  extends: prose_armour_light
+  type: armour
+  armorCategory: light
+  slot: torso
+  armorBase: 11
+  dexCap: 99
+  weight: 8
+  value: { gp: 5 }
+  properties: [light]
+  # SRD 5.2.1, Armor table: the Stealth column says "Disadvantage" for this row.
+  effects:
+    modifiers:
+      - { scope: check:stealth, kind: disadvantage, label: Padded Armor }
+
+- id: hide_armor
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Hide Armor
+  extends: prose_armour_medium
+  type: armour
+  armorCategory: medium
+  slot: torso
+  armorBase: 12
+  dexCap: 2
+  weight: 12
+  value: { gp: 10 }
+  properties: [medium]
+
+- id: scale_mail
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Scale Mail
+  extends: prose_armour_medium
+  type: armour
+  armorCategory: medium
+  slot: torso
+  armorBase: 14
+  dexCap: 2
+  weight: 45
+  value: { gp: 50 }
+  properties: [medium]
+  # SRD 5.2.1, Armor table: the Stealth column says "Disadvantage" for this row.
+  effects:
+    modifiers:
+      - { scope: check:stealth, kind: disadvantage, label: Scale Mail }
+
+- id: breastplate
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Breastplate
+  extends: prose_armour_medium
+  type: armour
+  armorCategory: medium
+  slot: torso
+  armorBase: 14
+  dexCap: 2
+  weight: 20
+  value: { gp: 400 }
+  properties: [medium]
+
+- id: half_plate
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Half Plate Armor
+  extends: prose_armour_medium
+  type: armour
+  armorCategory: medium
+  slot: torso
+  armorBase: 15
+  dexCap: 2
+  weight: 40
+  value: { gp: 750 }
+  properties: [medium]
+  # SRD 5.2.1, Armor table: the Stealth column says "Disadvantage" for this row.
+  effects:
+    modifiers:
+      - { scope: check:stealth, kind: disadvantage, label: Half Plate Armor }
+
+- id: ring_mail
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Ring Mail
+  extends: prose_armour_heavy
+  type: armour
+  armorCategory: heavy
+  slot: torso
+  armorBase: 14
+  dexCap: 0
+  weight: 40
+  value: { gp: 30 }
+  properties: [heavy]
+  # SRD 5.2.1, Armor table: the Stealth column says "Disadvantage" for this row.
+  effects:
+    modifiers:
+      - { scope: check:stealth, kind: disadvantage, label: Ring Mail }
+
+- id: splint_armor
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Splint Armor
+  extends: prose_armour_heavy
+  type: armour
+  armorCategory: heavy
+  slot: torso
+  armorBase: 17
+  dexCap: 0
+  weight: 60
+  value: { gp: 200 }
+  properties: [heavy]
+  # SRD 5.2.1, Armor table: the Stealth column says "Disadvantage" for this row.
+  effects:
+    modifiers:
+      - { scope: check:stealth, kind: disadvantage, label: Splint Armor }
+
+- id: plate_armor
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Plate Armor
+  extends: prose_armour_heavy
+  type: armour
+  armorCategory: heavy
+  slot: torso
+  armorBase: 18
+  dexCap: 0
+  weight: 65
+  value: { gp: 1500 }
+  properties: [heavy]
+  # SRD 5.2.1, Armor table: the Stealth column says "Disadvantage" for this row.
+  effects:
+    modifiers:
+      - { scope: check:stealth, kind: disadvantage, label: Plate Armor }
+
+- id: ring_of_protection
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Ring of Protection
+  type: ring
+  slot: [ring1, ring2]
+  attunement: true
+  effects:
+    ac: 1
+  weight: 0
+  value: { gp: 3500 }
+
+- id: cloak_of_elvenkind
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Cloak of Elvenkind
+  type: cloak
+  slot: back
+  attunement: true
+  weight: 1
+  value: { gp: 2500 }
+
+# --- Magic items with a rule the registry can carry -----------------------
+#
+# The SRD's A–Z catalogue is generated into `items_magic.yaml` as prose
+# (`dev/gen-magic-items.py`). These are the entries whose *whole* printed rule is a flat
+# number the sheet can read — so they are written here by hand, and the generator skips
+# them by id. Every number was read out of `refs/srd-columns.txt` first; anything whose
+# rule needs a damage step, a choice or a timer stays prose in the generated file.
+#
+# SRD 5.2.1: "You gain a +1 bonus to Armor Class and saving throws while you wear this
+# cloak." Both halves are numbers, so both are here.
+- id: cloak_of_protection
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Cloak of Protection
+  description: |
+    You gain a +1 bonus to Armor Class and saving throws while you wear this cloak.
+  type: wondrous
+  slot: back
+  rarity: uncommon
+  attunement: true
+  weight: 1
+  effects:
+    ac: 1
+    modifiers:
+      - { scope: save:str, kind: flat, value: 1, label: Cloak of Protection }
+      - { scope: save:dex, kind: flat, value: 1, label: Cloak of Protection }
+      - { scope: save:con, kind: flat, value: 1, label: Cloak of Protection }
+      - { scope: save:int, kind: flat, value: 1, label: Cloak of Protection }
+      - { scope: save:wis, kind: flat, value: 1, label: Cloak of Protection }
+      - { scope: save:cha, kind: flat, value: 1, label: Cloak of Protection }
+
+# "You gain a +1 bonus to saving throws while you wear it." The six stars are a Magic
+# action resource, which is the tracker's to count.
+- id: robe_of_stars
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Robe of Stars
+  description: |
+    This black or dark-blue robe is embroidered with small white or silver stars. You gain a +1 bonus to saving throws while you wear it.
+
+    Six stars, located on the robe’s upper-front portion, are particularly large. While wearing this robe, you can take a Magic action to remove one of the stars and expend it to cast the level 5 version of Magic Missile. Daily at dusk, 1d6 removed stars reappear on the robe.
+
+    While you wear the robe, you can take a Magic action to enter the Astral Plane along with everything you are wearing and carrying. You remain there until you take a Magic action to return to the plane you were on. You reappear in the last space you occupied or, if that space is occupied, the nearest unoccupied space.
+  type: wondrous
+  slot: back
+  rarity: very rare
+  attunement: true
+  weight: 1
+  effects:
+    modifiers:
+      - { scope: save:str, kind: flat, value: 1, label: Robe of Stars }
+      - { scope: save:dex, kind: flat, value: 1, label: Robe of Stars }
+      - { scope: save:con, kind: flat, value: 1, label: Robe of Stars }
+      - { scope: save:int, kind: flat, value: 1, label: Robe of Stars }
+      - { scope: save:wis, kind: flat, value: 1, label: Robe of Stars }
+      - { scope: save:cha, kind: flat, value: 1, label: Robe of Stars }
+
+# "While wearing this brooch, you have Resistance to Force damage, and you have Immunity
+# to damage from the Magic Missile spell." Resistance is a number the sheet prints; the
+# immunity is one spell, and stays prose.
+- id: brooch_of_shielding
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Brooch of Shielding
+  description: |
+    While wearing this brooch, you have Resistance to Force damage, and you have Immunity to damage from the Magic Missile spell.
+  type: wondrous
+  slot: misc
+  rarity: uncommon
+  attunement: true
+  weight: 1
+  effects:
+    resistances: [force]
+
+# "While wearing this armor, you gain a +2 bonus to Armor Class." It is plate, so it
+# extends the mundane plate and adds the magic on top (§5.3).
+- id: dwarven_plate
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Dwarven Plate
+  description: |
+    While wearing this armor, you gain a +2 bonus to Armor Class. In addition, if an effect moves you against your will along the ground, you can take a Reaction to reduce the distance you are moved by up to 10 feet.
+  extends: plate_armor
+  type: armour
+  slot: torso
+  armorCategory: heavy
+  armorBase: 18
+  dexCap: 0
+  rarity: very rare
+  weight: 65
+  effects:
+    ac: 2
+
+# "You gain a +1 bonus to attack rolls and damage rolls made with this magic weapon.
+# While the weapon is on your person, you also gain a +1 bonus to saving throws." The
+# luck point is a resource; these two halves are numbers.
+- id: luck_blade
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Luck Blade
+  description: |
+    You gain a +1 bonus to attack rolls and damage rolls made with this magic weapon. While the weapon is on your person, you also gain a +1 bonus to saving throws.
+
+    **Luck.** If the weapon is on your person, you can call on its luck (no action required) to reroll one failed D20 Test if you don’t have the Incapacitated condition. You must use the second roll. Once used, this property can’t be used again until the next dawn.
+
+    **Wish.** The weapon has 1d3 charges. While holding it, you can expend 1 charge and cast Wish from it. Once used, this property can’t be used again until the next dawn.
+  type: weapon
+  slot: main_hand
+  rarity: legendary
+  attunement: true
+  weight: 3
+  damage:
+    - { dice: 1d8, type: slashing }
+  properties: [finesse]
+  effects:
+    modifiers:
+      - { scope: attack, kind: flat, value: 1, label: Luck Blade }
+      - { scope: damage, kind: flat, value: 1, label: Luck Blade }
+      - { scope: save:str, kind: flat, value: 1, label: Luck Blade }
+      - { scope: save:dex, kind: flat, value: 1, label: Luck Blade }
+      - { scope: save:con, kind: flat, value: 1, label: Luck Blade }
+      - { scope: save:int, kind: flat, value: 1, label: Luck Blade }
+      - { scope: save:wis, kind: flat, value: 1, label: Luck Blade }
+      - { scope: save:cha, kind: flat, value: 1, label: Luck Blade }
+
+- id: torch
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Torch
+  description: >-
+    A Torch burns for 1 hour, casting Bright Light in a 20-foot radius and Dim Light
+    for an additional 20 feet. When you take the Attack action, you can attack with
+    the Torch instead, and a hit deals 1 Fire damage.
+  type: gear
+  slot: illumination
+  use:
+    cost: object
+    target: self
+    effect: []
+  weight: 1
+  value: { cp: 1 }
+
+- id: rope
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Rope (50 ft)
+  description: >-
+    As a Utilize action, you can tie a knot with Rope if you succeed on a DC 10
+    Dexterity (Sleight of Hand) check. The Rope can be burst with a successful DC 20
+    Strength (Athletics) check, and you can bind an unwilling creature with it.
+  type: gear
+  slot: null
+  weight: 10
+  value: { gp: 1 }
+
+- id: backpack
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Backpack
+  description: >-
+    A Backpack holds up to 30 pounds within 1 cubic foot. It can also serve as a
+    saddlebag.
+  type: gear
+  slot: misc
+  weight: 5
+  value: { gp: 2 }
+
+- id: arrows
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Arrows
+  description: >-
+    Shafts of ash or pine, fletched true and sold by the score. A quiver carries
+    twenty and weighs about a pound.
+  type: ammunition
+  slot: null
+  weight: 0.05
+  value: { gp: 1 }
+
+- id: potion_of_healing
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Potion of Healing
+  type: consumable
+  slot: null
+  use:
+    cost: action
+    target: self
+    effect:
+      - { kind: heal, dice: 2d4, bonus: 2 }
+  weight: 0.5
+  value: { gp: 50 }
+
+- id: holy_water
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Holy Water
+  type: consumable
+  slot: null
+  use:
+    cost: action
+    target: creature
+    effect:
+      - { kind: damage, dice: 2d6, damageType: radiant }
+  weight: 1
+  value: { gp: 25 }
+
+- id: lute
+  kind: item
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  name: Lute
+  type: tool
+  slot: null
+  weight: 2
+  value: { gp: 35 }

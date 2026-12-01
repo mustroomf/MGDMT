@@ -1,0 +1,61 @@
+# The four land types of the Circle of the Land (SRD 5.2.1, Druid subclass
+# "Circle of the Land", level 3: "Whenever you finish a Long Rest, choose one type
+# of land … you have the spells listed for your Druid level and lower prepared").
+#
+# A land is a first-class entity rather than an inline option because it carries a
+# whole table: `alwaysPrepared` shared with every other table in the pack, read at
+# the *owning class's* level (`of: druid`), so "Druid level and lower" needs no
+# special case. The four tables are transcribed from refs/srd.txt:2788.
+#
+# Deliberately absent: Nature's Ward (level 10) grants Resistance to the type
+# associated with the current land, and that is a level-gated effect on a picked
+# entity — a shape `effects` does not have. It stays prose in the feature until
+# something needs level gates for effects.
+
+- id: arid
+  kind: land
+  name: Arid
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  of: druid
+  alwaysPrepared:
+    3: [blur, burning_hands, fire_bolt]
+    5: [fireball]
+    7: [blight]
+    9: [wall_of_stone]
+
+- id: polar
+  kind: land
+  name: Polar
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  of: druid
+  alwaysPrepared:
+    3: [fog_cloud, hold_person, ray_of_frost]
+    5: [sleet_storm]
+    7: [ice_storm]
+    9: [cone_of_cold]
+
+- id: temperate
+  kind: land
+  name: Temperate
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  of: druid
+  alwaysPrepared:
+    3: [misty_step, shocking_grasp, sleep]
+    5: [lightning_bolt]
+    7: [freedom_of_movement]
+    9: [tree_stride]
+
+- id: tropical
+  kind: land
+  name: Tropical
+  source: srd-5.2.1
+  license: CC-BY-4.0
+  of: druid
+  alwaysPrepared:
+    3: [acid_splash, ray_of_sickness, web]
+    5: [stinking_cloud]
+    7: [polymorph]
+    9: [insect_plague]
