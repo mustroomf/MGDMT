@@ -3,7 +3,7 @@ import test from 'node:test'
 import { readFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 
-import { markersBalanced, stripMacos } from '../dev/install-page.mjs'
+import { markersBalanced, stripMacos, stripMarkers } from '../dev/install-page.mjs'
 
 const ROOT = resolve(import.meta.dirname, '..')
 const page = await readFile(join(ROOT, 'desktop', 'install-page.html'), 'utf8')
@@ -42,4 +42,14 @@ test('a page without markers passes through untouched', () => {
   const plain = '<h2>Install</h2><a href="MGDMT-latest.zip">zip</a>'
   assert.equal(stripMacos(plain), plain)
   assert.equal(markersBalanced(plain), true)
+})
+
+test('keeping the macOS block leaves no marker text in the page', () => {
+  // The generated page must not carry `<!-- macos:end -->` in the middle of a sentence:
+  // it is invisible in a browser and confusing to anyone reading the source.
+  const kept = stripMarkers(page)
+  assert.equal(kept.includes('macos:begin'), false)
+  assert.equal(kept.includes('macos:end'), false)
+  assert.ok(kept.includes('MGDMT-macos.zip'))
+  assert.ok(/for Windows, or/.test(kept))
 })

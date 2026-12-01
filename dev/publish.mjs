@@ -32,7 +32,7 @@ import { createHash } from 'node:crypto'
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 
-import { markersBalanced, stripMacos } from './install-page.mjs'
+import { markersBalanced, stripMacos, stripMarkers } from './install-page.mjs'
 
 const ROOT = resolve(import.meta.dirname, '..')
 const DIST = join(ROOT, 'desktop', 'dist')
@@ -123,7 +123,7 @@ const pageSource = await readFile(join(ROOT, 'desktop', 'install-page.html'), 'u
 if (!markersBalanced(pageSource)) {
   throw new Error('install-page.html has an unclosed macos marker — the macOS block would ship unchecked')
 }
-const page = macos ? pageSource : stripMacos(pageSource)
+const page = macos ? stripMarkers(pageSource) : stripMacos(pageSource)
 if (!/MGDMT-latest\.zip/.test(page)) {
   throw new Error('install-page.html names no MGDMT-latest.zip — the page would go stale')
 }
